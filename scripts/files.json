@@ -1,0 +1,1878 @@
+[
+ {
+  "path": "docs/.release-notes-template.md",
+  "bytes": 2063
+ },
+ {
+  "path": "docs/accessibility/index.md",
+  "bytes": 3276
+ },
+ {
+  "path": "docs/ai/ai-in-the-catalog.md",
+  "bytes": 11252
+ },
+ {
+  "path": "docs/ai/index.md",
+  "bytes": 2743
+ },
+ {
+  "path": "docs/ai/mcp-actions.md",
+  "bytes": 20119
+ },
+ {
+  "path": "docs/ai/skills.md",
+  "bytes": 5496
+ },
+ {
+  "path": "docs/ai/well-known-actions.md",
+  "bytes": 4100
+ },
+ {
+  "path": "docs/ai/well-known-skills.md",
+  "bytes": 2269
+ },
+ {
+  "path": "docs/api/deprecations.md",
+  "bytes": 6031
+ },
+ {
+  "path": "docs/api/utility-apis.md",
+  "bytes": 16372
+ },
+ {
+  "path": "docs/architecture-decisions/adr000-template.md",
+  "bytes": 1165
+ },
+ {
+  "path": "docs/architecture-decisions/adr001-add-adr-log.md",
+  "bytes": 512
+ },
+ {
+  "path": "docs/architecture-decisions/adr002-default-catalog-file-format.md",
+  "bytes": 8781
+ },
+ {
+  "path": "docs/architecture-decisions/adr003-avoid-default-exports.md",
+  "bytes": 2681
+ },
+ {
+  "path": "docs/architecture-decisions/adr004-module-export-structure.md",
+  "bytes": 3067
+ },
+ {
+  "path": "docs/architecture-decisions/adr005-catalog-core-entities.md",
+  "bytes": 3659
+ },
+ {
+  "path": "docs/architecture-decisions/adr006-avoid-react-fc.md",
+  "bytes": 1507
+ },
+ {
+  "path": "docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md",
+  "bytes": 1742
+ },
+ {
+  "path": "docs/architecture-decisions/adr008-default-catalog-file-name.md",
+  "bytes": 668
+ },
+ {
+  "path": "docs/architecture-decisions/adr009-entity-references.md",
+  "bytes": 2458
+ },
+ {
+  "path": "docs/architecture-decisions/adr010-luxon-date-library.md",
+  "bytes": 1533
+ },
+ {
+  "path": "docs/architecture-decisions/adr011-plugin-package-structure.md",
+  "bytes": 3814
+ },
+ {
+  "path": "docs/architecture-decisions/adr012-use-luxon-locale-and-date-presets.md",
+  "bytes": 1705
+ },
+ {
+  "path": "docs/architecture-decisions/adr013-use-node-fetch.md",
+  "bytes": 2330
+ },
+ {
+  "path": "docs/architecture-decisions/adr014-use-fetch.md",
+  "bytes": 3052
+ },
+ {
+  "path": "docs/architecture-decisions/adr015-jsx-loader-structure.md",
+  "bytes": 3004
+ },
+ {
+  "path": "docs/architecture-decisions/index.md",
+  "bytes": 1411
+ },
+ {
+  "path": "docs/auth/add-auth-provider.md",
+  "bytes": 11929
+ },
+ {
+  "path": "docs/auth/atlassian/provider.md",
+  "bytes": 4326
+ },
+ {
+  "path": "docs/auth/auth0/provider.md",
+  "bytes": 4806
+ },
+ {
+  "path": "docs/auth/autologout.md",
+  "bytes": 5042
+ },
+ {
+  "path": "docs/auth/aws-alb/provider.md",
+  "bytes": 3664
+ },
+ {
+  "path": "docs/auth/bitbucket/provider.md",
+  "bytes": 3944
+ },
+ {
+  "path": "docs/auth/bitbucketServer/provider.md",
+  "bytes": 3622
+ },
+ {
+  "path": "docs/auth/cloudflare/provider.md",
+  "bytes": 4339
+ },
+ {
+  "path": "docs/auth/github/provider.md",
+  "bytes": 5509
+ },
+ {
+  "path": "docs/auth/gitlab/provider.md",
+  "bytes": 5868
+ },
+ {
+  "path": "docs/auth/google/gcp-iap-auth.md",
+  "bytes": 4160
+ },
+ {
+  "path": "docs/auth/google/provider.md",
+  "bytes": 4213
+ },
+ {
+  "path": "docs/auth/guest/provider.md",
+  "bytes": 2588
+ },
+ {
+  "path": "docs/auth/identity-resolver.md",
+  "bytes": 24468
+ },
+ {
+  "path": "docs/auth/index--old.md",
+  "bytes": 19954
+ },
+ {
+  "path": "docs/auth/index.md",
+  "bytes": 21385
+ },
+ {
+  "path": "docs/auth/keycloak/provider.md",
+  "bytes": 4148
+ },
+ {
+  "path": "docs/auth/microsoft/azure-easyauth.md",
+  "bytes": 4144
+ },
+ {
+  "path": "docs/auth/microsoft/provider.md",
+  "bytes": 8260
+ },
+ {
+  "path": "docs/auth/oauth.md",
+  "bytes": 8525
+ },
+ {
+  "path": "docs/auth/oauth2-proxy/provider.md",
+  "bytes": 3689
+ },
+ {
+  "path": "docs/auth/offline-access.md",
+  "bytes": 4362
+ },
+ {
+  "path": "docs/auth/oidc--old.md",
+  "bytes": 11360
+ },
+ {
+  "path": "docs/auth/oidc.md",
+  "bytes": 9835
+ },
+ {
+  "path": "docs/auth/okta/provider.md",
+  "bytes": 5287
+ },
+ {
+  "path": "docs/auth/onelogin/provider.md",
+  "bytes": 3828
+ },
+ {
+  "path": "docs/auth/openshift/provider.md",
+  "bytes": 4889
+ },
+ {
+  "path": "docs/auth/service-to-service-auth.md",
+  "bytes": 22398
+ },
+ {
+  "path": "docs/auth/troubleshooting.md",
+  "bytes": 5595
+ },
+ {
+  "path": "docs/auth/vmware-cloud/provider.md",
+  "bytes": 5332
+ },
+ {
+  "path": "docs/backend-system/architecture/01-index.md",
+  "bytes": 4570
+ },
+ {
+  "path": "docs/backend-system/architecture/02-backends.md",
+  "bytes": 3699
+ },
+ {
+  "path": "docs/backend-system/architecture/03-services.md",
+  "bytes": 18298
+ },
+ {
+  "path": "docs/backend-system/architecture/04-plugins.md",
+  "bytes": 4656
+ },
+ {
+  "path": "docs/backend-system/architecture/05-extension-points.md",
+  "bytes": 8049
+ },
+ {
+  "path": "docs/backend-system/architecture/06-modules.md",
+  "bytes": 3590
+ },
+ {
+  "path": "docs/backend-system/architecture/07-feature-loaders.md",
+  "bytes": 4991
+ },
+ {
+  "path": "docs/backend-system/architecture/08-naming-patterns.md",
+  "bytes": 4324
+ },
+ {
+  "path": "docs/backend-system/building-backends/01-index.md",
+  "bytes": 13268
+ },
+ {
+  "path": "docs/backend-system/building-backends/08-migrating.md",
+  "bytes": 46698
+ },
+ {
+  "path": "docs/backend-system/building-plugins-and-modules/01-index.md",
+  "bytes": 10804
+ },
+ {
+  "path": "docs/backend-system/building-plugins-and-modules/02-testing.md",
+  "bytes": 14823
+ },
+ {
+  "path": "docs/backend-system/building-plugins-and-modules/08-migrating.md",
+  "bytes": 13936
+ },
+ {
+  "path": "docs/backend-system/core-services/01-index.md",
+  "bytes": 2617
+ },
+ {
+  "path": "docs/backend-system/core-services/actions-registry.md",
+  "bytes": 12083
+ },
+ {
+  "path": "docs/backend-system/core-services/actions.md",
+  "bytes": 6804
+ },
+ {
+  "path": "docs/backend-system/core-services/auditor.md",
+  "bytes": 11347
+ },
+ {
+  "path": "docs/backend-system/core-services/auth.md",
+  "bytes": 5138
+ },
+ {
+  "path": "docs/backend-system/core-services/cache.md",
+  "bytes": 3944
+ },
+ {
+  "path": "docs/backend-system/core-services/connections.md",
+  "bytes": 6538
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/01-concepts.md",
+  "bytes": 11629
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/02-configuring-connections.md",
+  "bytes": 12594
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/03-consuming-connections.md",
+  "bytes": 13228
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/04-built-in-connection-types.md",
+  "bytes": 4753
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/05-creating-a-connection-type.md",
+  "bytes": 12238
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/argocd.md",
+  "bytes": 3763
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/aws-codecommit.md",
+  "bytes": 3133
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/aws-s3.md",
+  "bytes": 3391
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/aws.md",
+  "bytes": 7487
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/azure-blob-storage.md",
+  "bytes": 3683
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/azure.md",
+  "bytes": 4220
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/bitbucket-cloud.md",
+  "bytes": 3221
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/bitbucket-server.md",
+  "bytes": 2731
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/datadog.md",
+  "bytes": 3834
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/gerrit.md",
+  "bytes": 2607
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/gitea.md",
+  "bytes": 2234
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/github.md",
+  "bytes": 12002
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/gitlab.md",
+  "bytes": 2268
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/google-gcs.md",
+  "bytes": 2670
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/grafana.md",
+  "bytes": 8852
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/harness.md",
+  "bytes": 2277
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/jenkins.md",
+  "bytes": 3931
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/jira.md",
+  "bytes": 4803
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/pagerduty.md",
+  "bytes": 3785
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/snyk.md",
+  "bytes": 3949
+ },
+ {
+  "path": "docs/backend-system/core-services/connections/types/sonarqube.md",
+  "bytes": 4735
+ },
+ {
+  "path": "docs/backend-system/core-services/database.md",
+  "bytes": 2680
+ },
+ {
+  "path": "docs/backend-system/core-services/discovery.md",
+  "bytes": 1136
+ },
+ {
+  "path": "docs/backend-system/core-services/http-auth.md",
+  "bytes": 5572
+ },
+ {
+  "path": "docs/backend-system/core-services/http-router.md",
+  "bytes": 11794
+ },
+ {
+  "path": "docs/backend-system/core-services/identity.md",
+  "bytes": 2529
+ },
+ {
+  "path": "docs/backend-system/core-services/lifecycle.md",
+  "bytes": 1372
+ },
+ {
+  "path": "docs/backend-system/core-services/logger.md",
+  "bytes": 907
+ },
+ {
+  "path": "docs/backend-system/core-services/metrics.md",
+  "bytes": 7564
+ },
+ {
+  "path": "docs/backend-system/core-services/permissions.md",
+  "bytes": 2037
+ },
+ {
+  "path": "docs/backend-system/core-services/permissionsRegistry.md",
+  "bytes": 2714
+ },
+ {
+  "path": "docs/backend-system/core-services/plugin-metadata.md",
+  "bytes": 960
+ },
+ {
+  "path": "docs/backend-system/core-services/root-config.md",
+  "bytes": 2899
+ },
+ {
+  "path": "docs/backend-system/core-services/root-health.md",
+  "bytes": 2304
+ },
+ {
+  "path": "docs/backend-system/core-services/root-http-router.md",
+  "bytes": 10020
+ },
+ {
+  "path": "docs/backend-system/core-services/root-instance-metadata.md",
+  "bytes": 2803
+ },
+ {
+  "path": "docs/backend-system/core-services/root-lifecycle.md",
+  "bytes": 1902
+ },
+ {
+  "path": "docs/backend-system/core-services/root-logger.md",
+  "bytes": 7406
+ },
+ {
+  "path": "docs/backend-system/core-services/scheduler.md",
+  "bytes": 11708
+ },
+ {
+  "path": "docs/backend-system/core-services/token-manager.md",
+  "bytes": 147
+ },
+ {
+  "path": "docs/backend-system/core-services/tracing.md",
+  "bytes": 11937
+ },
+ {
+  "path": "docs/backend-system/core-services/url-reader.md",
+  "bytes": 7054
+ },
+ {
+  "path": "docs/backend-system/core-services/user-info.md",
+  "bytes": 2201
+ },
+ {
+  "path": "docs/backend-system/index.md",
+  "bytes": 2988
+ },
+ {
+  "path": "docs/common-libraries/errors.md",
+  "bytes": 6270
+ },
+ {
+  "path": "docs/common-libraries/index.md",
+  "bytes": 597
+ },
+ {
+  "path": "docs/conf/defining.md",
+  "bytes": 6237
+ },
+ {
+  "path": "docs/conf/index.md",
+  "bytes": 3781
+ },
+ {
+  "path": "docs/conf/reading.md",
+  "bytes": 6663
+ },
+ {
+  "path": "docs/conf/user-interface/icons--old.md",
+  "bytes": 4692
+ },
+ {
+  "path": "docs/conf/user-interface/icons.md",
+  "bytes": 6147
+ },
+ {
+  "path": "docs/conf/user-interface/index.md",
+  "bytes": 33633
+ },
+ {
+  "path": "docs/conf/user-interface/logo.md",
+  "bytes": 926
+ },
+ {
+  "path": "docs/conf/user-interface/sidebar.md",
+  "bytes": 3094
+ },
+ {
+  "path": "docs/conf/writing.md",
+  "bytes": 11001
+ },
+ {
+  "path": "docs/contribute/doc-style-guide.md",
+  "bytes": 22073
+ },
+ {
+  "path": "docs/contribute/getting-involved.md",
+  "bytes": 4490
+ },
+ {
+  "path": "docs/contribute/index.md",
+  "bytes": 881
+ },
+ {
+  "path": "docs/contribute/project-structure.md",
+  "bytes": 11487
+ },
+ {
+  "path": "docs/deployment/docker.md",
+  "bytes": 15754
+ },
+ {
+  "path": "docs/deployment/index.md",
+  "bytes": 1297
+ },
+ {
+  "path": "docs/deployment/k8s.md",
+  "bytes": 15658
+ },
+ {
+  "path": "docs/deployment/scaling.md",
+  "bytes": 1550
+ },
+ {
+  "path": "docs/dls/component-design-guidelines.md",
+  "bytes": 4831
+ },
+ {
+  "path": "docs/dls/contributing-to-storybook.md",
+  "bytes": 2680
+ },
+ {
+  "path": "docs/dls/design.md",
+  "bytes": 10304
+ },
+ {
+  "path": "docs/dls/figma.md",
+  "bytes": 287
+ },
+ {
+  "path": "docs/faq/index.md",
+  "bytes": 306
+ },
+ {
+  "path": "docs/faq/product.md",
+  "bytes": 3253
+ },
+ {
+  "path": "docs/faq/technical.md",
+  "bytes": 9890
+ },
+ {
+  "path": "docs/features/kubernetes/audit-events.md",
+  "bytes": 1776
+ },
+ {
+  "path": "docs/features/kubernetes/authentication.md",
+  "bytes": 14515
+ },
+ {
+  "path": "docs/features/kubernetes/authenticationstrategy.md",
+  "bytes": 15100
+ },
+ {
+  "path": "docs/features/kubernetes/configuration.md",
+  "bytes": 34505
+ },
+ {
+  "path": "docs/features/kubernetes/index.md",
+  "bytes": 1420
+ },
+ {
+  "path": "docs/features/kubernetes/installation.md",
+  "bytes": 5294
+ },
+ {
+  "path": "docs/features/kubernetes/permissions.md",
+  "bytes": 1377
+ },
+ {
+  "path": "docs/features/kubernetes/proxy.md",
+  "bytes": 4635
+ },
+ {
+  "path": "docs/features/kubernetes/troubleshooting.md",
+  "bytes": 2565
+ },
+ {
+  "path": "docs/features/kubernetes/watch.md",
+  "bytes": 7884
+ },
+ {
+  "path": "docs/features/search/README.md",
+  "bytes": 3053
+ },
+ {
+  "path": "docs/features/search/architecture.md",
+  "bytes": 2776
+ },
+ {
+  "path": "docs/features/search/collators.md",
+  "bytes": 8026
+ },
+ {
+  "path": "docs/features/search/concepts.md",
+  "bytes": 5307
+ },
+ {
+  "path": "docs/features/search/custom-collators.md",
+  "bytes": 12735
+ },
+ {
+  "path": "docs/features/search/declarative-integration.md",
+  "bytes": 6839
+ },
+ {
+  "path": "docs/features/search/getting-started--old.md",
+  "bytes": 11330
+ },
+ {
+  "path": "docs/features/search/getting-started.md",
+  "bytes": 9115
+ },
+ {
+  "path": "docs/features/search/how-to-guides--old.md",
+  "bytes": 13239
+ },
+ {
+  "path": "docs/features/search/how-to-guides.md",
+  "bytes": 7666
+ },
+ {
+  "path": "docs/features/search/search-engines.md",
+  "bytes": 13710
+ },
+ {
+  "path": "docs/features/software-catalog/api.md",
+  "bytes": 27856
+ },
+ {
+  "path": "docs/features/software-catalog/audit-events.md",
+  "bytes": 2534
+ },
+ {
+  "path": "docs/features/software-catalog/catalog-customization--old.md",
+  "bytes": 23137
+ },
+ {
+  "path": "docs/features/software-catalog/catalog-customization.md",
+  "bytes": 21063
+ },
+ {
+  "path": "docs/features/software-catalog/catalog-model-layers.md",
+  "bytes": 19354
+ },
+ {
+  "path": "docs/features/software-catalog/configuration.md",
+  "bytes": 17498
+ },
+ {
+  "path": "docs/features/software-catalog/creating-the-catalog-graph.md",
+  "bytes": 9151
+ },
+ {
+  "path": "docs/features/software-catalog/descriptor-format.md",
+  "bytes": 64038
+ },
+ {
+  "path": "docs/features/software-catalog/entity-presentation.md",
+  "bytes": 5368
+ },
+ {
+  "path": "docs/features/software-catalog/extending-the-model--old.md",
+  "bytes": 28975
+ },
+ {
+  "path": "docs/features/software-catalog/extending-the-model.md",
+  "bytes": 33052
+ },
+ {
+  "path": "docs/features/software-catalog/external-integrations/entity-providers.md",
+  "bytes": 12922
+ },
+ {
+  "path": "docs/features/software-catalog/external-integrations/incremental-entity-providers.md",
+  "bytes": 13961
+ },
+ {
+  "path": "docs/features/software-catalog/external-integrations/index.md",
+  "bytes": 2467
+ },
+ {
+  "path": "docs/features/software-catalog/external-integrations/processors.md",
+  "bytes": 16947
+ },
+ {
+  "path": "docs/features/software-catalog/faq.md",
+  "bytes": 12371
+ },
+ {
+  "path": "docs/features/software-catalog/index.md",
+  "bytes": 6010
+ },
+ {
+  "path": "docs/features/software-catalog/life-of-an-entity.md",
+  "bytes": 19286
+ },
+ {
+  "path": "docs/features/software-catalog/references.md",
+  "bytes": 4444
+ },
+ {
+  "path": "docs/features/software-catalog/system-model.md",
+  "bytes": 5932
+ },
+ {
+  "path": "docs/features/software-catalog/unprocessed-entities.md",
+  "bytes": 3797
+ },
+ {
+  "path": "docs/features/software-catalog/well-known-annotations.md",
+  "bytes": 17115
+ },
+ {
+  "path": "docs/features/software-catalog/well-known-relations.md",
+  "bytes": 4610
+ },
+ {
+  "path": "docs/features/software-catalog/well-known-statuses.md",
+  "bytes": 2002
+ },
+ {
+  "path": "docs/features/software-templates/adding-templates.md",
+  "bytes": 4259
+ },
+ {
+  "path": "docs/features/software-templates/audit-events.md",
+  "bytes": 1491
+ },
+ {
+  "path": "docs/features/software-templates/authorizing-scaffolder-template-details.md",
+  "bytes": 11788
+ },
+ {
+  "path": "docs/features/software-templates/builtin-actions.md",
+  "bytes": 3275
+ },
+ {
+  "path": "docs/features/software-templates/configuration.md",
+  "bytes": 16095
+ },
+ {
+  "path": "docs/features/software-templates/dry-run-testing.md",
+  "bytes": 2312
+ },
+ {
+  "path": "docs/features/software-templates/experimental.md",
+  "bytes": 3363
+ },
+ {
+  "path": "docs/features/software-templates/index.md",
+  "bytes": 5235
+ },
+ {
+  "path": "docs/features/software-templates/input-examples.md",
+  "bytes": 11319
+ },
+ {
+  "path": "docs/features/software-templates/templating-extensions.md",
+  "bytes": 15023
+ },
+ {
+  "path": "docs/features/software-templates/ui-options-examples.md",
+  "bytes": 14200
+ },
+ {
+  "path": "docs/features/software-templates/writing-custom-actions.md",
+  "bytes": 10841
+ },
+ {
+  "path": "docs/features/software-templates/writing-custom-field-extensions--old.md",
+  "bytes": 10480
+ },
+ {
+  "path": "docs/features/software-templates/writing-custom-field-extensions.md",
+  "bytes": 10240
+ },
+ {
+  "path": "docs/features/software-templates/writing-custom-step-layouts--old.md",
+  "bytes": 3142
+ },
+ {
+  "path": "docs/features/software-templates/writing-custom-step-layouts.md",
+  "bytes": 817
+ },
+ {
+  "path": "docs/features/software-templates/writing-templates.md",
+  "bytes": 38668
+ },
+ {
+  "path": "docs/features/software-templates/writing-tests-for-actions.md",
+  "bytes": 3663
+ },
+ {
+  "path": "docs/features/techdocs/FAQ.md",
+  "bytes": 3637
+ },
+ {
+  "path": "docs/features/techdocs/README.md",
+  "bytes": 6283
+ },
+ {
+  "path": "docs/features/techdocs/addons--old.md",
+  "bytes": 12496
+ },
+ {
+  "path": "docs/features/techdocs/addons.md",
+  "bytes": 11607
+ },
+ {
+  "path": "docs/features/techdocs/architecture.md",
+  "bytes": 6901
+ },
+ {
+  "path": "docs/features/techdocs/cli.md",
+  "bytes": 21059
+ },
+ {
+  "path": "docs/features/techdocs/concepts.md",
+  "bytes": 5270
+ },
+ {
+  "path": "docs/features/techdocs/configuration.md",
+  "bytes": 21240
+ },
+ {
+  "path": "docs/features/techdocs/configuring-ci-cd.md",
+  "bytes": 7035
+ },
+ {
+  "path": "docs/features/techdocs/creating-and-publishing.md",
+  "bytes": 6719
+ },
+ {
+  "path": "docs/features/techdocs/engines-zensical.md",
+  "bytes": 4816
+ },
+ {
+  "path": "docs/features/techdocs/engines.md",
+  "bytes": 3130
+ },
+ {
+  "path": "docs/features/techdocs/extensions.md",
+  "bytes": 2350
+ },
+ {
+  "path": "docs/features/techdocs/getting-started--old.md",
+  "bytes": 8473
+ },
+ {
+  "path": "docs/features/techdocs/getting-started.md",
+  "bytes": 6719
+ },
+ {
+  "path": "docs/features/techdocs/how-to-guides--old.md",
+  "bytes": 36132
+ },
+ {
+  "path": "docs/features/techdocs/how-to-guides.md",
+  "bytes": 36634
+ },
+ {
+  "path": "docs/features/techdocs/troubleshooting.md",
+  "bytes": 3532
+ },
+ {
+  "path": "docs/features/techdocs/using-cloud-storage.md",
+  "bytes": 21289
+ },
+ {
+  "path": "docs/frontend-system/architecture/00-index.md",
+  "bytes": 3624
+ },
+ {
+  "path": "docs/frontend-system/architecture/10-app.md",
+  "bytes": 11485
+ },
+ {
+  "path": "docs/frontend-system/architecture/15-plugins.md",
+  "bytes": 8781
+ },
+ {
+  "path": "docs/frontend-system/architecture/20-extensions.md",
+  "bytes": 26204
+ },
+ {
+  "path": "docs/frontend-system/architecture/23-extension-blueprints.md",
+  "bytes": 11673
+ },
+ {
+  "path": "docs/frontend-system/architecture/25-extension-overrides.md",
+  "bytes": 15638
+ },
+ {
+  "path": "docs/frontend-system/architecture/27-sharing-extensions.md",
+  "bytes": 6124
+ },
+ {
+  "path": "docs/frontend-system/architecture/30-references.md",
+  "bytes": 348
+ },
+ {
+  "path": "docs/frontend-system/architecture/33-utility-apis.md",
+  "bytes": 2002
+ },
+ {
+  "path": "docs/frontend-system/architecture/36-routes.md",
+  "bytes": 23267
+ },
+ {
+  "path": "docs/frontend-system/architecture/37-app-history.md",
+  "bytes": 13736
+ },
+ {
+  "path": "docs/frontend-system/architecture/50-naming-patterns.md",
+  "bytes": 7830
+ },
+ {
+  "path": "docs/frontend-system/architecture/60-migrations.md",
+  "bytes": 22454
+ },
+ {
+  "path": "docs/frontend-system/building-apps/01-index.md",
+  "bytes": 7870
+ },
+ {
+  "path": "docs/frontend-system/building-apps/02-configuring-extensions.md",
+  "bytes": 2149
+ },
+ {
+  "path": "docs/frontend-system/building-apps/03-built-in-extensions.md",
+  "bytes": 19794
+ },
+ {
+  "path": "docs/frontend-system/building-apps/05-installing-plugins.md",
+  "bytes": 3358
+ },
+ {
+  "path": "docs/frontend-system/building-apps/06-plugin-conversion.md",
+  "bytes": 4246
+ },
+ {
+  "path": "docs/frontend-system/building-apps/07-module-federation.md",
+  "bytes": 7065
+ },
+ {
+  "path": "docs/frontend-system/building-apps/08-migrating.md",
+  "bytes": 56889
+ },
+ {
+  "path": "docs/frontend-system/building-apps/09-app-visualizer.md",
+  "bytes": 2496
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/01-index.md",
+  "bytes": 11828
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/02-testing.md",
+  "bytes": 18199
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/03-common-extension-blueprints.md",
+  "bytes": 10098
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/04-built-in-data-refs.md",
+  "bytes": 2395
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/05-migrating.md",
+  "bytes": 10068
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/06-swappable-components.md",
+  "bytes": 5320
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/07-internationalization.md",
+  "bytes": 18892
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/08-analytics.md",
+  "bytes": 15817
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/09-feature-flags.md",
+  "bytes": 2589
+ },
+ {
+  "path": "docs/frontend-system/building-plugins/10-page-routers.md",
+  "bytes": 24493
+ },
+ {
+  "path": "docs/frontend-system/index.md",
+  "bytes": 1095
+ },
+ {
+  "path": "docs/frontend-system/utility-apis/01-index.md",
+  "bytes": 3364
+ },
+ {
+  "path": "docs/frontend-system/utility-apis/02-creating.md",
+  "bytes": 10500
+ },
+ {
+  "path": "docs/frontend-system/utility-apis/03-consuming.md",
+  "bytes": 6305
+ },
+ {
+  "path": "docs/frontend-system/utility-apis/04-configuring.md",
+  "bytes": 3497
+ },
+ {
+  "path": "docs/frontend-system/utility-apis/05-testing.md",
+  "bytes": 11389
+ },
+ {
+  "path": "docs/getting-started/ci.md",
+  "bytes": 8930
+ },
+ {
+  "path": "docs/getting-started/config/authentication--old.md",
+  "bytes": 10004
+ },
+ {
+  "path": "docs/getting-started/config/authentication.md",
+  "bytes": 10741
+ },
+ {
+  "path": "docs/getting-started/config/database.md",
+  "bytes": 13117
+ },
+ {
+  "path": "docs/getting-started/configure-app-with-plugins--old.md",
+  "bytes": 5242
+ },
+ {
+  "path": "docs/getting-started/configure-app-with-plugins.md",
+  "bytes": 5067
+ },
+ {
+  "path": "docs/getting-started/create-a-component.md",
+  "bytes": 3551
+ },
+ {
+  "path": "docs/getting-started/filter-catalog.md",
+  "bytes": 2080
+ },
+ {
+  "path": "docs/getting-started/homepage--old.md",
+  "bytes": 7740
+ },
+ {
+  "path": "docs/getting-started/homepage.md",
+  "bytes": 14376
+ },
+ {
+  "path": "docs/getting-started/index.md",
+  "bytes": 12074
+ },
+ {
+  "path": "docs/getting-started/keeping-backstage-updated.md",
+  "bytes": 9064
+ },
+ {
+  "path": "docs/getting-started/logging-in.md",
+  "bytes": 1947
+ },
+ {
+  "path": "docs/getting-started/register-a-component.md",
+  "bytes": 2641
+ },
+ {
+  "path": "docs/getting-started/unregister-delete-component.md",
+  "bytes": 2884
+ },
+ {
+  "path": "docs/getting-started/update-a-component.md",
+  "bytes": 1427
+ },
+ {
+  "path": "docs/getting-started/view-what-you-own.md",
+  "bytes": 800
+ },
+ {
+  "path": "docs/getting-started/viewing-catalog.md",
+  "bytes": 5173
+ },
+ {
+  "path": "docs/getting-started/viewing-entity-relationships.md",
+  "bytes": 4019
+ },
+ {
+  "path": "docs/golden-path/adoption/001-define-the-problem.md",
+  "bytes": 5031
+ },
+ {
+  "path": "docs/golden-path/adoption/002-setting-up-a-poc.md",
+  "bytes": 3831
+ },
+ {
+  "path": "docs/golden-path/adoption/003-evaluate-poc.md",
+  "bytes": 3494
+ },
+ {
+  "path": "docs/golden-path/adoption/004-leadership-buy-in.md",
+  "bytes": 4437
+ },
+ {
+  "path": "docs/golden-path/adoption/005-shared-pilot.md",
+  "bytes": 4330
+ },
+ {
+  "path": "docs/golden-path/adoption/006-preparing-for-ga.md",
+  "bytes": 3919
+ },
+ {
+  "path": "docs/golden-path/adoption/007-operate-after-launch.md",
+  "bytes": 4924
+ },
+ {
+  "path": "docs/golden-path/adoption/008-govern-ownership.md",
+  "bytes": 5038
+ },
+ {
+  "path": "docs/golden-path/adoption/009-scale-catalog.md",
+  "bytes": 5409
+ },
+ {
+  "path": "docs/golden-path/adoption/__meta__.md",
+  "bytes": 3106
+ },
+ {
+  "path": "docs/golden-path/create-app/001-npx-create-app.md",
+  "bytes": 5765
+ },
+ {
+  "path": "docs/golden-path/create-app/002-local-development.md",
+  "bytes": 2423
+ },
+ {
+  "path": "docs/golden-path/create-app/003-explore-app.md",
+  "bytes": 2963
+ },
+ {
+  "path": "docs/golden-path/create-app/004-understand-project.md",
+  "bytes": 5469
+ },
+ {
+  "path": "docs/golden-path/create-app/index.md",
+  "bytes": 1492
+ },
+ {
+  "path": "docs/golden-path/create-app/meta.md",
+  "bytes": 1636
+ },
+ {
+  "path": "docs/golden-path/deployment/001-docker.md",
+  "bytes": 2439
+ },
+ {
+  "path": "docs/golden-path/deployment/002-database.md",
+  "bytes": 3018
+ },
+ {
+  "path": "docs/golden-path/deployment/003-authentication.md",
+  "bytes": 3469
+ },
+ {
+  "path": "docs/golden-path/deployment/004-deploying.md",
+  "bytes": 5131
+ },
+ {
+  "path": "docs/golden-path/deployment/005-config-first.md",
+  "bytes": 3275
+ },
+ {
+  "path": "docs/golden-path/deployment/006-monitoring.md",
+  "bytes": 3022
+ },
+ {
+  "path": "docs/golden-path/deployment/007-scaling.md",
+  "bytes": 5181
+ },
+ {
+  "path": "docs/golden-path/deployment/__meta__.md",
+  "bytes": 4274
+ },
+ {
+  "path": "docs/golden-path/deployment/index.md",
+  "bytes": 1426
+ },
+ {
+  "path": "docs/golden-path/plugins/__meta__.md",
+  "bytes": 895
+ },
+ {
+  "path": "docs/golden-path/plugins/backend/001-first-steps.md",
+  "bytes": 2334
+ },
+ {
+  "path": "docs/golden-path/plugins/backend/002-poking-around.md",
+  "bytes": 2525
+ },
+ {
+  "path": "docs/golden-path/plugins/backend/003-persistence.md",
+  "bytes": 10165
+ },
+ {
+  "path": "docs/golden-path/plugins/backend/004-reading-from-source.md",
+  "bytes": 16869
+ },
+ {
+  "path": "docs/golden-path/plugins/backend/005-testing.md",
+  "bytes": 8795
+ },
+ {
+  "path": "docs/golden-path/plugins/backend/__meta__.md",
+  "bytes": 2003
+ },
+ {
+  "path": "docs/golden-path/plugins/backend/recap.md",
+  "bytes": 887
+ },
+ {
+  "path": "docs/golden-path/plugins/conclusion.md",
+  "bytes": 1317
+ },
+ {
+  "path": "docs/golden-path/plugins/frontend/001-first-steps.md",
+  "bytes": 3746
+ },
+ {
+  "path": "docs/golden-path/plugins/frontend/002-poking-around.md",
+  "bytes": 2959
+ },
+ {
+  "path": "docs/golden-path/plugins/frontend/003-dynamic-config.md",
+  "bytes": 3825
+ },
+ {
+  "path": "docs/golden-path/plugins/frontend/004-http-client.md",
+  "bytes": 3566
+ },
+ {
+  "path": "docs/golden-path/plugins/frontend/005-testing.md",
+  "bytes": 3462
+ },
+ {
+  "path": "docs/golden-path/plugins/frontend/__meta__.md",
+  "bytes": 1168
+ },
+ {
+  "path": "docs/golden-path/plugins/index.md",
+  "bytes": 1681
+ },
+ {
+  "path": "docs/golden-path/plugins/integrations/001-catalog.md",
+  "bytes": 17512
+ },
+ {
+  "path": "docs/golden-path/plugins/integrations/002-permissions.md",
+  "bytes": 22224
+ },
+ {
+  "path": "docs/golden-path/plugins/integrations/003-search.md",
+  "bytes": 12987
+ },
+ {
+  "path": "docs/golden-path/plugins/integrations/004-notifications.md",
+  "bytes": 12303
+ },
+ {
+  "path": "docs/golden-path/plugins/integrations/005-scaffolder.md",
+  "bytes": 13685
+ },
+ {
+  "path": "docs/golden-path/plugins/integrations/006-mcp.md",
+  "bytes": 11591
+ },
+ {
+  "path": "docs/golden-path/plugins/integrations/__meta__.md",
+  "bytes": 1358
+ },
+ {
+  "path": "docs/integrations/aws-codecommit/locations.md",
+  "bytes": 3088
+ },
+ {
+  "path": "docs/integrations/aws-s3/discovery.md",
+  "bytes": 2856
+ },
+ {
+  "path": "docs/integrations/aws-s3/locations.md",
+  "bytes": 2462
+ },
+ {
+  "path": "docs/integrations/azure-blobStorage/discovery.md",
+  "bytes": 2504
+ },
+ {
+  "path": "docs/integrations/azure-blobStorage/locations.md",
+  "bytes": 1486
+ },
+ {
+  "path": "docs/integrations/azure/discovery.md",
+  "bytes": 5645
+ },
+ {
+  "path": "docs/integrations/azure/locations.md",
+  "bytes": 16528
+ },
+ {
+  "path": "docs/integrations/azure/org.md",
+  "bytes": 22507
+ },
+ {
+  "path": "docs/integrations/bitbucketCloud/discovery.md",
+  "bytes": 7390
+ },
+ {
+  "path": "docs/integrations/bitbucketCloud/locations.md",
+  "bytes": 2270
+ },
+ {
+  "path": "docs/integrations/bitbucketServer/discovery.md",
+  "bytes": 4780
+ },
+ {
+  "path": "docs/integrations/bitbucketServer/locations.md",
+  "bytes": 2072
+ },
+ {
+  "path": "docs/integrations/datadog-rum/installation.md",
+  "bytes": 2926
+ },
+ {
+  "path": "docs/integrations/gerrit/discovery.md",
+  "bytes": 2752
+ },
+ {
+  "path": "docs/integrations/gerrit/locations.md",
+  "bytes": 2123
+ },
+ {
+  "path": "docs/integrations/gitea/discovery.md",
+  "bytes": 2329
+ },
+ {
+  "path": "docs/integrations/gitea/locations.md",
+  "bytes": 1482
+ },
+ {
+  "path": "docs/integrations/github/discovery.md",
+  "bytes": 16808
+ },
+ {
+  "path": "docs/integrations/github/github-apps.md",
+  "bytes": 6994
+ },
+ {
+  "path": "docs/integrations/github/locations.md",
+  "bytes": 3375
+ },
+ {
+  "path": "docs/integrations/github/org.md",
+  "bytes": 12751
+ },
+ {
+  "path": "docs/integrations/gitlab/discovery.md",
+  "bytes": 14058
+ },
+ {
+  "path": "docs/integrations/gitlab/locations.md",
+  "bytes": 1615
+ },
+ {
+  "path": "docs/integrations/gitlab/org.md",
+  "bytes": 13018
+ },
+ {
+  "path": "docs/integrations/google-cloud-storage/locations.md",
+  "bytes": 2069
+ },
+ {
+  "path": "docs/integrations/harness/locations.md",
+  "bytes": 1358
+ },
+ {
+  "path": "docs/integrations/index.md",
+  "bytes": 827
+ },
+ {
+  "path": "docs/integrations/keycloak/org.md",
+  "bytes": 1329
+ },
+ {
+  "path": "docs/integrations/ldap/org--old.md",
+  "bytes": 14564
+ },
+ {
+  "path": "docs/integrations/ldap/org.md",
+  "bytes": 14774
+ },
+ {
+  "path": "docs/integrations/okta/org.md",
+  "bytes": 1107
+ },
+ {
+  "path": "docs/landing-page/doc-landing-page.md",
+  "bytes": 7476
+ },
+ {
+  "path": "docs/notifications/index--old.md",
+  "bytes": 10816
+ },
+ {
+  "path": "docs/notifications/index.md",
+  "bytes": 14231
+ },
+ {
+  "path": "docs/notifications/processors.md",
+  "bytes": 9596
+ },
+ {
+  "path": "docs/notifications/usage--old.md",
+  "bytes": 9081
+ },
+ {
+  "path": "docs/notifications/usage.md",
+  "bytes": 9527
+ },
+ {
+  "path": "docs/openapi/01-getting-started.md",
+  "bytes": 6759
+ },
+ {
+  "path": "docs/openapi/generate-client.md",
+  "bytes": 2253
+ },
+ {
+  "path": "docs/openapi/generated-docs/404.md",
+  "bytes": 518
+ },
+ {
+  "path": "docs/openapi/test-case-validation.md",
+  "bytes": 2113
+ },
+ {
+  "path": "docs/overview/adopting.md",
+  "bytes": 7705
+ },
+ {
+  "path": "docs/overview/architecture-overview.md",
+  "bytes": 23396
+ },
+ {
+  "path": "docs/overview/background.md",
+  "bytes": 1900
+ },
+ {
+  "path": "docs/overview/logos.md",
+  "bytes": 368
+ },
+ {
+  "path": "docs/overview/roadmap.md",
+  "bytes": 2665
+ },
+ {
+  "path": "docs/overview/support.md",
+  "bytes": 1326
+ },
+ {
+  "path": "docs/overview/technical-overview.md",
+  "bytes": 7603
+ },
+ {
+  "path": "docs/overview/threat-model.md",
+  "bytes": 19950
+ },
+ {
+  "path": "docs/overview/versioning-policy.md",
+  "bytes": 12200
+ },
+ {
+  "path": "docs/overview/vision.md",
+  "bytes": 1038
+ },
+ {
+  "path": "docs/overview/what-is-backstage.md",
+  "bytes": 3093
+ },
+ {
+  "path": "docs/permissions/concepts.md",
+  "bytes": 3402
+ },
+ {
+  "path": "docs/permissions/custom-rules.md",
+  "bytes": 7002
+ },
+ {
+  "path": "docs/permissions/frontend-integration.md",
+  "bytes": 1840
+ },
+ {
+  "path": "docs/permissions/getting-started.md",
+  "bytes": 5033
+ },
+ {
+  "path": "docs/permissions/overview.md",
+  "bytes": 3163
+ },
+ {
+  "path": "docs/permissions/plugin-authors/01-setup.md",
+  "bytes": 4536
+ },
+ {
+  "path": "docs/permissions/plugin-authors/02-adding-a-basic-permission-check.md",
+  "bytes": 8687
+ },
+ {
+  "path": "docs/permissions/plugin-authors/03-adding-a-resource-permission-check.md",
+  "bytes": 11373
+ },
+ {
+  "path": "docs/permissions/plugin-authors/04-authorizing-access-to-paginated-data.md",
+  "bytes": 8626
+ },
+ {
+  "path": "docs/permissions/plugin-authors/05-frontend-authorization.md",
+  "bytes": 7695
+ },
+ {
+  "path": "docs/permissions/writing-a-policy.md",
+  "bytes": 9815
+ },
+ {
+  "path": "docs/plugins/add-to-directory.md",
+  "bytes": 2704
+ },
+ {
+  "path": "docs/plugins/analytics.md",
+  "bytes": 16945
+ },
+ {
+  "path": "docs/plugins/backend-plugin.md",
+  "bytes": 8707
+ },
+ {
+  "path": "docs/plugins/call-existing-api.md",
+  "bytes": 9414
+ },
+ {
+  "path": "docs/plugins/composability.md",
+  "bytes": 21538
+ },
+ {
+  "path": "docs/plugins/create-a-plugin.md",
+  "bytes": 2231
+ },
+ {
+  "path": "docs/plugins/feature-flags.md",
+  "bytes": 3538
+ },
+ {
+  "path": "docs/plugins/index.md",
+  "bytes": 2424
+ },
+ {
+  "path": "docs/plugins/integrating-plugin-into-software-catalog.md",
+  "bytes": 4623
+ },
+ {
+  "path": "docs/plugins/integrating-search-into-plugins.md",
+  "bytes": 22798
+ },
+ {
+  "path": "docs/plugins/internationalization.md",
+  "bytes": 13048
+ },
+ {
+  "path": "docs/plugins/new-backend-system.md",
+  "bytes": 13847
+ },
+ {
+  "path": "docs/plugins/observability.md",
+  "bytes": 4229
+ },
+ {
+  "path": "docs/plugins/plugin-development.md",
+  "bytes": 3414
+ },
+ {
+  "path": "docs/plugins/plugin-directory-audit.md",
+  "bytes": 1312
+ },
+ {
+  "path": "docs/plugins/proxying.md",
+  "bytes": 7953
+ },
+ {
+  "path": "docs/plugins/structure-of-a-plugin.md",
+  "bytes": 4175
+ },
+ {
+  "path": "docs/plugins/testing.md",
+  "bytes": 13009
+ },
+ {
+  "path": "docs/publishing.md",
+  "bytes": 12461
+ },
+ {
+  "path": "docs/references/glossary.md",
+  "bytes": 32160
+ },
+ {
+  "path": "docs/references/index.md",
+  "bytes": 185
+ },
+ {
+  "path": "docs/references/writing-a-glossary-entry.md",
+  "bytes": 5296
+ },
+ {
+  "path": "docs/tooling/cli/01-overview.md",
+  "bytes": 2606
+ },
+ {
+  "path": "docs/tooling/cli/02-build-system.md",
+  "bytes": 48915
+ },
+ {
+  "path": "docs/tooling/cli/03-commands.md",
+  "bytes": 10518
+ },
+ {
+  "path": "docs/tooling/cli/04-templates.md",
+  "bytes": 13541
+ },
+ {
+  "path": "docs/tooling/cli/05-modules.md",
+  "bytes": 10126
+ },
+ {
+  "path": "docs/tooling/cli/building-cli-modules.md",
+  "bytes": 16007
+ },
+ {
+  "path": "docs/tooling/cli/module-actions.md",
+  "bytes": 4926
+ },
+ {
+  "path": "docs/tooling/cli/module-ai.md",
+  "bytes": 29711
+ },
+ {
+  "path": "docs/tooling/cli/module-auth.md",
+  "bytes": 5833
+ },
+ {
+  "path": "docs/tooling/cli/module-build.md",
+  "bytes": 11691
+ },
+ {
+  "path": "docs/tooling/cli/module-catalog.md",
+  "bytes": 4739
+ },
+ {
+  "path": "docs/tooling/cli/module-config.md",
+  "bytes": 3028
+ },
+ {
+  "path": "docs/tooling/cli/module-github.md",
+  "bytes": 776
+ },
+ {
+  "path": "docs/tooling/cli/module-info.md",
+  "bytes": 2120
+ },
+ {
+  "path": "docs/tooling/cli/module-lint.md",
+  "bytes": 3174
+ },
+ {
+  "path": "docs/tooling/cli/module-maintenance.md",
+  "bytes": 991
+ },
+ {
+  "path": "docs/tooling/cli/module-migrate.md",
+  "bytes": 3183
+ },
+ {
+  "path": "docs/tooling/cli/module-new.md",
+  "bytes": 1168
+ },
+ {
+  "path": "docs/tooling/cli/module-oxlint.md",
+  "bytes": 2492
+ },
+ {
+  "path": "docs/tooling/cli/module-package-manager-yarn.md",
+  "bytes": 3171
+ },
+ {
+  "path": "docs/tooling/cli/module-scaffolder.md",
+  "bytes": 2934
+ },
+ {
+  "path": "docs/tooling/cli/module-search.md",
+  "bytes": 2061
+ },
+ {
+  "path": "docs/tooling/cli/module-test.md",
+  "bytes": 8258
+ },
+ {
+  "path": "docs/tooling/cli/module-translations.md",
+  "bytes": 2420
+ },
+ {
+  "path": "docs/tooling/codemods.md",
+  "bytes": 2825
+ },
+ {
+  "path": "docs/tooling/local-dev/debugging.md",
+  "bytes": 5853
+ },
+ {
+  "path": "docs/tooling/local-dev/linking-local-packages.md",
+  "bytes": 3835
+ },
+ {
+  "path": "docs/tooling/local-dev/profiling.md",
+  "bytes": 2683
+ },
+ {
+  "path": "docs/tooling/package-metadata.md",
+  "bytes": 17144
+ },
+ {
+  "path": "docs/tutorials/auth-service-migration.md",
+  "bytes": 16733
+ },
+ {
+  "path": "docs/tutorials/backend-to-backend-auth.md",
+  "bytes": 214
+ },
+ {
+  "path": "docs/tutorials/configuring-plugin-databases.md",
+  "bytes": 7158
+ },
+ {
+  "path": "docs/tutorials/corporate-proxy.md",
+  "bytes": 2305
+ },
+ {
+  "path": "docs/tutorials/enable-public-entry--old.md",
+  "bytes": 4114
+ },
+ {
+  "path": "docs/tutorials/enable-public-entry.md",
+  "bytes": 3612
+ },
+ {
+  "path": "docs/tutorials/integrating-event-driven-updates-with-entity-providers.md",
+  "bytes": 8555
+ },
+ {
+  "path": "docs/tutorials/jest30-migration.md",
+  "bytes": 3471
+ },
+ {
+  "path": "docs/tutorials/jsx-transform-migration.md",
+  "bytes": 3761
+ },
+ {
+  "path": "docs/tutorials/manual-knex-rollback.md",
+  "bytes": 4070
+ },
+ {
+  "path": "docs/tutorials/package-role-migration.md",
+  "bytes": 8547
+ },
+ {
+  "path": "docs/tutorials/react-router-stable-migration.md",
+  "bytes": 8673
+ },
+ {
+  "path": "docs/tutorials/react18-migration.md",
+  "bytes": 8335
+ },
+ {
+  "path": "docs/tutorials/setup-opentelemetry.md",
+  "bytes": 9167
+ },
+ {
+  "path": "docs/tutorials/switching-sqlite-postgres.md",
+  "bytes": 4811
+ },
+ {
+  "path": "docs/tutorials/using-backstage-proxy-within-plugin.md",
+  "bytes": 9211
+ },
+ {
+  "path": "docs/tutorials/yarn-migration.md",
+  "bytes": 4718
+ }
+]

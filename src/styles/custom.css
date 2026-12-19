@@ -1,0 +1,48 @@
+/* 사이드바 열기/닫기 (데스크톱) */
+.sidebar-toggle { display: none; }
+
+@media (min-width: 50rem) {
+  .sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    z-index: calc(var(--sl-z-index-menu) + 1);
+    top: calc(var(--sl-nav-height) + 0.75rem);
+    left: calc(var(--sl-sidebar-width) - 1.1rem);
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 50%;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-text);
+    cursor: pointer;
+    box-shadow: var(--sl-shadow-md);
+    transition: left 0.15s ease;
+  }
+  .sidebar-toggle:hover { background: var(--sl-color-accent-low); }
+  .sidebar-toggle svg { width: 1.1rem; height: 1.1rem; transition: transform 0.15s ease; }
+
+  /* 오른쪽 목차(TOC)의 폭이 --sl-sidebar-width에 묶여 있으므로 이 값은 건드리지 않는다. */
+  html[data-sidebar='hidden'] { --sl-content-inline-start: 0rem !important; }
+  html[data-sidebar='hidden'] .sidebar-pane { display: none; }
+  html[data-sidebar='hidden'] .sidebar-toggle { left: 0.75rem; }
+  html[data-sidebar='hidden'] .sidebar-toggle svg { transform: rotate(180deg); }
+  html[data-sidebar='hidden'] .main-frame { padding-inline-start: 0; }
+}
+
+/* 설명 문장과 코드 줄 연동 하이라이트 */
+.hl-link {
+  cursor: pointer;
+  text-decoration: underline dotted var(--sl-color-accent);
+  text-underline-offset: 0.2em;
+  border-radius: 0.2rem;
+  transition: background 0.1s;
+}
+.hl-link:hover, .hl-link:focus-visible, .hl-link.hl-pinned { background: var(--sl-color-accent-low); outline: none; }
+.expressive-code .ec-line.hl-on {
+  background: color-mix(in srgb, var(--sl-color-accent) 28%, transparent);
+  box-shadow: inset 3px 0 0 var(--sl-color-accent);
+}
+.expressive-code .ec-line.hl-on * { font-weight: 600; }

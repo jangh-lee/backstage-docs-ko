@@ -1,0 +1,351 @@
+---
+title: LDAP 조직 데이터
+description: LDAP에서 조직 데이터 수집 설정하기
+sidebar:
+  label: 조직 데이터
+---
+
+Backstage 카탈로그는 LDAP 호환 서비스에서 사용자와 그룹 같은 조직 데이터를 직접 수집하도록 설정할 수 있다. 수집하면 조직 구성을 그대로 반영한
+[`User`](../../features/software-catalog/descriptor-format.md#kind-user)와
+[`Group`](../../features/software-catalog/descriptor-format.md#kind-group) `kind` 엔티티 계층이 만들어진다.
+
+## 지원하는 벤더
+
+Backstage는 대체로 OpenLDAP 호환 벤더와 Active Directory, FreeIPA를 지원한다. 지원되지 않는 것으로 보이는 벤더를 쓴다면 [이슈를 등록](https://github.com/backstage/backstage/issues/new?assignees=&labels=enhancement&template=feature_template.md)해 달라.
+
+## 설치
+
+이 가이드는 엔티티 프로바이더 방식을 쓴다. 어떤 이유로 프로세서 방식(권장하지 않음)을 선호한다면 아래에 따로 설명한다.
+
+프로바이더는 기본으로 설치되어 있지 않으므로 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-ldap` 의존성을 추가해야 한다.
+
+```bash title="From your Backstage root directory"
+yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-ldap
+```
+
+:::note
+
+프로세서 대신 프로바이더를 쓰도록 설정할 때는 LDAP 서버를 가리키는 _로케이션_을 추가할 필요가 없다.
+
+:::
+
+백엔드의 카탈로그 플러그인 초기화 코드에 프로바이더를 추가하고 스케줄을 지정한다.
+
+```ts title="packages/backend/src/plugins/catalog.ts"
+/* highlight-add-next-line */
+import { LdapOrgEntityProvider } from '@backstage/plugin-catalog-backend-module-ldap';
+
+export default async function createPlugin(
+  env: PluginEnvironment,
+): Promise<Router> {
+  const builder = await CatalogBuilder.create(env);
+
+  /* highlight-add-start */
+  // 아래 target 파라미터는 app-config에 지정한 ldap.providers.target
+  // 값과 일치해야 한다.
+  builder.addEntityProvider(
+    LdapOrgEntityProvider.fromLegacyConfig(env.config, {
+      id: 'our-ldap-master',
+      target: 'ldaps://ds.example.net',
+      logger: env.logger,
+      schedule: env.scheduler.createScheduledTaskRunner({
+        frequency: { minutes: 60 },
+        timeout: { minutes: 15 },
+      }),
+    }),
+  );
+  /* highlight-add-end */
+
+  // ..
+}
+```
+
+그런 다음 app-config에 해당 타깃에서 무엇을 가져올지 설명하는 설정도 추가해야 한다.
+
+## 설정
+
+다음은 사내 LDAP 서버에서 그룹과 사용자를 가져오도록 설정하는 작은 예시이다.
+
+```yaml
+ldap:
+  providers:
+    - target: ldaps://ds.example.net
+      bind:
+        dn: uid=ldap-reader-user,ou=people,ou=example,dc=example,dc=net
+        secret: ${LDAP_SECRET}
+      users:
+        dn: ou=people,ou=example,dc=example,dc=net
+        options:
+          filter: (uid=*)
+        map:
+          description: l
+        set:
+          metadata.customField: 'hello'
+      groups:
+        dn: ou=access,ou=groups,ou=example,dc=example,dc=net
+        options:
+          filter: (&(objectClass=some-group-class)(!(groupType=email)))
+        map:
+          description: l
+        set:
+          metadata.customField: 'hello'
+```
+
+프로바이더는 여러 개일 수 있으며, 각각 특정 `target`을 대상으로 한다. 이 `target`은 전용 프로바이더 인스턴스의 `target`과 일치해야 한다. 즉 수집할 타깃마다 엔티티 프로바이더 클래스 인스턴스를 하나씩 추가한다.
+
+이 설정 블록에는 옵션이 많으므로 블록 안의 "루트" 키를 하나씩 나누어 설명한다.
+
+### target
+
+대상 서버의 URL이다. 보통 SSL을 쓰는 서버는 `ldaps://ds.example.net`, SSL이 없으면 `ldap://ds.example.net` 형태이다.
+
+#### target.tls.keys
+
+TLS 옵션의 `keys`는 LDAP 서버와 연결을 맺는 데 쓰는 개인 키가 PEM 형식으로 들어 있는 파일의 위치를 지정한다. 아래 Google Secure LDAP Service 예시를 참고한다.
+
+#### target.tls.certs
+
+TLS 옵션의 `certs`는 LDAP 서버와 연결을 맺는 데 쓰는 인증서 체인이 PEM 형식으로 들어 있는 파일의 위치를 지정한다. 아래 Google Secure LDAP Service 예시를 참고한다.
+
+### bind
+
+bind 블록은 플러그인이 서버에 바인드(본질적으로 인증)하는 방법을 지정한다. 다음 필드가 있다.
+
+```yaml
+dn: uid=ldap-reader-user,ou=people,ou=example,dc=example,dc=net
+secret: ${LDAP_SECRET}
+```
+
+`dn`은 플러그인이 인증할 때 쓰는 사용자의 전체 LDAP 식별 이름(Distinguished Name)이다. 현재는 일반 사용자 기반 인증만 지원한다.
+
+`secret`은 같은 사용자의 비밀번호이다. 이 예시에서는 환경 변수 `LDAP_SECRET`으로 지정하며, 백엔드를 시작할 때 이 변수가 설정되어 있어야 한다.
+
+### users
+
+`users` 블록은 사용자를 읽고 해석하는 방식을 정하는 설정을 정의한다. 각 필드는 아래 절에서 따로 설명한다.
+
+#### users.dn
+
+사용자가 저장된 DN. 예: `ou=people,ou=example,dc=example,dc=net`
+
+#### users.options
+
+모든 사용자를 읽을 때 서버에 쿼리를 보내면서 쓰는 검색 옵션이다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
+
+```yaml
+options:
+  # 'base', 'one', 'sub' 중 하나
+  scope: one
+  # 보통 직접 지정하게 되는 것이 필터이다. 표준 LDAP 쿼리 형식의 문자열이며,
+  # 실제로 수집하려는 사용자 집합을 골라낼 때 쓴다. 예를 들어
+  # 비활성화된 사용자를 걸러낼 수 있다.
+  filter: (uid=*)
+  # 각 항목마다 LDAP 서버로 전달하는 어트리뷰트 셀렉터.
+  attributes: ['*', '+']
+  # 서버에서 읽을 때 페이징을 끄려면 'false'로 지정하고, 페이징 동작을 자세히
+  # 지정하려면 '{ pageSize: 100, pagePause: true }' 형태의 객체로 지정한다.
+  paged: false
+```
+
+#### users.set
+
+JSON 경로(a.b.c 형태)와 그 경로에 설정할 고정 값을 여러 개 지정하는 선택 항목이다. 예를 들어 생성된 엔티티에 네임스페이스 등을 고정 값으로 넣고 싶을 때 유용하다.
+
+```yaml
+set:
+  # 예시일 뿐이며 키와 값은 무엇이든 될 수 있다
+  metadata.namespace: 'ldap'
+```
+
+#### users.map
+
+잘 알려진 엔티티 필드를 LDAP 어트리뷰트 이름에 매핑한다. 각 LDAP 결과 항목의 어트리뷰트를 어떻게 해석해 해당 엔티티 필드로 옮길지 여기서 정의한다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
+
+선택 매핑을 생략해도 기본값으로 복사된다. 예를 들어 설정에 `displayName` 필드를 넣지 않아도 프로바이더는 어트리뷰트 `cn`을 엔티티 필드 `spec.profile.displayName`에 복사한다.
+
+```yaml
+map:
+  # 각 항목의 상대 식별 이름(relative distinguished name)을
+  # 담은 어트리뷰트의 이름.
+  rdn: uid
+  # 엔티티의 metadata.name 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  name: uid
+  # 엔티티의 metadata.description 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  description: description
+  # 엔티티의 spec.profile.displayName 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  displayName: cn
+  # 엔티티의 spec.profile.email 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  email: mail
+  # 엔티티의 spec.profile.picture 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  picture: <nothing, left out>
+  # 엔티티의 spec.memberOf 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  memberOf: memberOf
+```
+
+### groups
+
+`groups` 블록은 그룹을 읽고 해석하는 방식을 정하는 설정을 정의한다. 각 필드는 아래 절에서 따로 설명한다.
+
+#### groups.dn
+
+그룹이 저장된 DN. 예: `ou=people,ou=example,dc=example,dc=net`
+
+#### groups.options
+
+모든 그룹을 읽을 때 서버에 쿼리를 보내면서 쓰는 검색 옵션이다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
+
+```yaml
+options:
+  # 'base', 'one', 'sub' 중 하나
+  scope: one
+  # 보통 직접 지정하게 되는 것이 필터이다. 표준 LDAP 쿼리 형식의 문자열이며,
+  # 실제로 수집하려는 그룹 집합을 골라낼 때 쓴다. 예를 들어
+  # 비활성화된 그룹을 걸러낼 수 있다.
+  filter: (&(objectClass=some-group-class)(!(groupType=email)))
+  # 각 항목마다 LDAP 서버로 전달하는 어트리뷰트 셀렉터.
+  attributes: ['*', '+']
+  # 서버에서 읽을 때 페이징을 끄려면 'false'로 지정하고, 페이징 동작을 자세히
+  # 지정하려면 '{ pageSize: 100, pagePause: true }' 형태의 객체로 지정한다.
+  paged: false
+```
+
+#### groups.set
+
+JSON 경로(a.b.c 형태)와 그 경로에 설정할 고정 값을 여러 개 지정하는 선택 항목이다. 예를 들어 생성된 엔티티에 네임스페이스 등을 고정 값으로 넣고 싶을 때 유용하다.
+
+```yaml
+set:
+  # 예시일 뿐이며 키와 값은 무엇이든 될 수 있다
+  metadata.namespace: 'ldap'
+```
+
+#### groups.map
+
+잘 알려진 엔티티 필드를 LDAP 어트리뷰트 이름에 매핑한다. 각 LDAP 결과 항목의 어트리뷰트를 어떻게 해석해 해당 엔티티 필드로 옮길지 여기서 정의한다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
+
+선택 매핑을 생략해도 기본값으로 복사된다. 예를 들어 설정에 `displayName` 필드를 넣지 않아도 프로바이더는 어트리뷰트 `cn`을 엔티티 필드 `spec.profile.displayName`에 복사한다. 표시 이름처럼 대상 필드가 선택 사항이면, 가져오기 과정은 어트리뷰트가 없어도 받아들이고 대상 필드를 비워 둔다. 엔티티 이름처럼 대상 필드가 필수이면, 원본 어트리뷰트가 없을 때 검증에 실패한다.
+
+```yaml
+map:
+  # 각 항목의 상대 식별 이름(relative distinguished name)을
+  # 담은 어트리뷰트의 이름. 이 값은 나중에 조회할 수 있도록
+  # 잘 알려진 어노테이션에 복사된다.
+  rdn: cn
+  # 엔티티의 metadata.name 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  name: cn
+  # 엔티티의 metadata.description 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  description: description
+  # 엔티티의 spec.type 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  type: groupType
+  # 엔티티의 spec.profile.displayName 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  displayName: cn
+  # 엔티티의 spec.profile.email 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  email: <nothing, left out>
+  # 엔티티의 spec.profile.picture 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  picture: <nothing, left out>
+  # 엔티티의 spec.parent 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  memberOf: memberOf
+  # 엔티티의 spec.children 필드 값으로 쓸
+  # 어트리뷰트의 이름.
+  members: member
+```
+
+## 프로바이더 사용자 정의
+
+수집한 엔티티를 사용자 정의하려면 프로바이더에 사용자와 그룹용 트랜스포머를 전달할 수 있다. 여기서는 그룹 트랜스포머를 덮어쓰는 예시를 보인다.
+
+1. 트랜스포머를 만든다.
+
+   ```ts
+   export async function myGroupTransformer(
+     vendor: LdapVendor,
+     config: GroupConfig,
+     group: SearchEntry,
+   ): Promise<GroupEntity | undefined> {
+     // 변환으로 네임스페이스를 바꾸거나, 엔티티 이름 규칙을 바꾸거나,
+     // 프로필을 더 많은 정보나 다른 정보로 채울 수 있다...
+
+     // 그룹 엔티티를 직접 만들거나, 기본 트랜스포머를 감싼다
+     return await defaultGroupTransformer(vendor, config, group);
+   }
+   ```
+
+2. 프로바이더에 트랜스포머를 설정한다.
+
+   ```ts
+   const ldapEntityProvider = LdapOrgEntityProvider.fromLegacyConfig(
+     env.config,
+     {
+       id: 'our-ldap-master',
+       target: 'ldaps://ds.example.net',
+       logger: env.logger,
+       groupTransformer: myGroupTransformer,
+     },
+   );
+   ```
+
+## 프로바이더 대신 프로세서 사용하기
+
+LDAP 항목을 수집할 때 프로바이더 대신 프로세서를 쓸 수도 있다. 알맞은 타입과 타깃으로 로케이션을 등록해 프로세서를 실행하는 예전 방식이다.
+
+이 방식은 LDAP 서버에서 Group/User 엔티티를 삭제해도 고아 엔티티(orphan)가 남고, 다른 프로세서와 별개로 갱신 주기를 제어할 수 없다는 단점이 있다.
+
+### 프로세서 설치
+
+`LdapOrgReaderProcessor`는 기본으로 등록되어 있지 않으므로 카탈로그 플러그인에 직접 등록해야 한다.
+
+```typescript title="packages/backend/src/plugins/catalog.ts"
+builder.addProcessor(
+  LdapOrgReaderProcessor.fromLegacyConfig(env.config, {
+    logger: env.logger,
+  }),
+);
+```
+
+### 로케이션으로 LDAP Org 프로세서 수집 실행하기
+
+로케이션은 가져올 조직을 구체적으로 가리킨다. 이 로케이션의 `type`은 `ldap-org`여야 하고, `target`은 대상 LDAP 서버의 정확한 URL(`ldap://` 또는 `ldaps://`로 시작)을 가리켜야 한다. 이런 로케이션 항목을 여러 개 둘 수 있지만 보통은 하나만 둔다.
+
+```yaml
+catalog:
+  locations:
+    - type: ldap-org
+      target: ldaps://ds.example.net
+      rules:
+        - allow: [User, Group]
+```
+
+### 설정 예시
+
+#### Google Secure LDAP Service
+
+Google Workspace/Cloud Identity 조직 데이터를 Backstage의 사용자와 그룹으로 동기화하려면 먼저 [Secure LDAP Service를 설정](https://support.google.com/a/answer/9048516)해야 한다.
+
+Secure LDAP Service를 설정했다면 아래처럼 LDAP 설정에서 TLS 옵션을 켠다. `keys`와 `certs`는 위에서 Secure LDAP Service를 설정할 때 생성된 파일의 위치를 지정한다.
+
+```yaml
+ldap:
+  providers:
+    - target: ldaps://ldap.google.com:636
+      tls:
+        rejectUnauthorized: false
+        keys: '/var/secrets/tls/gldap.key'
+        certs: '/var/secrets/tls/gldap.crt'
+      users:
+        # users 설정을 여기에 넣는다
+      groups:
+        # groups 설정을 여기에 넣는다
+```

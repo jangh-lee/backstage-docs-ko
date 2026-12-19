@@ -1,55 +1,52 @@
 ---
-title: Search Architecture
-description: Documentation on Search Architecture
+title: 검색 아키텍처
+description: 검색 아키텍처 문서
 ---
 
-Below you can explore the Search Architecture. Our aim with this architecture is
-to support a wide variety of search engines, while providing a simple developer
-experience for plugin developers, and a good out-of-the-box experience for
-Backstage end-users.
+아래에서 검색 아키텍처를 살펴볼 수 있다. 이 아키텍처의 목표는 다양한 검색 엔진을
+지원하면서, 플러그인 개발자에게는 간단한 개발 경험을, Backstage 최종 사용자에게는
+별도 설정 없이도 좋은 경험을 제공하는 것이다.
 
 <!-- todo: Needs zoomable plugin -->
 
-![Search Architecture](../../assets/search/architecture.drawio.svg)
+![검색 아키텍처](../../assets/search/architecture.drawio.svg)
 
-At a base-level, we want to support the following:
+기본적으로 다음을 지원하려 한다.
 
-- We aim to enable the capability to search across the entire Backstage
-  ecosystem including, but not limited to, entities in the software catalog.
-  Searchable content won't be required to relate directly to the software
-  catalog, but by convention, we may encourage loose relationships using
-  well-known field names or attributes.
-- We aim to enable the capability to deploy Backstage using any search engine,
-  by providing an integration and translation layer between the core search
-  plugin and search engine specific logic that can be extended for different
-  search engines. We may also introduce the ability to replace the backend API
-  endpoint with a custom endpoint for simpler customization.
+- 소프트웨어 카탈로그의 엔티티를 포함해 Backstage 생태계 전체를 검색할 수 있게
+  하는 것이 목표다. 검색 가능한 콘텐츠가 소프트웨어 카탈로그와 직접 관련될 필요는
+  없지만, 관례상 잘 알려진 필드 이름이나 속성으로 느슨한 관계를 맺도록 권장할 수
+  있다.
+- 핵심 검색 플러그인과 검색 엔진별 로직 사이에 통합·변환 계층을 두고 검색 엔진마다
+  이를 확장할 수 있게 해서, 어떤 검색 엔진으로도 Backstage를 배포할 수 있게 하는
+  것이 목표다. 더 간단하게 바꿀 수 있도록 백엔드 API 엔드포인트를 사용자 정의
+  엔드포인트로 교체하는 기능을 도입할 수도 있다.
 
-More advanced use-cases we hope to support with this architecture include:
+이 아키텍처로 지원하고 싶은 고급 유스케이스는 다음과 같다.
 
-- It should be possible for any plugin to expose new content to search. (e.g.
-  entity metadata, documentation from TechDocs)
-- It should be possible for any plugin to append relevant metadata to existing
-  content in search. (e.g. location (path) for TechDocs page)
-- It should be possible to refine search queries (e.g. ranking, scoring, etc.)
-- It should be possible to customize the search UI
-- It should be possible to add search functionality to any Backstage plugin or
-  deployment
+- 어떤 플러그인이든 새 콘텐츠를 검색에 노출할 수 있어야 한다. (예: 엔티티
+  메타데이터, TechDocs 문서)
+- 어떤 플러그인이든 검색에 있는 기존 콘텐츠에 관련 메타데이터를 덧붙일 수 있어야
+  한다. (예: TechDocs 페이지의 로케이션(경로))
+- 검색 쿼리를 다듬을 수 있어야 한다(예: 순위, 점수 매기기 등).
+- 검색 UI를 바꿀 수 있어야 한다.
+- 어떤 Backstage 플러그인이나 배포 환경에도 검색 기능을 추가할 수 있어야 한다.
 
-Architecture non-goals:
+아키텍처의 목표가 아닌 것:
 
-- At this time, we do not intend to directly support event-driven or incremental
-  index management. Instead, we'll be focused on scheduled, bulk index
-  management.
+- 현재로서는 이벤트 기반 또는 증분 인덱스 관리를 직접 지원할 계획이 없다. 대신
+  예약된 일괄 인덱스 관리에 집중한다.
 
-## Tech Stack
+<a id="tech-stack"></a>
 
-| Stack                     | Location                                              |
+## 기술 스택
+
+| 스택                     | 위치                                              |
 | ------------------------- | ----------------------------------------------------- |
-| Frontend Plugin           | @backstage/plugin-search                              |
-| Frontend Plugin Library   | @backstage/plugin-search-react                        |
-| Isomorphic Plugin Library | @backstage/plugin-search-common                       |
-| Backend Plugin            | @backstage/plugin-search-backend                      |
-| Backend Plugin Library    | @backstage/plugin-search-backend-node                 |
-| Backend Plugin Module     | @backstage/plugin-search-backend-module-elasticsearch |
-| Backend Plugin Module     | @backstage/plugin-search-backend-module-pg            |
+| 프론트엔드 플러그인           | @backstage/plugin-search                              |
+| 프론트엔드 플러그인 라이브러리   | @backstage/plugin-search-react                        |
+| 아이소모픽 플러그인 라이브러리 | @backstage/plugin-search-common                       |
+| 백엔드 플러그인            | @backstage/plugin-search-backend                      |
+| 백엔드 플러그인 라이브러리    | @backstage/plugin-search-backend-node                 |
+| 백엔드 플러그인 모듈     | @backstage/plugin-search-backend-module-elasticsearch |
+| 백엔드 플러그인 모듈     | @backstage/plugin-search-backend-module-pg            |

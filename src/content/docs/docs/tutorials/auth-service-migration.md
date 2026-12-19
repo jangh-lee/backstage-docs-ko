@@ -1,21 +1,21 @@
 ---
-title: Migrating to New Auth Services
-description: A guide for how to migrate Backstage backend plugins and modules to use the new auth services
+title: 새 인증 서비스로 마이그레이션
+description: Backstage 백엔드 플러그인과 모듈이 새 인증 서비스를 쓰도록 마이그레이션하는 가이드
 ---
 
-The auth services for the Backstage backend system have been reworked in the 1.24 release. Among other improvements, this brings protection by default for Backstage backends, replacing the [authenticate-api-requests.md](https://github.com/backstage/backstage/blob/9aac2b0d36bdb8095ea747fe5e5490cfea1c9f16/contrib/docs/tutorials/authenticate-api-requests.md) guide in contrib. This guide will help you migrate your existing backend setup as well as backend _plugins and modules_ to use the new auth services.
+Backstage 백엔드 시스템의 인증 서비스는 1.24 릴리스에서 개편되었다. 여러 개선 사항 중에서도 Backstage 백엔드를 기본으로 보호하며, contrib의 [authenticate-api-requests.md](https://github.com/backstage/backstage/blob/9aac2b0d36bdb8095ea747fe5e5490cfea1c9f16/contrib/docs/tutorials/authenticate-api-requests.md) 가이드를 대체한다. 이 가이드는 기존 백엔드 설정과 백엔드 _플러그인과 모듈_이 새 인증 서비스를 쓰도록 마이그레이션하는 방법을 안내한다.
 
-The change with the most impact that accompanies the new auth services is the default behavior of all plugins running in the new backend system to block all requests that are not authenticated as a user or service, also known as the _default auth policy_. This is the only breaking production change introduced as part of this update, and may require action to be taken on both backend installations and plugins. More on that in the individual sections below.
+새 인증 서비스와 함께 들어온 변경 중 영향이 가장 큰 것은, 새 백엔드 시스템에서 실행되는 모든 플러그인이 사용자나 서비스로 인증되지 않은 요청을 기본으로 차단한다는 점이다. 이를 _기본 인증 정책_이라고 한다. 이번 업데이트에서 프로덕션에 영향을 주는 변경은 이것뿐이며, 백엔드 설치와 플러그인 양쪽에서 조치가 필요할 수 있다. 자세한 내용은 아래 각 절에서 설명한다.
 
-## Backend migration
+## 백엔드 마이그레이션
 
-In order to use these new services your backend needs to be using the [new backend system](../backend-system/building-backends/01-index.md). If your backend is running the old system, you will need to [migrate it to the new system first](../backend-system/building-backends/08-migrating.md).
+이 새 서비스를 사용하려면 백엔드가 [새 백엔드 시스템](../backend-system/building-backends/01-index.md)을 사용해야 한다. 백엔드가 기존 시스템에서 실행 중이라면 [먼저 새 시스템으로 마이그레이션](../backend-system/building-backends/08-migrating.md)해야 한다.
 
-If you have [authenticate-api-requests.md](https://github.com/backstage/backstage/blob/9aac2b0d36bdb8095ea747fe5e5490cfea1c9f16/contrib/docs/tutorials/authenticate-api-requests.md) installed in your backend, you should generally remove it and rely on the new auth services instead. If you do not wish to make that change yet but still want to upgrade to the latest release of Backstage, you can also leave it in place and instead disable the default auth policy as described in the next section.
+백엔드에 [authenticate-api-requests.md](https://github.com/backstage/backstage/blob/9aac2b0d36bdb8095ea747fe5e5490cfea1c9f16/contrib/docs/tutorials/authenticate-api-requests.md)를 설치했다면 보통은 제거하고 새 인증 서비스를 쓰는 것이 좋다. 아직 바꾸고 싶지 않지만 Backstage 최신 릴리스로는 업그레이드하고 싶다면, 그대로 두고 다음 절에서 설명하는 대로 기본 인증 정책을 비활성화할 수도 있다.
 
-### Disabling the default auth policy
+### 기본 인증 정책 비활성화
 
-If you do not want to enforce authentication of requests by default, you can disable the default auth policy. This is done using the following configuration:
+기본으로 요청 인증을 강제하고 싶지 않다면 기본 인증 정책을 비활성화할 수 있다. 다음 설정을 사용한다.
 
 ```yaml
 backend:
@@ -23,28 +23,28 @@ backend:
     dangerouslyDisableDefaultAuthPolicy: true
 ```
 
-Please note that this functionality will be removed in a future release, and you should migrate to using the new auth services as soon as possible or you would have to support your own service for issuing tokens.
+이 기능은 이후 릴리스에서 제거될 예정이다. 가능한 한 빨리 새 인증 서비스로 마이그레이션해야 한다. 그렇지 않으면 토큰을 발급하는 서비스를 직접 지원해야 한다.
 
-In short, this will allow requests through to plugins in your backend, even if they do not include any credentials. The requests will still be treated as unauthenticated however, which not all plugin endpoints may accept. For more information on the impact of this configuration, see the [auth service documentation](../backend-system/core-services/auth.md).
+간단히 말해 이 설정은 자격 증명이 없는 요청도 백엔드의 플러그인으로 통과시킨다. 다만 그 요청은 여전히 인증되지 않은 요청으로 취급되며, 모든 플러그인 엔드포인트가 이를 받아들이는 것은 아니다. 이 설정의 영향에 관한 자세한 내용은 [인증 서비스 문서](../backend-system/core-services/auth.md)를 참고한다.
 
-### Migrating the backend
+### 백엔드 마이그레이션하기
 
-If you do want to keep the default auth policy in effect, there is some minor action needed to migrate the backend itself. Be sure to upgrade all plugins to their latest versions to pick up any updates that may be needed for the new auth services. If you have any internal plugins or modules, refer to the plugin migration section below.
+기본 인증 정책을 유지하려면 백엔드 자체를 마이그레이션하는 데 약간의 조치가 필요하다. 새 인증 서비스에 필요한 업데이트를 받으려면 모든 플러그인을 최신 버전으로 업그레이드한다. 내부 플러그인이나 모듈이 있다면 아래 플러그인 마이그레이션 절을 참고한다.
 
-With the default auth policy in effect you will now need to ensure that the requests to your backend are authenticated, also during local development. If you already have a setup where you use an auth provider for local development, you can keep using that. But, if you rely on the `'guest'` access for local development we recommend that you install the new guest provider module in your auth backend:
+기본 인증 정책이 적용되면 로컬 개발 중에도 백엔드로 들어오는 요청이 인증되도록 해야 한다. 로컬 개발에 인증 프로바이더를 이미 쓰고 있다면 계속 써도 된다. 하지만 로컬 개발에서 `'guest'` 접근에 의존한다면 인증 백엔드에 새 게스트 프로바이더 모듈을 설치하기를 권장한다.
 
 ```sh
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-guest-provider
 ```
 
-Add it to your backend:
+백엔드에 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 // highlight-add-next-line
 backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 ```
 
-Lastly, add the following to your development configuration:
+마지막으로 개발용 설정에 다음을 추가한다.
 
 ```yaml
 auth:
@@ -52,7 +52,7 @@ auth:
     guest: {}
 ```
 
-Make sure that you only enable the guest provider for local development, and not in production. It will refuse to be enabled in production by default, but it is still best to avoid it entirely. If you do not have a separate development configuration, add the following to your production configuration:
+게스트 프로바이더는 로컬 개발에서만 켜고 프로덕션에서는 켜지 않아야 한다. 기본적으로 프로덕션에서는 활성화되지 않지만 아예 피하는 것이 가장 좋다. 개발용 설정이 따로 없다면 프로덕션 설정에 다음을 추가한다.
 
 ```yaml
 auth:
@@ -60,7 +60,7 @@ auth:
     guest: null
 ```
 
-If you still want to enable guest login in non-development environments, you can use this config snippet:
+개발 환경이 아닌 곳에서도 게스트 로그인을 켜고 싶다면 다음 설정 스니펫을 사용할 수 있다.
 
 ```yaml
 auth:
@@ -69,19 +69,19 @@ auth:
       dangerouslyAllowOutsideDevelopment: true
 ```
 
-That's all you need for guest authentication! The default `SignInPage` from `@backstage/core-components` will detect and use the guest provider if it's enabled.
+게스트 인증에 필요한 설정은 이것으로 끝이다. `@backstage/core-components`의 기본 `SignInPage`는 게스트 프로바이더가 켜져 있으면 이를 감지해 사용한다.
 
-Since the default auth policy is in effect for all plugins running in the new backend system, you do not need to worry about whether individual plugins are protected or not. The impact of plugins not yet being migrated is that they may have endpoints that should allow unauthenticated requests, but are now blocked by the default auth policy. If you want to temporarily work around this for individual plugins, you can install a module for the plugin that adds the required policy via the [http router service](../backend-system/core-services/http-router.md).
+기본 인증 정책은 새 백엔드 시스템에서 실행되는 모든 플러그인에 적용되므로, 개별 플러그인이 보호되는지 걱정할 필요는 없다. 아직 마이그레이션하지 않은 플러그인은 인증되지 않은 요청을 허용해야 하는 엔드포인트가 있어도 기본 인증 정책에 막힐 수 있다. 개별 플러그인에서 이 문제를 임시로 피하려면 [HTTP 라우터 서비스](../backend-system/core-services/http-router.md)로 필요한 정책을 추가하는 모듈을 플러그인에 설치할 수 있다.
 
-If you have a custom [identity](../backend-system/core-services/identity.md) or [token manager](../backend-system/core-services/token-manager.md) service implementations you can use the `createLegacyAuthAdapters` helper from `@backstage/backend-common` to adapt them for the new auth services.
+사용자 정의 [아이덴티티](../backend-system/core-services/identity.md) 서비스나 [토큰 매니저](../backend-system/core-services/token-manager.md) 서비스 구현이 있다면 `@backstage/backend-common`의 `createLegacyAuthAdapters` 헬퍼로 이를 새 인증 서비스에 맞게 어댑트할 수 있다.
 
-## Plugin & Module migration
+## 플러그인과 모듈 마이그레이션
 
-This part of the guide will help you migrate your backend plugin or module to using the new auth APIs. It is split into two main sections: the first is to add any required auth policies to your plugin for the new backend system, and the second is to migrate to use the new auth services. This first step more urgent and may be required for your plugin to keep functioning in the new backend system, while the second step is less urgent and won't be required until support for the old auth services is removed.
+이 부분은 백엔드 플러그인이나 모듈이 새 인증 API를 쓰도록 마이그레이션하는 방법을 안내한다. 크게 두 절로 나뉜다. 첫째는 새 백엔드 시스템용 플러그인에 필요한 인증 정책을 추가하는 것이고, 둘째는 새 인증 서비스를 쓰도록 마이그레이션하는 것이다. 첫 번째 단계가 더 급하며 플러그인이 새 백엔드 시스템에서 계속 동작하려면 필요할 수 있다. 두 번째 단계는 덜 급하며 기존 인증 서비스 지원이 제거될 때까지는 필요하지 않다.
 
-### Adding auth policies
+### 인증 정책 추가
 
-If your plugin supports the [new backend system](../backend-system/index.md) you may need to add exceptions to the default auth policy. If your plugins is supposed to accept unauthenticated requests or requests authenticated with a user cookie, then you need to add a policy for that. This is done using the `httpRouter` service. For example, the following allows unauthenticated requests to the `/health` endpoint:
+플러그인이 [새 백엔드 시스템](../backend-system/index.md)을 지원한다면 기본 인증 정책에 예외를 추가해야 할 수 있다. 플러그인이 인증되지 않은 요청이나 사용자 쿠키로 인증한 요청을 받아야 한다면 이를 위한 정책을 추가해야 한다. 이는 `httpRouter` 서비스로 한다. 예를 들어 다음은 `/health` 엔드포인트에 인증되지 않은 요청을 허용한다.
 
 ```ts
 export default createBackendPlugin({
@@ -110,17 +110,17 @@ export default createBackendPlugin({
 });
 ```
 
-### Using the new auth services
+### 새 인증 서비스 사용
 
-The goal in this section is to completely remove usages of the existing [identity](../backend-system/core-services/identity.md) and [token manager](../backend-system/core-services/token-manager.md) services from inside your plugin, and instead use the new [auth](../backend-system/core-services/auth.md) and [http auth](../backend-system/core-services/http-auth.md) services. You plugin may still accept the `identity` and `tokenManager` services as optional dependencies from the plugin environment though, in order to avoid breaking the setup for existing users.
+이 절의 목표는 플러그인 내부에서 기존 [아이덴티티](../backend-system/core-services/identity.md) 서비스와 [토큰 매니저](../backend-system/core-services/token-manager.md) 서비스 사용을 완전히 없애고, 새 [인증](../backend-system/core-services/auth.md) 서비스와 [HTTP 인증](../backend-system/core-services/http-auth.md) 서비스를 쓰는 것이다. 다만 기존 사용자의 설정이 깨지지 않도록 플러그인은 플러그인 환경에서 `identity`와 `tokenManager` 서비스를 선택적 의존성으로 계속 받을 수 있다.
 
-If your plugin does not currently rely on the `identity` or `tokenManager` services or uses the `DefaultIdentityClient` internally, then this step is not required and no further action is needed.
+플러그인이 현재 `identity`나 `tokenManager` 서비스에 의존하지 않거나 내부적으로 `DefaultIdentityClient`를 쓴다면 이 단계는 필요하지 않으며 더 할 일이 없다.
 
-This guide assumes that your plugin uses the `createRouter` pattern as its external API for the old backend system. If you have different and/or other external API surfaces they should be treated in the same way, but you may need to adapt these examples to fit your implementation.
+이 가이드는 플러그인이 기존 백엔드 시스템의 외부 API로 `createRouter` 패턴을 쓴다고 가정한다. 외부 API 노출 방식이 다르거나 다른 것이 더 있다면 같은 방식으로 다루되, 이 예시를 구현에 맞게 조정해야 할 수 있다.
 
-#### Updating dependencies in the new backend system
+#### 새 백엔드 시스템에서 의존성 갱신
 
-If your plugin supports the new backend system, the first step of the migration is to make sure that we use the new auth services. For now we will add both `AuthService` and `HttpAuthService`, but it may be that you only need one of them in the end, in which case you can remove the other.
+플러그인이 새 백엔드 시스템을 지원한다면 마이그레이션의 첫 단계는 새 인증 서비스를 쓰도록 하는 것이다. 지금은 `AuthService`와 `HttpAuthService`를 모두 추가하지만, 결국 둘 중 하나만 필요할 수도 있다. 그런 경우 나머지 하나는 제거한다.
 
 ```ts
 export default createBackendPlugin({
@@ -175,13 +175,13 @@ export default createBackendPlugin({
 });
 ```
 
-Don't worry if your plugin doesn't currently depend on the `identity` or `tokenManager` service, that can be ignored. However, if your plugin doesn't already depend on the `discovery` service you will need to add that as a required dependence, as it is needed for the compatibility layer that we will introduce.
+플러그인이 현재 `identity`나 `tokenManager` 서비스에 의존하지 않아도 걱정할 필요 없으며, 해당 부분은 무시해도 된다. 다만 플러그인이 아직 `discovery` 서비스에 의존하지 않는다면, 앞으로 도입할 호환 계층에 필요하므로 이를 필수 의존성으로 추가해야 한다.
 
-#### Making the new auth services available in `createRouter`
+#### `createRouter`에서 새 인증 서비스 사용할 수 있게 하기
 
-In order to make the new auth services available to the plugin implementation in a backwards compatible way, we use the `createLegacyAuthAdapters` helper from `@backstage/backend-common`. This helper accepts both the old and new auth services, and returns implementations for the new ones. If provided with implementations for the new services it will pass them through directly, which is what we want for the new backend system. If the new services are not provide it will instead create fallback implementations using the old services, falling back to default implementations of the old services if they are not available either.
+하위 호환을 유지하면서 새 인증 서비스를 플러그인 구현에서 쓸 수 있게 하려면 `@backstage/backend-common`의 `createLegacyAuthAdapters` 헬퍼를 사용한다. 이 헬퍼는 기존 인증 서비스와 새 인증 서비스를 모두 받아서 새 서비스의 구현을 반환한다. 새 서비스 구현을 주면 그대로 전달하며, 새 백엔드 시스템에서는 이렇게 동작해야 한다. 새 서비스를 주지 않으면 기존 서비스로 대체 구현을 만들고, 기존 서비스도 없으면 기존 서비스의 기본 구현으로 대체한다.
 
-In practice, this is what it might look like to apply this change to the `createRouter` function:
+`createRouter` 함수에 이 변경을 적용하면 실제로는 다음과 같은 모습이 된다.
 
 ```ts
 export interface RouterOptions {
@@ -199,27 +199,27 @@ export function createRouter(options: RouterOptions) {
   // highlight-add-next-line
   const { auth, httpAuth } = createLegacyAuthAdapters(options);
 
-  // ... the rest of the implementation
+  // ... 나머지 구현
 }
 ```
 
-Note that if your `createRouter` function doesn't already accept the `identity` or `tokenManager` services, you should **not** add them. Likewise, if there is any default implementation used by your plugin for either of those services, then that implementation **must** be passed on to `createLegacyAuthAdapters`. Both of these constraints ensure that your plugin will continue to behave in the same way as before.
+`createRouter` 함수가 `identity`나 `tokenManager` 서비스를 아직 받지 않는다면 이를 추가하지 **않아야** 한다. 마찬가지로 플러그인이 이 서비스 중 하나에 기본 구현을 쓰고 있다면 그 구현을 `createLegacyAuthAdapters`에 **반드시** 전달해야 한다. 두 제약 모두 플러그인이 이전과 같게 동작하도록 보장한다.
 
-As mentioned earlier, you may end up not needing both `auth` and `httpAuth` in the implementation. If that is the case you should remove the unused one from the router options.
+앞서 말했듯 구현에 `auth`와 `httpAuth`가 모두 필요하지는 않을 수 있다. 그렇다면 쓰지 않는 쪽은 라우터 옵션에서 제거한다.
 
-#### Replacing old auth service calls
+#### 기존 인증 서비스 호출 바꾸기
 
-Once the `auth` and `httpAuth` services are available in the plugin implementation, what's left is to replace existing usage of the `identity` and `tokenManager` services. In this section we'll walk through and explain the most common usages of the existing services, and how to migrate those to use the new services instead.
+`auth`와 `httpAuth` 서비스를 플러그인 구현에서 쓸 수 있게 되면, 남은 일은 `identity`와 `tokenManager` 서비스의 기존 사용을 바꾸는 것이다. 이 절에서는 기존 서비스의 가장 흔한 사용 방식을 살펴보고, 이를 새 서비스를 쓰도록 마이그레이션하는 방법을 설명한다.
 
-##### Example 1: Making a standalone service-to-service request
+##### 예시 1: 독립적인 서비스 간 요청 보내기
 
-To generate a new service token for a service-to-service request that is not in a request path or needs elevated privileges, you would previously use the following:
+요청 경로에 속하지 않거나 상승된 권한이 필요한 서비스 간 요청용 새 서비스 토큰을 생성하려면 이전에는 다음과 같이 했다.
 
 ```ts
 const { token } = await tokenManager.getToken();
 ```
 
-The equivalent using the new auth services is the following:
+새 인증 서비스로 같은 일을 하는 방법은 다음과 같다.
 
 ```ts
 const { token } = await auth.getPluginRequestToken({
@@ -228,13 +228,13 @@ const { token } = await auth.getPluginRequestToken({
 });
 ```
 
-The `onBehalfOf` option provides the credentials we want to use for the request. Here we use the plugin's own credentials, but in other places you'll see how it is also used to forward the credentials from incoming requests.
+`onBehalfOf` 옵션은 요청에 사용할 자격 증명을 제공한다. 여기서는 플러그인 자신의 자격 증명을 쓰지만, 다른 곳에서는 들어오는 요청의 자격 증명을 전달하는 데도 쓰는 것을 볼 수 있다.
 
-The `targetPluginId` is a new requirement that allows for a more fine-grained control of service-to-service auth. When generating a new token for a service-to-service request, you must now specify the ID of the plugin that you want to make the request towards.
+`targetPluginId`는 서비스 간 인증을 더 세밀하게 제어할 수 있도록 새로 추가된 필수 항목이다. 서비스 간 요청용 새 토큰을 생성할 때는 이제 요청을 보낼 대상 플러그인의 ID를 지정해야 한다.
 
-##### Example 2: Forwarding credentials from an incoming request
+##### 예시 2: 들어오는 요청의 자격 증명 전달
 
-Reading the credentials from an incoming request typically looked like this:
+들어오는 요청에서 자격 증명을 읽는 코드는 보통 다음과 같았다.
 
 ```ts
 router.get('/example/:entityRef', async (req, _res) => {
@@ -242,12 +242,12 @@ router.get('/example/:entityRef', async (req, _res) => {
     req.header('authorization'),
   );
 
-  // Some followup call using the token, for example using the catalog client
+  // 토큰을 사용하는 후속 호출. 예를 들어 카탈로그 클라이언트를 사용한다.
   const entity = await catalogClient.getEntityByRef(req.params.entityRef, {
     token,
   });
 
-  // Or forwarding the token to evaluate permissions
+  // 또는 권한을 평가하기 위해 토큰을 전달한다.
   await permissions.authorize(
     [{ permission: examplePermission, resourceRef: entityRef }],
     { token },
@@ -255,17 +255,17 @@ router.get('/example/:entityRef', async (req, _res) => {
 });
 ```
 
-The new auth services intentionally add an additional step to this process, in order to avoid direct forwarding of both user and service tokens in upstream requests. You now instead first extract the credentials from the incoming requests, and then use those credentials to generate new tokens for upstream requests.
+새 인증 서비스는 사용자 토큰과 서비스 토큰을 업스트림 요청에 그대로 전달하지 않도록 일부러 이 과정에 단계를 하나 더 추가했다. 이제는 먼저 들어오는 요청에서 자격 증명을 추출하고, 그 자격 증명으로 업스트림 요청용 새 토큰을 생성한다.
 
-With the new auth services, the above example now looks like this:
+새 인증 서비스를 쓰면 위 예시는 다음과 같다.
 
 ```ts
 router.get('/example/:entityRef', async (req, _res) => {
   const credentials = await httpAuth.credentials(req);
 
-  // The catalog client only accepts tokens right now, it will be updated
-  // to accept credentials directly in the future.
-  // For now we will need to issue a new token to pass to the catalog client.
+  // 카탈로그 클라이언트는 현재 토큰만 받으며, 앞으로 자격 증명을 직접 받도록
+  // 업데이트될 예정이다.
+  // 지금은 카탈로그 클라이언트에 전달할 새 토큰을 발급해야 한다.
   const { token } = await auth.getPluginRequestToken({
     onBehalfOf: credentials,
     targetPluginId: 'catalog',
@@ -274,7 +274,7 @@ router.get('/example/:entityRef', async (req, _res) => {
     token,
   });
 
-  // The permissions service accepts credentials directly
+  // 권한 서비스는 자격 증명을 직접 받는다.
   await permissions.authorize(
     [{ permission: examplePermission, resourceRef: entityRef }],
     { credentials },
@@ -282,13 +282,13 @@ router.get('/example/:entityRef', async (req, _res) => {
 });
 ```
 
-Note that for the above `permissions` call to work you will need to update your plugin to depend on the `PermissionsService` from `@backstage/backend-plugin-api`, rather than `PermissionEvaluator`.
+위 `permissions` 호출이 동작하려면 플러그인이 `PermissionEvaluator` 대신 `@backstage/backend-plugin-api`의 `PermissionsService`에 의존하도록 업데이트해야 한다.
 
-As a general pattern you will want to refactor your plugin so that it forwards the `BackstageCredentials` objects as far as possible, only generating tokens immediately before they are used.
+일반적인 패턴으로, 플러그인을 리팩터링해 `BackstageCredentials` 객체를 가능한 한 멀리 전달하고 토큰은 사용하기 직전에만 생성하는 것이 좋다.
 
-##### Example 3: Getting the user identity from a request
+##### 예시 3: 요청에서 사용자 아이덴티티 가져오기
 
-To get the user identity from an incoming request you would previously use the `identity` service:
+들어오는 요청에서 사용자 아이덴티티를 가져오려면 이전에는 `identity` 서비스를 사용했다.
 
 ```ts
 router.get('/example/by-user', async (req, _res) => {
@@ -302,7 +302,7 @@ router.get('/example/by-user', async (req, _res) => {
 });
 ```
 
-The equivalent using the new auth services is the following:
+새 인증 서비스로 같은 일을 하는 방법은 다음과 같다.
 
 ```ts
 router.get('/example/by-user', async (req, _res) => {
@@ -314,6 +314,6 @@ router.get('/example/by-user', async (req, _res) => {
 });
 ```
 
-In the above code the `allow` option of the `credentials` call is used to narrow down the accepted user credentials. If the incoming requests is not authenticated as a user, the `credentials` call will throw an error.
+위 코드에서 `credentials` 호출의 `allow` 옵션은 받아들이는 사용자 자격 증명의 범위를 좁히는 데 쓴다. 들어오는 요청이 사용자로 인증되지 않았다면 `credentials` 호출은 오류를 던진다.
 
-If your existing code do not require an authenticated user but only uses it if available, you can instead pass `allow: ['user', 'service', 'none']` to the `credentials` call and then check the `credentials.principal.type`.
+기존 코드가 인증된 사용자를 필수로 요구하지 않고 있을 때만 사용한다면, 대신 `credentials` 호출에 `allow: ['user', 'service', 'none']`을 전달한 뒤 `credentials.principal.type`을 확인하면 된다.

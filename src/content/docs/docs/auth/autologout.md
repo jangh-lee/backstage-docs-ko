@@ -1,33 +1,33 @@
 ---
-title: Auto Logout
-description: This section describes how to setup the Auto Logout mechanism in Backstage
+title: 자동 로그아웃
+description: Backstage에서 자동 로그아웃 기능을 설정하는 방법을 설명한다
 ---
 
-This section describes how to setup the Auto Logout mechanism in Backstage in case your organization needs it.
+이 절에서는 조직에 필요한 경우 Backstage에서 자동 로그아웃(Auto Logout) 기능을 설정하는 방법을 설명한다.
 
-## Summary
+## 개요
 
-The Auto Logout feature is an optional added security to Backstage, designed to automatically log out users after a preconfigured duration of inactivity. This capability helps to effectively mitigate the risks associated with unauthorized access through abandoned sessions, especially in shared device scenarios.
+자동 로그아웃은 Backstage에 선택적으로 추가할 수 있는 보안 기능으로, 미리 설정한 시간 동안 활동이 없으면 사용자를 자동으로 로그아웃시킨다. 특히 기기를 여럿이 함께 쓰는 환경에서 방치된 세션을 통한 무단 접근 위험을 효과적으로 줄여 준다.
 
-The Auto Logout mechanism actively tracks user activity such as mouse movements, clicks, key pressing, and taps. If the system detects no activity over a set time span (idle timeout), it invalidates the user session and redirects to the login page.
-_Inactive users_ are the ones that don't perform any action on the Backstage app or that are logged in but no Backstage tab is open in the browser.
+자동 로그아웃 기능은 마우스 이동, 클릭, 키 입력, 탭 같은 사용자 활동을 계속 추적한다. 정해진 시간(유휴 타임아웃) 동안 활동이 감지되지 않으면 사용자 세션을 무효화하고 로그인 페이지로 리디렉션한다.
+*비활성 사용자*는 Backstage 앱에서 아무 동작도 하지 않거나, 로그인은 되어 있지만 브라우저에 Backstage 탭이 하나도 열려 있지 않은 사용자다.
 
-This feature is particularly beneficial if your application should comply with internal policies within your organization that may require automatic logout after a specific period of inactivity.
+이 기능은 일정 시간 활동이 없으면 자동 로그아웃을 요구하는 조직 내부 정책을 애플리케이션이 따라야 할 때 특히 유용하다.
 
-This is how it looks like:
+실제 모습은 다음과 같다.
 
-![Auto logout Preview](../assets/auth/autologout-preview.png)
+![자동 로그아웃 미리 보기](../assets/auth/autologout-preview.png)
 
-## Quick start
+## 빠른 시작
 
-To enable and configure Auto Logout, you will need to add the `<AutoLogout>` component to your Backstage's instance entry point, located at `App.tsx`.
+자동 로그아웃을 활성화하고 설정하려면 Backstage 인스턴스의 진입점인 `App.tsx`에 `<AutoLogout>` 컴포넌트를 추가해야 한다.
 
-Here's how to add it:
+추가하는 방법은 다음과 같다.
 
 ```tsx
 import { AutoLogout } from '@backstage/core-components';
 
-// ... App.tsx contents
+// ... App.tsx 내용
 
 export default app.createRoot(
   <>
@@ -41,9 +41,9 @@ export default app.createRoot(
 );
 ```
 
-## Configuration
+## 설정
 
-You can further adjust the Auto Logout settings by tweaking the available `<AutoLogout>` properties:
+`<AutoLogout>`에서 제공하는 속성을 조정해 자동 로그아웃 설정을 더 세밀하게 바꿀 수 있다.
 
 ```tsx
 <AutoLogout
@@ -53,7 +53,7 @@ You can further adjust the Auto Logout settings by tweaking the available `<Auto
 />
 ```
 
-If you prefer to have different settings for each Backstage instance deployed at your infrastructure, you can instead leverage your `app-config` and place some configuration properties:
+인프라에 배포한 Backstage 인스턴스마다 설정을 다르게 하고 싶다면, 대신 `app-config`에 설정 속성을 넣을 수 있다.
 
 ```yaml
 auth:
@@ -61,13 +61,13 @@ auth:
     enabled: true
 ```
 
-Bear in mind that, properties configured in `app-config` take precedence over the props passed to the `<AutoLogout/>` React component.
-These are the available settings:
+`app-config`에 설정한 속성이 `<AutoLogout/>` React 컴포넌트에 넘긴 props보다 우선한다는 점을 기억한다.
+사용할 수 있는 설정은 다음과 같다.
 
-| Configuration Key                         | Component Property        | Description                                                                                                                                                                                                                                                            | Allowed Values   | Default Value               |
-| ----------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------------------- |
-| `auth.autologout.enabled`                 | `enabled`                 | Enable/disable the Auto Logout feature.                                                                                                                                                                                                                                | `true`/`false`   | Default is enabled (`true`) |
-| `auth.autologout.idleTimeoutMinutes`      | `idleTimeoutMinutes`      | Sets the idle time (in minutes) after which the user will be logged out.                                                                                                                                                                                               | `>= 0.5` minutes | `0.5`                       |
-| `auth.autologout.promptBeforeIdleSeconds` | `promptBeforeIdleSeconds` | Determines the time (in seconds) prior to idle state when a prompt will appear. A value of 0 disables the prompt. This must be less than the value of `idleTimeoutMinutes`.                                                                                            | `>= 0` seconds   | `10`                        |
-| `auth.autologout.useWorkerTimers`         | `useWorkerTimers`         | Enables or disables the use of Node's worker thread timers instead of main thread timers. This can be beneficial if the browser is terminating timers in inactive tabs, like those used by auto logout. In case of browser incompatibility, try setting this to false. | `true`/`false`   | `true`                      |
-| `auth.autologout.logoutIfDisconnected`    | `logoutIfDisconnected`    | Enable/disable auto logout for disconnected users. Disconnected users are those who are logged in but do not have any active Backstage tabs open in their browsers. If enabled, such users will be automatically logged out after `idleTimeoutMinutes`.                | `true`/`false`   | `true`                      |
+| 설정 키 | 컴포넌트 속성 | 설명 | 허용 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| `auth.autologout.enabled` | `enabled` | 자동 로그아웃 기능을 켜거나 끈다. | `true`/`false` | 기본적으로 활성화(`true`) |
+| `auth.autologout.idleTimeoutMinutes` | `idleTimeoutMinutes` | 사용자를 로그아웃시키기까지의 유휴 시간(분)을 설정한다. | `>= 0.5`분 | `0.5` |
+| `auth.autologout.promptBeforeIdleSeconds` | `promptBeforeIdleSeconds` | 유휴 상태가 되기 몇 초 전에 프롬프트를 표시할지 정한다. 0이면 프롬프트를 표시하지 않는다. `idleTimeoutMinutes` 값보다 작아야 한다. | `>= 0`초 | `10` |
+| `auth.autologout.useWorkerTimers` | `useWorkerTimers` | 메인 스레드 타이머 대신 Node의 워커 스레드 타이머를 사용할지 정한다. 브라우저가 자동 로그아웃에 쓰이는 타이머처럼 비활성 탭의 타이머를 종료하는 경우에 도움이 된다. 브라우저 호환성 문제가 있으면 false로 설정해 본다. | `true`/`false` | `true` |
+| `auth.autologout.logoutIfDisconnected` | `logoutIfDisconnected` | 연결이 끊긴 사용자의 자동 로그아웃을 켜거나 끈다. 연결이 끊긴 사용자는 로그인은 되어 있지만 브라우저에 활성 Backstage 탭이 하나도 열려 있지 않은 사용자다. 켜면 이런 사용자는 `idleTimeoutMinutes`가 지나면 자동으로 로그아웃된다. | `true`/`false` | `true` |

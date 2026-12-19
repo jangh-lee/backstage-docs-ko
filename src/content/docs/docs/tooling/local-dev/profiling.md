@@ -1,39 +1,32 @@
 ---
-title: Profiling Backstage
-description: Finding performance bottlenecks in your Backstage application
+title: Backstage 프로파일링
+description: Backstage 애플리케이션의 성능 병목 찾기
 ---
 
-Profiling can help you find performance bottlenecks in your code. This guide will show you how to profile
-both the backend and frontend of your Backstage application.
+프로파일링은 코드의 성능 병목을 찾는 데 도움이 된다. 이 가이드는 Backstage 애플리케이션의 백엔드와 프론트엔드를 모두 프로파일링하는 방법을 설명한다.
 
-## Backend
+## 백엔드
 
-To profile the backend, start the backend with the `--inspect` flag:
+백엔드를 프로파일링하려면 `--inspect` 플래그를 붙여 백엔드를 시작한다.
 
 ```shell
 yarn workspace backend start --inspect
-# or `yarn workspace example-backend start --inspect` in this repository
+# 이 리포지터리에서는 `yarn workspace example-backend start --inspect`
 ```
 
-Next you can use the Chrome DevTools to profile the backend by navigating to `chrome://inspect` and
-clicking the `Open dedicated DevTools for Node` link.
+그다음 Chrome DevTools로 `chrome://inspect`에 접속해 `Open dedicated DevTools for Node` 링크를 클릭하면 백엔드를 프로파일링할 수 있다.
 
-In the `Performance` tab, you can start a new recording by clicking the `Start` button. After you
-have recorded some data, you can stop the recording by clicking the `Stop` button. The recording
-will show you a flame graph of the backend's execution, which can help you identify performance issues.
+`Performance` 탭에서 `Start` 버튼을 눌러 새 녹화를 시작한다. 데이터를 어느 정도 기록한 뒤 `Stop` 버튼을 눌러 녹화를 멈춘다. 녹화 결과로 백엔드 실행의 플레임 그래프가 나타나며, 성능 문제를 찾는 데 도움이 된다.
 
-You can also use the `Memory` tab to profile the backend's memory usage and find potential memory leaks.
+`Memory` 탭으로 백엔드의 메모리 사용량을 프로파일링하고 메모리 누수 가능성을 찾을 수도 있다.
 
-It's recommended to start profiling with short periods of time to avoid too much data being collected.
+데이터가 너무 많이 쌓이지 않도록 짧은 시간 동안 프로파일링하는 것부터 시작하기를 권장한다.
 
-### Stress testing
+### 스트레스 테스트
 
-To get more out of profiling, you might want to introduce additional load to your application with some tooling.
-One such tool is called [AutoCannon](https://www.npmjs.com/package/autocannon) which can be used to stress test the
-API endpoints of your application. You can install it globally with `npm install -g autocannon`.
+프로파일링 효과를 높이려면 도구로 애플리케이션에 부하를 더 줄 수 있다. [AutoCannon](https://www.npmjs.com/package/autocannon)이 그런 도구이며, 애플리케이션의 API 엔드포인트에 스트레스 테스트를 할 수 있다. `npm install -g autocannon`으로 전역 설치한다.
 
-To be able to access the API endpoints, you must configure a static token for the backend. In your
-`app-config.yaml` file, add the following configuration:
+API 엔드포인트에 접근하려면 백엔드에 정적 토큰을 설정해야 한다. `app-config.yaml` 파일에 다음 설정을 추가한다.
 
 ```yaml
 backend:
@@ -45,20 +38,16 @@ backend:
           subject: autocannon
 ```
 
-See more information in the [Service to Service Auth](../../auth/service-to-service-auth.md) documentation.
-To run the stress test, you can use the following command:
+자세한 내용은 [서비스 간 인증](../../auth/service-to-service-auth.md) 문서를 참고한다. 스트레스 테스트는 다음 명령으로 실행한다.
 
 ```shell
 autocannon -H "Authorization=Bearer autocannon12345" http://localhost:7007/api/catalog/entities
 ```
 
-See more command options in the AutoCannon documentation.
+더 많은 명령 옵션은 AutoCannon 문서를 참고한다.
 
-## Frontend
+## 프론트엔드
 
-Profiling the frontend can be done by using the `React DevTools` extension for Chrome or Firefox.
-The extension is available for download from the Chrome Web Store or the Firefox Add-ons website.
+프론트엔드는 Chrome이나 Firefox용 `React DevTools` 확장 프로그램으로 프로파일링할 수 있다. 확장 프로그램은 Chrome 웹 스토어나 Firefox 부가 기능 웹 사이트에서 내려받을 수 있다.
 
-To start profiling, start the application with `yarn start` and open inspector in the browser. In the
-`Profiler` tab (far to the right), click the `Start profiling` button to start recording. After
-you have recorded some data by navigating through the page, click the `Stop profiling` button to stop the recording.
+프로파일링을 시작하려면 `yarn start`로 애플리케이션을 시작하고 브라우저에서 인스펙터를 연다. `Profiler` 탭(맨 오른쪽)에서 `Start profiling` 버튼을 눌러 녹화를 시작한다. 페이지를 이동하며 데이터를 기록한 뒤 `Stop profiling` 버튼을 눌러 녹화를 멈춘다.

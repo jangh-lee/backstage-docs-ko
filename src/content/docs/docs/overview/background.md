@@ -1,36 +1,34 @@
 ---
-title: The Spotify Story
-description: Backstage was born out of necessity at Spotify. We found that as we grew, our infrastructure was becoming more fragmented, our engineers less productive.
+title: Spotify 이야기
+description: Backstage는 Spotify에서 필요에서 탄생했다. 규모가 커지면서 인프라는 점점 파편화되고 엔지니어의 생산성은 떨어지고 있었다.
 ---
 
-Backstage was born out of necessity at Spotify. We found that as we grew, our
-infrastructure was becoming more fragmented, our engineers less productive.
+Backstage는 Spotify에서 필요에서 탄생했다. 규모가 커지면서 인프라는 점점
+파편화되고 엔지니어의 생산성은 떨어지고 있었다.
 
-Instead of building and testing code, teams were spending more time looking for
-the right information just to get started. “Where’s the API for that service
-we’re all supposed to be using?” “What version of that framework is everyone
-on?” “This service isn’t responding, who owns it?” “I can’t find documentation
-for anything!”
+팀은 코드를 만들고 테스트하는 대신, 시작하는 데 필요한 정보를 찾는 데 더 많은
+시간을 썼다. "다 같이 써야 하는 그 서비스의 API는 어디 있지?" "다들 그 프레임워크
+어떤 버전을 쓰고 있지?" "이 서비스가 응답하지 않는데 누가 소유자지?" "아무것도
+문서를 못 찾겠어!"
 
-Context switching and cognitive overload were dragging engineers down, day by
-day. We needed to make it easier for our engineers to do their work without
-having to become an expert in every aspect of infrastructure tooling.
+컨텍스트 전환과 인지 과부하가 하루하루 엔지니어를 지치게 했다. 엔지니어가
+인프라 도구의 모든 영역에 전문가가 되지 않아도 일할 수 있게 만들어야 했다.
 
-Our idea was to centralize and simplify end-to-end software development with an
-abstraction layer that sits on top of all of our infrastructure and developer
-tooling. That’s Backstage.
+우리의 아이디어는 모든 인프라와 개발자 도구 위에 놓이는 추상화 계층으로
+엔드투엔드 소프트웨어 개발을 한곳에 모으고 단순하게 만드는 것이었다. 그것이
+Backstage다.
 
-It’s a developer portal powered by a centralized software catalog — with a
-plugin architecture that makes it endlessly extensible and customizable.
+Backstage는 중앙화된 소프트웨어 카탈로그를 기반으로 한 개발자 포털이다. 플러그인
+아키텍처 덕분에 끝없이 확장하고 사용자 정의할 수 있다.
 
-Manage all your services, software, tooling, and testing in Backstage. Start
-building a new microservice using an automated template in Backstage. Create,
-maintain, and find the documentation for all that software in Backstage.
+서비스, 소프트웨어, 도구, 테스트를 모두 Backstage에서 관리한다. Backstage의
+자동화된 템플릿으로 새 마이크로서비스를 만들기 시작한다. 그 모든 소프트웨어의
+문서를 Backstage에서 작성하고, 유지하고, 찾는다.
 
-One place for everything. Accessible to everyone.
+모든 것이 한곳에 있고, 누구나 접근할 수 있다.
 
-Backstage was originally built by Spotify and then donated to the CNCF.
-Backstage is currently in the Incubation phase. Read the announcement
-[here](https://backstage.io/blog/2022/03/16/backstage-turns-two#out-of-the-sandbox-and-into-incubation).
+Backstage는 처음에 Spotify가 만들었고 이후 CNCF에 기부했다.
+Backstage는 현재 인큐베이션 단계에 있다. 발표 내용은
+[여기](https://backstage.io/blog/2022/03/16/backstage-turns-two#out-of-the-sandbox-and-into-incubation)에서 읽을 수 있다.
 
-<img src="https://backstage.io/img/cncf-white.svg" alt="CNCF logo" width="400" />
+<img src="https://backstage.io/img/cncf-white.svg" alt="CNCF 로고" width="400" />

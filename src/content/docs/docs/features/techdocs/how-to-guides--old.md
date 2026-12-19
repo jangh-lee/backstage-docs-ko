@@ -1,71 +1,70 @@
 ---
-title: TechDocs How-To guides (Old Frontend System)
+title: TechDocs 사용 방법 가이드 (기존 프론트엔드 시스템)
 slug: docs/features/techdocs/techdocs-how-to-guides--old
-description: TechDocs How-To guides related to TechDocs
+description: TechDocs 관련 사용 방법 가이드
 sidebar:
-  label: How-To guides
+  label: 사용 방법 가이드
 ---
 
 ::::note
-This documentation is for Backstage apps that still use the old frontend
-system. If your app uses the new frontend system, read the
-[current guide](./how-to-guides.md) instead.
+이 문서는 아직 기존 프론트엔드 시스템을 쓰는 Backstage 앱을 위한 것이다. 앱이 새
+프론트엔드 시스템을 쓴다면 [현재 가이드](./how-to-guides.md)를 대신 읽는다.
 ::::
 
-## How to migrate from TechDocs Basic to Recommended deployment approach?
+<a id="how-to-migrate-from-techdocs-basic-to-recommended-deployment-approach"></a>
 
-The main difference between TechDocs Basic and Recommended deployment approach
-is where the docs are generated and stored. In Basic or the out-of-the-box
-setup, docs are generated and stored at the server running your Backstage
-instance. But the recommended setup is to generate docs on CI/CD and store the
-generated sites to an external storage (e.g. AWS S3 or GCS). TechDocs in your
-Backstage instance should turn into read-only mode. Read more details and the
-benefits in the [TechDocs Architecture](architecture.md).
+## TechDocs 기본 배포 방식에서 권장 배포 방식으로 마이그레이션하는 방법
 
-Here are the steps needed to switch from the Basic to Recommended setup -
+TechDocs 기본 배포 방식과 권장 배포 방식의 주된 차이는 문서를 생성하고 저장하는
+위치다. 기본 설정, 즉 기본 제공(out-of-the-box) 설정에서는 Backstage 인스턴스를
+실행하는 서버에서 문서를 생성하고 저장한다. 반면 권장 설정에서는 CI/CD에서 문서를
+생성하고, 생성된 사이트를 외부 스토리지(예: AWS S3 또는 GCS)에 저장한다.
+Backstage 인스턴스의 TechDocs는 읽기 전용 모드가 되어야 한다. 자세한 내용과 이점은
+[TechDocs 아키텍처](architecture.md)를 참고한다.
 
-### 1. Prepare a cloud storage
+기본 설정에서 권장 설정으로 바꾸는 단계는 다음과 같다.
 
-Choose a cloud storage provider like AWS, Google Cloud or Microsoft Azure.
-Follow the detailed instructions for
-[using cloud storage](using-cloud-storage.md) in TechDocs.
+### 1. 클라우드 스토리지 준비하기
 
-### 2. Publish to storage from CI/CD
+AWS, Google Cloud, Microsoft Azure 같은 클라우드 스토리지 프로바이더를 고른다.
+TechDocs에서 [클라우드 스토리지 사용하기](using-cloud-storage.md)의 자세한 안내를
+따른다.
 
-Start publishing your TechDocs sites from the CI/CD workflow of each repository
-containing the source markdown files. Read the detailed instructions for
-[configuring CI/CD](configuring-ci-cd.md).
+### 2. CI/CD에서 스토리지로 퍼블리시하기
 
-### 3. Switch TechDocs to read-only mode
+원본 마크다운 파일이 있는 각 리포지터리의 CI/CD 워크플로에서 TechDocs 사이트를
+퍼블리시하기 시작한다. 자세한 안내는 [CI/CD 설정하기](configuring-ci-cd.md)를
+참고한다.
 
-In your Backstage instance's `app-config.yaml`, set `techdocs.builder` from
-`'local'` to `'external'`. By doing this, TechDocs will not try to generate
-docs. Look at [TechDocs configuration](configuration.md) for reference.
+### 3. TechDocs를 읽기 전용 모드로 바꾸기
 
-## How to understand techdocs-ref annotation values
+Backstage 인스턴스의 `app-config.yaml`에서 `techdocs.builder`를 `'local'`에서
+`'external'`로 바꾼다. 이렇게 하면 TechDocs가 문서를 생성하려고 하지 않는다.
+[TechDocs 설정](configuration.md)을 참고한다.
 
-If TechDocs is configured to generate docs, it will first download source files
-based on the value of the `backstage.io/techdocs-ref` annotation defined in the
-Entity's `catalog-info.yaml` file. This is also called the
-[Prepare](./concepts.md#techdocs-preparer) step.
+<a id="how-to-understand-techdocs-ref-annotation-values"></a>
 
-We strongly recommend that the `backstage.io/techdocs-ref` annotation in each
-documented catalog entity's `catalog-info.yaml` be set to `dir:.` in almost all
-situations. This is because TechDocs is aligned with the "docs like code"
-philosophy, whereby documentation should be authored and managed alongside the
-source code of the underlying software itself.
+## techdocs-ref 어노테이션 값 이해하기
 
-When you see `dir:.`, you can translate it to mean:
+TechDocs가 문서를 생성하도록 설정되어 있으면, 먼저 엔티티의 `catalog-info.yaml`
+파일에 정의된 `backstage.io/techdocs-ref` 어노테이션 값을 바탕으로 원본 파일을
+다운로드한다. 이 단계를 [준비(Prepare)](./concepts.md#techdocs-preparer) 단계라고도
+한다.
 
-- That the documentation source code lives in the same location as the
-  `catalog-info.yaml` file.
-- That, in particular, the `mkdocs.yml` file is a sibling of `catalog-info.yaml`
-  (meaning, it is in the same directory)
-- And that all of the source content of the documentation would be available if
-  one were to download the directory containing those two files (as well as all
-  sub-directories).
+문서가 있는 각 카탈로그 엔티티의 `catalog-info.yaml`에서 `backstage.io/techdocs-ref`
+어노테이션은 거의 모든 경우에 `dir:.`로 설정하기를 강력히 권장한다. TechDocs는 문서를
+해당 소프트웨어의 소스 코드와 함께 작성하고 관리해야 한다는 "docs like code" 철학을
+따르기 때문이다.
 
-The directory tree of the entity would look something like this:
+`dir:.`는 다음과 같은 뜻으로 해석할 수 있다.
+
+- 문서 소스 코드가 `catalog-info.yaml` 파일과 같은 위치에 있다.
+- 특히 `mkdocs.yml` 파일이 `catalog-info.yaml`과 형제 관계다(즉 같은 디렉터리에
+  있다).
+- 두 파일이 있는 디렉터리(와 모든 하위 디렉터리)를 다운로드하면 문서의 원본 콘텐츠를
+  모두 얻을 수 있다.
+
+엔티티의 디렉터리 트리는 다음과 같은 모습이다.
 
 ```text
 ├── catalog-info.yaml
@@ -74,9 +73,9 @@ The directory tree of the entity would look something like this:
     └── index.md
 ```
 
-If, for example, you wanted to keep a lean root directory, you could place your
-`mkdocs.yml` file in a subdirectory and update the `backstage.io/techdocs-ref`
-annotation value accordingly, e.g. to `dir:./sub-folder`:
+예를 들어 루트 디렉터리를 간결하게 유지하고 싶다면 `mkdocs.yml` 파일을 하위
+디렉터리에 두고 `backstage.io/techdocs-ref` 어노테이션 값을 그에 맞게 바꾸면 된다.
+예: `dir:./sub-folder`
 
 ```text
 ├── catalog-info.yaml
@@ -86,43 +85,43 @@ annotation value accordingly, e.g. to `dir:./sub-folder`:
         └── index.md
 ```
 
-In rare situations where your TechDocs source content is managed and stored in a
-location completely separate from your `catalog-info.yaml`, you can instead
-specify a URL location reference, the exact value of which will vary based on
-the source code hosting provider. Notice that instead of the `dir:` prefix, the
-`url:` prefix is used instead. For example:
+드물지만 TechDocs 원본 콘텐츠를 `catalog-info.yaml`과 완전히 다른 위치에서 관리하고
+저장한다면, 대신 URL 로케이션 참조를 지정할 수 있다. 정확한 값은 소스 코드 호스팅
+프로바이더에 따라 다르다. `dir:` 접두사 대신 `url:` 접두사를 쓴다는 점에 유의한다.
+예시는 다음과 같다.
 
 - **GitHub**: `url:https://githubhost.com/org/repo/tree/<branch_name>`
 - **GitLab**: `url:https://gitlabhost.com/org/repo`
 - **Bitbucket**: `url:https://bitbuckethost.com/project/repo/src/<branch_name>`
 - **Azure**: `url:https://azurehost.com/organization/project/_git/repository`
 
-Note, just as it's possible to specify a subdirectory with the `dir:` prefix,
-you can also provide a path to a non-root directory inside the repository which
-contains the `mkdocs.yml` file and `docs/` directory. It is important that it is
-suffixed with a '/' in order for relative path resolution to work consistently.
+`dir:` 접두사로 하위 디렉터리를 지정할 수 있는 것처럼, 리포지터리 안에서
+`mkdocs.yml` 파일과 `docs/` 디렉터리가 있는 루트가 아닌 디렉터리의 경로도 지정할 수
+있다. 상대 경로 해석이 일관되게 동작하려면 끝에 '/'를 붙여야 한다.
 
-e.g.
+예:
 `url:https://github.com/backstage/backstage/tree/master/plugins/techdocs-backend/examples/documented-component/`
 
-### Why is URL Reader faster than a git clone?
+<a id="why-is-url-reader-faster-than-a-git-clone"></a>
 
-URL Reader uses the source code hosting provider to download a zip or tarball of
-the repository. The archive does not have any git history attached to it. Also
-it is a compressed file. Hence the file size is significantly smaller than how
-much data git clone has to transfer.
+### URL 리더가 git clone보다 빠른 이유
 
-## How to customize the TechDocs home page?
+URL 리더는 소스 코드 호스팅 프로바이더를 이용해 리포지터리의 zip이나 tarball을
+다운로드한다. 이 아카이브에는 git 히스토리가 없다. 또한 압축 파일이다. 따라서 git
+clone이 전송해야 하는 데이터보다 파일 크기가 훨씬 작다.
 
-TechDocs uses a composability pattern similar to the Search and Catalog plugins
-in Backstage. While a default table experience, similar to the one provided by
-the Catalog plugin, is made available for ease-of-use, it's possible for you to
-provide a completely custom experience, tailored to the needs of your
-organization. For example, TechDocs comes with an alternative grid based layout
-(`<EntityListDocsGrid>`) and panel layout (`TechDocsCustomHome`).
+<a id="how-to-customize-the-techdocs-home-page"></a>
 
-This is done in your `app` package. By default, you might see something like
-this in your `App.tsx`:
+## TechDocs 홈 페이지를 사용자 정의하는 방법
+
+TechDocs는 Backstage의 검색 플러그인, 카탈로그 플러그인과 비슷한 조합(composability)
+패턴을 사용한다. 쓰기 편하도록 카탈로그 플러그인과 비슷한 기본 표 형태의 화면을
+제공하지만, 조직의 필요에 맞춘 완전히 사용자 정의된 화면을 제공할 수도 있다. 예를
+들어 TechDocs에는 그리드 기반 레이아웃(`<EntityListDocsGrid>`)과 패널
+레이아웃(`TechDocsCustomHome`)이 대안으로 들어 있다.
+
+이 작업은 `app` 패키지에서 한다. 기본적으로 `App.tsx`에서 다음과 같은 코드를 볼 수
+있다.
 
 ```tsx
 const AppRoutes = () => {
@@ -134,12 +133,14 @@ const AppRoutes = () => {
 };
 ```
 
-### Using TechDocsCustomHome
+<a id="using-techdocscustomhome"></a>
 
-You can easily customize the TechDocs home page using TechDocs panel layout
-(`<TechDocsCustomHome />`).
+### TechDocsCustomHome 사용하기
 
-Modify your `App.tsx` as follows:
+TechDocs 패널 레이아웃(`<TechDocsCustomHome />`)을 쓰면 TechDocs 홈 페이지를 쉽게
+사용자 정의할 수 있다.
+
+`App.tsx`를 다음과 같이 수정한다.
 
 ```tsx
 import { Fragment, PropsWithChildren } from 'react';
@@ -210,14 +211,15 @@ const AppRoutes = () => {
 };
 ```
 
-### Building a Custom home page
+<a id="building-a-custom-home-page"></a>
 
-But you can replace `<DefaultTechDocsHome />` with any React component, which
-will be rendered in its place. Most likely, you would want to create and
-maintain such a component in a new directory at
-`packages/app/src/components/techdocs`, and import and use it in `App.tsx`:
+### 사용자 정의 홈 페이지 만들기
 
-For example, you can define the following Custom home page component:
+`<DefaultTechDocsHome />`을 아무 React 컴포넌트로 바꿀 수도 있다. 그러면 그 자리에
+해당 컴포넌트가 렌더링된다. 이런 컴포넌트는 보통 `packages/app/src/components/techdocs`
+아래 새 디렉터리에 만들어 관리하고, `App.tsx`에서 가져와 사용하게 된다.
+
+예를 들어 다음과 같은 사용자 정의 홈 페이지 컴포넌트를 정의할 수 있다.
 
 ```tsx
 import { ReactNode } from 'react';
@@ -268,7 +270,7 @@ export const CustomTechDocsHome = ({ groups }: CustomTechDocsHomeProps) => {
 };
 ```
 
-Then you can add the following to your `App.tsx`:
+그런 다음 `App.tsx`에 다음을 추가한다.
 
 ```tsx
 import { CustomTechDocsHome } from './components/techdocs/CustomTechDocsHome';
@@ -294,11 +296,13 @@ const AppRoutes = () => {
 };
 ```
 
-## How to customize the TechDocs reader page?
+<a id="how-to-customize-the-techdocs-reader-page"></a>
 
-Similar to how it is possible to customize the TechDocs Home, it is also
-possible to customize the TechDocs Reader Page. It is done in your `app`
-package. By default, you might see something like this in your `App.tsx`:
+## TechDocs 리더 페이지를 사용자 정의하는 방법
+
+TechDocs 홈을 사용자 정의할 수 있는 것처럼 TechDocs 리더 페이지도 사용자 정의할 수
+있다. 이 작업은 `app` 패키지에서 한다. 기본적으로 `App.tsx`에서 다음과 같은 코드를
+볼 수 있다.
 
 ```tsx
 const AppRoutes = () => {
@@ -308,9 +312,8 @@ const AppRoutes = () => {
 };
 ```
 
-The `techDocsPage` is a default techdocs reader page which lives in
-`packages/app/src/components/techdocs`. It includes the following without you
-having to set anything up.
+`techDocsPage`는 `packages/app/src/components/techdocs`에 있는 기본 techdocs 리더
+페이지다. 따로 설정하지 않아도 다음 요소가 들어 있다.
 
 ```tsx
 <Page themeId="documentation">
@@ -320,9 +323,8 @@ having to set anything up.
 </Page>
 ```
 
-If you would like to compose your own `techDocsPage`, you can do so by replacing
-the children of TechDocsPage with something else. Maybe you are _just_
-interested in replacing the Header:
+`techDocsPage`를 직접 꾸미고 싶다면 TechDocsPage의 자식 요소를 다른 것으로 바꾸면
+된다. _헤더만_ 바꾸고 싶을 수도 있다.
 
 ```tsx
 <Page themeId="documentation">
@@ -331,7 +333,7 @@ interested in replacing the Header:
 </Page>
 ```
 
-Or maybe you want to disable the in-context search
+문서 내 검색을 끄고 싶을 수도 있다.
 
 ```tsx
 <Page themeId="documentation">
@@ -340,7 +342,7 @@ Or maybe you want to disable the in-context search
 </Page>
 ```
 
-Or maybe you want to replace the entire TechDocs Page.
+TechDocs 페이지 전체를 바꾸고 싶을 수도 있다.
 
 ```tsx
 <Page themeId="documentation">
@@ -351,72 +353,68 @@ Or maybe you want to replace the entire TechDocs Page.
 </Page>
 ```
 
-## How to migrate from TechDocs Alpha to Beta
+<a id="how-to-migrate-from-techdocs-alpha-to-beta"></a>
 
-> This guide only applies to the "recommended" TechDocs deployment method (where
-> an external storage provider and external CI/CD is used). If you use the
-> "basic" or "out-of-the-box" setup, you can stop here! No action needed.
+## TechDocs 알파에서 베타로 마이그레이션하는 방법
 
-For the purposes of this guide, TechDocs Beta version is defined as:
+> 이 가이드는 외부 스토리지 프로바이더와 외부 CI/CD를 사용하는 "권장" TechDocs 배포
+> 방식에만 해당한다. "기본" 또는 "기본 제공(out-of-the-box)" 설정을 쓴다면 여기서
+> 멈춰도 된다! 따로 할 일이 없다.
 
-- **TechDocs Plugin**: At least `v0.11.0`
-- **TechDocs Backend Plugin**: At least `v0.10.0`
-- **TechDocs CLI**: At least `v0.7.0`
+이 가이드에서 TechDocs 베타 버전은 다음과 같이 정의한다.
 
-The beta version of TechDocs made a breaking change to the way TechDocs content
-was accessed and stored, allowing pages to be accessed with case-insensitive
-entity triplet paths (e.g. `/docs/namespace/kind/name` whereas in prior
-versions, they could only be accessed at `/docs/namespace/Kind/name`). In order
-to enable this change, documentation has to be stored in an external storage
-provider using an object key whose entity triplet is lower-cased.
+- **TechDocs 플러그인**: `v0.11.0` 이상
+- **TechDocs 백엔드 플러그인**: `v0.10.0` 이상
+- **TechDocs CLI**: `v0.7.0` 이상
 
-New installations of TechDocs since the beta version will work fine with no
-action, but for those who were running TechDocs prior to this version, a
-migration will need to be performed so that all existing content in your storage
-bucket matches this lower-case entity triplet expectation.
+TechDocs 베타 버전은 TechDocs 콘텐츠에 접근하고 저장하는 방식에 호환성을 깨는 변경을
+도입했다. 이 변경으로 대소문자를 구분하지 않는 엔티티 트리플릿 경로로 페이지에 접근할
+수 있게 되었다(예: `/docs/namespace/kind/name`. 이전 버전에서는
+`/docs/namespace/Kind/name`으로만 접근할 수 있었다). 이 변경을 적용하려면 엔티티
+트리플릿을 소문자로 바꾼 오브젝트 키로 외부 스토리지 프로바이더에 문서를 저장해야 한다.
 
-1. **Ensure you have the right permissions on your storage provider**: In order
-   to migrate files in your storage provider, the `techdocs-cli` needs to be
-   able to read/copy/rename/move/delete files. The exact instructions vary by
-   storage provider, but check the [using cloud storage][using-cloud-storage]
-   page for details.
+베타 버전 이후 새로 설치한 TechDocs는 아무 조치 없이도 잘 동작한다. 하지만 이 버전
+이전부터 TechDocs를 운영했다면 스토리지 버킷의 기존 콘텐츠가 모두 이 소문자 엔티티
+트리플릿 규칙에 맞도록 마이그레이션해야 한다.
 
-2. **Run a non-destructive migration of files**: Ensure you have the latest
-   version of `techdocs-cli` installed. Then run the following command, using
-   the details relevant for your provider / configuration. This will copy all
-   files from, e.g. `namespace/Kind/name/index.html` to
-   `namespace/kind/name/index.html`, without removing the original files.
+1. **스토리지 프로바이더에 올바른 권한이 있는지 확인한다**: 스토리지 프로바이더의 파일을
+   마이그레이션하려면 `techdocs-cli`가 파일을 읽고, 복사하고, 이름을 바꾸고, 옮기고,
+   삭제할 수 있어야 한다. 정확한 방법은 스토리지 프로바이더마다 다르므로 자세한 내용은
+   [클라우드 스토리지 사용하기][using-cloud-storage] 페이지를 참고한다.
+
+2. **파일을 파괴하지 않는 방식으로 마이그레이션한다**: 최신 버전의 `techdocs-cli`가
+   설치되어 있는지 확인한다. 그런 다음 사용하는 프로바이더와 설정에 맞는 값으로 다음
+   명령을 실행한다. 이 명령은 원본 파일을 지우지 않고 모든 파일을 예를 들어
+   `namespace/Kind/name/index.html`에서 `namespace/kind/name/index.html`로 복사한다.
 
 ```sh
 techdocs-cli migrate --publisher-type <awsS3|googleGcs|azureBlobStorage> --storage-name <bucket/container name> --verbose
 ```
 
-3. **Deploy the updated versions of the TechDocs plugins**: Once the migration
-   above has been run, you can deploy the beta versions of the TechDocs backend
-   and frontend plugins to your Backstage instance.
+3. **TechDocs 플러그인의 갱신된 버전을 배포한다**: 위 마이그레이션을 실행했다면
+   Backstage 인스턴스에 TechDocs 백엔드 플러그인과 프론트엔드 플러그인의 베타 버전을
+   배포할 수 있다.
 
-4. **Verify that your TechDocs sites are still loading/accessible**: Try
-   accessing a TechDocs site using different entity-triplet case variants, e.g.
-   `/docs/namespace/KIND/name` or `/docs/namespace/kind/name`. Your TechDocs
-   site should load regardless of the URL path casing you use.
+4. **TechDocs 사이트가 여전히 로드되고 접근 가능한지 확인한다**: 엔티티 트리플릿의
+   대소문자를 바꿔 가며 TechDocs 사이트에 접근해 본다. 예:
+   `/docs/namespace/KIND/name` 또는 `/docs/namespace/kind/name`. URL 경로의 대소문자와
+   관계없이 TechDocs 사이트가 로드되어야 한다.
 
-5. **Clean up the old objects from storage**: Once you've verified that your
-   TechDocs site is accessible, you can clean up your storage bucket by
-   re-running the `migrate` command on the TechDocs CLI, but with an additional
-   `removeOriginal` flag passed:
+5. **스토리지에서 예전 오브젝트를 정리한다**: TechDocs 사이트에 접근할 수 있는 것을
+   확인했다면 TechDocs CLI의 `migrate` 명령에 `removeOriginal` 플래그를 추가해 다시
+   실행해서 스토리지 버킷을 정리할 수 있다.
 
 ```sh
 techdocs-cli migrate --publisher-type <awsS3|googleGcs|azureBlobStorage> --storage-name <bucket/container name> --removeOriginal --verbose
 ```
 
-6. **Update your CI/CD pipelines to use the beta version of the TechDocs CLI**:
-   Finally, you can update all of your CI/CD pipelines to use at least v0.x.y of
-   the TechDocs CLI, ensuring that all sites are published to the new,
-   lower-cased entity triplet paths going forward.
+6. **CI/CD 파이프라인이 TechDocs CLI 베타 버전을 쓰도록 갱신한다**: 마지막으로
+   모든 CI/CD 파이프라인이 TechDocs CLI v0.x.y 이상을 쓰도록 갱신한다. 그러면 앞으로
+   모든 사이트가 소문자로 바뀐 새 엔티티 트리플릿 경로로 퍼블리시된다.
 
-If you encounter problems running this migration, please [report the
-issue][beta-migrate-bug]. You can temporarily revert to pre-beta storage
-expectations with a configuration change:
+이 마이그레이션을 실행하다 문제가 생기면 [이슈를
+보고한다][beta-migrate-bug]. 설정을 바꿔 일시적으로 베타 이전의 스토리지 규칙으로
+되돌릴 수 있다.
 
 ```yaml
 techdocs:
@@ -427,35 +425,34 @@ techdocs:
 https://github.com/backstage/backstage/issues/new?assignees=&labels=bug&template=bug_template.md&title=[TechDocs]%20Unable%20to%20run%20beta%20migration
 [using-cloud-storage]: ./using-cloud-storage.md
 
-## How to implement your own TechDocs APIs
+<a id="how-to-implement-your-own-techdocs-apis"></a>
 
-The TechDocs plugin provides implementations of two primary APIs by default: the
-[TechDocsStorageApi](https://github.com/backstage/backstage/blob/55114cfeb7045e3e5eeeaf67546b58964f4adcc7/plugins/techdocs/src/api.ts#L33),
-which is responsible for talking to TechDocs storage to fetch files to render,
-and
-[TechDocsApi](https://github.com/backstage/backstage/blob/55114cfeb7045e3e5eeeaf67546b58964f4adcc7/plugins/techdocs/src/api.ts#L49),
-which is responsible for talking to techdocs-backend.
+## TechDocs API를 직접 구현하는 방법
 
-There may be occasions where you need to implement these two APIs yourself, to
-customize them to your own needs. The purpose of this guide is to walk you
-through how to do that in two steps.
+TechDocs 플러그인은 기본적으로 두 가지 주요 API의 구현을 제공한다. 하나는 렌더링할
+파일을 가져오기 위해 TechDocs 스토리지와 통신하는
+[TechDocsStorageApi](https://github.com/backstage/backstage/blob/55114cfeb7045e3e5eeeaf67546b58964f4adcc7/plugins/techdocs/src/api.ts#L33)이고,
+다른 하나는 techdocs-backend와 통신하는
+[TechDocsApi](https://github.com/backstage/backstage/blob/55114cfeb7045e3e5eeeaf67546b58964f4adcc7/plugins/techdocs/src/api.ts#L49)다.
 
-1. Implement the `TechDocsStorageApi` and `TechDocsApi` interfaces according to
-   your needs.
+필요에 맞게 이 두 API를 직접 구현해야 할 때가 있다. 이 가이드에서는 두 단계로
+그 방법을 안내한다.
+
+1. 필요에 맞게 `TechDocsStorageApi`와 `TechDocsApi` 인터페이스를 구현한다.
 
 ```typescript
 export class TechDocsCustomStorageApi implements TechDocsStorageApi {
-  // your implementation
+  // 직접 구현한다
 }
 
 export class TechDocsCustomApiClient implements TechDocsApi {
-  // your implementation
+  // 직접 구현한다
 }
 ```
 
-2. Override the API refs `techdocsStorageApiRef` and `techdocsApiRef` with your
-   new implemented APIs in the `App.tsx` using `ApiFactories`.
-   [Read more about App APIs](https://backstage.io/docs/api/utility-apis#app-apis).
+2. `App.tsx`에서 `ApiFactories`를 사용해 API 참조 `techdocsStorageApiRef`와
+   `techdocsApiRef`를 새로 구현한 API로 오버라이드한다.
+   [앱 API 자세히 알아보기](https://backstage.io/docs/api/utility-apis#app-apis).
 
 ```typescript
 const app = createApp({
@@ -480,45 +477,43 @@ const app = createApp({
 });
 ```
 
-## How to add the documentation setup to your software templates
+<a id="how-to-add-the-documentation-setup-to-your-software-templates"></a>
 
-[Software Templates](https://backstage.io/docs/features/software-templates/)
-in Backstage is a tool that can help your users to create new components out of
-already configured templates. It comes with a set of default templates to use,
-but you can also
-[add your own templates](https://backstage.io/docs/features/software-templates/adding-templates).
+## 소프트웨어 템플릿에 문서 설정을 추가하는 방법
 
-If you have your own templates set up, we highly recommend that you include the
-required setup for TechDocs in those templates. When creating a new component,
-your users will then get a TechDocs site up and running automatically, ready for
-them to start writing technical documentation.
+Backstage의 [소프트웨어 템플릿](https://backstage.io/docs/features/software-templates/)은
+사용자가 미리 설정된 템플릿으로 새 컴포넌트를 만들 수 있게 돕는 도구다. 기본
+템플릿 세트가 함께 제공되며,
+[직접 만든 템플릿을 추가](https://backstage.io/docs/features/software-templates/adding-templates)할
+수도 있다.
 
-The purpose of this how-to guide is to walk you through how to add the required
-configuration and some default markdown files to your new template. You can use
-the
-[react-ssr-template](https://github.com/backstage/software-templates/tree/main/scaffolder-templates/react-ssr-template)
-as a reference when walking through the steps.
+직접 만든 템플릿이 있다면 그 템플릿에 TechDocs에 필요한 설정을 넣기를 강력히
+권장한다. 그러면 사용자가 새 컴포넌트를 만들 때 TechDocs 사이트가 자동으로 준비되어
+바로 기술 문서를 쓰기 시작할 수 있다.
 
-Prerequisites:
+이 가이드에서는 새 템플릿에 필요한 설정과 기본 마크다운 파일 몇 개를 추가하는 방법을
+안내한다. 단계를 따라갈 때
+[react-ssr-template](https://github.com/backstage/software-templates/tree/main/scaffolder-templates/react-ssr-template)을
+참고 자료로 쓸 수 있다.
 
-- An existing software template including a `template.yaml` together with a
-  skeleton folder including at least a `catalog-info.yaml`.
+사전 요구 사항:
 
-1. Update your component's entity description by adding the following lines to
-   the `catalog-info.yaml` in your skeleton folder.
+- `template.yaml`과, 최소한 `catalog-info.yaml`이 들어 있는 skeleton 폴더를 갖춘
+  기존 소프트웨어 템플릿
+
+1. skeleton 폴더의 `catalog-info.yaml`에 다음 줄을 추가해 컴포넌트의 엔티티 설명을
+   갱신한다.
 
 ```yaml
 annotations:
   backstage.io/techdocs-ref: dir:.
 ```
 
-The
-[`backstage.io/techdocs-ref` annotation](../software-catalog/well-known-annotations.md#backstageiotechdocs-ref)
-is used by TechDocs to download the documentation source files for generating an
-entity's TechDocs site.
+TechDocs는
+[`backstage.io/techdocs-ref` 어노테이션](../software-catalog/well-known-annotations.md#backstageiotechdocs-ref)을
+사용해 엔티티의 TechDocs 사이트를 생성할 문서 원본 파일을 다운로드한다.
 
-2. Create an `mkdocs.yml` file in the root of your skeleton folder with the
-   following content:
+2. skeleton 폴더의 루트에 다음 내용으로 `mkdocs.yml` 파일을 만든다.
 
 ```yaml
 site_name: ${{values.component_id}}
@@ -531,10 +526,9 @@ plugins:
   - techdocs-core
 ```
 
-3. Create a `/docs` folder in the skeleton folder with at least an `index.md`
-   file in it.
+3. skeleton 폴더에 `/docs` 폴더를 만들고 그 안에 최소한 `index.md` 파일을 둔다.
 
-The `docs/index.md` can for example have the following content:
+예를 들어 `docs/index.md`에 다음 내용을 넣을 수 있다.
 
 ```markdown
 # ${{ values.component_id }}
@@ -549,16 +543,18 @@ folder (/docs) or replace the content in this file.
 
 :::note
 
-The values of `site_name`, `component_id` and `site_description` depends
-on how you have configured your `template.yaml`.
+`site_name`, `component_id`, `site_description` 값은 `template.yaml`을 어떻게
+설정했는지에 따라 달라진다.
 
 :::
 
-Done! You now have support for TechDocs in your own software template!
+끝! 이제 직접 만든 소프트웨어 템플릿에서 TechDocs를 지원한다.
 
-### Prevent download of Google fonts
+<a id="prevent-download-of-google-fonts"></a>
 
-If your Backstage instance does not have internet access, the generation will fail. TechDocs tries to download the Roboto font from Google. You can disable it by adding the following lines to mkdocs.yaml:
+### Google 글꼴 다운로드 막기
+
+Backstage 인스턴스가 인터넷에 접속할 수 없으면 생성이 실패한다. TechDocs가 Google에서 Roboto 글꼴을 다운로드하려고 하기 때문이다. mkdocs.yaml에 다음 줄을 추가하면 이 동작을 끌 수 있다.
 
 ```yaml
 theme:
@@ -568,20 +564,22 @@ theme:
 
 :::note
 
-The addition `name: material` is necessary. Otherwise it will not work
+`name: material`을 꼭 추가해야 한다. 그렇지 않으면 동작하지 않는다.
 
 :::
 
-## How to enable iframes in TechDocs
+<a id="how-to-enable-iframes-in-techdocs"></a>
 
-TechDocs uses the [DOMPurify](https://github.com/cure53/DOMPurify) library to
-sanitize HTML and prevent XSS attacks.
+## TechDocs에서 iframe을 활성화하는 방법
 
-It's possible to allow some iframes based on a list of allowed hosts. To do
-this, add the allowed hosts in the `techdocs.sanitizer.allowedIframeHosts`
-configuration of your `app-config.yaml`.
+TechDocs는 [DOMPurify](https://github.com/cure53/DOMPurify) 라이브러리로 HTML을
+정제(sanitize)해 XSS 공격을 막는다.
 
-For example:
+허용 호스트 목록을 바탕으로 일부 iframe을 허용할 수 있다. 그러려면
+`app-config.yaml`의 `techdocs.sanitizer.allowedIframeHosts` 설정에 허용할 호스트를
+추가한다.
+
+예시는 다음과 같다.
 
 ```yaml
 techdocs:
@@ -590,19 +588,21 @@ techdocs:
       - drive.google.com
 ```
 
-This way, all iframes where the host in the src attribute is in the
-`sanitizer.allowedIframeHosts` list will be displayed.
+이렇게 하면 src 속성의 호스트가 `sanitizer.allowedIframeHosts` 목록에 있는 iframe이
+모두 표시된다.
 
-## How to enable custom elements in TechDocs
+<a id="how-to-enable-custom-elements-in-techdocs"></a>
 
-TechDocs uses the [DOMPurify](https://github.com/cure53/DOMPurify) library to
-sanitize HTML and prevent XSS attacks.
+## TechDocs에서 사용자 정의 요소를 활성화하는 방법
 
-It's possible to allow custom elements based on a list of allowed patterns. To do
-this, add the allowed elements and attributes in the `techdocs.sanitizer.allowedCustomElementTagNameRegExp`
-and `allowedCustomElementAttributeNameRegExp` configuration of your `app-config.yaml`.
+TechDocs는 [DOMPurify](https://github.com/cure53/DOMPurify) 라이브러리로 HTML을
+정제해 XSS 공격을 막는다.
 
-For example:
+허용 패턴 목록을 바탕으로 사용자 정의 요소(custom element)를 허용할 수 있다. 그러려면
+`app-config.yaml`의 `techdocs.sanitizer.allowedCustomElementTagNameRegExp`와
+`allowedCustomElementAttributeNameRegExp` 설정에 허용할 요소와 속성을 추가한다.
+
+예시는 다음과 같다.
 
 ```yaml
 techdocs:
@@ -611,18 +611,20 @@ techdocs:
     allowedCustomElementAttributeNameRegExp: 'attribute1|attribute2',
 ```
 
-This way, custom element like `<backstage-element attribute1="value"></backstage-element>` will be allowed in the result HTML.
+이렇게 하면 `<backstage-element attribute1="value"></backstage-element>` 같은 사용자 정의 요소가 결과 HTML에서 허용된다.
 
-## How to allow additional URI protocols in TechDocs
+<a id="how-to-allow-additional-uri-protocols-in-techdocs"></a>
 
-TechDocs uses the [DOMPurify](https://github.com/cure53/DOMPurify) library to
-sanitize HTML and prevent XSS attacks.
+## TechDocs에서 추가 URI 프로토콜을 허용하는 방법
 
-It's possible to allow additional URI protocols based on a list of protocols. To do
-this, add the allowed protocols in the `techdocs.sanitizer.additionalAllowedURIProtocols`
-and `additionalAllowedURIProtocols` configuration of your `app-config.yaml`.
+TechDocs는 [DOMPurify](https://github.com/cure53/DOMPurify) 라이브러리로 HTML을
+정제해 XSS 공격을 막는다.
 
-For example:
+프로토콜 목록을 바탕으로 추가 URI 프로토콜을 허용할 수 있다. 그러려면
+`app-config.yaml`의 `techdocs.sanitizer.additionalAllowedURIProtocols`와
+`additionalAllowedURIProtocols` 설정에 허용할 프로토콜을 추가한다.
+
+예시는 다음과 같다.
 
 ```yaml
 techdocs:
@@ -630,17 +632,23 @@ techdocs:
     additionalAllowedURIProtocols: ["vscode"],
 ```
 
-This way, links like `<a href="vscode://settings/">VSCode Settings<a>` will be allowed in the result HTML
+이렇게 하면 `<a href="vscode://settings/">VSCode Settings<a>` 같은 링크가 결과 HTML에서 허용된다.
 
-## How to render PlantUML diagram in TechDocs
+<a id="how-to-render-plantuml-diagram-in-techdocs"></a>
 
-PlantUML allows you to create diagrams from plain text language. Each diagram description begins with the keyword - (@startXYZ and @endXYZ, depending on the kind of diagram). For UML Diagrams, Keywords @startuml & @enduml should be used. Further details for all types of diagrams can be found at [PlantUML Language Reference Guide](https://plantuml.com/guide).
+## TechDocs에서 PlantUML 다이어그램을 렌더링하는 방법
 
-### UML Diagram Details:-
+PlantUML을 쓰면 일반 텍스트 언어로 다이어그램을 만들 수 있다. 각 다이어그램 설명은 키워드(다이어그램 종류에 따라 @startXYZ와 @endXYZ)로 시작한다. UML 다이어그램에는 @startuml과 @enduml 키워드를 사용해야 한다. 모든 다이어그램 종류에 관한 자세한 내용은 [PlantUML 언어 참조 가이드](https://plantuml.com/guide)에서 볼 수 있다.
 
-#### Embedded PlantUML Diagram Example
+<a id="uml-diagram-details-"></a>
 
-Here, the markdown file itself contains the diagram description.
+### UML 다이어그램 상세
+
+<a id="embedded-plantuml-diagram-example"></a>
+
+#### 내장 PlantUML 다이어그램 예시
+
+이 경우 마크다운 파일 자체에 다이어그램 설명이 들어 있다.
 
 ````md
 ```plantuml
@@ -653,9 +661,11 @@ title Login Sequence
 ```
 ````
 
-#### Referenced PlantUML Diagram Example
+<a id="referenced-plantuml-diagram-example"></a>
 
-Here, the markdown file refers to another file (`*.puml` or `*.pu`) which contains the diagram description.
+#### 참조 PlantUML 다이어그램 예시
+
+이 경우 마크다운 파일이 다이어그램 설명이 들어 있는 다른 파일(`*.puml` 또는 `*.pu`)을 참조한다.
 
 ````md
 ```plantuml
@@ -663,21 +673,25 @@ Here, the markdown file refers to another file (`*.puml` or `*.pu`) which contai
 ```
 ````
 
-Note: To refer external diagram files, we need to include the diagrams directory in the path. Please refer [`Dockerfile`](https://github.com/backstage/techdocs-container/blob/main/Dockerfile) for details.
+참고: 외부 다이어그램 파일을 참조하려면 다이어그램 디렉터리를 경로에 포함해야 한다. 자세한 내용은 [`Dockerfile`](https://github.com/backstage/techdocs-container/blob/main/Dockerfile)을 참고한다.
 
-## How to add Mermaid support in TechDocs
+<a id="how-to-add-mermaid-support-in-techdocs"></a>
 
-There are a few options for adding Mermaid support in TechDocs: using [Kroki](https://kroki.io) or [markdown-inline-mermaid](https://github.com/johanneswuerbach/markdown-inline-mermaid) to generate the diagrams at build time, or the [`backstage-plugin-techdocs-addon-mermaid`](https://github.com/johanneswuerbach/backstage-plugin-techdocs-addon-mermaid) plugin to generate the diagram in the browser. We currently use `backstage-plugin-techdocs-addon-mermaid` plugin for the [Mermaid example on the Demo site](https://demo.backstage.io/docs/default/component/backstage-demo/examples/mermaid/).
+## TechDocs에 Mermaid 지원을 추가하는 방법
 
-### Using Kroki
+TechDocs에 Mermaid 지원을 추가하는 방법은 몇 가지가 있다. [Kroki](https://kroki.io)나 [markdown-inline-mermaid](https://github.com/johanneswuerbach/markdown-inline-mermaid)로 빌드할 때 다이어그램을 생성하거나, [`backstage-plugin-techdocs-addon-mermaid`](https://github.com/johanneswuerbach/backstage-plugin-techdocs-addon-mermaid) 플러그인으로 브라우저에서 다이어그램을 생성할 수 있다. 현재 [데모 사이트의 Mermaid 예시](https://demo.backstage.io/docs/default/component/backstage-demo/examples/mermaid/)에는 `backstage-plugin-techdocs-addon-mermaid` 플러그인을 사용한다.
 
-To add `Mermaid` support in TechDocs, you can use [`kroki`](https://kroki.io)
-that creates diagrams from Textual descriptions. It is a single rendering
-gateway for all popular diagrams-as-a-code tools. It supports an enormous number
-of diagram types.
+<a id="using-kroki"></a>
 
-1. **Create and Publish Docker image:** Create the Docker image from the
-   following `Dockerfile` and publish it to DockerHub.
+### Kroki 사용하기
+
+TechDocs에 `Mermaid` 지원을 추가하려면 텍스트 설명으로 다이어그램을 만드는
+[`kroki`](https://kroki.io)를 쓸 수 있다. Kroki는 널리 쓰이는 모든
+diagrams-as-a-code 도구를 위한 단일 렌더링 게이트웨이다. 매우 많은 다이어그램 종류를
+지원한다.
+
+1. **Docker 이미지 만들고 퍼블리시하기:** 다음 `Dockerfile`로 Docker 이미지를 만들고
+   DockerHub에 퍼블리시한다.
 
 ```docker
 FROM python:3.10-alpine
@@ -691,17 +705,17 @@ RUN pip install mkdocs-kroki-plugin
 ENTRYPOINT [ "mkdocs" ]
 ```
 
-Create a repository in your DockerHub and run the below command in the same
-folder where your `Dockerfile` is present:
+DockerHub에 리포지터리를 만들고, `Dockerfile`이 있는 폴더에서 다음 명령을
+실행한다.
 
 ```shell
 docker build . -t dockerHub_Username/repositoryName:tagName
 ```
 
-Once the docker image is ready, push it to DockerHub.
+Docker 이미지가 준비되면 DockerHub에 푸시한다.
 
-2. **Update app-config.yaml:** So that when your app generates TechDocs, it will
-   pull your docker image from DockerHub.
+2. **app-config.yaml 갱신하기:** 앱이 TechDocs를 생성할 때 DockerHub에서 이 Docker
+   이미지를 가져오게 한다.
 
 ```python
 techdocs:
@@ -711,10 +725,10 @@ techdocs:
     dockerImage: dockerHub_Username/repositoryName:tagName
     pullImage: true
   publisher:
-    type: 'local' # Alternatives - 'googleGcs' or 'awsS3'. Read documentation for using alternatives.
+    type: 'local' # 대안은 'googleGcs', 'awsS3'이다. 사용법은 문서를 본다.
 ```
 
-3. **Add the `kroki` plugin in `mkdocs.yml`:**
+3. **`mkdocs.yml`에 `kroki` 플러그인 추가하기:**
 
 ```yml
 plugins:
@@ -724,16 +738,16 @@ plugins:
 
 :::note
 
-You will very likely want to set a `kroki` `ServerURL` configuration in your
-`mkdocs.yml` as well. The default value is the publicly hosted `kroki.io`. If
-you have sensitive information in your organization's diagrams, you should set
-up a [server of your own](https://docs.kroki.io/kroki/setup/install/) and use it
-instead. Check out [mkdocs-kroki-plugin config](https://github.com/AVATEAM-IT-SYSTEMHAUS/mkdocs-kroki-plugin#config)
-for more plugin configuration details.
+`mkdocs.yml`에 `kroki` `ServerURL` 설정도 지정하는 편이 좋을 가능성이 크다.
+기본값은 공개 호스팅되는 `kroki.io`다. 조직의 다이어그램에 민감한 정보가 있다면
+[자체 서버](https://docs.kroki.io/kroki/setup/install/)를 구축해 대신 사용해야 한다.
+플러그인 설정에 관한 자세한 내용은
+[mkdocs-kroki-plugin 설정](https://github.com/AVATEAM-IT-SYSTEMHAUS/mkdocs-kroki-plugin#config)을
+참고한다.
 
 :::
 
-4. **Add mermaid code into TechDocs:**
+4. **TechDocs에 mermaid 코드 추가하기:**
 
 ````md
 ```kroki-mermaid
@@ -745,7 +759,7 @@ Kroki-->>GitLab: Image
 ```
 ````
 
-Done! Now you have a support of the following diagrams along with mermaid:
+끝! 이제 mermaid와 함께 다음 다이어그램을 지원한다.
 
 - `PlantUML`
 - `BlockDiag`
@@ -769,11 +783,13 @@ Done! Now you have a support of the following diagrams along with mermaid:
 - `Vega-Lite`
 - `WaveDrom`
 
-### Using `markdown-inline-mermaid`
+<a id="using-markdown-inline-mermaid"></a>
 
-To use `markdown-inline-mermaid` to generate your Mermaid diagrams in TechDocs you'll need to do the following:
+### `markdown-inline-mermaid` 사용하기
 
-1. In your Dockerfile you will need to make sure you install `markdown-inline-mermaid` and its dependencies, you will also need to install the `@mermaid-js/mermaid-cli`:
+TechDocs에서 `markdown-inline-mermaid`로 Mermaid 다이어그램을 생성하려면 다음을 해야 한다.
+
+1. Dockerfile에서 `markdown-inline-mermaid`와 그 의존성을 설치해야 하고, `@mermaid-js/mermaid-cli`도 설치해야 한다.
 
    ```dockerfile title="Dockerfile"
    RUN apt-get install -y chromium
@@ -782,14 +798,14 @@ To use `markdown-inline-mermaid` to generate your Mermaid diagrams in TechDocs y
    ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
    ```
 
-2. Now in your `mkdocs.yml` file you will need to add the following section (this is at the root level like `plugins` which you should already have):
+2. 이제 `mkdocs.yml` 파일에 다음 섹션을 추가해야 한다(이미 있을 `plugins`처럼 루트 수준에 둔다).
 
    ```yaml title="mkdocs.yml"
    markdown_extensions:
      - markdown_inline_mermaid
    ```
 
-3. With this in place you can now add Mermaid diagrams in your Markdown files like this:
+3. 이렇게 하면 마크다운 파일에 다음과 같이 Mermaid 다이어그램을 추가할 수 있다.
 
    ````md
    ```mermaid
@@ -800,37 +816,38 @@ To use `markdown-inline-mermaid` to generate your Mermaid diagrams in TechDocs y
    ```
    ````
 
-### Using the `backstage-plugin-techdocs-addon-mermaid` plugin
+<a id="using-the-backstage-plugin-techdocs-addon-mermaid-plugin"></a>
 
-Please follow the [Getting Started](https://github.com/johanneswuerbach/backstage-plugin-techdocs-addon-mermaid?tab=readme-ov-file#getting-started) instructions in the plugin's README.
+### `backstage-plugin-techdocs-addon-mermaid` 플러그인 사용하기
 
-## How to implement a hybrid build strategy
+플러그인 README의 [시작하기](https://github.com/johanneswuerbach/backstage-plugin-techdocs-addon-mermaid?tab=readme-ov-file#getting-started) 안내를 따른다.
 
-One limitation of the [Recommended deployment](./architecture.md#recommended-deployment) is that
-the experience for users requires modifying their CI/CD process to publish
-their TechDocs. For some users, this may be unnecessary, and provides a barrier
-to entry for onboarding users to Backstage. However, a purely local TechDocs
-build restricts TechDocs creators to using the tooling provided in Backstage,
-as well as the plugins and features provided in the Backstage-included `mkdocs`
-installation.
+<a id="how-to-implement-a-hybrid-build-strategy"></a>
 
-To accommodate both of these use-cases, users can implement a custom [Build Strategy](./concepts.md#techdocs-build-strategy)
-with logic to encode which TechDocs should be built locally, and which will be
-built externally.
+## 하이브리드 빌드 전략을 구현하는 방법
 
-To achieve this hybrid build model:
+[권장 배포](./architecture.md#recommended-deployment)의 한계 하나는 사용자가
+TechDocs를 퍼블리시하려면 CI/CD 프로세스를 수정해야 한다는 점이다. 어떤 사용자에게는
+이 작업이 불필요하고, Backstage에 사용자를 온보딩하는 데 진입 장벽이 된다. 반면
+순수하게 로컬에서만 TechDocs를 빌드하면 TechDocs 작성자는 Backstage가 제공하는 도구와,
+Backstage에 포함된 `mkdocs` 설치본이 제공하는 플러그인과 기능만 쓸 수 있다.
 
-1. In your Backstage instance's `app-config.yaml`, set `techdocs.builder` to
-   `'local'`. This ensures that Backstage will build docs for users who want the
-   'out-of-the-box' experience.
-2. Configure external storage of TechDocs as normal for a production deployment.
-   This allows Backstage to publish documentation to your storage, as well as
-   allowing other users to publish documentation from their CI/CD pipelines.
-3. Create a custom build strategy, that implements the `DocsBuildStrategy` interface,
-   and which implements your custom logic for determining whether to build docs for
-   a given entity.
-   For example, to only build docs when an entity has the `company.com/techdocs-builder`
-   annotation set to `'local'`:
+두 유스케이스를 모두 수용하려면 어떤 TechDocs를 로컬에서 빌드하고 어떤 TechDocs를
+외부에서 빌드할지 정하는 로직을 담은 사용자 정의
+[빌드 전략](./concepts.md#techdocs-build-strategy)을 구현할 수 있다.
+
+이 하이브리드 빌드 모델을 구현하려면 다음을 따른다.
+
+1. Backstage 인스턴스의 `app-config.yaml`에서 `techdocs.builder`를 `'local'`로
+   설정한다. 그러면 '기본 제공(out-of-the-box)' 경험을 원하는 사용자를 위해 Backstage가
+   문서를 빌드한다.
+2. 프로덕션 배포에서 하듯이 TechDocs 외부 스토리지를 설정한다.
+   그러면 Backstage가 스토리지에 문서를 퍼블리시할 수 있고, 다른 사용자도 자신의
+   CI/CD 파이프라인에서 문서를 퍼블리시할 수 있다.
+3. `DocsBuildStrategy` 인터페이스를 구현하는 사용자 정의 빌드 전략을 만들고, 주어진
+   엔티티의 문서를 빌드할지 판단하는 사용자 정의 로직을 구현한다.
+   예를 들어 엔티티의 `company.com/techdocs-builder` 어노테이션이 `'local'`로
+   설정되었을 때만 문서를 빌드하려면 다음과 같이 한다.
 
    ```typescript
    export class AnnotationBasedBuildStrategy {
@@ -849,19 +866,20 @@ To achieve this hybrid build model:
    }
    ```
 
-4. Pass an instance of this Build Strategy as the `docsBuildStrategy` parameter of the
-   TechDocs backend `createRouter` method.
+4. 이 빌드 전략의 인스턴스를 TechDocs 백엔드 `createRouter` 메서드의
+   `docsBuildStrategy` 파라미터로 넘긴다.
 
-Users should now be able to choose to have their documentation built and published by
-the TechDocs backend by adding the `company.com/techdocs-builder` annotation to their
-entity. If the value of this annotation is `'local'`, the TechDocs backend will build
-and publish the documentation for them. If the value of the `company.com/techdocs-builder`
-annotation is anything other than `'local'`, the user is responsible for publishing
-documentation to the appropriate location in the TechDocs external storage.
+이제 사용자는 엔티티에 `company.com/techdocs-builder` 어노테이션을 추가해 TechDocs
+백엔드가 문서를 빌드하고 퍼블리시하게 할지 고를 수 있다. 이 어노테이션 값이
+`'local'`이면 TechDocs 백엔드가 문서를 빌드하고 퍼블리시한다.
+`company.com/techdocs-builder` 어노테이션 값이 `'local'`이 아니면 사용자가 TechDocs
+외부 스토리지의 적절한 위치에 문서를 직접 퍼블리시해야 한다.
 
-### Hybrid build strategy using the Backend System
+<a id="hybrid-build-strategy-using-the-backend-system"></a>
 
-To setup a hybrid build strategy using the Backend System you'll follow the same steps as above but for Step 4 you will need to do the following:
+### 백엔드 시스템으로 하이브리드 빌드 전략 구현하기
+
+백엔드 시스템으로 하이브리드 빌드 전략을 설정하려면 위와 같은 단계를 따르되, 4단계에서는 다음을 해야 한다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -894,7 +912,7 @@ const techdocsCustomBuildStrategy = createBackendModule({
   },
 });
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-techdocs-backend'));
@@ -906,23 +924,31 @@ backend.start();
 
 :::note
 
-You may need to add the `@backstage/plugin-techdocs-node` package to your backend `package.json` if it's not been imported already.
+아직 가져오지 않았다면 백엔드 `package.json`에 `@backstage/plugin-techdocs-node` 패키지를 추가해야 할 수 있다.
 
 :::
 
-## How to use other mkdocs plugins?
+<a id="how-to-use-other-mkdocs-plugins"></a>
 
-The default plugin [mkdocs-techdocs-core](https://github.com/backstage/mkdocs-techdocs-core) provides a set of plugins that can be viewed as the minimum required plugins to enable TechDocs. Your organization might have needs beyond the core set though, here is the recommended way to enable other plugins.
+## 다른 mkdocs 플러그인을 사용하는 방법
 
-### Install the plugin
+기본 플러그인인 [mkdocs-techdocs-core](https://github.com/backstage/mkdocs-techdocs-core)는 TechDocs를 활성화하는 데 필요한 최소한의 플러그인 세트를 제공한다. 하지만 조직에는 코어 세트 이상이 필요할 수 있다. 다른 플러그인을 활성화하는 권장 방법은 다음과 같다.
 
-#### With CI generation
+<a id="install-the-plugin"></a>
 
-If you generate the HTML files in CI using `@techdocs/cli`, you need to install the desired mkdocs plugin in the runtime where the cli is being executed. This might be e.g. a docker image or a Jenkins node. Use the `--no-docker` flag with the cli to pick up the plugin you just installed.
+### 플러그인 설치하기
 
-#### With local generation
+<a id="with-ci-generation"></a>
 
-Create a new Docker image that extends [spotify/techdocs](https://github.com/backstage/techdocs-container), roughly:
+#### CI에서 생성하는 경우
+
+CI에서 `@techdocs/cli`로 HTML 파일을 생성한다면, cli를 실행하는 런타임에 원하는 mkdocs 플러그인을 설치해야 한다. 이 런타임은 예를 들어 Docker 이미지나 Jenkins 노드일 수 있다. 방금 설치한 플러그인을 cli가 인식하도록 `--no-docker` 플래그를 사용한다.
+
+<a id="with-local-generation"></a>
+
+#### 로컬에서 생성하는 경우
+
+[spotify/techdocs](https://github.com/backstage/techdocs-container)를 확장하는 새 Docker 이미지를 만든다. 대략 다음과 같다.
 
 ```dockerfile
 FROM spotify/techdocs:<version>
@@ -931,19 +957,23 @@ pip install <the_plugin_you_want>
 ...
 ```
 
-Then publish the image and use it in your config under the `techdocs.generator.dockerImage` [key](https://github.com/backstage/techdocs-container).
+그런 다음 이미지를 퍼블리시하고, 설정의 `techdocs.generator.dockerImage` [키](https://github.com/backstage/techdocs-container)에 지정해 사용한다.
 
-### Specify the plugin in the mkdocs config
+<a id="specify-the-plugin-in-the-mkdocs-config"></a>
 
-To use the plugin, it has to be listed in the `mkdocs.yaml` file. You can either add the plugin to your applicable files, or specify defaults.
+### mkdocs 설정에 플러그인 지정하기
 
-To make a mkdocs plugin available for all your TechDocs components you can either list it in the `techdocs.generator.mkdocs.defaultPlugins` [config](https://github.com/backstage/backstage/blob/master/plugins/techdocs-backend/config.d.ts#L64C14-L64C14), or use the `--defaultPlugin` [cli option](https://backstage.io/docs/features/techdocs/cli#generate-techdocs-site-from-a-documentation-project) depending on your setup.
+플러그인을 사용하려면 `mkdocs.yaml` 파일에 나열해야 한다. 해당 파일마다 플러그인을 추가하거나 기본값을 지정할 수 있다.
 
-## Reference another components TechDocs
+모든 TechDocs 컴포넌트에서 mkdocs 플러그인을 쓸 수 있게 하려면 설정에 따라 `techdocs.generator.mkdocs.defaultPlugins` [설정](https://github.com/backstage/backstage/blob/master/plugins/techdocs-backend/config.d.ts#L64C14-L64C14)에 나열하거나 `--defaultPlugin` [cli 옵션](https://backstage.io/docs/features/techdocs/cli#generate-techdocs-site-from-a-documentation-project)을 사용한다.
 
-In systems where you might have multiple entities for example a System with a Website and an API, when served from a Monorepo you might want to keep the TechDocs in one location in the repository.
+<a id="reference-another-components-techdocs"></a>
 
-In this case you can add the `backstage.io/techdocs-entity` annotation and point to the owners `entityRef` and use its TechDocs. This allows the Subcomponents to read the parents docs, filling the TechDocs link on the `AboutCard` element and the Techdocs tab
+## 다른 컴포넌트의 TechDocs 참조하기
+
+예를 들어 웹사이트와 API를 포함한 시스템처럼 엔티티가 여러 개인 시스템을 모노레포에서 제공한다면, TechDocs를 리포지터리의 한 위치에 두고 싶을 수 있다.
+
+이 경우 `backstage.io/techdocs-entity` 어노테이션을 추가해 소유자의 `entityRef`를 가리키고 그 TechDocs를 사용할 수 있다. 이렇게 하면 하위 컴포넌트가 상위 엔티티의 문서를 읽어 `AboutCard` 요소의 TechDocs 링크와 Techdocs 탭을 채운다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -968,10 +998,12 @@ metadata:
     backstage.io/techdocs-entity: system:default/example
 ```
 
-### Deep linking into TechDocs
+<a id="deep-linking-into-techdocs"></a>
 
-The `backstage.io/techdocs-entity-path` annotation can be use to deep link into a specific page within the components TechDocs.
-This can be used in conjunction with `backstage.io/techdocs-entity` or standalone.
+### TechDocs 딥 링크
+
+`backstage.io/techdocs-entity-path` 어노테이션을 사용하면 컴포넌트 TechDocs 안의 특정 페이지로 딥 링크할 수 있다.
+`backstage.io/techdocs-entity`와 함께 쓰거나 단독으로 쓸 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -997,26 +1029,28 @@ metadata:
     backstage.io/techdocs-entity-path: /path/to/component/docs
 ```
 
-## How to resolve broken links from moved or renamed pages in your documentation site
+<a id="how-to-resolve-broken-links-from-moved-or-renamed-pages-in-your-documentation-site"></a>
 
-TechDocs supports using the [mkdocs-redirects](https://github.com/mkdocs/mkdocs-redirects/tree/master) plugin to create a redirect map for any TechDocs site. This allows broken links from renamed or moved pages in your site to be redirected to their specified replacement.
-TechDocs will notify the user that the page they are trying to access is no longer maintained. Then, they will be redirected. External site redirects are not supported. If an external redirect is provided, the user will instead be redirected to the index page of the documentation site.
+## 문서 사이트에서 옮기거나 이름을 바꾼 페이지의 깨진 링크를 해결하는 방법
 
-## Create download links for static assets
+TechDocs는 [mkdocs-redirects](https://github.com/mkdocs/mkdocs-redirects/tree/master) 플러그인으로 TechDocs 사이트의 리디렉션 맵을 만들 수 있다. 이렇게 하면 사이트에서 이름을 바꾸거나 옮긴 페이지로 향하는 깨진 링크를 지정한 대체 페이지로 리디렉션할 수 있다.
+TechDocs는 사용자가 접근하려는 페이지가 더 이상 관리되지 않는다고 알린 뒤 리디렉션한다. 외부 사이트로의 리디렉션은 지원하지 않는다. 외부 리디렉션을 지정하면 대신 문서 사이트의 인덱스 페이지로 리디렉션된다.
 
-You may want to make files available for download by your users such as PDF
-documents, images, or code templates. Download links for files included in your
-docs directory can be made by adding `{: download }` after a markdown link.
+<a id="create-download-links-for-static-assets"></a>
+
+## 정적 에셋의 다운로드 링크 만들기
+
+PDF 문서, 이미지, 코드 템플릿처럼 사용자가 다운로드할 수 있는 파일을 제공하고 싶을
+수 있다. docs 디렉터리에 들어 있는 파일의 다운로드 링크는 마크다운 링크 뒤에
+`{: download }`를 붙여 만들 수 있다.
 
 ```markdown
 [Link text](https://example.com/foo.jpg){: download }
 ```
 
-The user's browser will download the file as `download.jpg` when the link is
-clicked.
+링크를 클릭하면 사용자의 브라우저가 파일을 `download.jpg`라는 이름으로 다운로드한다.
 
-Specify a file name to control the name the file will be given when it is
-downloaded:
+다운로드할 때 붙을 파일 이름을 정하려면 파일 이름을 지정한다.
 
 ```markdown
 [Link text](https://example.com/foo.jpg){: download="foo.jpg" }

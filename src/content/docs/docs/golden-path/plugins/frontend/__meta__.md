@@ -1,36 +1,36 @@
 ---
-title: __meta__
+title: 메타
 ---
 
 <!-- THIS FILE IS NOT INTENDED TO BE DISPLAYED ON THE DOCSITE -->
 
-# Sections
+# 섹션
 
-## Creating your first plugin
+## 첫 플러그인 만들기
 
-### Scaffolding a new plugin
+### 새 플러그인 스캐폴딩
 
-Talk through how to run the `backstage-cli create` command as well as what the output it creates is. This should touch on why we install this into `packages/app`.
+`backstage-cli create` 명령을 실행하는 방법과 그 명령이 만드는 결과물을 설명한다. 왜 `packages/app`에 설치하는지도 다룬다.
 
-### Debugging
+### 디버깅
 
-How to handle common errors.
+흔한 오류를 처리하는 방법.
 
-## First steps with the new plugin
+## 새 플러그인으로 첫걸음 떼기
 
-### Exploring the scaffolded code
+### 스캐폴딩된 코드 살펴보기
 
-Walk through the generated TodoPage and TodoList components, the plugin definition, and how they fit together.
+생성된 TodoPage와 TodoList 컴포넌트, 플러그인 정의, 그리고 이들이 어떻게 맞물리는지 차례로 살펴본다.
 
-### Controlling your component dynamically
+### 컴포넌트를 동적으로 제어하기
 
-Show how to disable extensions and configure them dynamically using a PageBlueprint config schema and validated config passed into factories (without using configApiRef).
+PageBlueprint 설정 스키마와 팩토리에 전달되는 검증된 설정을 사용해(configApiRef 없이) 익스텐션을 비활성화하고 동적으로 설정하는 방법을 보여 준다.
 
 ### HTTP API
 
-The scaffolded plugin already fetches from the backend. Walk through how discoveryApiRef and fetchApiRef work together, and show how to extract a client class.
+스캐폴딩된 플러그인은 이미 백엔드에서 데이터를 가져온다. discoveryApiRef와 fetchApiRef가 함께 동작하는 방식을 살펴보고, 클라이언트 클래스를 분리하는 방법을 보여 준다.
 
-### Testing
+### 테스트
 
-Unit tests - Let's write a unit test using React Testing Library to make sure that everything is working as expected.
-Integration tests - Let's write an integration test using Playwright to _really_ make sure everything is working.
+단위 테스트 - React Testing Library로 단위 테스트를 작성해 모든 것이 예상대로 동작하는지 확인하자.
+통합 테스트 - Playwright로 통합 테스트를 작성해 모든 것이 _정말로_ 동작하는지 확인하자.

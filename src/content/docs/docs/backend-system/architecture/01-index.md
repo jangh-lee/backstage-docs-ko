@@ -1,73 +1,69 @@
 ---
-title: Backend System Architecture
+title: 백엔드 시스템 아키텍처
 slug: docs/backend-system/architecture
-description: The structure and architecture of the Backend System and its component parts
+description: 백엔드 시스템과 그 구성 요소의 구조와 아키텍처
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
-## Building Blocks
+## 구성 블록
 
-This section introduces the high-level building blocks upon which this
-system is built. These are all concepts that exist in our current system in one
-way or another, but they have all been lifted up to be first class concerns in
-the new system. Regardless of whether you are setting up your own backstage
-instance, developing plugins, or extending plugins with new features, it is
-important to understand these concepts.
+이 절에서는 이 시스템을 이루는 상위 수준의 구성 블록을 소개한다. 모두 현재
+시스템에 어떤 형태로든 존재하던 개념이지만, 새 시스템에서는 모두 일급 관심사로
+격상되었다. 자체 Backstage 인스턴스를 구축하든, 플러그인을 개발하든, 새 기능으로
+플러그인을 확장하든 이 개념들을 이해하는 것이 중요하다.
 
-The diagram below provides an overview of the different building blocks, and the other blocks that each of them interact with.
+아래 다이어그램은 여러 구성 블록과 각 블록이 상호 작용하는 다른 블록을 한눈에 보여 준다.
 
-![backend system building blocks diagram](../../assets/backend-system/architecture-building-blocks.drawio.svg)
+![백엔드 시스템 구성 블록 다이어그램](../../assets/backend-system/architecture-building-blocks.drawio.svg)
 
 :::note
 
-These are all concepts that existed in our old backend system in one way or another, but they have now all been lifted up to be first class concerns.
+모두 기존 백엔드 시스템에 어떤 형태로든 존재하던 개념이지만, 이제는 모두 일급 관심사로 격상되었다.
 
 :::
 
-### Backend
+### 백엔드
 
-This is the backend instance itself, which you can think of as the unit of deployment. It does not have any functionality in and of itself, but is simply responsible for wiring things together.
+백엔드 인스턴스 자체이며, 배포 단위라고 생각하면 된다. 그 자체로는 아무 기능이 없고, 여러 요소를 서로 연결하는 일만 맡는다.
 
-It is up to you to decide how many different backends you want to deploy. You can have all features in a single one, or split things out into multiple smaller deployments. All depending on your need to scale and isolate individual features.
+백엔드를 몇 개나 배포할지는 직접 정한다. 모든 기능을 하나에 담을 수도 있고, 여러 개의 작은 배포로 나눌 수도 있다. 모두 개별 기능을 얼마나 스케일하고 격리해야 하는지에 달려 있다.
 
-### Plugins
+### 플러그인
 
-Plugins provide the actual features, just like in our existing system. They operate completely independently of each other. If plugins want to communicate with each other, they must do so over the wire. There can be no direct communication between plugins through code. Because of this constraint, each plugin can be considered to be its own microservice.
+플러그인은 기존 시스템과 마찬가지로 실제 기능을 제공한다. 플러그인은 서로 완전히 독립적으로 동작한다. 플러그인끼리 통신하려면 반드시 네트워크를 거쳐야 한다. 코드로 플러그인끼리 직접 통신할 수는 없다. 이런 제약 때문에 각 플러그인을 하나의 마이크로서비스로 볼 수 있다.
 
-### Services
+### 서비스
 
-Services provide utilities to help make it simpler to implement plugins, so that each plugin doesn't need to implement everything from scratch. There are both many built-in services, like the ones for logging, database access, and reading configuration, but you can also import third-party services, or create your own.
+서비스는 플러그인을 더 간단하게 구현하도록 돕는 유틸리티를 제공해, 플러그인마다 모든 것을 처음부터 구현하지 않아도 되게 한다. 로깅, 데이터베이스 접근, 설정 읽기 같은 내장 서비스가 많이 있고, 서드 파티 서비스를 가져오거나 직접 만들 수도 있다.
 
-Services are also a customization point for individual backend installations. You can override services with your own implementations, as well as make smaller customizations to existing services.
+서비스는 개별 백엔드 설치를 사용자 정의하는 지점이기도 하다. 서비스를 자체 구현으로 덮어쓰거나 기존 서비스를 조금씩 사용자 정의할 수 있다.
 
-### Extension Points
+### 익스텐션 포인트
 
-Many plugins have ways in which you can extend them, for example entity providers for the Catalog, or custom actions for the Scaffolder. These extension patterns are now encoded into Extension Points.
+많은 플러그인에는 확장할 수 있는 방법이 있다. 예를 들어 카탈로그의 엔티티 프로바이더나 스캐폴더(Scaffolder)의 사용자 정의 액션이 있다. 이런 확장 패턴이 이제 익스텐션 포인트로 정형화되었다.
 
-Extension Points look a little bit like services, since you depended on them just like you would a service. A key difference is that extension points are registered and provided by plugins or modules themselves, based on what customizations each of them want to expose.
+익스텐션 포인트는 서비스와 비슷해 보인다. 서비스처럼 의존성으로 선언해 쓰기 때문이다. 중요한 차이는 익스텐션 포인트를 플러그인이나 모듈이 직접 등록하고 제공한다는 점이며, 각자 노출하려는 사용자 정의 방식에 따라 정한다.
 
-Extension Points are exported separately from the plugin or module instance itself, and it is possible to expose multiple different extension points at once. This makes it easier to evolve and deprecate individual Extension Points over time, rather than dealing with a single large API surface.
+익스텐션 포인트는 플러그인이나 모듈 인스턴스와 별도로 내보내며, 여러 익스텐션 포인트를 한꺼번에 노출할 수 있다. 덕분에 하나의 큰 API 표면을 다루는 대신 개별 익스텐션 포인트를 시간에 따라 발전시키거나 사용 중단(deprecated)하기가 쉬워진다.
 
-### Modules
+### 모듈
 
-Modules use Extension Points to add new features to other plugins or modules. They might for example add an individual Catalog Entity Provider, or one or more Scaffolder Actions.
+모듈은 익스텐션 포인트를 이용해 다른 플러그인이나 모듈에 새 기능을 추가한다. 예를 들어 카탈로그 엔티티 프로바이더 하나나 스캐폴더 액션 하나 이상을 추가할 수 있다.
 
-Each module may only use Extension Points that belong to a single plugin, and the module must be deployed together with that plugin in the same backend instance. Modules may only communicate with their plugin or other modules through the registered extension points.
+각 모듈은 한 플러그인에 속한 익스텐션 포인트만 쓸 수 있으며, 같은 백엔드 인스턴스에 그 플러그인과 함께 배포해야 한다. 모듈은 등록된 익스텐션 포인트로만 자신의 플러그인이나 다른 모듈과 통신할 수 있다.
 
-Just like plugins, modules also have access to services and can depend on their own service implementations. They will however share services with the plugin that they extend - there are no module-specific service implementations.
+플러그인과 마찬가지로 모듈도 서비스에 접근할 수 있고 자체 서비스 구현에 의존할 수 있다. 하지만 모듈은 자신이 확장하는 플러그인과 서비스를 공유한다. 모듈 전용 서비스 구현은 없다.
 
-## Package structure
+## 패키지 구조
 
-A detailed explanation of the package architecture can be found in the
-[Backstage Architecture Overview](../../overview/architecture-overview.md#package-architecture). The
-most important packages to consider for this system are the following:
+패키지 아키텍처는
+[Backstage 아키텍처 개요](../../overview/architecture-overview.md#package-architecture)에서 자세히 설명한다.
+이 시스템에서 가장 중요한 패키지는 다음과 같다.
 
-- `plugin-<pluginId>-backend` houses the implementation of the backend plugins
-  themselves.
-- `plugin-<pluginId>-node` houses the backend plugin's extension points and any other utilities
-  that modules or other plugins might need.
-- `plugin-<pluginId>-backend-module-<moduleId>` houses the modules that extend
-  the plugin via its extension points.
-- `backend` is the backend itself that wires everything together to something
-  that you can deploy.
+- `plugin-<pluginId>-backend`에는 백엔드 플러그인 구현 자체가 들어 있다.
+- `plugin-<pluginId>-node`에는 백엔드 플러그인의 익스텐션 포인트와 모듈이나 다른
+  플러그인에 필요할 수 있는 그 밖의 유틸리티가 들어 있다.
+- `plugin-<pluginId>-backend-module-<moduleId>`에는 익스텐션 포인트로 플러그인을
+  확장하는 모듈이 들어 있다.
+- `backend`는 모든 것을 배포 가능한 형태로 연결하는 백엔드 자체다.

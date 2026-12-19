@@ -1,19 +1,18 @@
 ---
-title: "ADR001: Architecture Decision Record (ADR) log"
+title: "ADR001: 아키텍처 결정 기록(ADR) 로그"
 slug: docs/architecture-decisions/adrs-adr001
-description: Architecture Decision Record (ADR) logs as a reference point for the team
+description: 팀의 참고 자료로 쓰는 아키텍처 결정 기록(ADR) 로그
 ---
 
-## Decision
+## 결정
 
-A decision was made to store ADRs in a log in the project repository.
+ADR을 프로젝트 리포지터리의 로그에 저장하기로 결정했다.
 
-## Discussion
+## 논의
 
-There is a need to store big decisions made in a log as a reference point for
-the team, help with onboarding new members, and give context to others interested
-in the project.
+중요한 결정을 로그에 남겨 팀의 참고 자료로 삼고, 새 구성원의 온보딩을 돕고,
+프로젝트에 관심 있는 다른 사람에게 맥락을 제공할 필요가 있다.
 
-## Risks
+## 위험
 
-People stop adding ADRs to the log and context gets lost.
+사람들이 로그에 ADR을 더는 추가하지 않아 맥락이 사라질 수 있다.

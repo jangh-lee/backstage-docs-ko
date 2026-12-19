@@ -1,27 +1,27 @@
 ---
-title: The Frontend System
-description: The Frontend System
+title: 프론트엔드 시스템
+description: 프론트엔드 시스템
 sidebar:
-  label: Introduction
+  label: 소개
 ---
 
-## Status
+## 상태
 
-The new frontend system framework is stable as of version 1.0 of these packages:
+새 프론트엔드 시스템 프레임워크는 다음 패키지의 1.0 버전부터 안정(stable) 상태다.
 
 - `@backstage/frontend-plugin-api`
 - `@backstage/frontend-app-api`
 - `@backstage/frontend-test-utils`
 - `@backstage/frontend-dev-utils`
 
-Their public APIs follow the [package versioning policy](../overview/versioning-policy.md#package-versioning-policy).
-APIs marked `@alpha` or `@beta`, including exports from `/alpha` entry points,
-retain their existing stability levels. `@backstage/frontend-defaults` remains
-at version 0.x. Other packages, including compatibility and dynamic feature
-loading packages, retain their own versions and stability levels.
+이 패키지의 공개 API는 [패키지 버전 정책](../overview/versioning-policy.md#package-versioning-policy)을 따른다.
+`/alpha` 진입점에서 내보내는 것을 포함해 `@alpha`나 `@beta`로 표시된 API는
+기존 안정성 수준을 유지한다. `@backstage/frontend-defaults`는 계속
+0.x 버전이다. 호환성 패키지와 동적 기능 로딩 패키지를 비롯한 그 밖의 패키지는
+각자의 버전과 안정성 수준을 유지한다.
 
-We recommend migrating your frontend apps and plugins to the new frontend system.
-See the [app migration guide](./building-apps/08-migrating.md) and the
-[plugin migration guide](./building-plugins/05-migrating.md).
+프론트엔드 앱과 플러그인을 새 프론트엔드 시스템으로 마이그레이션하기를 권장한다.
+[앱 마이그레이션 가이드](./building-apps/08-migrating.md)와
+[플러그인 마이그레이션 가이드](./building-plugins/05-migrating.md)를 참고한다.
 
-You can find an example app setup in the [`app` package](https://github.com/backstage/backstage/tree/master/packages/app).
+예제 앱 설정은 [`app` 패키지](https://github.com/backstage/backstage/tree/master/packages/app)에서 볼 수 있다.

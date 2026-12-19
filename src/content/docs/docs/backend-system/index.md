@@ -1,30 +1,30 @@
 ---
-title: The Backend System
-description: Introduction to Backstage's backend system and its documentation
+title: 백엔드 시스템
+description: Backstage 백엔드 시스템과 그 문서 소개
 sidebar:
-  label: Introduction
+  label: 소개
 ---
 
-## Overview
+## 개요
 
-The Backstage backend system provides a flexible foundation for building and extending Backstage backends. It uses a modular architecture where you can create and customize plugins, modules, and service implementations. It's focused both around building your own features as well as installing third-party plugins and modules available in the Backstage ecosystem. The system is designed to be scalable and maintainable, making it work well for organizations of all sizes.
+Backstage 백엔드 시스템은 Backstage 백엔드를 만들고 확장하는 유연한 기반을 제공한다. 플러그인, 모듈, 서비스 구현을 만들고 사용자 정의할 수 있는 모듈식 아키텍처를 쓴다. 직접 기능을 만드는 일과 Backstage 생태계에 있는 서드파티 플러그인과 모듈을 설치하는 일 양쪽에 초점을 둔다. 확장성과 유지 보수성을 고려해 설계했기 때문에 규모와 관계없이 어느 조직에서나 잘 동작한다.
 
-## Documentation Sections
+## 문서 구성
 
-This documentation is organized into several key areas, each focusing on different aspects of the backend system:
+이 문서는 몇 가지 핵심 영역으로 나뉘며, 영역마다 백엔드 시스템의 다른 측면을 다룬다.
 
-### [Architecture](./architecture/01-index.md)
+### [아키텍처](./architecture/01-index.md)
 
-The Architecture section explains the core building blocks and concepts of the Backstage backend system. It starts with backend instances, which serve as the main entry point for creating and wiring together backend features. You'll learn about plugins that provide the base features and operate independently as microservices, modules that extend plugins with additional capabilities through extension points, and services that provide shared functionality across plugins and modules. The section also covers feature loaders that enable programmatic selection and installation of features, as well as important naming patterns and conventions used throughout the backend system.
+아키텍처 절은 Backstage 백엔드 시스템의 핵심 구성 요소와 개념을 설명한다. 먼저 백엔드 기능을 만들고 서로 연결하는 주 진입점인 백엔드 인스턴스부터 다룬다. 기본 기능을 제공하고 마이크로서비스처럼 독립적으로 동작하는 플러그인, 익스텐션 포인트로 플러그인에 기능을 더하는 모듈, 플러그인과 모듈 전반에 공유 기능을 제공하는 서비스를 배운다. 기능을 코드로 선택해 설치할 수 있게 하는 피처 로더(feature loader)와 백엔드 시스템 전반에 쓰이는 중요한 이름 짓기 패턴과 관례도 다룬다.
 
-### [Building Backends](./building-backends/01-index.md)
+### [백엔드 만들기](./building-backends/01-index.md)
 
-This section covers how to set up and customize your own Backstage backend. You'll learn about the basic structure of a backend package, how to install plugins and modules, and ways to customize your installation through configuration and custom service implementations. The section also explains how to split your backend into multiple deployments for better scalability and security isolation.
+이 절은 직접 Backstage 백엔드를 설정하고 사용자 정의하는 방법을 다룬다. 백엔드 패키지의 기본 구조, 플러그인과 모듈 설치 방법, 설정과 사용자 정의 서비스 구현으로 설치를 사용자 정의하는 방법을 배운다. 확장성과 보안 격리를 높이려고 백엔드를 여러 배포로 나누는 방법도 설명한다.
 
-### [Building Plugins and Modules](./building-plugins-and-modules/01-index.md)
+### [플러그인과 모듈 만들기](./building-plugins-and-modules/01-index.md)
 
-The Building Plugins and Modules section shows you how to create and test backend plugins and modules. It covers creating new plugins using `yarn new`, implementing plugin functionality with services and extension points, and building modules that extend existing plugins. You'll learn how to test your plugins and modules using the test utilities in `@backstage/backend-test-utils`, including mocking services, testing HTTP endpoints, and working with databases. The section also explains how to enable users of your plugin to customize it through static configuration and extension points.
+플러그인과 모듈 만들기 절은 백엔드 플러그인과 모듈을 만들고 테스트하는 방법을 보여 준다. `yarn new`로 새 플러그인을 만드는 방법, 서비스와 익스텐션 포인트로 플러그인 기능을 구현하는 방법, 기존 플러그인을 확장하는 모듈을 만드는 방법을 다룬다. `@backstage/backend-test-utils`의 테스트 유틸리티로 플러그인과 모듈을 테스트하는 방법도 배운다. 여기에는 서비스 목(mock) 만들기, HTTP 엔드포인트 테스트, 데이터베이스 다루기가 포함된다. 플러그인 사용자가 정적 설정과 익스텐션 포인트로 플러그인을 사용자 정의할 수 있게 하는 방법도 설명한다.
 
-### [Core Services](./core-services/01-index.md)
+### [코어 서비스](./core-services/01-index.md)
 
-The Core Services section documents the essential services that are available to all backend plugins. These include fundamental services like logging, configuration, and HTTP routing that plugins can depend on. Each service is documented with its interface, implementation details, and usage examples.
+코어 서비스 절은 모든 백엔드 플러그인이 쓸 수 있는 필수 서비스를 문서화한다. 여기에는 플러그인이 의존할 수 있는 로깅, 설정, HTTP 라우팅 같은 기본 서비스가 포함된다. 서비스마다 인터페이스, 구현 세부 사항, 사용 예제를 문서화한다.

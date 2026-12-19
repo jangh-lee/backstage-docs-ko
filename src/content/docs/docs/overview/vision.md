@@ -1,21 +1,20 @@
 ---
-title: Vision
-description: Goal is to provide engineers with the best developer experience in the world
+title: 비전
+description: 세계 최고의 개발자 경험을 엔지니어에게 제공하는 것이 목표다
 ---
 
-Our goal is to provide engineers with the best developer experience in the
-world.
+우리의 목표는 엔지니어에게 세계 최고의 개발자 경험을 제공하는 것이다.
 
-A fantastic developer experience leads to happy, creative and productive
-engineers. Our belief is that engineers should not have to be experts in various
-infrastructure tools to be productive. Infrastructure should be abstracted away
-so that you can return to building and scaling, quickly and safely.
+훌륭한 개발자 경험은 엔지니어를 행복하고 창의적이며 생산적으로 만든다. 우리는
+엔지니어가 생산적으로 일하기 위해 여러 인프라 도구의 전문가가 될 필요는 없다고
+믿는다. 인프라는 추상화해서 감추어야 한다. 그래야 빠르고 안전하게 다시 개발과
+확장에 집중할 수 있다.
 
-![Animated Backstage logo](https://backstage.io/animations/backstage-logos-hero-8.gif)
+![움직이는 Backstage 로고](https://backstage.io/animations/backstage-logos-hero-8.gif)
 
-We are working on making Backstage the trusted standard toolbox (read: UX layer)
-for the open source infrastructure landscape. Think of it like Kubernetes for
-developer experience. We realize this is an ambitious goal. We can’t do it
-alone. If this sounds interesting or you'd like to help us shape our product
-vision, we'd love to talk. You can email us directly:
+우리는 Backstage를 오픈 소스 인프라 생태계를 위한 신뢰할 수 있는 표준 도구 모음
+(UX 계층)으로 만들고자 한다. 개발자 경험을 위한 쿠버네티스라고 생각하면 된다.
+야심 찬 목표라는 점을 알고 있고, 우리끼리만으로는 이룰 수 없다. 이 이야기에
+관심이 있거나 제품 비전을 함께 만들고 싶다면 이야기를 나누고 싶다. 다음 주소로
+직접 메일을 보내면 된다.
 [backstage-interest@spotify.com](mailto:backstage-interest@spotify.com).

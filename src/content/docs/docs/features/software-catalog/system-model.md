@@ -1,140 +1,132 @@
 ---
-title: System Model
-description: Documentation on System Model
+title: 시스템 모델
+description: 시스템 모델 문서
 ---
 
-We believe that a strong shared understanding and terminology around software
-and resources leads to a better Backstage experience.
+소프트웨어와 리소스에 관한 이해와 용어를 탄탄하게 공유하면 Backstage를 더 잘 경험할
+수 있다고 믿는다.
 
-_This description originates from
-[this RFC](https://github.com/backstage/backstage/issues/390). Note that some of
-the concepts are not yet supported in Backstage._
+_이 설명은 [이 RFC](https://github.com/backstage/backstage/issues/390)에서 나왔다.
+일부 개념은 아직 Backstage에서 지원하지 않는다._
 
-## Core Entities
+<a id="core-entities"></a>
 
-We model software in the Backstage catalogue using these three core entities
-(further explained below):
+## 핵심 엔티티
 
-- **Components** are individual pieces of software
+Backstage 카탈로그에서는 다음 세 가지 핵심 엔티티로 소프트웨어를 모델링한다(아래에서
+자세히 설명한다).
 
-- **APIs** are the boundaries between different components
+- **컴포넌트**는 개별 소프트웨어 조각이다.
 
-- **Resources** are physical or virtual infrastructure needed to operate a
-  component
+- **API**는 서로 다른 컴포넌트 사이의 경계다.
 
-![Diagram of the core entities, showing a Component that provides and consumes APIs and depends on Resources](../../assets/software-catalog/software-model-core-entities.drawio.svg)
+- **리소스**는 컴포넌트를 운영하는 데 필요한 물리적 또는 가상 인프라다.
+
+![API를 제공하고 소비하며 리소스에 의존하는 컴포넌트를 보여 주는 핵심 엔티티 다이어그램](../../assets/software-catalog/software-model-core-entities.drawio.svg)
 
 ### Component
 
-A component is a piece of software, for example a mobile feature, web site,
-backend service or data pipeline (list not exhaustive). A component can be
-tracked in source control, or use some existing open source or commercial
-software.
+컴포넌트는 모바일 기능, 웹 사이트, 백엔드 서비스, 데이터 파이프라인 같은 소프트웨어
+조각이다(이 목록이 전부는 아니다). 컴포넌트는 소스 관리 시스템에서 추적할 수도 있고,
+기존 오픈 소스나 상용 소프트웨어를 쓸 수도 있다.
 
-A component can implement APIs for other components to consume. In turn it might
-consume APIs implemented by other components, or directly depend on components or
-resources that are attached to it at runtime.
+컴포넌트는 다른 컴포넌트가 소비할 API를 구현할 수 있다. 반대로 다른 컴포넌트가 구현한
+API를 소비하거나, 런타임에 연결되는 컴포넌트나 리소스에 직접 의존할 수도 있다.
 
 ### API
 
-APIs form an important (maybe the most important) abstraction that allows large
-software ecosystems to scale. Thus, APIs are a first class citizen in the
-Backstage model and the primary way to discover existing functionality in the
-ecosystem.
+API는 대규모 소프트웨어 생태계가 확장할 수 있게 해 주는 중요한(어쩌면 가장 중요한)
+추상화다. 그래서 API는 Backstage 모델에서 일급 시민이며, 생태계에 이미 있는 기능을
+찾는 주된 방법이다.
 
-APIs are implemented by components and form boundaries between components. They
-might be defined using an RPC IDL (e.g., Protobuf, GraphQL, ...), a data schema
-(e.g., Avro, TFRecord, ...), or as code interfaces. In any case, APIs exposed by
-components need to be in a known machine-readable format so we can build further
-tooling and analysis on top.
+API는 컴포넌트가 구현하며 컴포넌트 사이의 경계를 이룬다. API는 RPC IDL(예: Protobuf,
+GraphQL 등), 데이터 스키마(예: Avro, TFRecord 등), 또는 코드 인터페이스로 정의할 수
+있다. 어떤 경우든 컴포넌트가 노출하는 API는 기계가 읽을 수 있는 알려진 형식이어야
+한다. 그래야 그 위에 도구와 분석을 더 만들 수 있다.
 
-APIs have a visibility: they are either public (making them available for any
-other component to consume), restricted (only available to an allowed set of
-consumers), or private (only available within their system). As public APIs are
-going to be the primary way interaction between components, Backstage supports
-documenting, indexing and searching all APIs so we can browse them as
-developers.
+API에는 공개 범위가 있다. 공개(public)는 다른 어떤 컴포넌트든 소비할 수 있고,
+제한(restricted)은 허용된 소비자만 쓸 수 있으며, 비공개(private)는 자기 시스템
+안에서만 쓸 수 있다. 공개 API가 컴포넌트 사이 상호 작용의 주된 방법이 될 것이므로,
+Backstage는 개발자가 모든 API를 둘러볼 수 있도록 문서화, 인덱싱, 검색을 지원한다.
 
 ### Resource
 
-Resources are the infrastructure a component needs to operate at runtime, like
-BigTable databases, Pub/Sub topics, S3 buckets or CDNs. Modelling them together
-with components and systems will better allow us to visualize resource
-footprint, and create tooling around them.
+리소스는 컴포넌트가 런타임에 동작하는 데 필요한 인프라다. BigTable 데이터베이스,
+Pub/Sub 토픽, S3 버킷, CDN 등이 있다. 리소스를 컴포넌트, 시스템과 함께 모델링하면
+리소스 사용 현황을 더 잘 시각화하고, 리소스 관련 도구를 만들 수 있다.
 
-## Organizational Entities
+<a id="organizational-entities"></a>
+
+## 조직 엔티티
 
 ### User
 
-A user describes a person, such as an employee, a contractor, or similar.
+사용자는 직원, 계약자 같은 사람을 나타낸다.
 
 ### Group
 
-A group describes an organizational entity, such as for example a team, a
-business unit, or a loose collection of people in an interest group.
+그룹은 팀, 사업부, 관심사 모임처럼 느슨하게 모인 사람들 같은 조직 단위를 나타낸다.
 
-## Ecosystem Modeling
+<a id="ecosystem-modeling"></a>
 
-A large catalogue of components, APIs and resources can be highly granular and
-hard to understand as a whole. It might thus be convenient to further categorize
-these entities using the following (optional) concepts:
+## 생태계 모델링
 
-- **Systems** are a collection of entities that cooperate to perform some
-  function
-- **Domains** relate entities and systems to part of the business
+컴포넌트, API, 리소스로 이루어진 대규모 카탈로그는 매우 세분화되어 있어 전체를
+파악하기 어려울 수 있다. 그래서 다음 (선택) 개념으로 이 엔티티를 한 번 더 분류하면
+편리할 수 있다.
 
-![Diagram showing how Components, APIs and Resources are grouped into Systems, and Systems into Domains](../../assets/software-catalog/software-model-entities.drawio.svg)
+- **시스템**은 어떤 기능을 수행하려고 함께 동작하는 엔티티의 모음이다.
+- **도메인**은 엔티티와 시스템을 비즈니스의 한 부분과 연결한다.
+
+![컴포넌트, API, 리소스가 시스템으로, 시스템이 도메인으로 묶이는 방식을 보여 주는 다이어그램](../../assets/software-catalog/software-model-entities.drawio.svg)
 
 ### System
 
-With increasing complexity in software, systems form an important abstraction
-level to help us reason about software ecosystems. Systems are a useful concept
-in that they allow us to ignore the implementation details of a certain
-functionality for consumers, while allowing the owning team to make changes as
-they see fit (leading to low coupling).
+소프트웨어가 복잡해질수록 시스템은 소프트웨어 생태계를 이해하는 데 도움이 되는 중요한
+추상화 수준이 된다. 시스템이 유용한 이유는, 소비자는 특정 기능의 구현 세부 사항을
+신경 쓰지 않아도 되고, 소유 팀은 원하는 대로 변경할 수 있기 때문이다(결합도가
+낮아진다).
 
-A system, in this sense, is a collection of resources and components that
-exposes one or several public APIs. The main benefit of modelling a system is
-that it hides its resources and private APIs between the components for any
-consumers. This means that as the owner, you can evolve the implementation, in
-terms of components and resources, without your consumers being able to notice.
-Typically, a system will consist of at most a handful of components (see Domain
-for a grouping of systems).
+이런 의미에서 시스템은 하나 이상의 공개 API를 노출하는 리소스와 컴포넌트의 모음이다.
+시스템을 모델링하는 주된 이점은 리소스와 컴포넌트 사이의 비공개 API를 소비자에게
+숨긴다는 점이다. 즉 소유자는 소비자가 알아채지 못하게 컴포넌트와 리소스 측면에서
+구현을 발전시킬 수 있다. 보통 시스템은 많아야 몇 개의 컴포넌트로 이루어진다(시스템을
+묶는 단위는 Domain을 참고한다).
 
-For example, a playlist management system might encapsulate a backend service to
-update playlists, a backend service to query them, and a database to store them.
-It could expose an RPC API, a daily snapshots dataset, and an event stream of
-playlist updates.
+예를 들어 플레이리스트 관리 시스템은 플레이리스트를 업데이트하는 백엔드 서비스,
+조회하는 백엔드 서비스, 저장하는 데이터베이스를 캡슐화할 수 있다. 이 시스템은 RPC
+API, 일일 스냅샷 데이터셋, 플레이리스트 업데이트 이벤트 스트림을 노출할 수 있다.
 
 ### Domain
 
-While systems are the basic level of encapsulation for related entities, it is
-often useful to group a collection of systems that share terminology, domain
-models, metrics, KPIs, business purpose, or documentation, i.e. they form a
-bounded context.
+시스템이 관련 엔티티를 캡슐화하는 기본 단위라면, 용어, 도메인 모델, 메트릭, KPI,
+비즈니스 목적, 문서를 공유하는 시스템 모음, 즉 하나의 경계가 있는 컨텍스트(bounded
+context)를 이루는 시스템을 묶어 두면 유용할 때가 많다.
 
-For example, it would make sense if the different systems in the “Payments”
-domain would come with some documentation on how to accept payments for a new
-product or use-case, share the same entity types in their APIs, and integrate
-well with each other. Other domains could be “Content Ingestion”, “Ads” or
-“Search”.
+예를 들어 "Payments" 도메인의 여러 시스템이 새 제품이나 유스케이스에서 결제를 받는
+방법에 관한 문서를 함께 제공하고, API에서 같은 엔티티 유형을 공유하며, 서로 잘
+통합된다면 합리적일 것이다. 다른 도메인으로는 "Content Ingestion", "Ads", "Search"
+등이 있을 수 있다.
 
-In case of a large organization, it might make sense to further group domains
-in a hierarchy, where a domain can be a subdomain of another domain.
+큰 조직이라면 도메인을 계층으로 더 묶어, 한 도메인이 다른 도메인의 하위 도메인이 되게
+하는 것도 합리적일 수 있다.
 
-## Other
+<a id="other"></a>
+
+## 기타
 
 ### Location
 
-A location is a marker that references other places to look for catalog data.
+로케이션은 카탈로그 데이터를 찾을 다른 장소를 참조하는 표식이다.
 
-### Type
+<a id="type"></a>
 
-The type field in the system has no set meaning. It is up to the user to assign their own types and use them as desired, such as for link validation or creating custom UI components. Some common pre-defined types are depicted in the
-[ecosystem modeling diagram](#ecosystem-modeling).
+### 유형
+
+시스템의 type 필드에는 정해진 의미가 없다. 사용자가 자신만의 유형을 정하고 링크 검증이나 사용자 정의 UI 컴포넌트 제작 등 원하는 대로 쓰면 된다. 미리 정의된 흔한 유형 몇 가지는
+[생태계 모델링 다이어그램](#ecosystem-modeling)에 나와 있다.
 
 ### Template
 
-A template definition describes both the parameters that are rendered in the
-frontend part of the scaffolding wizard, and the steps that are executed when
-scaffolding that component.
+템플릿 정의는 스캐폴딩 마법사의 프론트엔드 부분에 렌더링되는 파라미터와, 해당
+컴포넌트를 스캐폴딩할 때 실행되는 단계를 모두 기술한다.

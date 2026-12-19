@@ -1,103 +1,102 @@
 ---
-title: Azure DevOps Discovery
-description: Automatically discovering catalog entities from repositories in an Azure DevOps organization
+title: Azure DevOps 디스커버리
+description: Azure DevOps 조직의 리포지터리에서 카탈로그 엔티티 자동 탐색
 sidebar:
-  label: Discovery
+  label: 디스커버리
 ---
 
-The Azure DevOps integration has a special entity provider for discovering catalog entities within an Azure DevOps. The provider will crawl your Azure DevOps organization and register entities matching the configured path. This can be useful as an alternative to static locations or manually adding things to the catalog.
+Azure DevOps 통합에는 Azure DevOps 안에 있는 카탈로그 엔티티를 찾아내는 전용 엔티티 프로바이더가 있다. 프로바이더는 Azure DevOps 조직을 크롤링해 설정한 경로와 일치하는 엔티티를 등록한다. 정적 로케이션이나 카탈로그에 직접 추가하는 방식의 대안으로 쓸 만하다.
 
-This guide explains how to install and configure the Azure DevOps Entity Provider (recommended) or the Azure DevOps Processor.
+이 가이드는 Azure DevOps 엔티티 프로바이더(권장) 또는 Azure DevOps 프로세서를 설치하고 설정하는 방법을 설명한다.
 
-## Dependencies
+## 의존성
 
-### Code Search Feature
+### 코드 검색 기능
 
-Azure discovery is driven by the Code Search feature in Azure DevOps, this may not be enabled by default. For Azure DevOps Services you can confirm this by looking at the installed extensions in your Organization Settings. For Azure DevOps Server you'll find this information in your Collection Settings.
+Azure 디스커버리는 Azure DevOps의 코드 검색(Code Search) 기능으로 동작하며, 이 기능은 기본으로 켜져 있지 않을 수 있다. Azure DevOps Services에서는 조직 설정(Organization Settings)의 설치된 확장 목록에서 확인할 수 있다. Azure DevOps Server에서는 컬렉션 설정(Collection Settings)에서 확인할 수 있다.
 
-If the Code Search extension is not listed then you can install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ms.vss-code-search&targetId=f9352dac-ba6e-434e-9241-a848a510ce3f&utm_source=vstsproduct&utm_medium=SearchExtStatus).
+코드 검색 확장이 목록에 없으면 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ms.vss-code-search&targetId=f9352dac-ba6e-434e-9241-a848a510ce3f&utm_source=vstsproduct&utm_medium=SearchExtStatus)에서 설치할 수 있다.
 
-### Azure Integration
+### Azure 통합
 
-Setup [Azure integration](locations.md) with `host` and `token`. Host must be `dev.azure.com` for Cloud users, otherwise set this to your on-premise hostname.
+`host`와 `token`으로 [Azure 통합](locations.md)을 설정한다. 클라우드 사용자는 host가 `dev.azure.com`이어야 하고, 그 밖의 경우에는 온프레미스 호스트 이름을 지정한다.
 
-## Installation
+## 설치
 
-In your configuration, you add one or more provider configs:
+설정에 프로바이더 설정을 하나 이상 추가한다.
 
 ```yaml title="app-config.yaml"
 catalog:
   providers:
     azureDevOps:
-      yourProviderId: # identifies your dataset / provider independent of config changes
+      yourProviderId: # 설정이 바뀌어도 데이터셋·프로바이더를 식별한다
         organization: myorg
         project: myproject
-        repository: service-* # this will match all repos starting with service-*
+        repository: service-* # service-*로 시작하는 모든 리포지터리와 일치한다
         path: /catalog-info.yaml
-        schedule: # optional; same options as in SchedulerServiceTaskScheduleDefinition
-          # supports cron, ISO duration, "human duration" as used in code
+        schedule: # 선택 사항, SchedulerServiceTaskScheduleDefinition과 같은 옵션
+          # cron, ISO duration, 코드에서 쓰는 "human duration"을 지원한다
           frequency: { minutes: 30 }
-          # supports ISO duration, "human duration" as used in code
+          # ISO duration, 코드에서 쓰는 "human duration"을 지원한다
           timeout: { minutes: 3 }
-      yourSecondProviderId: # identifies your dataset / provider independent of config changes
+      yourSecondProviderId: # 설정이 바뀌어도 데이터셋·프로바이더를 식별한다
         organization: myorg
-        project: '*' # this will match all projects
-        repository: '*' # this will match all repos
+        project: '*' # 모든 프로젝트와 일치한다
+        repository: '*' # 모든 리포지터리와 일치한다
         path: /catalog-info.yaml
       anotherProviderId: # another identifier
         organization: myorg
         project: myproject
-        repository: '*' # this will match all repos
-        path: /src/*/catalog-info.yaml # this will search for files deep inside the /src folder
-      yetAnotherProviderId: # guess, what? Another one :)
+        repository: '*' # 모든 리포지터리와 일치한다
+        path: /src/*/catalog-info.yaml # /src 폴더 깊숙한 곳까지 파일을 찾는다
+      yetAnotherProviderId: # 또 하나 있다 :)
         host: selfhostedazure.yourcompany.com
         organization: myorg
         project: myproject
         branch: development
 ```
 
-The parameters available are:
+사용할 수 있는 파라미터는 다음과 같다.
 
-- **`host:`** _(optional)_ The default value is `dev.azure.com`, it is required for legacy `{org}.visualstudio.com` domains or for on-premise installations.
-- **`organization:`** Your Organization slug (or Collection for on-premise users). Required.
-- **`project:`** _(required)_ Your project slug. Wildcards are supported as shown on the examples above. Using '\*' will search all projects. For a project name containing spaces, use both single and double quotes as in `project: '"My Project Name"'`.
-- **`repository:`** _(optional)_ The repository name. Wildcards are supported as show on the examples above. If not set, all repositories will be searched.
-- **`path:`** _(optional)_ Where to find catalog-info.yaml files. Defaults to /catalog-info.yaml.
-- **`branch:`** _(optional)_ The branch name to use.
+- **`host:`** _(선택 사항)_ 기본값은 `dev.azure.com`이다. 레거시 `{org}.visualstudio.com` 도메인이나 온프레미스 설치에서는 필수다.
+- **`organization:`** 조직 슬러그(온프레미스 사용자는 컬렉션). 필수.
+- **`project:`** _(필수)_ 프로젝트 슬러그. 위 예시처럼 와일드카드를 지원한다. '\*'를 쓰면 모든 프로젝트를 검색한다. 프로젝트 이름에 공백이 있으면 `project: '"My Project Name"'`처럼 작은따옴표와 큰따옴표를 함께 쓴다.
+- **`repository:`** _(선택 사항)_ 리포지터리 이름. 위 예시처럼 와일드카드를 지원한다. 지정하지 않으면 모든 리포지터리를 검색한다.
+- **`path:`** _(선택 사항)_ catalog-info.yaml 파일을 찾을 위치. 기본값은 /catalog-info.yaml이다.
+- **`branch:`** _(선택 사항)_ 사용할 브랜치 이름.
 - **`schedule`**:
   - **`frequency`**:
-    How often you want the task to run. The system does its best to avoid overlapping invocations.
+    태스크를 얼마나 자주 실행할지 정한다. 시스템은 호출이 겹치지 않도록 최대한 노력한다.
   - **`timeout`**:
-    The maximum amount of time that a single task invocation can take.
-  - **`initialDelay`** _(optional)_:
-    The amount of time that should pass before the first invocation happens.
-  - **`scope`** _(optional)_:
-    `'global'` or `'local'`. Sets the scope of concurrency control.
+    태스크를 한 번 호출할 때 걸릴 수 있는 최대 시간.
+  - **`initialDelay`** _(선택 사항)_:
+    첫 번째 호출이 일어나기 전에 지나야 하는 시간.
+  - **`scope`** _(선택 사항)_:
+    `'global'` 또는 `'local'`. 동시성 제어의 범위를 정한다.
 
 :::note
 
-- The path parameter follows the same rules as the search on Azure DevOps web interface. For more details visit the [official search documentation](https://docs.microsoft.com/en-us/azure/devops/project/search/get-started-search?view=azure-devops).
-- To use branch parameters, it is necessary that the desired branch be added to the "Searchable branches" list within Azure DevOps Repositories. To do this, follow the instructions below:
+- path 파라미터는 Azure DevOps 웹 인터페이스의 검색과 같은 규칙을 따른다. 자세한 내용은 [공식 검색 문서](https://docs.microsoft.com/en-us/azure/devops/project/search/get-started-search?view=azure-devops)를 참고한다.
+- branch 파라미터를 쓰려면 원하는 브랜치가 Azure DevOps Repositories의 "Searchable branches" 목록에 추가되어 있어야 한다. 다음 순서로 추가한다.
 
-1. Access your Azure DevOps and open the repository in which you want to add the branch.
-2. Click on "Settings" in the lower-left corner of the screen.
-3. Select the "Options" option in the left navigation bar.
-4. In the "Searchable branches" section, click on the "Add" button to add a new branch.
-5. In the window that appears, enter the name of the branch you want to add and click "Add".
-6. The added branch will now appear in the "Searchable branches" list.
+1. Azure DevOps에 접속해 브랜치를 추가할 리포지터리를 연다.
+2. 화면 왼쪽 아래의 "Settings"를 클릭한다.
+3. 왼쪽 탐색 모음에서 "Options"를 선택한다.
+4. "Searchable branches" 섹션에서 "Add" 버튼을 눌러 새 브랜치를 추가한다.
+5. 나타나는 창에 추가할 브랜치 이름을 입력하고 "Add"를 클릭한다.
+6. 추가한 브랜치가 "Searchable branches" 목록에 나타난다.
 
 :::
 
-It may take some time before the branch is indexed and searchable.
+브랜치가 인덱싱되어 검색할 수 있게 되기까지 시간이 걸릴 수 있다.
 
-As this provider is not one of the default providers, you will first need to install
-the Azure catalog plugin:
+이 프로바이더는 기본 프로바이더가 아니므로 먼저 Azure 카탈로그 플러그인을 설치해야 한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-azure
 ```
 
-Then update your backend by adding the following line:
+그런 다음 백엔드에 다음 줄을 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));

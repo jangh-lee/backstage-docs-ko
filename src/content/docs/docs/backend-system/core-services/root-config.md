@@ -1,15 +1,15 @@
 ---
-title: Root Config Service
-description: Documentation for the Root Config service
+title: 루트 설정 서비스
+description: 루트 설정(Root Config) 서비스 문서
 sidebar:
-  label: Root Config
+  label: 루트 설정
 ---
 
-This service allows you to read configuration values out of your `app-config` YAML files.
+이 서비스로 `app-config` YAML 파일의 설정값을 읽을 수 있다.
 
-## Using the service
+## 서비스 사용하기
 
-The following example shows how you can use the default config service to be able to get a config value, and then log it to the console.
+다음 예시는 기본 설정 서비스로 설정값을 가져와 콘솔에 로그로 남기는 방법을 보여 준다.
 
 ```ts
 import {
@@ -34,14 +34,14 @@ createBackendPlugin({
 });
 ```
 
-## Configuring the service
+## 서비스 설정하기
 
-There's additional configuration that you can optionally pass to setup the `config` core service.
+`config` 코어 서비스를 설정할 때 선택적으로 넘길 수 있는 추가 설정이 있다.
 
-- `argv` - Override the arguments that are passed to the config loader, instead of using `process.argv`
-- `remote` - Configure remote configuration loading
+- `argv` - `process.argv` 대신 설정 로더에 넘길 인자를 재정의한다
+- `remote` - 원격 설정 로딩을 설정한다
 
-You can configure these additional options by adding an override for the core service when calling `createBackend` like follows:
+이 추가 옵션은 다음과 같이 `createBackend`를 호출할 때 코어 서비스 재정의를 추가해 설정할 수 있다.
 
 ```ts
 import { rootConfigServiceFactory } from '@backstage/backend-defaults/rootConfig';
@@ -61,7 +61,7 @@ backend.add(
 );
 ```
 
-For more advanced customization, there are several APIs from the `@backstage/config-loader` package that allow you to customize the implementation of the config service. The default implementation uses the `ConfigSources.default` method, which has the same options as the `rootConfigServiceFactory` function. You can use these to create your own config service implementation:
+더 세밀하게 사용자 정의하려면 `@backstage/config-loader` 패키지의 여러 API로 설정 서비스 구현을 바꿀 수 있다. 기본 구현은 `ConfigSources.default` 메서드를 쓰며, 이 메서드는 `rootConfigServiceFactory` 함수와 같은 옵션을 받는다. 이 API로 자체 설정 서비스 구현을 만들 수 있다.
 
 ```ts
 import { ConfigSources } from '@backstage/config-loader';
@@ -90,4 +90,4 @@ backend.add(
 );
 ```
 
-You can also use other config source such as `StaticConfigSource` and combine them with other sources using `ConfigSources.merge(...)`. You can also create your own config source by implementing the `ConfigSource` interface.
+`StaticConfigSource` 같은 다른 설정 소스를 쓰고 `ConfigSources.merge(...)`로 다른 소스와 합칠 수도 있다. `ConfigSource` 인터페이스를 구현해 자체 설정 소스를 만들 수도 있다.

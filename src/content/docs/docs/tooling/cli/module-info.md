@@ -1,21 +1,15 @@
 ---
-title: Info Module
-description: CLI command for displaying environment and dependency information.
+title: Info 모듈
+description: 환경과 의존성 정보를 보여 주는 CLI 명령.
 ---
 
-The info module (`@backstage/cli-module-info`) provides a command for outputting
-debug information about your Backstage setup, useful when opening issues or
-troubleshooting.
+Info 모듈(`@backstage/cli-module-info`)은 Backstage 설정에 관한 디버그 정보를 출력하는 명령을 제공한다. 이슈를 열거나 문제를 해결할 때 유용하다.
 
 ## info
 
-Outputs debug information which is useful when opening an issue. Outputs system
-information, Node.js and npm versions, CLI version and type (inside Backstage
-repo or a created app), all `@backstage/*` package dependency versions, and any
-packages that contain a `backstage` field in their `package.json`.
+이슈를 열 때 유용한 디버그 정보를 출력한다. 시스템 정보, Node.js와 npm 버전, CLI 버전과 유형(Backstage 리포지터리 안인지, 생성한 앱인지), 모든 `@backstage/*` 패키지 의존성 버전, `package.json`에 `backstage` 필드가 있는 패키지를 출력한다.
 
-The command distinguishes between installed packages (from npm) and local
-workspace packages, making it easier to understand your Backstage setup.
+이 명령은 (npm에서 받아) 설치한 패키지와 로컬 워크스페이스 패키지를 구분한다. 덕분에 Backstage 설정을 파악하기 쉽다.
 
 ```text
 Usage: backstage-cli info [options]
@@ -27,41 +21,41 @@ Options:
   -h, --help               display help for command
 ```
 
-### Examples
+### 예시
 
-Output debug information to the console:
+콘솔에 디버그 정보를 출력한다.
 
 ```bash
 yarn backstage-cli info
 ```
 
-Include additional packages matching a glob pattern:
+glob 패턴에 맞는 패키지를 추가로 포함한다.
 
 ```bash
 yarn backstage-cli info --include "@mycompany/*"
 ```
 
-Output as JSON:
+JSON으로 출력한다.
 
 ```bash
 yarn backstage-cli info --format json
 ```
 
-Export JSON to a file for further processing:
+추가 처리를 위해 JSON을 파일로 내보낸다.
 
 ```bash
 yarn backstage-cli info --format json > backstage-info.json
 ```
 
-Combine options to include custom packages and export to JSON:
+옵션을 조합해 사용자 정의 패키지를 포함하고 JSON으로 내보낸다.
 
 ```bash
 yarn backstage-cli info --include "@mycompany/backstage-*" --include "@internal/*" --format json > debug-info.json
 ```
 
-### JSON output format
+### JSON 출력 형식
 
-When using `--format json`, the output is structured as follows:
+`--format json`을 사용하면 출력 구조는 다음과 같다.
 
 ```json
 {

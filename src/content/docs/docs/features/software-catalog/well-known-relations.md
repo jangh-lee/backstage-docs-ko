@@ -1,109 +1,112 @@
 ---
-title: Well-known Relations between Catalog Entities
-description: Documentation that lists a number of well known Relations, that have defined semantics. They can be attached to catalog entities and consumed by plugins as needed.
+title: 카탈로그 엔티티 사이의 잘 알려진 관계
+description: 의미가 정해진 잘 알려진 관계 목록. 카탈로그 엔티티에 붙일 수 있고 플러그인이 필요에 따라 사용한다.
 sidebar:
-  label: Well-known Relations
+  label: 잘 알려진 관계
 ---
 
-This section lists a number of well known
-[entity relation types](descriptor-format.md#common-to-all-kinds-relations),
-that have defined semantics. They can be attached to catalog entities and
-consumed by plugins as needed.
+이 절에서는 의미가 정해진 잘 알려진
+[엔티티 관계 유형](descriptor-format.md#common-to-all-kinds-relations)을 나열한다.
+이 관계는 카탈로그 엔티티에 붙일 수 있고 플러그인이 필요에 따라 사용한다.
 
-If you are looking to extend the set of relations, see
-[Extending the model](extending-the-model.md).
+관계 집합을 확장하려면 [모델 확장하기](extending-the-model.md)를 참고한다.
 
-## Relations
+<a id="relations"></a>
 
-This is a (non-exhaustive) list of relations that are known to be in active use.
+## 관계
 
-Each relation has a _source_ (implicitly: the entity that holds the relation), a
-_target_ (the entity to which the source has a relation), and a _type_ that
-tells what relation the source has with the target. The relation is directional;
-there are commonly pairs of relation types and the entity at the other end will
-have the opposite relation in the opposite direction (e.g. when querying for
-`A`, you will see `A.ownedBy.B`, and when querying `B`, you will see
-`B.ownerOf.A`).
+현재 활발히 쓰이는 것으로 알려진 관계 목록이다(전체 목록은 아니다).
 
-### `ownedBy` and `ownerOf`
+각 관계에는 _source_(암묵적으로 관계를 가진 엔티티), _target_(source가 관계를 맺는
+엔티티), 그리고 source가 target과 어떤 관계인지 알려 주는 _type_이 있다. 관계에는
+방향이 있다. 보통 관계 유형은 쌍을 이루며, 반대편 엔티티는 반대 방향으로 반대 관계를
+가진다(예: `A`를 조회하면 `A.ownedBy.B`가 보이고, `B`를 조회하면 `B.ownerOf.A`가
+보인다).
 
-An ownership relation where the owner is usually an organizational entity
-([User](descriptor-format.md#kind-user) or
-[Group](descriptor-format.md#kind-group)), and the other entity can be anything.
+<a id="ownedby-and-ownerof"></a>
 
-In Backstage, the owner of an entity is the singular entity (commonly a team)
-that bears ultimate responsibility for the entity, and has the authority and
-capability to develop and maintain it. They will be the point of contact if
-something goes wrong, or if features are to be requested. The main purpose of
-this relation is for display purposes in Backstage, so that people looking at
-catalog entities can get an understanding of to whom this entity belongs. It is
-not to be used by automated processes to for example assign authorization in
-runtime systems. There may be others that also develop or otherwise touch the
-entity, but there will always be one ultimate owner.
+### `ownedBy`와 `ownerOf`
 
-This relation is commonly generated based on `spec.owner` of the owned entity,
-where present.
+소유 관계다. 소유자는 보통 조직 엔티티([User](descriptor-format.md#kind-user) 또는
+[Group](descriptor-format.md#kind-group))이고, 다른 쪽 엔티티는 무엇이든 될 수 있다.
 
-### `providesApi` and `apiProvidedBy`
+Backstage에서 엔티티의 소유자는 그 엔티티를 최종적으로 책임지며, 개발하고 유지보수할
+권한과 능력이 있는 단 하나의 엔티티(보통 팀)다. 문제가 생기거나 기능을 요청할 때 소유자가
+연락 창구가 된다. 이 관계의 주된 목적은 Backstage에서 표시하는 것이다. 그래서 카탈로그
+엔티티를 보는 사람이 이 엔티티가 누구의 것인지 이해할 수 있다. 예를 들어 런타임
+시스템에서 인가를 부여하는 것 같은 자동화 프로세스에 쓰면 안 된다. 엔티티를 함께
+개발하거나 다루는 다른 사람이 있을 수 있지만, 최종 소유자는 항상 하나다.
 
-A relation with an [API](descriptor-format.md#kind-api) entity, typically from a
-[Component](descriptor-format.md#kind-component).
+이 관계는 보통 소유되는 엔티티에 `spec.owner`가 있으면 그 값을 바탕으로 생성된다.
 
-These relations express that a component exposes an API - meaning that it hosts
-callable endpoints from which you can consume that API.
+<a id="providesapi-and-apiprovidedby"></a>
 
-This relation is commonly generated based on `spec.providesApis` of the
-component or system in question.
+### `providesApi`와 `apiProvidedBy`
 
-### `consumesApi` and `apiConsumedBy`
+[API](descriptor-format.md#kind-api) 엔티티와의 관계로, 보통
+[Component](descriptor-format.md#kind-component)에서 맺는다.
 
-A relation with an [API](descriptor-format.md#kind-api) entity, typically from a
-[Component](descriptor-format.md#kind-component).
+이 관계는 컴포넌트가 API를 노출한다는 것을 나타낸다. 즉 그 API를 소비할 수 있는 호출
+가능한 엔드포인트를 컴포넌트가 호스팅한다는 뜻이다.
 
-These relations express that a component consumes an API - meaning that it
-depends on endpoints of the API.
+이 관계는 보통 해당 컴포넌트나 시스템의 `spec.providesApis`를 바탕으로 생성된다.
 
-This relation is commonly generated based on `spec.consumesApis` of the
-component or system in question.
+<a id="consumesapi-and-apiconsumedby"></a>
 
-### `dependsOn` and `dependencyOf`
+### `consumesApi`와 `apiConsumedBy`
 
-A relation denoting a dependency on another entity.
+[API](descriptor-format.md#kind-api) 엔티티와의 관계로, 보통
+[Component](descriptor-format.md#kind-component)에서 맺는다.
 
-This relation is a general expression of being in need of that other entity for
-an entity to function. It can for example be used to express that a website
-component needs a library component as part of its build, or that a service
-component uses a persistent storage resource.
+이 관계는 컴포넌트가 API를 소비한다는 것을 나타낸다. 즉 컴포넌트가 그 API의
+엔드포인트에 의존한다는 뜻이다.
 
-This relation is commonly generated based on `spec.dependsOn` of the component
-or resource in question.
+이 관계는 보통 해당 컴포넌트나 시스템의 `spec.consumesApis`를 바탕으로 생성된다.
 
-### `parentOf` and `childOf`
+<a id="dependson-and-dependencyof"></a>
 
-A parent/child relation to build up a tree, used for example to describe the
-organizational structure between [Groups](descriptor-format.md#kind-group).
+### `dependsOn`과 `dependencyOf`
 
-This relation is commonly based on `spec.parent` and/or `spec.children`.
+다른 엔티티에 대한 의존성을 나타내는 관계다.
 
-### `memberOf` and `hasMember`
+이 관계는 어떤 엔티티가 동작하려면 다른 엔티티가 필요하다는 것을 일반적으로 표현한다.
+예를 들어 웹 사이트 컴포넌트가 빌드에 라이브러리 컴포넌트를 필요로 한다거나, 서비스
+컴포넌트가 영구 저장소 리소스를 쓴다는 것을 표현할 수 있다.
 
-A membership relation, typically for [Users](descriptor-format.md#kind-user) in
-[Groups](descriptor-format.md#kind-group).
+이 관계는 보통 해당 컴포넌트나 리소스의 `spec.dependsOn`을 바탕으로 생성된다.
 
-This relation is commonly based on `spec.memberOf`.
+<a id="parentof-and-childof"></a>
 
-### `partOf` and `hasPart`
+### `parentOf`와 `childOf`
 
-A relation with a [Domain](descriptor-format.md#kind-domain),
-[System](descriptor-format.md#kind-system) or
-[Component](descriptor-format.md#kind-component) entity, typically from a
+트리를 만드는 부모/자식 관계다. 예를 들어 [그룹](descriptor-format.md#kind-group)
+사이의 조직 구조를 나타내는 데 쓴다.
+
+이 관계는 보통 `spec.parent`나 `spec.children`, 또는 둘 다를 바탕으로 한다.
+
+<a id="memberof-and-hasmember"></a>
+
+### `memberOf`와 `hasMember`
+
+구성원 관계로, 보통 [그룹](descriptor-format.md#kind-group)에 속한
+[사용자](descriptor-format.md#kind-user)에 쓴다.
+
+이 관계는 보통 `spec.memberOf`를 바탕으로 한다.
+
+<a id="partof-and-haspart"></a>
+
+### `partOf`와 `hasPart`
+
+[Domain](descriptor-format.md#kind-domain),
+[System](descriptor-format.md#kind-system),
+[Component](descriptor-format.md#kind-component) 엔티티와의 관계로, 보통
 [Component](descriptor-format.md#kind-component),
 [API](descriptor-format.md#kind-api),
-[System](descriptor-format.md#kind-system), or
-[Domain](descriptor-format.md#kind-domain),
+[System](descriptor-format.md#kind-system),
+[Domain](descriptor-format.md#kind-domain)에서 맺는다.
 
-These relations express that a component belongs to a larger component; a
-component, API or resource belongs to a system; that a system is grouped
-under a domain; or that a domain belongs to a larger domain.
+이 관계는 컴포넌트가 더 큰 컴포넌트에 속한다는 것, 컴포넌트나 API나 리소스가 시스템에
+속한다는 것, 시스템이 도메인 아래에 묶인다는 것, 또는 도메인이 더 큰 도메인에 속한다는
+것을 나타낸다.
 
-This relation is commonly based on `spec.system` or `spec.domain`.
+이 관계는 보통 `spec.system`이나 `spec.domain`을 바탕으로 한다.

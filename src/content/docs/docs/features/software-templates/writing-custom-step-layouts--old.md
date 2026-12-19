@@ -1,15 +1,15 @@
 ---
-title: Writing custom step layouts (Old Frontend System)
-description: How to override the default step form layout
+title: 사용자 정의 단계 레이아웃 작성(기존 프론트엔드 시스템)
+description: 기본 단계 폼 레이아웃을 재정의하는 방법
 ---
 
 ::::note
-This documentation is for Backstage apps that still use the old frontend
-system. If your app uses the new frontend system, read the
-[current guide](./writing-custom-step-layouts.md) instead.
+이 문서는 아직 기존 프론트엔드 시스템을 쓰는 Backstage 앱을 위한 것이다.
+앱이 새 프론트엔드 시스템을 쓴다면 [최신 가이드](./writing-custom-step-layouts.md)를
+읽는다.
 ::::
 
-Every form in each step rendered in the frontend uses the default form layout from [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/). It is possible to override this behaviour by supplying a `ui:ObjectFieldTemplate` property for a particular step:
+프론트엔드에서 렌더링되는 각 단계의 폼은 [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/)의 기본 폼 레이아웃을 쓴다. 특정 단계에 `ui:ObjectFieldTemplate` 속성을 지정하면 이 동작을 재정의할 수 있다.
 
 ```yaml
 parameters:
@@ -17,11 +17,11 @@ parameters:
     ui:ObjectFieldTemplate: TwoColumn
 ```
 
-This is the same [field](https://rjsf-team.github.io/react-jsonschema-form/docs/advanced-customization/custom-templates#objectfieldtemplate) used by [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/) but we need to add a couple of steps to ensure that the string value of `TwoColumn` above is resolved to a react component.
+[react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/)에서 쓰는 것과 같은 [필드](https://rjsf-team.github.io/react-jsonschema-form/docs/advanced-customization/custom-templates#objectfieldtemplate)이지만, 위의 `TwoColumn` 문자열 값이 React 컴포넌트로 해석되도록 몇 가지 단계를 추가해야 한다.
 
-## Registering a React component as a custom step layout
+## React 컴포넌트를 사용자 정의 단계 레이아웃으로 등록하기
 
-The [createScaffolderLayout](https://backstage.io/api/stable/functions/_backstage_plugin-scaffolder-react.index.createScaffolderLayout.html) function is used to mark a component as a custom step layout:
+[createScaffolderLayout](https://backstage.io/api/stable/functions/_backstage_plugin-scaffolder-react.index.createScaffolderLayout.html) 함수로 컴포넌트를 사용자 정의 단계 레이아웃으로 지정한다.
 
 ```tsx
 import { scaffolderPlugin } from '@backstage/plugin-scaffolder';
@@ -63,7 +63,7 @@ export const TwoColumnLayout = scaffolderPlugin.provide(
 );
 ```
 
-After you have registered your component as a custom layout then you need to provide the `layouts` to the `ScaffolderPage`:
+컴포넌트를 사용자 정의 레이아웃으로 등록했으면 `ScaffolderPage`에 `layouts`를 전달해야 한다.
 
 ```tsx
 import { MyCustomFieldExtension } from './scaffolder/MyCustomExtension';
@@ -82,9 +82,9 @@ const routes = (
 );
 ```
 
-## Using the custom step layout
+## 사용자 정의 단계 레이아웃 사용하기
 
-Any component that has been passed to the `ScaffolderPage` as children of the `ScaffolderLayouts` component can be used as a `ui:ObjectFieldTemplate` in your template file:
+`ScaffolderLayouts` 컴포넌트의 자식으로 `ScaffolderPage`에 전달한 컴포넌트는 모두 템플릿 파일에서 `ui:ObjectFieldTemplate`으로 쓸 수 있다.
 
 ```yaml
 parameters:

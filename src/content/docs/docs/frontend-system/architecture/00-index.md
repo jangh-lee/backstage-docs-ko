@@ -1,49 +1,45 @@
 ---
-title: Frontend System Architecture
+title: 프론트엔드 시스템 아키텍처
 slug: docs/frontend-system/architecture
-description: The structure and architecture of the new Frontend System
+description: 새 프론트엔드 시스템의 구조와 아키텍처
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
-## Building Blocks
+## 구성 요소
 
-This section introduces the high-level building blocks upon which this new
-system is built. Most of these concepts exist in our current system too, although
-in some cases you need to squint quite a lot to see the similarity.
+이 절에서는 새 시스템의 기반이 되는 상위 수준 구성 요소를 소개한다. 이 개념은 대부분 현재 시스템에도 있지만, 어떤 경우에는 꽤 유심히 봐야 닮은 점이 보인다.
 
-Regardless of whether you are setting up your own backstage instance,
-developing plugins, or extending plugins with new features, it is
-important to understand these concepts.
+직접 Backstage 인스턴스를 구축하든, 플러그인을 개발하든, 플러그인에 새 기능을 붙여 확장하든, 이 개념을 이해하는 것이 중요하다.
 
-The diagram below provides an overview of the different building blocks and the other blocks that each of them interacts with.
+아래 다이어그램은 여러 구성 요소와 각 구성 요소가 상호 작용하는 다른 구성 요소를 한눈에 보여 준다.
 
-![frontend system building blocks diagram](../../assets/frontend-system/architecture-building-blocks.drawio.svg)
+![프론트엔드 시스템 구성 요소 다이어그램](../../assets/frontend-system/architecture-building-blocks.drawio.svg)
 
-### App
+### 앱
 
-This is the app instance itself that you create and use as the root of your Backstage frontend application. It does not have any direct functionality in and of itself, but is simply responsible for wiring things together.
+Backstage 프론트엔드 애플리케이션의 루트로 만들어 쓰는 앱 인스턴스 자체다. 앱 자체에는 직접적인 기능이 없으며, 여러 요소를 서로 연결하는 역할만 한다.
 
-### Extensions
+### 익스텐션
 
-Extensions are the building blocks that build out both the visual and non-visual structure of the application. There are both built-in extensions provided by the app itself as well as extensions provided by plugins. Each extension is attached to a parent with which it shares data and can have any number of children of its own. It is up to the app to wire together all extensions into a single tree known as the app extension tree. It is from this structure that the entire app can then be instantiated and rendered.
+익스텐션은 애플리케이션의 시각적 구조와 비시각적 구조를 모두 만들어 가는 구성 요소다. 앱 자체가 제공하는 내장 익스텐션도 있고 플러그인이 제공하는 익스텐션도 있다. 각 익스텐션은 데이터를 공유하는 부모에 연결되며, 자식은 몇 개든 가질 수 있다. 모든 익스텐션을 앱 익스텐션 트리라는 하나의 트리로 연결하는 일은 앱이 맡는다. 앱 전체는 이 구조로부터 인스턴스화되고 렌더링된다.
 
-### Plugins
+### 플러그인
 
-Plugins provide the actual features inside an app. The size of a plugin can range from a tiny component to an entire new system in which other plugins can be composed and integrated. Plugins can be completely standalone or built on top of each other to extend existing plugins and augment their features. Plugins can communicate with each other by composing their extensions or by sharing Utility APIs and routes.
+플러그인은 앱 안의 실제 기능을 제공한다. 플러그인의 크기는 작은 컴포넌트 하나부터 다른 플러그인을 조합하고 통합할 수 있는 완전히 새로운 시스템까지 다양하다. 플러그인은 완전히 독립적일 수도 있고, 서로를 기반으로 만들어져 기존 플러그인을 확장하고 기능을 보강할 수도 있다. 플러그인은 익스텐션을 조합하거나 유틸리티 API와 라우트를 공유하는 방식으로 서로 통신할 수 있다.
 
-### Extension Overrides
+### 익스텐션 오버라이드
 
-In addition to the built-in extensions and extensions provided by plugins, it is also possible to install extension overrides. This is a collection of extensions with high priority that can replace existing extensions. They can for example be used to override an individual extension provided by a plugin, or install a completely new extension, such as a new app theme.
+내장 익스텐션과 플러그인이 제공하는 익스텐션 외에 익스텐션 오버라이드를 설치할 수도 있다. 익스텐션 오버라이드는 기존 익스텐션을 대체할 수 있는 우선순위 높은 익스텐션의 모음이다. 예를 들어 플러그인이 제공하는 개별 익스텐션을 오버라이드하거나, 새 앱 테마처럼 완전히 새로운 익스텐션을 설치하는 데 쓸 수 있다.
 
-### Utility APIs
+### 유틸리티 API
 
-Utility APIs provide functionality that makes it easier to build plugins, make it possible for plugins to share functionality with other plugins, as well as serve as a customization point for integrators to change the behaviour of the app. Each Utility API is defined by a TypeScript interface as well as a reference used to access the implementations. The implementations of Utility APIs are defined by extensions that are provided and can be overridden the same as any other extension.
+유틸리티 API는 플러그인을 더 쉽게 만들 수 있게 하는 기능을 제공하고, 플러그인이 다른 플러그인과 기능을 공유할 수 있게 하며, 통합 담당자가 앱의 동작을 바꿀 수 있는 사용자 정의 지점 역할도 한다. 각 유틸리티 API는 TypeScript 인터페이스와 구현에 접근하는 데 쓰는 참조로 정의된다. 유틸리티 API의 구현은 익스텐션으로 정의되며, 이 익스텐션은 다른 익스텐션과 똑같이 제공되고 오버라이드될 수 있다.
 
-### Routes
+### 라우트
 
-The Backstage routing system adds a layer of indirection that makes it possible for plugins to route to each other's extensions without explicit knowledge of what URL paths the extensions are rendered at or if they even exist at all. It makes it possible for plugins to share routes with each other and dynamically generate concrete links at runtime. It is the responsibility of the app to resolve these links to actual URLs, but it is also possible for integrators to define their own route bindings that decide how the links should be resolved. The routing system also lets plugins define internal routes, aiding in the linking to different content in the same plugin.
+Backstage 라우팅 시스템은 간접 계층을 하나 더해서, 플러그인이 다른 플러그인의 익스텐션이 어떤 URL 경로에 렌더링되는지, 심지어 존재하기는 하는지 명시적으로 알지 못해도 그 익스텐션으로 라우팅할 수 있게 한다. 이를 통해 플러그인은 서로 라우트를 공유하고 런타임에 구체적인 링크를 동적으로 생성할 수 있다. 이 링크를 실제 URL로 해석하는 것은 앱의 책임이지만, 통합 담당자가 링크를 어떻게 해석할지 정하는 라우트 바인딩을 직접 정의할 수도 있다. 라우팅 시스템에서는 플러그인이 내부 라우트도 정의할 수 있어, 같은 플러그인 안의 여러 콘텐츠로 링크하기 쉽다.
 
-## Package structure
+## 패키지 구조
 
 TODO

@@ -1,65 +1,43 @@
 ---
-title: Backstage homepage - Setup and Customization (Old Frontend System)
-description: Documentation on setting up and customizing Backstage homepage
+title: Backstage 홈페이지 설정과 사용자 정의 (기존 프론트엔드 시스템)
+description: Backstage 홈페이지를 설정하고 사용자 정의하는 방법을 설명한다
 ---
 
 ::::note
-This documentation is for Backstage apps that still use the old frontend
-system. If your app uses the new frontend system, read the
-[current homepage guide](./homepage.md) instead.
+이 문서는 아직 기존 프론트엔드 시스템을 쓰는 Backstage 앱을 위한 것이다. 앱이 새 프론트엔드 시스템을 쓴다면 [현재 홈페이지 가이드](./homepage.md)를 읽는다.
 ::::
 
-## Homepage
+## 홈페이지
 
-Having a good Backstage homepage can significantly improve the discoverability
-of the platform. You want your users to find all the things they need right
-from the homepage and never have to remember direct URLs in Backstage. The
-[Home plugin](https://github.com/backstage/backstage/tree/master/plugins/home)
-introduces a system for composing a homepage for Backstage in order to surface
-relevant info and provide convenient shortcuts for common tasks. It's designed
-with composability in mind with an open ecosystem that allows anyone to
-contribute with any component, to be included in any homepage.
+좋은 Backstage 홈페이지는 플랫폼의 접근성을 크게 높일 수 있다. 사용자가 필요한 것을 모두 홈페이지에서 찾고, Backstage의 직접 URL을 기억할 필요가 없도록 만들어야 한다. [Home 플러그인](https://github.com/backstage/backstage/tree/master/plugins/home)은 Backstage 홈페이지를 구성하는 시스템을 제공해, 관련 정보를 보여 주고 흔한 작업의 편리한 바로 가기를 마련한다. 이 시스템은 구성 가능성을 염두에 두고 설계되었다. 누구나 어떤 컴포넌트로든 기여해 어떤 홈페이지에든 넣을 수 있는 열린 생태계를 목표로 한다.
 
-For App Integrators, the system is designed to be composable to give total
-freedom in designing a Homepage that suits the needs of the organization. From
-the perspective of a Component Developer who wishes to contribute with building
-blocks to be included in Homepages, there's a convenient interface for bundling
-the different parts and exporting them with both error boundary and lazy
-loading handled under the surface.
+앱 통합 담당자에게 이 시스템은 조직의 요구에 맞는 홈페이지를 자유롭게 설계할 수 있도록 구성형으로 만들어져 있다. 홈페이지에 들어갈 구성 요소를 기여하려는 컴포넌트 개발자에게는 여러 부분을 묶어 내보내는 편리한 인터페이스가 있으며, 오류 경계(error boundary)와 지연 로딩은 내부에서 처리된다.
 
-At the end of this tutorial, you can expect:
+이 튜토리얼을 마치면 다음을 얻는다.
 
-- Your Backstage app to have a dedicated homepage instead of Software Catalog.
-- Understand the composability of homepage and how to start customizing it for
-  your own organization.
+- 소프트웨어 카탈로그 대신 전용 홈페이지가 있는 Backstage 앱.
+- 홈페이지의 구성 가능성에 대한 이해와, 조직에 맞게 사용자 정의를 시작하는 방법.
 
-### Prerequisites
+### 사전 요구 사항
 
-Before we begin, make sure
+시작하기 전에 다음을 확인한다.
 
-- You have created your own standalone Backstage app using
-  [`@backstage/create-app`](./index.md#creating-and-running-a-backstage-application) and not
-  using a fork of the [backstage](https://github.com/backstage/backstage)
-  repository.
-- You do not have an existing homepage, and by default you are redirected to
-  Software Catalog when you open Backstage.
+- [`@backstage/create-app`](./index.md#creating-and-running-a-backstage-application)으로 독립 실행형 Backstage 앱을 직접 만들었고, [backstage](https://github.com/backstage/backstage) 리포지터리의 포크를 쓰고 있지 않다.
+- 기존 홈페이지가 없고, Backstage를 열면 기본적으로 소프트웨어 카탈로그로 리디렉션된다.
 
-Now, let's get started by installing the home plugin and creating a simple
-homepage for your Backstage app.
+이제 home 플러그인을 설치하고 Backstage 앱에 간단한 홈페이지를 만들어 보자.
 
-## Setup
+## 설정
 
-### 1. Install the plugin
+### 1. 플러그인 설치
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/app add @backstage/plugin-home
 ```
 
-### 2. Create a new HomePage component
+### 2. 새 HomePage 컴포넌트 만들기
 
-Inside your `packages/app` directory, create a new file where our new homepage
-component is going to live. Create `packages/app/src/components/home/HomePage.tsx`
-with the following initial code
+`packages/app` 디렉터리 안에 새 홈페이지 컴포넌트가 들어갈 파일을 만든다. `packages/app/src/components/home/HomePage.tsx`를 만들고 다음 초기 코드를 넣는다.
 
 ```tsx
 export const HomePage = () => (
@@ -68,12 +46,11 @@ export const HomePage = () => (
 );
 ```
 
-### 3. Update router for the root `/` route
+### 3. 루트 `/` 라우트의 라우터 수정
 
-If you don't have a homepage already, most likely you have a redirect setup to
-use the Catalog homepage as a homepage.
+아직 홈페이지가 없다면 카탈로그 홈페이지를 홈페이지로 쓰도록 리디렉션이 설정되어 있을 가능성이 높다.
 
-Inside your `packages/app/src/App.tsx`, look for
+`packages/app/src/App.tsx`에서 다음을 찾는다.
 
 ```tsx title="packages/app/src/App.tsx"
 const routes = (
@@ -84,8 +61,7 @@ const routes = (
 );
 ```
 
-Let's replace the `<Navigate>` line and use the new component we created in the
-previous step as the new homepage.
+`<Navigate>` 줄을 바꿔서 앞 단계에서 만든 새 컴포넌트를 새 홈페이지로 쓰자.
 
 ```tsx title="packages/app/src/App.tsx"
 /* highlight-add-start */
@@ -107,19 +83,17 @@ const routes = (
 );
 ```
 
-### 4. Update sidebar items
+### 4. 사이드바 항목 수정
 
-Let's update the route for "Home" in the Backstage sidebar to point to the new
-homepage. We'll also add a Sidebar item to quickly open Catalog.
+Backstage 사이드바의 "Home" 라우트가 새 홈페이지를 가리키도록 수정하자. 카탈로그를 빠르게 여는 사이드바 항목도 추가한다.
 
-| Before                                                                            | After                                                                       |
+| 변경 전                                                                           | 변경 후                                                                     |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| ![Sidebar without Catalog](../assets/getting-started/sidebar-without-catalog.png) | ![Sidebar with Catalog](../assets/getting-started/sidebar-with-catalog.png) |
+| ![카탈로그가 없는 사이드바](../assets/getting-started/sidebar-without-catalog.png) | ![카탈로그가 있는 사이드바](../assets/getting-started/sidebar-with-catalog.png) |
 
-The code for the Backstage sidebar is most likely inside your
-[`packages/app-legacy/src/components/Root/Root.tsx`](https://github.com/backstage/backstage/blob/master/packages/app-legacy/src/components/Root/Root.tsx).
+Backstage 사이드바 코드는 [`packages/app-legacy/src/components/Root/Root.tsx`](https://github.com/backstage/backstage/blob/master/packages/app-legacy/src/components/Root/Root.tsx)에 있을 가능성이 높다.
 
-Let's make the following changes
+다음과 같이 수정하자.
 
 ```tsx title="packages/app/src/components/Root/Root.tsx"
 /* highlight-add-next-line */
@@ -151,40 +125,26 @@ export const Root = ({ children }: PropsWithChildren<{}>) => (
 );
 ```
 
-That's it! You should now have _(although slightly boring)_ a homepage!
+이제 끝났다. _(조금 심심하지만)_ 홈페이지가 생겼을 것이다.
 
 <!-- todo: Needs zoomable plugin -->
 
-![Screenshot of a blank homepage](../assets/getting-started/simple-homepage.png)
+![빈 홈페이지 스크린샷](../assets/getting-started/simple-homepage.png)
 
-In the next steps, we will make it interesting and useful!
+다음 단계에서는 이 홈페이지를 흥미롭고 쓸모 있게 만든다.
 
-#### Use the default template
+#### 기본 템플릿 사용하기
 
-There is a default homepage template
-([storybook link](https://backstage.io/storybook/?path=/story/plugins-home-templates--default-template))
-which we will use to set up our homepage. Checkout the
-[blog post announcement](https://backstage.io/blog/2022/01/25/backstage-homepage-templates)
-about the Backstage homepage templates for more information.
+홈페이지를 설정할 때 쓸 기본 홈페이지 템플릿([storybook 링크](https://backstage.io/storybook/?path=/story/plugins-home-templates--default-template))이 있다. Backstage 홈페이지 템플릿을 더 알아보려면 [블로그 발표 글](https://backstage.io/blog/2022/01/25/backstage-homepage-templates)을 참고한다.
 
 <!-- TODO for later: detailed instructions for using one of these templates. -->
 
-#### Composing your homepage
+#### 홈페이지 구성하기
 
-Composing a homepage is no different from creating a regular React Component,
-i.e. the App Integrator is free to include whatever content they like. However,
-there are components developed with the homepage in mind. If you are looking
-for components to use when composing your homepage, you can take a look at the
-[collection of Homepage components](https://backstage.io/storybook?path=/story/plugins-home-components)
-in storybook. If you don't find a component that suits your needs but want to
-contribute, check the
-[Contributing documentation](https://github.com/backstage/backstage/blob/master/plugins/home/README.md#contributing).
+홈페이지를 구성하는 일은 일반 React 컴포넌트를 만드는 것과 다르지 않다. 즉 앱 통합 담당자는 원하는 콘텐츠를 자유롭게 넣을 수 있다. 다만 홈페이지를 염두에 두고 개발된 컴포넌트도 있다. 홈페이지를 구성할 때 쓸 컴포넌트를 찾는다면 storybook의 [홈페이지 컴포넌트 모음](https://backstage.io/storybook?path=/story/plugins-home-components)을 살펴본다. 필요에 맞는 컴포넌트가 없는데 기여하고 싶다면 [기여 문서](https://github.com/backstage/backstage/blob/master/plugins/home/README.md#contributing)를 확인한다.
 
-> If you want to use one of the available homepage templates you can find the
-> [templates](https://backstage.io/storybook/?path=/story/plugins-home-templates)
-> in the storybook under the "Home" plugin. And if you would like to contribute
-> a template, please see the
-> [Contributing documentation](https://github.com/backstage/backstage/blob/master/plugins/home/README.md#contributing)
+> 제공되는 홈페이지 템플릿을 쓰고 싶다면 storybook의 "Home" 플러그인 아래에서 [템플릿](https://backstage.io/storybook/?path=/story/plugins-home-templates)을 찾을 수 있다. 템플릿을 기여하고 싶다면
+> [기여 문서](https://github.com/backstage/backstage/blob/master/plugins/home/README.md#contributing)를 참고한다
 
 ```tsx
 import Grid from '@material-ui/core/Grid';

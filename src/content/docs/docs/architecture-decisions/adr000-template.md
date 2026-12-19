@@ -1,22 +1,22 @@
 ---
-title: "ADR000: [TITLE]"
+title: "ADR000: [제목]"
 slug: docs/architecture-decisions/adrs-adr000
-description: Architecture Decision Record (ADR) for [TITLE] [DESCRIPTION]
+description: "[제목]에 대한 아키텍처 결정 기록(ADR) [설명]"
 ---
 
-<!-- These documents have names that are short noun phrases. For example, "ADR001: Deployment on Ruby on Rails 3.0.10" or "ADR009: LDAP for Multitenant Integration" -->
+<!-- 이 문서의 이름은 짧은 명사구로 짓는다. 예: "ADR001: Ruby on Rails 3.0.10 기반 배포", "ADR009: 멀티테넌트 통합을 위한 LDAP" -->
 
-## Context
+## 맥락
 
 <!--
-This section describes the forces at play, including technological, political, social, and project local. These forces are probably in tension, and should be called out as such. The language in this section is value-neutral. It is simply describing facts. -->
+이 절에서는 기술적, 정치적, 사회적, 프로젝트 내부 요인을 포함해 작용하는 힘을 설명한다. 이 힘들은 서로 긴장 관계에 있을 가능성이 크며, 그 점을 분명히 밝혀야 한다. 이 절의 문장은 가치 중립적이다. 사실을 서술할 뿐이다. -->
 
-## Decision
+## 결정
 
-<!-- This section describes our response to these forces. It is stated in full sentences, with active voice. "We will ..." -->
+<!-- 이 절에서는 이러한 힘에 어떻게 대응하는지 설명한다. 능동태의 완결된 문장으로 쓴다. "우리는 ...할 것이다" -->
 
-## Consequences
+## 결과
 
-<!-- This section describes the resulting context, after applying the decision. All consequences should be listed here, not just the "positive" ones. A particular decision may have positive, negative, and neutral consequences, but all of them affect the team and project in the future. -->
+<!-- 이 절에서는 결정을 적용한 뒤의 맥락을 설명한다. "긍정적인" 결과만이 아니라 모든 결과를 여기에 나열해야 한다. 어떤 결정에는 긍정적, 부정적, 중립적 결과가 있을 수 있지만, 모두 앞으로 팀과 프로젝트에 영향을 준다. -->
 
-<!-- This template is taken from a blog post by Michael Nygard http://thinkrelevance.com/blog/2011/11/15/documenting-architecture-decisions -->
+<!-- 이 템플릿은 Michael Nygard의 블로그 글에서 가져왔다. http://thinkrelevance.com/blog/2011/11/15/documenting-architecture-decisions -->

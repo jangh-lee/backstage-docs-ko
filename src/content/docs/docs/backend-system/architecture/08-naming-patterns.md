@@ -1,23 +1,23 @@
 ---
-title: Backend System Naming Patterns
+title: 백엔드 시스템 명명 패턴
 slug: docs/backend-system/architecture/naming-patterns
-description: Naming patterns in the backend system
+description: 백엔드 시스템의 명명 패턴
 sidebar:
-  label: Naming Patterns
+  label: 명명 패턴
 ---
 
-These are the naming patterns to adhere to within the backend system. They help us keep exports consistent across packages and make it easier to understand the usage and intent of exports.
+백엔드 시스템에서 지켜야 할 명명 패턴이다. 이 패턴을 따르면 패키지 사이에서 내보내기(export)를 일관되게 유지할 수 있고, 내보낸 항목의 용도와 의도를 이해하기도 쉬워진다.
 
-As a rule, all names should be camel case, with the exceptions of plugin and module IDs, which should be kebab case.
+원칙적으로 모든 이름은 카멜 케이스로 쓴다. 단 플러그인 ID와 모듈 ID는 케밥 케이스로 쓴다.
 
-### Plugins
+### 플러그인
 
-| Description | Pattern           | Examples                              | Notes                                               |
+| 설명 | 패턴           | 예                              | 비고                                               |
 | ----------- | ----------------- | ------------------------------------- | --------------------------------------------------- |
-| export      | `<camelId>Plugin` | `catalogPlugin`, `userSettingsPlugin` |                                                     |
-| ID          | `'<kebab-id>'`    | `'catalog'`, `'user-settings'`        | letters, digits, and dashes, starting with a letter |
+| 내보내기      | `<camelId>Plugin` | `catalogPlugin`, `userSettingsPlugin` |                                                     |
+| ID          | `'<kebab-id>'`    | `'catalog'`, `'user-settings'`        | 문자, 숫자, 대시로 구성하며 문자로 시작 |
 
-Example:
+예:
 
 ```ts
 export const userSettingsPlugin = createBackendPlugin({
@@ -26,14 +26,14 @@ export const userSettingsPlugin = createBackendPlugin({
 })
 ```
 
-### Modules
+### 모듈
 
-| Description | Pattern                      | Examples                            | Notes                                               |
+| 설명 | 패턴                      | 예                            | 비고                                               |
 | ----------- | ---------------------------- | ----------------------------------- | --------------------------------------------------- |
-| export      | `<pluginId>Module<ModuleId>` | `catalogModuleGithubEntityProvider` |                                                     |
-| ID          | `'<module-id>'`              | `'github-entity-provider'`          | letters, digits, and dashes, starting with a letter |
+| 내보내기      | `<pluginId>Module<ModuleId>` | `catalogModuleGithubEntityProvider` |                                                     |
+| ID          | `'<module-id>'`              | `'github-entity-provider'`          | 문자, 숫자, 대시로 구성하며 문자로 시작 |
 
-Example:
+예:
 
 ```ts
 export const catalogModuleGithubEntityProvider = createBackendModule({
@@ -43,15 +43,15 @@ export const catalogModuleGithubEntityProvider = createBackendModule({
 })
 ```
 
-### Extensions
+### 익스텐션
 
-| Description | Pattern                          | Examples                               |
+| 설명 | 패턴                          | 예                               |
 | ----------- | -------------------------------- | -------------------------------------- |
-| Interface   | `<PluginId><Name>ExtensionPoint` | `CatalogProcessingExtensionPoint`      |
-| Reference   | `<pluginId><Name>ExtensionPoint` | `catalogProcessingExtensionPoint`      |
+| 인터페이스   | `<PluginId><Name>ExtensionPoint` | `CatalogProcessingExtensionPoint`      |
+| 참조   | `<pluginId><Name>ExtensionPoint` | `catalogProcessingExtensionPoint`      |
 | ID          | `'<pluginId>.<name>'`            | `'catalog.processing'`, `'foo.barBaz'` |
 
-Example:
+예:
 
 ```ts
 export interface CatalogProcessingExtensionPoint {
@@ -64,16 +64,18 @@ export const catalogProcessingExtensionPoint = createExtensionPoint<CatalogProce
 })
 ```
 
-### Services
+<a id="services"></a>
 
-| Description | Pattern                | Examples                                           |
+### 서비스
+
+| 설명 | 패턴                | 예                                           |
 | ----------- | ---------------------- | -------------------------------------------------- |
-| Interface   | `<Name>Service`        | `LoggerService`, `DatabaseService`                 |
-| Reference   | `<name>ServiceRef`     | `loggerServiceRef`, `databaseServiceRef`           |
+| 인터페이스   | `<Name>Service`        | `LoggerService`, `DatabaseService`                 |
+| 참조   | `<name>ServiceRef`     | `loggerServiceRef`, `databaseServiceRef`           |
 | ID          | `<pluginId>.<name>`    | `'core.rootHttpRouter'`, `'catalog.catalogClient'` |
-| Factory     | `<name>ServiceFactory` | `loggerServiceFactory`, `databaseServiceFactory`   |
+| 팩토리     | `<name>ServiceFactory` | `loggerServiceFactory`, `databaseServiceFactory`   |
 
-Example:
+예:
 
 ```ts
 export interface CatalogClientService {
@@ -91,6 +93,6 @@ export const catalogClientServiceFactory = createServiceFactory({
 })
 ```
 
-An exception to the above service reference naming pattern has been made for all of the core services in the core API. The `@backstage/backend-plugin-api` makes all core service references available via a single `coreServices` collection. Likewise, the `@backstage/backend-test-utils` exports all mock service implementations via a single `mockServices` collection. This means that the table above is slightly misleading, since `loggerServiceRef` and `databaseServiceRef` are instead available as `coreServices.logger` and `coreService.database`. We recommend that plugins avoid this patterns unless they have a very large number of services that they need to export.
+코어 API에 있는 모든 코어 서비스는 위 서비스 참조 명명 패턴의 예외다. `@backstage/backend-plugin-api`는 모든 코어 서비스 참조를 `coreServices` 컬렉션 하나로 제공한다. 마찬가지로 `@backstage/backend-test-utils`는 모든 목(mock) 서비스 구현을 `mockServices` 컬렉션 하나로 내보낸다. 그래서 위 표는 약간 오해의 소지가 있다. `loggerServiceRef`와 `databaseServiceRef`는 실제로 `coreServices.logger`와 `coreService.database`로 제공되기 때문이다. 내보내야 할 서비스가 아주 많은 경우가 아니라면 플러그인에서는 이 패턴을 피하기를 권장한다.
 
-While it is often preferred to prefix root scoped services with `Root`, it is not required. For example, `RootHttpRouterService` and `RootLifecycleService` follow this pattern, but `ConfigService` doesn't and it is a root scoped service.
+루트 스코프 서비스에는 `Root` 접두사를 붙이는 편이 대체로 좋지만, 필수는 아니다. 예를 들어 `RootHttpRouterService`와 `RootLifecycleService`는 이 패턴을 따르지만, `ConfigService`는 루트 스코프 서비스인데도 따르지 않는다.

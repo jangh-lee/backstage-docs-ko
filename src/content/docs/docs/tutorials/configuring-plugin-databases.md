@@ -1,74 +1,45 @@
 ---
-title: Configuring Plugin Databases
-description: Guide on how to configure Backstage databases.
+title: 플러그인 데이터베이스 설정
+description: Backstage 데이터베이스를 설정하는 방법을 안내하는 가이드.
 ---
 
-This guide covers a variety of production persistence use cases which are
-supported out of the box by Backstage. The database manager allows the developer
-to set the client and database connection details on a per plugin basis in
-addition to the base client and connection configuration. This means that you
-can use a SQLite 3 in-memory database for a specific plugin whilst using
-PostgreSQL for everything else and so on.
+이 가이드는 Backstage가 기본으로 지원하는 여러 프로덕션 영속성 유스케이스를 다룬다. 데이터베이스 매니저를 쓰면 기본 클라이언트와 커넥션 설정에 더해 플러그인별로 클라이언트와 데이터베이스 커넥션 정보를 설정할 수 있다. 예를 들어 특정 플러그인에는 SQLite 3 인메모리 데이터베이스를 쓰고 나머지에는 PostgreSQL을 쓰는 식이다.
 
-By default, Backstage uses automatically created databases for each plugin whose
-names follow the `backstage_plugin_<pluginId>` pattern, e.g.
-`backstage_plugin_auth`. You can configure a different database name prefix for
-use cases where you have multiple deployments running on a shared database
-instance or cluster.
+기본적으로 Backstage는 플러그인마다 `backstage_plugin_<pluginId>` 패턴(예: `backstage_plugin_auth`)의 이름으로 데이터베이스를 자동 생성한다. 공유 데이터베이스 인스턴스나 클러스터에서 여러 배포를 실행하는 경우에는 데이터베이스 이름 접두사를 다르게 설정할 수 있다.
 
-With infrastructure defined as code or data (Terraform, AWS CloudFormation,
-etc.), you may have database credentials which lack permissions to create new
-databases or you do not have control over the database names. In these
-instances, you can set the database connection configuration on a
-[per plugin basis](#connection-configuration-per-plugin).
+인프라를 코드나 데이터(Terraform, AWS CloudFormation 등)로 정의하는 환경에서는 데이터베이스 자격 증명에 새 데이터베이스를 만들 권한이 없거나 데이터베이스 이름을 직접 정할 수 없을 수 있다. 이런 경우에는 [플러그인별](#connection-configuration-per-plugin)로 데이터베이스 커넥션 설정을 지정할 수 있다.
 
-Backstage supports all of these use cases with the `DatabaseManager` provided by
-`@backstage/backend-common`. We will now cover how to use and configure
-Backstage's databases.
+Backstage는 `@backstage/backend-common`이 제공하는 `DatabaseManager`로 이 모든 유스케이스를 지원한다. 이제 Backstage 데이터베이스를 사용하고 설정하는 방법을 살펴본다.
 
-## Prerequisites
+## 사전 요구 사항
 
-### Dependencies
+### 의존성
 
-Please ensure the appropriate database drivers are installed in your `backend`
-package. If you intend to use both PostgreSQL and SQLite, you can install
-both of them.
+`backend` 패키지에 알맞은 데이터베이스 드라이버가 설치되어 있는지 확인한다. PostgreSQL과 SQLite를 모두 쓸 계획이라면 둘 다 설치해도 된다.
 
-Install pg if you need PostgreSQL:
+PostgreSQL이 필요하면 pg를 설치한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add pg
 ```
 
-Install SQLite 3 if you intend to set it as the client:
+SQLite 3를 클라이언트로 지정할 계획이면 SQLite 3를 설치한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add better-sqlite3
 ```
 
-From an operational perspective, you only need to install drivers for clients
-that are actively used.
+운영 측면에서는 실제로 사용하는 클라이언트의 드라이버만 설치하면 된다.
 
-## Configuration
+## 설정
 
-You should set the base database client and connection information in your
-`app-config.yaml` (or equivalent) file. The base client and configuration is
-used as the default which is extended for each plugin with the same or unset
-client type. If a client type is specified for a specific plugin which does not
-match the base client, the configuration set for the plugin will be used as is
-without extending the base configuration.
+기본 데이터베이스 클라이언트와 커넥션 정보는 `app-config.yaml`(또는 이에 해당하는) 파일에 설정한다. 기본 클라이언트와 설정은 기본값으로 쓰이며, 클라이언트 유형이 같거나 지정하지 않은 플러그인에는 이 기본값을 확장해 적용한다. 특정 플러그인에 기본 클라이언트와 다른 클라이언트 유형을 지정하면, 기본 설정을 확장하지 않고 그 플러그인에 지정한 설정을 그대로 사용한다.
 
-Client type and configuration for plugins need to be defined under
-**`backend.database.plugin.<pluginId>`**. As an example, `catalog` is the
-`pluginId` for the catalog plugin and any configuration defined under that block
-is specific to that plugin. We will now explore more detailed example
-configurations below.
+플러그인의 클라이언트 유형과 설정은 **`backend.database.plugin.<pluginId>`** 아래에 정의해야 한다. 예를 들어 `catalog`는 카탈로그 플러그인의 `pluginId`이며, 그 블록 아래에 정의한 설정은 해당 플러그인에만 적용된다. 아래에서 더 자세한 설정 예시를 살펴본다.
 
-### Minimal In-Memory Configuration
+### 최소 인메모리 설정
 
-In the example below, we are using `better-sqlite3` in-memory databases for all
-plugins. You may want to use this configuration for testing or other non-durable
-use cases.
+아래 예시는 모든 플러그인에 `better-sqlite3` 인메모리 데이터베이스를 사용한다. 테스트나 영속성이 필요 없는 다른 유스케이스에 이 설정을 쓸 수 있다.
 
 ```yaml
 backend:
@@ -79,9 +50,7 @@ backend:
 
 ### PostgreSQL
 
-The example below uses PostgreSQL (`pg`) as the database client for all plugins.
-The `auth` plugin uses a user defined database name instead of the automatically
-generated one which would have been `backstage_plugin_auth`.
+아래 예시는 모든 플러그인에 데이터베이스 클라이언트로 PostgreSQL(`pg`)을 사용한다. `auth` 플러그인은 자동 생성되는 이름(`backstage_plugin_auth`) 대신 사용자가 정한 데이터베이스 이름을 쓴다.
 
 ```yaml
 backend:
@@ -98,11 +67,9 @@ backend:
           database: pg_auth_set_by_user
 ```
 
-### Custom Database Name Prefix
+### 사용자 정의 데이터베이스 이름 접두사
 
-The configuration below uses `example_prefix_` as the database name prefix
-instead of `backstage_plugin_`. Plugins such as `auth` and `catalog` will use
-databases named `example_prefix_auth` and `example_prefix_catalog` respectively.
+아래 설정은 `backstage_plugin_` 대신 `example_prefix_`를 데이터베이스 이름 접두사로 쓴다. `auth`와 `catalog` 같은 플러그인은 각각 `example_prefix_auth`, `example_prefix_catalog`라는 이름의 데이터베이스를 쓴다.
 
 ```yaml
 backend:
@@ -116,12 +83,11 @@ backend:
     prefix: 'example_prefix_'
 ```
 
-### Connection Configuration Per Plugin
+<a id="connection-configuration-per-plugin"></a>
 
-Both `auth` and `catalog` use connection configuration with different
-credentials and database names. This type of configuration can be useful for
-environments with infrastructure as code or data which may provide randomly
-generated credentials and/or database names.
+### 플러그인별 커넥션 설정
+
+`auth`와 `catalog`는 각각 다른 자격 증명과 데이터베이스 이름으로 커넥션을 설정한다. 이런 설정은 무작위로 생성된 자격 증명이나 데이터베이스 이름을 제공할 수 있는, 인프라를 코드나 데이터로 관리하는 환경에서 유용하다.
 
 ```yaml
 backend:
@@ -135,12 +101,11 @@ backend:
         connection: 'postgresql://bank:reserve@some.example-pg-instance.tld:5432/shuffle_ransack_playback'
 ```
 
-### PostgreSQL and SQLite 3
+<a id="postgresql-and-sqlite-3"></a>
 
-The example below uses PostgreSQL (`pg`) as the database client for all plugins
-except the `auth` plugin which uses `better-sqlite3`. As the `auth` plugin's client
-type is different from the base client type, the connection configuration for
-`auth` is used verbatim without extending the base configuration for PostgreSQL.
+### PostgreSQL과 SQLite 3
+
+아래 예시는 `better-sqlite3`를 쓰는 `auth` 플러그인을 제외한 모든 플러그인에 데이터베이스 클라이언트로 PostgreSQL(`pg`)을 사용한다. `auth` 플러그인의 클라이언트 유형이 기본 클라이언트 유형과 다르므로, `auth`의 커넥션 설정은 PostgreSQL 기본 설정을 확장하지 않고 그대로 사용한다.
 
 ```yaml
 backend:
@@ -155,18 +120,13 @@ backend:
 
 ### MySQL
 
-Install the MySQL driver in your `backend` package:
+`backend` 패키지에 MySQL 드라이버를 설치한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add mysql2
 ```
 
-The example below uses MySQL (`mysql2`) as the database client for all plugins.
-If you connect to MySQL 8 or later without TLS, and the database user
-authenticates with `caching_sha2_password`, `mysql2` 3.26 and later require
-you to set `allowPublicKeyRetrieval` so that the client can fetch the server's
-public key. Prefer TLS where you can, because without it a malicious server or
-proxy can supply its own key.
+아래 예시는 모든 플러그인에 데이터베이스 클라이언트로 MySQL(`mysql2`)을 사용한다. MySQL 8 이상에 TLS 없이 연결하고 데이터베이스 사용자가 `caching_sha2_password`로 인증한다면, `mysql2` 3.26 이상에서는 클라이언트가 서버의 공개 키를 가져올 수 있도록 `allowPublicKeyRetrieval`을 설정해야 한다. 가능하면 TLS를 쓰는 편이 좋다. TLS가 없으면 악의적인 서버나 프록시가 자신의 키를 제공할 수 있기 때문이다.
 
 ```yaml
 backend:
@@ -180,37 +140,32 @@ backend:
       allowPublicKeyRetrieval: true
 ```
 
-## Check Your Databases
+## 데이터베이스 확인
 
-The `DatabaseManager` will attempt to create the databases if they do not exist.
-If you have set credentials per plugin because the credentials in the base
-configuration do not have permissions to create databases, you must ensure they
-exist before starting the service. The service will not be able to create them,
-it can only use them.
+`DatabaseManager`는 데이터베이스가 없으면 생성을 시도한다. 기본 설정의 자격 증명에 데이터베이스를 만들 권한이 없어서 플러그인별로 자격 증명을 설정했다면, 서비스를 시작하기 전에 데이터베이스가 존재하는지 확인해야 한다. 서비스는 데이터베이스를 만들 수 없으며 사용만 할 수 있다.
 
-### Privileges
+<a id="privileges"></a>
 
-As Backstage attempts to check if the database exists, you may need to grant
-privileges to list or show databases for a given user. For PostgreSQL, you would
-grant the following:
+### 권한
+
+Backstage는 데이터베이스가 있는지 확인하려고 시도하므로, 해당 사용자에게 데이터베이스를 나열하거나 보는 권한을 부여해야 할 수 있다. PostgreSQL에서는 다음과 같이 부여한다.
 
 ```sql
 GRANT SELECT ON pg_database TO some_user;
 ```
 
-MySQL:
+MySQL은 다음과 같다.
 
 ```sql
 GRANT SHOW DATABASES ON *.* TO some_user;
 ```
 
-The mechanisms in this guide should help you tackle different database
-deployment situations. Good luck!
+이 가이드의 방식을 활용하면 다양한 데이터베이스 배포 상황에 대처할 수 있을 것이다. 행운을 빈다!
 
-## Further Reading
+## 더 읽을거리
 
-If you want to read more about the database configuration, here are some helpful links:
+데이터베이스 설정을 더 알아보려면 다음 링크를 참고한다.
 
-- [Manual Knex Rollback](./manual-knex-rollback.md)
-- [Read more about Knex](http://knexjs.org/), the database wrapper that we use.
-- [Install `pgAdmin` 4](https://www.pgadmin.org/), a helpful tool for querying your database.
+- [Knex 수동 롤백](./manual-knex-rollback.md)
+- 사용하는 데이터베이스 래퍼인 [Knex 더 알아보기](http://knexjs.org/)
+- 데이터베이스 쿼리에 유용한 도구인 [`pgAdmin` 4 설치](https://www.pgadmin.org/)

@@ -1,14 +1,14 @@
 ---
-title: Overview
-description: FAQ Overview
+title: 개요
+description: FAQ 개요
 ---
 
-This section contains answers to frequently asked questions about Backstage.
+이 섹션에는 Backstage에 관해 자주 묻는 질문과 답변이 있다.
 
-### [Product FAQ](../faq/product.md)
+### [제품 FAQ](../faq/product.md)
 
-Questions related to product and design.
+제품과 디자인에 관한 질문.
 
-### [Technical FAQ](../faq/technical.md)
+### [기술 FAQ](../faq/technical.md)
 
-General technical questions about Backstage.
+Backstage에 관한 일반적인 기술 질문.

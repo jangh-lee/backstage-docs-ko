@@ -1,19 +1,19 @@
 ---
-title: __meta__
+title: 메타
 ---
 
-<!-- THIS FILE IS NOT INTENDED TO BE DISPLAYED ON THE DOCSITE -->
+<!-- 이 파일은 문서 사이트에 표시하지 않는다 -->
 
-## Why build plugins?
+## 왜 플러그인을 만드는가?
 
-This section should clearly explain why you should build a new plugin. The Backstage framework is deeply empowered by plugins and plugins are core to the project's success. Users should walk away from reading this section with a conviction that plugins are the right path for new functionality.
+이 섹션은 새 플러그인을 만들어야 하는 이유를 분명히 설명해야 한다. Backstage 프레임워크는 플러그인으로 힘을 얻으며, 플러그인은 프로젝트 성공의 핵심이다. 독자는 이 섹션을 읽고 나서 새 기능을 만드는 올바른 길이 플러그인이라는 확신을 가져야 한다.
 
-## Sustainable plugin development
+## 지속 가능한 플러그인 개발
 
-Plugins are not developed in a vacuum. Users should reach for them to solve specific business problems facing their developers, for example, you may be tasked to create
+플러그인은 진공 상태에서 개발되지 않는다. 사용자는 개발자가 직면한 구체적인 비즈니스 문제를 해결하려고 플러그인을 만들어야 한다. 예를 들어 다음과 같은 과제를 맡을 수 있다.
 
-- a new vendor integration like PagerDuty,
-- a new plugin backend that talks to an internal service,
-- etc.
+- PagerDuty 같은 새 벤더 통합,
+- 내부 서비스와 통신하는 새 플러그인 백엔드,
+- 그 밖의 과제.
 
-This section should contain learnings from successful Backstage deployments about how to engage with stakeholders, how/when to iterate on your plugin, and setting yourself up for future success.
+이 섹션에는 성공적인 Backstage 배포에서 얻은 교훈을 담아야 한다. 이해관계자와 소통하는 방법, 플러그인을 언제 어떻게 반복 개선할지, 앞으로의 성공을 위해 어떻게 준비할지를 다룬다.

@@ -1,87 +1,91 @@
 ---
-title: Technical overview
-description: Technical overview of Backstage
+title: 기술 개요
+description: Backstage 기술 개요
 ---
 
-## Purpose
+## 목적
 
-Backstage is an open source framework for building developer portals that was created at Spotify to simplify end-to-end software development. As Spotify grew, their infrastructure became more fragmented and teams couldn't find the APIs they were supposed to use, or who owned a service, or documentation on anything.
+Backstage는 엔드투엔드 소프트웨어 개발을 단순하게 만들려고 Spotify에서 만든, 개발자 포털 구축용 오픈 소스 프레임워크다. Spotify가 성장하면서 인프라는 점점 파편화되었고, 팀은 써야 하는 API가 무엇인지, 서비스의 소유자가 누구인지, 문서가 어디 있는지 찾지 못했다.
 
-Backstage is powered by a centralized [software catalog](#software-catalog-system-model) and utilizes an abstraction layer that sits on top of all of your infrastructure and developer tooling, allowing you to manage all of your software, services, tooling, and testing in one place.
+Backstage는 중앙화된 [소프트웨어 카탈로그](#software-catalog-system-model)를 기반으로 하며, 모든 인프라와 개발자 도구 위에 놓이는 추상화 계층을 사용한다. 덕분에 모든 소프트웨어, 서비스, 도구, 테스트를 한곳에서 관리할 수 있다.
 
-Backstage uses a [plugin-architecture](#plugin-architecture-overview) which allows you to customize the functionality of your Backstage application using a wide variety of available plugins or you can write your own. It also includes automated templates that your teams can use to create new microservices, helping to ensure consistency and adherence to your best practices. Backstage also provides the ability to create, maintain, and find the documentation for all of your software.
+Backstage는 [플러그인 아키텍처](#plugin-architecture-overview)를 사용한다. 이미 있는 다양한 플러그인으로 Backstage 앱의 기능을 사용자 정의하거나 직접 플러그인을 작성할 수 있다. 팀이 새 마이크로서비스를 만들 때 쓸 수 있는 자동화된 템플릿도 포함되어 있어 일관성과 모범 사례 준수를 보장하는 데 도움이 된다. 또한 Backstage에서는 모든 소프트웨어의 문서를 작성하고, 유지하고, 찾을 수 있다.
 
-Backstage is now a [CNCF incubation project](https://backstage.io/blog/2022/03/16/backstage-turns-two#out-of-the-sandbox-and-into-incubation).
+Backstage는 현재 [CNCF 인큐베이션 프로젝트](https://backstage.io/blog/2022/03/16/backstage-turns-two#out-of-the-sandbox-and-into-incubation)이다.
 
-## Benefits
+## 이점
 
-- For _engineering managers_, it allows you to maintain standards and best practices across the organization, and can help you manage your whole tech ecosystem, from migrations to test certification.
-- For _end users_ (developers), it makes it fast and simple to build software components in a standardized way, and it provides a central place to manage all projects and documentation.
-- For _platform engineers_, it enables extensibility and scalability by letting you easily integrate new tools and services (via plugins), as well as extending the functionality of existing ones.
-- For _everyone_, it is a single, consistent experience that ties all of your infrastructure tooling, resources, standards, owners, contributors, and administrators together in one place.
+- _엔지니어링 매니저_ 는 조직 전반에서 표준과 모범 사례를 유지할 수 있고, 마이그레이션부터 테스트 인증까지 기술 생태계 전체를 관리하는 데 도움을 받을 수 있다.
+- _최종 사용자_(개발자)는 표준화된 방식으로 소프트웨어 컴포넌트를 빠르고 간단하게 만들 수 있고, 모든 프로젝트와 문서를 관리하는 중앙 공간을 얻는다.
+- _플랫폼 엔지니어_ 는 새 도구와 서비스를 (플러그인으로) 쉽게 통합하고 기존 도구의 기능을 확장할 수 있어, 확장성과 규모 확장성을 확보한다.
+- _모두에게_ 인프라 도구, 리소스, 표준, 소유자, 기여자, 관리자를 한곳에 묶어 주는 하나의 일관된 경험이다.
 
-If you have question or want support, please join our [Discord server](https://discord.gg/backstage-687207715902193673).
+궁금한 점이 있거나 지원이 필요하면 [Discord 서버](https://discord.gg/backstage-687207715902193673)에 참여한다.
 
-## Core Features
+## 핵심 기능
 
-Backstage includes the following set of core features:
+Backstage에는 다음과 같은 핵심 기능이 있다.
 
-- [Authentication and Identity](../auth/index.md) - Sign-in and identification of users, and delegating access to third-party resources, using built-in authentication providers.
-- [Kubernetes](../features/kubernetes/index.md) - A tool that allows developers to check the health of their services whether it is on a local host or in production.
-- [Notifications](../notifications/index.md) - Provides a means for plugins and external services to send messages to either individual users or groups.
-- [Permissions](../permissions/overview.md) - Ability to enforce rules concerning the type of access a user is given to specific data, APIs, or interface actions.
-- [Search](https://backstage.io/docs/features/search/) - Search for information in the Backstage ecosystem. You can customize the look and feel of each search result and use your own search engine.
-- [Software Catalog](../features/software-catalog/index.md) - A centralized system that contains metadata for all your software, such as services, websites, libraries, ML models, data pipelines, and so on. It can also contain metadata for the physical or virtual infrastructure needed to operate a piece of software. The software catalog can be viewed and searched through a UI.
-- [Software Templates](../features/software-templates/index.md) - A tool to help you create components inside Backstage. A template can load skeletons of code, include some variables, and then publish the template to a location, such as GitHub.
-- [TechDocs](https://backstage.io/docs/features/techdocs/) - A docs-like-code solution built into Backstage. Documentation is written in Markdown files which lives together with the code.
+- [인증과 아이덴티티](../auth/index.md) - 내장 인증 프로바이더로 사용자를 로그인시키고 식별하며, 서드파티 리소스 접근을 위임한다.
+- [쿠버네티스](../features/kubernetes/index.md) - 개발자가 로컬 호스트에 있든 프로덕션에 있든 서비스의 상태를 확인할 수 있게 해 주는 도구.
+- [알림](../notifications/index.md) - 플러그인과 외부 서비스가 개별 사용자나 그룹에 메시지를 보낼 수 있는 수단을 제공한다.
+- [권한](../permissions/overview.md) - 사용자가 특정 데이터, API, 인터페이스 동작에 어떤 종류의 접근을 허용받는지에 관한 규칙을 적용하는 기능.
+- [검색](https://backstage.io/docs/features/search/) - Backstage 생태계에서 정보를 검색한다. 각 검색 결과의 모양과 느낌을 사용자 정의할 수 있고 자체 검색 엔진을 사용할 수도 있다.
+- [소프트웨어 카탈로그](../features/software-catalog/index.md) - 서비스, 웹사이트, 라이브러리, ML 모델, 데이터 파이프라인 등 모든 소프트웨어의 메타데이터를 담은 중앙화된 시스템. 소프트웨어를 운영하는 데 필요한 물리적·가상 인프라의 메타데이터도 담을 수 있다. 소프트웨어 카탈로그는 UI에서 보고 검색할 수 있다.
+- [소프트웨어 템플릿](../features/software-templates/index.md) - Backstage 안에서 컴포넌트를 만들도록 돕는 도구. 템플릿은 코드 뼈대를 불러오고 몇 가지 변수를 포함한 뒤, 결과를 GitHub 같은 위치에 게시할 수 있다.
+- [TechDocs](https://backstage.io/docs/features/techdocs/) - Backstage에 내장된 docs-like-code 솔루션. 문서는 코드와 함께 있는 Markdown 파일로 작성한다.
 
-## Plugin Architecture Overview
+<a id="plugin-architecture-overview"></a>
 
-Plugins are client side applications which mount themselves on the Backstage UI. They allow you to incorporate a wide variety of infrastructure and software development tools into your Backstage application. Backstage uses a [plugin-architecture](../overview/architecture-overview.md#plugin-architecture) to provide a consistent user experience, in a single UI, around all of your plugins.
+## 플러그인 아키텍처 개요
 
-The Backstage architecture supports three types of plugins:
+플러그인은 Backstage UI에 스스로를 마운트하는 클라이언트 사이드 애플리케이션이다. 플러그인으로 다양한 인프라 및 소프트웨어 개발 도구를 Backstage 앱에 통합할 수 있다. Backstage는 [플러그인 아키텍처](../overview/architecture-overview.md#plugin-architecture)를 사용해, 모든 플러그인에 걸쳐 하나의 UI에서 일관된 사용자 경험을 제공한다.
 
-- Standalone - runs entirely in a browser and it does not make any API requests to other services.
-- Service backed - makes API requests to a service within the ecosystem of the organization running Backstage.
-- Third-party backed - similar to service-backed, but the service backing the plugin is hosted outside of the ecosystem of the company hosting Backstage.
+Backstage 아키텍처는 세 가지 유형의 플러그인을 지원한다.
 
-Many of the features available in Backstage are provided by plugins. For example, the Software Catalog is a service backed plugin. When you view the catalog, it retrieves a set of services ("[entities](#software-catalog-system-model)") from the Backstage Backend service and renders them in a table in the UI for you.
+- 독립형 - 전적으로 브라우저에서 실행되며 다른 서비스에 API 요청을 보내지 않는다.
+- 서비스 기반 - Backstage를 운영하는 조직의 생태계 안에 있는 서비스에 API 요청을 보낸다.
+- 서드파티 기반 - 서비스 기반과 비슷하지만, 플러그인을 뒷받침하는 서비스가 Backstage를 호스팅하는 회사의 생태계 밖에서 호스팅된다.
 
-## Software Catalog System Model
+Backstage의 많은 기능은 플러그인이 제공한다. 예를 들어 소프트웨어 카탈로그는 서비스 기반 플러그인이다. 카탈로그를 보면 Backstage 백엔드 서비스에서 서비스 집합("[엔티티](#software-catalog-system-model)")을 가져와 UI의 표로 보여 준다.
 
-The system model behind the software catalog is based on [_entities_](../references/glossary.md#entity) and it models two main types:
+<a id="software-catalog-system-model"></a>
 
-- Core Entities
-- Organizational Entities
+## 소프트웨어 카탈로그 시스템 모델
 
-`Core Entities` include:
+소프트웨어 카탈로그의 시스템 모델은 [_엔티티_](../references/glossary.md#entity)를 기반으로 하며, 두 가지 주요 유형을 모델링한다.
 
-- `Components` - Individual pieces of software that can be tracked in source control and can implement APIs for other components to consume.
-- `APIs` - Implemented by components and form the boundaries between different components. The API can be either public, restricted, or private.
-- `Resources` - The physical or virtual infrastructure needed to operate a component.
+- 핵심 엔티티
+- 조직 엔티티
 
-![core entity relationships in the software model](../assets/software-catalog/software-model-core-entities.drawio.svg)
+`핵심 엔티티`에는 다음이 있다.
 
-`Organizational Entities` include:
+- `Components` - 소스 관리에서 추적할 수 있고, 다른 컴포넌트가 사용할 API를 구현할 수 있는 개별 소프트웨어 단위.
+- `APIs` - 컴포넌트가 구현하며 서로 다른 컴포넌트 사이의 경계를 이룬다. API는 공개, 제한, 비공개 중 하나일 수 있다.
+- `Resources` - 컴포넌트를 운영하는 데 필요한 물리적 또는 가상 인프라.
 
-- `User` - A person, such as an employee, contractor, or similar.
-- `Group` - An organizational entity, such as a team, business unit, and so on.
+![소프트웨어 모델에서 핵심 엔티티 사이의 관계](../assets/software-catalog/software-model-core-entities.drawio.svg)
 
-When you have a large catalogue of components, APIs, and resources, it can be difficult to understand how they work together. Ecosystem modeling allows you to organize a large catalog of core entities into:
+`조직 엔티티`에는 다음이 있다.
 
-- Systems - A collection of resources and components that cooperate to perform a function by exposing one or several public APIs. It hides the resources and private APIs between the components from the consumer.
-- Domains - A collection of systems that share terminology, domain models, metrics, KPIs, business purpose, or documentation.
+- `User` - 직원, 계약자 등과 같은 사람.
+- `Group` - 팀, 사업 부문 등과 같은 조직 단위.
 
-There are three additional items that can be part of the system model:
+컴포넌트, API, 리소스가 방대한 카탈로그를 이루면 이들이 어떻게 함께 동작하는지 이해하기 어려울 수 있다. 생태계 모델링을 사용하면 방대한 핵심 엔티티 카탈로그를 다음으로 정리할 수 있다.
 
-- `Location` - A marker that references other places to look for catalog data.
-- `Type` - It has no set meaning. You can assign your own types and use them as desired.
-- `Template` - Describes both the parameters that are rendered in the frontend part of the scaffolding wizard, and the steps that are executed when scaffolding that component.
+- 시스템 - 하나 이상의 공개 API를 노출해 하나의 기능을 수행하도록 협력하는 리소스와 컴포넌트의 집합. 컴포넌트 사이의 리소스와 비공개 API는 소비자에게 숨긴다.
+- 도메인 - 용어, 도메인 모델, 메트릭, KPI, 비즈니스 목적, 문서를 공유하는 시스템의 집합.
 
-The following diagram illustrates an example of ecosystem modeling, and provides sample relationships between a domain, system, core entities, and organization entities.
+시스템 모델에 포함될 수 있는 항목이 세 가지 더 있다.
 
-![ecosystem modeling example](../assets/software-catalog/software-model-entities.drawio.svg)
+- `Location` - 카탈로그 데이터를 찾을 다른 위치를 가리키는 표식.
+- `Type` - 정해진 의미가 없다. 직접 유형을 지정해 원하는 대로 쓸 수 있다.
+- `Template` - 스캐폴딩 마법사의 프론트엔드에 렌더링되는 파라미터와, 해당 컴포넌트를 스캐폴딩할 때 실행되는 단계를 모두 기술한다.
 
-The following shows an example of viewing all of the components, APIs, and resources that are managed by your group after setting up the relationships to create a group organizational entity.
+다음 다이어그램은 생태계 모델링의 예와, 도메인, 시스템, 핵심 엔티티, 조직 엔티티 사이의 관계 예시를 보여 준다.
 
-![sample ui showing group ownership](../assets/technical-overview/backstage-ui-group-ownership.png)
+![생태계 모델링 예시](../assets/software-catalog/software-model-entities.drawio.svg)
+
+다음은 관계를 설정해 Group 조직 엔티티를 만든 뒤, 그룹이 관리하는 모든 컴포넌트, API, 리소스를 보는 예시다.
+
+![그룹 소유권을 보여 주는 UI 예시](../assets/technical-overview/backstage-ui-group-ownership.png)

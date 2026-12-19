@@ -1,28 +1,21 @@
 ---
-title: Search Module
-description: CLI commands for searching Backstage content.
+title: Search 모듈
+description: Backstage 콘텐츠를 검색하는 CLI 명령.
 ---
 
-The search module (`@backstage/cli-module-search`) provides intent-based
-commands for searching across Backstage content, such as
-`docs search "my service"`.
+Search 모듈(`@backstage/cli-module-search`)은 `docs search "my service"`처럼 Backstage 콘텐츠 전반을 검색하는 의도 기반 명령을 제공한다.
 
-## Prerequisites
+## 사전 요구 사항
 
-Before using search commands you must authenticate with a Backstage instance
-using [`auth login`](./module-auth.md#auth-login) and register the `search`
-plugin source using [`actions sources add search`](./module-actions.md#actions-sources-add).
+검색 명령을 사용하기 전에 [`auth login`](./module-auth.md#auth-login)으로 Backstage 인스턴스에 인증하고, [`actions sources add search`](./module-actions.md#actions-sources-add)로 `search` 플러그인 소스를 등록해야 한다.
 
-All commands support `--output human|json` and `--instance <name>` to target a
-specific authenticated instance. Unknown flags are rejected.
+모든 명령은 `--output human|json`을 지원하고, `--instance <name>`으로 인증한 특정 인스턴스를 지정할 수 있다. 알 수 없는 플래그는 거부한다.
 
-Human output shows how many results were shown and, when more are available,
-prints the `--cursor` value to continue from. JSON output contains a single page and
-`nextPageCursor`.
+사람이 읽는 출력에는 표시한 결과 수가 나오고, 더 있으면 이어서 볼 `--cursor` 값이 출력된다. JSON 출력은 한 페이지와 `nextPageCursor`를 담는다.
 
 ## search
 
-Search across all content types (catalog entities, TechDocs, templates).
+모든 콘텐츠 유형(카탈로그 엔티티, TechDocs, 템플릿)을 대상으로 검색한다.
 
 ```text
 Usage: backstage-cli search <term> [options]
@@ -36,9 +29,9 @@ Options:
   --instance <name>       Instance name
 ```
 
-Repeat `--type` or `--filter` to add more.
+`--type`이나 `--filter`를 반복해 더 추가할 수 있다.
 
-### Examples
+### 예시
 
 ```bash
 yarn backstage-cli search "deployment guide"
@@ -48,7 +41,7 @@ yarn backstage-cli search "service" --filter kind=Component --filter lifecycle=p
 
 ## docs search
 
-Search TechDocs content specifically.
+TechDocs 콘텐츠만 검색한다.
 
 ```text
 Usage: backstage-cli docs search <term> [options]
@@ -60,9 +53,9 @@ Options:
   --instance <name>       Instance name
 ```
 
-Only TechDocs content is searched.
+TechDocs 콘텐츠만 검색한다.
 
-### Examples
+### 예시
 
 ```bash
 yarn backstage-cli docs search "getting started"

@@ -1,57 +1,59 @@
 ---
-title: "Customizing Your App's UI"
-description: Learn how to customize the look and feel of your Backstage app, including theming and branding options.
+title: "앱 UI 사용자 정의"
+description: 테마와 브랜딩 옵션을 포함해 Backstage 앱의 모양과 느낌을 사용자 정의하는 방법을 알아본다.
 sidebar:
-  label: Introduction
+  label: 소개
 ---
 
-Backstage offers built-in support for both light and dark themes, making it easy to get started with a professional look and feel. But many teams want to go further—tailoring the interface to reflect their organization’s unique brand, identity, and experience.
+Backstage는 라이트 테마와 다크 테마를 기본으로 지원하므로 처음부터 깔끔한 모양과 느낌으로 시작하기 쉽다. 하지만 많은 팀은 여기서 더 나아가 조직 고유의 브랜드, 아이덴티티, 경험을 반영하도록 인터페이스를 다듬고 싶어 한다.
 
-This section explores the different ways you can customize the appearance of your Backstage instance. You'll learn how the theming system is structured today, how to work with the two coexisting UI systems, and how to define themes that align with your visual language.
+이 절에서는 Backstage 인스턴스의 외관을 사용자 정의하는 여러 방법을 살펴본다. 현재 테마 시스템이 어떻게 구성되어 있는지, 함께 존재하는 두 UI 시스템을 어떻게 다루는지, 시각 언어에 맞는 테마를 어떻게 정의하는지 알아본다.
 
-## Theming architecture overview
+## 테마 아키텍처 개요
 
-Backstage currently supports two parallel UI systems. The original theming and component model is built on Material UI (MUI), a popular React-based framework. More recently, Backstage introduced Backstage UI (BUI), a custom-designed, CSS-first system developed to meet the platform’s evolving needs. Both systems are supported today, with many parts of the ecosystem still using MUI while new components adopt BUI.
+현재 Backstage는 두 UI 시스템을 나란히 지원한다. 원래의 테마와 컴포넌트 모델은 널리 쓰이는 React 기반 프레임워크인 Material UI(MUI)를 바탕으로 한다. 최근 Backstage는 플랫폼의 변화하는 요구에 맞추기 위해 직접 설계한 CSS 우선 시스템인 Backstage UI(BUI)를 도입했다. 현재는 두 시스템을 모두 지원하며, 생태계의 많은 부분이 아직 MUI를 쓰는 반면 새 컴포넌트는 BUI를 채택하고 있다.
 
 <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
   <div style="flex: 1; min-width: 250px; border: 1px solid #ccc; border-radius: 8px; padding: 1rem;">
-    <h3 style="margin-top: 0;">MUI (Legacy)</h3>
+    <h3 style="margin-top: 0;">MUI(레거시)</h3>
     <ul>
-      <li><strong>Theming:</strong> JS-based with <code>UnifiedThemeProvider</code></li>
-      <li><strong>Coverage:</strong> Most existing plugins</li>
-      <li><strong>Documentation:</strong> <a href="https://mui.com/material-ui/" target="_blank">mui.com</a></li>
+      <li><strong>테마:</strong> <code>UnifiedThemeProvider</code>를 쓰는 JS 기반</li>
+      <li><strong>적용 범위:</strong> 기존 플러그인 대부분</li>
+      <li><strong>문서:</strong> <a href="https://mui.com/material-ui/" target="_blank">mui.com</a></li>
     </ul>
   </div>
   <div style="flex: 1; min-width: 250px; border: 1px solid #ccc; border-radius: 8px; padding: 1rem;">
-    <h3 style="margin-top: 0;">Backstage UI (New)</h3>
+    <h3 style="margin-top: 0;">Backstage UI(신규)</h3>
     <ul>
-      <li><strong>Theming:</strong> CSS variables and tokens</li>
-      <li><strong>Coverage:</strong> Growing, focused on new work</li>
-      <li><strong>Documentation:</strong> <a href="https://ui.backstage.io" target="_blank">ui.backstage.io</a></li>
+      <li><strong>테마:</strong> CSS 변수와 토큰</li>
+      <li><strong>적용 범위:</strong> 늘어나는 중, 새 작업 중심</li>
+      <li><strong>문서:</strong> <a href="https://ui.backstage.io" target="_blank">ui.backstage.io</a></li>
     </ul>
   </div>
 </div>
 
 :::note
-We recognize that maintaining two separate theming systems is not ideal. Because of the fundamental architectural differences between MUI and Backstage UI, it can be challenging to automate theme updates or know exactly which theme to modify for a given component. Our recommendation is to inspect the component’s code and check its class names: if you see a class name starting with `bui`, you should use the Backstage UI theming approach to style it.
+테마 시스템 두 개를 따로 유지하는 것이 이상적이지 않다는 점은 알고 있다. MUI와 Backstage UI는 아키텍처가 근본적으로 달라서 테마 변경을 자동화하거나 특정 컴포넌트에 어느 테마를 고쳐야 하는지 정확히 알기 어려울 수 있다. 컴포넌트 코드를 살펴보고 클래스 이름을 확인하기를 권한다. 클래스 이름이 `bui`로 시작하면 Backstage UI 테마 방식으로 스타일을 지정해야 한다.
 :::
 
-## Material UI v5 compatibility
+## Material UI v5 호환성
 
-Use [Backstage UI](https://ui.backstage.io) for new components and plugins. Material UI v5 support is retained for compatibility with existing plugins, rather than as a migration target for Material UI v4 code.
+새 컴포넌트와 플러그인에는 [Backstage UI](https://ui.backstage.io)를 쓴다. Material UI v5 지원은 기존 플러그인과의 호환성을 위해 유지하는 것이며, Material UI v4 코드를 마이그레이션할 대상으로 두는 것이 아니다.
 
-`UnifiedTheme` and `UnifiedThemeProvider` from `@backstage/theme` provide Material UI v4 and v5 themes together, so existing plugins can use either version in the same app. Keep `UnifiedThemeProvider` when customizing an app theme, and use `createUnifiedTheme` or `createUnifiedThemeFromV4` to create compatible themes. Some Material UI v4 components accept other components as props; those integrations still require Material UI v4 components.
+`@backstage/theme`의 `UnifiedTheme`과 `UnifiedThemeProvider`는 Material UI v4와 v5 테마를 함께 제공하므로, 기존 플러그인은 같은 앱 안에서 어느 버전이든 쓸 수 있다. 앱 테마를 사용자 정의할 때는 `UnifiedThemeProvider`를 유지하고, 호환되는 테마를 만들려면 `createUnifiedTheme`이나 `createUnifiedThemeFromV4`를 쓴다. 일부 Material UI v4 컴포넌트는 다른 컴포넌트를 props로 받는데, 이런 통합에는 여전히 Material UI v4 컴포넌트가 필요하다.
 
-The [BUI Theme Converter](#bui-theme-converter) accepts existing MUI themes to help migrate to Backstage UI. For existing v5 plugins, see the class-name-prefix troubleshooting below if static class names do not match the rendered elements.
+[BUI 테마 변환기](#bui-theme-converter)는 기존 MUI 테마를 입력으로 받아 Backstage UI로 마이그레이션하는 일을 돕는다. 기존 v5 플러그인에서 정적 클래스 이름이 렌더링된 요소와 맞지 않으면 아래의 클래스 이름 접두사 문제 해결 내용을 참고한다.
 
-## Creating custom themes
+<a id="creating-custom-themes"></a>
 
-During the transition to Backstage UI, you will need to maintain themes in two places: some components and plugins still rely on MUI, while others use Backstage UI. To make this easier, the [BUI Theme Converter](#bui-theme-converter) plugin can automatically generate BUI CSS variables from your existing MUI theme, giving you a head start on your Backstage UI theme.
+## 사용자 정의 테마 만들기
+
+Backstage UI로 넘어가는 동안에는 테마를 두 곳에서 관리해야 한다. 일부 컴포넌트와 플러그인은 아직 MUI에 의존하고, 다른 것은 Backstage UI를 쓰기 때문이다. 이 작업을 쉽게 하도록 [BUI 테마 변환기](#bui-theme-converter) 플러그인이 기존 MUI 테마에서 BUI CSS 변수를 자동으로 생성해 주므로 Backstage UI 테마를 한발 앞서 시작할 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 /* highlight-add-start */
-import { lightTheme, darkTheme } from './themes'; // MUI themes
-import './styles.css'; // Backstage UI (BUI) theme
+import { lightTheme, darkTheme } from './themes'; // MUI 테마
+import './styles.css'; // Backstage UI(BUI) 테마
 /* highlight-add-end */
 
 const app = createApp({
@@ -82,27 +84,29 @@ const app = createApp({
 });
 ```
 
-| Name       | Description                                                                                                                                                                                                                              |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`       | Each theme has a unique `id`                                                                                                                                                                                                             |
-| `title`    | This will be shown in the settings page to select the right theme.                                                                                                                                                                       |
-| `variant`  | This can be either `light` or `dark`. This is also referred to as `mode`. On the `body` of your app we are inserting a data attribute to set the theme based on this value: `data-theme-mode="light"`.                                   |
-| `icon`     | This will be shown in the settings page as a visual element to complement the title.                                                                                                                                                     |
-| `Provider` | This is needed to set the legacy theme with MUI only. This will be become redundant later on when we fully replace with BUI but for now you need to have it for MUI to work. BUI is based on CSS and don't rely on any global providers. |
+| 이름       | 설명                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`       | 테마마다 고유한 `id`가 있다.                                                                                                                                               |
+| `title`    | 설정 페이지에서 알맞은 테마를 고를 때 표시된다.                                                                                                                            |
+| `variant`  | `light` 또는 `dark` 중 하나다. `mode`라고도 부른다. 앱의 `body`에 이 값을 바탕으로 테마를 설정하는 데이터 속성 `data-theme-mode="light"`를 넣는다.                          |
+| `icon`     | 설정 페이지에서 제목을 보완하는 시각 요소로 표시된다.                                                                                                                      |
+| `Provider` | MUI로만 레거시 테마를 설정할 때 필요하다. 나중에 BUI로 완전히 바뀌면 필요 없어지지만, 지금은 MUI가 동작하려면 있어야 한다. BUI는 CSS 기반이며 전역 프로바이더에 의존하지 않는다. |
 
 :::note
-Your list of custom themes overrides the default themes. If you still want to use the default themes, they are exported as `themes.light` and `themes.dark` from [`@backstage/theme`](https://www.npmjs.com/package/@backstage/theme). Be sure to provide both `light` and `dark` modes so users can choose their preference.
+사용자 정의 테마 목록은 기본 테마를 덮어쓴다. 기본 테마도 계속 쓰려면 [`@backstage/theme`](https://www.npmjs.com/package/@backstage/theme)에서 `themes.light`와 `themes.dark`로 내보내는 테마를 쓰면 된다. 사용자가 원하는 쪽을 고를 수 있도록 `light`와 `dark` 모드를 모두 제공해야 한다.
 :::
 
-## Create a theme for Backstage UI (New)
+<a id="create-a-theme-for-backstage-ui-new"></a>
 
-Backstage UI is built entirely using CSS. By default we are providing a default theme that include all our core CSS variables and component styles. To start customising Backstage UI to match your brand you need to create a new CSS file and import it directly in `packages/app/src/App.tsx`. All styles declared in this file will override the default styles. As your file grow you can organise it the way you want or even import multiple files.
+## Backstage UI(신규) 테마 만들기
 
-Backstage UI is using light by default under `:root` but you can target it more specifically using the data attribute for mode
+Backstage UI는 전부 CSS로 만들어졌다. 기본으로 모든 핵심 CSS 변수와 컴포넌트 스타일을 담은 기본 테마를 제공한다. 브랜드에 맞게 Backstage UI를 사용자 정의하려면 새 CSS 파일을 만들어 `packages/app/src/App.tsx`에서 직접 가져와야(import) 한다. 이 파일에 선언한 모든 스타일은 기본 스타일을 덮어쓴다. 파일이 커지면 원하는 방식으로 정리하거나 여러 파일을 가져와도 된다.
+
+Backstage UI는 기본으로 `:root` 아래에서 라이트 모드를 쓰지만, 모드를 나타내는 데이터 속성으로 더 구체적으로 대상을 지정할 수 있다.
 
 ```css title="packages/app/src/styles.css"
 :root {
-  /* Use :root to set styles for both light and dark themes */
+  /* :root를 쓰면 라이트·다크 테마 모두에 스타일이 적용된다 */
   .bui-Button {
     background-color: #000;
     color: #fff;
@@ -110,225 +114,229 @@ Backstage UI is using light by default under `:root` but you can target it more 
 }
 
 [data-theme-mode='light'] {
-  /* Light theme specific styles */
-  --bui-bg-app: #f8f8f8;
+  /* 라이트 테마 전용 스타일 */
+  --bui-bg-app: #f8f8f8;
   --bui-fg-primary: #000;
 }
 
 [data-theme-mode='dark'] {
-  /* Dark theme specific styles */
-  --bui-bg-app: #333333;
+  /* 다크 테마 전용 스타일 */
+  --bui-bg-app: #333333;
   --bui-fg-primary: #fff;
 }
 ```
 
-### CSS variables
+<a id="css-variables"></a>
 
-By adjusting just a few theme variables, you can easily transform the look and feel of your Backstage instance to align with your brand identity. All colors are defined using these variables, ensuring they adapt seamlessly to both light and dark modes.
+### CSS 변수
 
-We recommend starting with a core set of CSS variables to quickly achieve a branded experience. You’ll also find a complete list of available variables below, giving you full flexibility to fine-tune the design to your needs.
+테마 변수 몇 개만 조정해도 Backstage 인스턴스의 모양과 느낌을 브랜드 아이덴티티에 맞게 쉽게 바꿀 수 있다. 모든 색은 이 변수로 정의되므로 라이트 모드와 다크 모드 모두에 자연스럽게 맞춰진다.
 
-And if you’d like to go even further, you can target specific component class names for advanced customization.
+브랜드 경험을 빠르게 갖추려면 핵심 CSS 변수 몇 가지부터 시작하기를 권한다. 아래에는 사용할 수 있는 변수의 전체 목록도 있으므로 필요에 맞게 디자인을 자유롭게 세밀하게 조정할 수 있다.
 
-| Token Name           | Description                                                                              |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| `--bui-bg-app`       | This is used to define the background color of your app. It will only be used once.      |
-| `--bui-bg-neutral-1` | We are using this color to sit on top of `--bui-bg-app` mostly for `Card`, `Dialog`, ... |
-| `--bui-bg-neutral-2` | This is for content inside elevated components. This colour is less common.              |
-| `--bui-bg-solid`     | This is used for main actions like primary buttons.                                      |
-| `--bui-fg-solid`     | This is for texts or icons on top of a solid backgrounds.                                |
-| `--bui-fg-primary`   | Your primary text or icon colours.                                                       |
-| `--bui-fg-secondary` | Your secondary text or icon colours.                                                     |
-| `--bui-fg-danger`    | Used for error states and destructive actions.                                           |
-| `--bui-fg-warning`   | Used for warning states and cautionary information.                                      |
-| `--bui-fg-success`   | Used for success states and positive feedback.                                           |
-| `--bui-fg-info`      | Used for informational content and neutral status.                                       |
-| `--bui-border-1`     | Subtle borders for low-contrast separators.                                              |
-| `--bui-border-2`     | Main borders around surfaces like `Card`, `Dialog`, ...                                  |
-| `--bui-font-regular` | The main font of your app.                                                               |
+더 나아가고 싶다면 특정 컴포넌트의 클래스 이름을 대상으로 지정해 고급 사용자 정의를 할 수도 있다.
+
+| 토큰 이름            | 설명                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `--bui-bg-app`       | 앱의 배경색을 정의한다. 한 번만 쓰인다.                                            |
+| `--bui-bg-neutral-1` | `--bui-bg-app` 위에 놓이는 색으로, 주로 `Card`, `Dialog` 등에 쓴다.                |
+| `--bui-bg-neutral-2` | 높이 올라온 컴포넌트 안의 콘텐츠에 쓴다. 자주 쓰이는 색은 아니다.                  |
+| `--bui-bg-solid`     | 기본 버튼 같은 주요 액션에 쓴다.                                                   |
+| `--bui-fg-solid`     | 단색 배경 위의 텍스트나 아이콘에 쓴다.                                             |
+| `--bui-fg-primary`   | 기본 텍스트나 아이콘 색이다.                                                       |
+| `--bui-fg-secondary` | 보조 텍스트나 아이콘 색이다.                                                       |
+| `--bui-fg-danger`    | 오류 상태와 파괴적인 액션에 쓴다.                                                  |
+| `--bui-fg-warning`   | 경고 상태와 주의 정보에 쓴다.                                                      |
+| `--bui-fg-success`   | 성공 상태와 긍정적인 피드백에 쓴다.                                                |
+| `--bui-fg-info`      | 안내 콘텐츠와 중립 상태에 쓴다.                                                    |
+| `--bui-border-1`     | 대비가 낮은 구분선에 쓰는 은은한 테두리다.                                         |
+| `--bui-border-2`     | `Card`, `Dialog` 같은 표면을 두르는 주 테두리다.                                   |
+| `--bui-font-regular` | 앱의 주 글꼴이다.                                                                  |
 
 <details>
-  <summary>All available CSS variables</summary>
+  <summary>사용할 수 있는 모든 CSS 변수</summary>
 
-#### Base colors
+#### 기본 색
 
-| Token Name    | Description                                                             |
-| ------------- | ----------------------------------------------------------------------- |
-| `--bui-black` | Pure black color. This one should be the same in light and dark themes. |
-| `--bui-white` | Pure white color. This one should be the same in light and dark themes. |
+| 토큰 이름     | 설명                                                          |
+| ------------- | ------------------------------------------------------------- |
+| `--bui-black` | 순수한 검은색이다. 라이트 테마와 다크 테마에서 같아야 한다.   |
+| `--bui-white` | 순수한 흰색이다. 라이트 테마와 다크 테마에서 같아야 한다.     |
 
-#### Neutral background colors
+#### 중립 배경색
 
-These colors form a layered neutral scale for your application backgrounds. `--bui-bg-app` is the base background color. Each subsequent level (1 through 4) represents an elevated layer, with hover, pressed, and disabled variants for interactive states.
+이 색은 애플리케이션 배경을 이루는 층층이 쌓인 중립 색 단계다. `--bui-bg-app`이 기본 배경색이다. 그 위의 각 단계(1~4)는 한 층씩 올라온 레이어를 나타내며, 상호작용 상태를 위한 호버, 누름, 비활성 변형이 있다.
 
-| Token Name                    | Description                                                  |
-| ----------------------------- | ------------------------------------------------------------ |
-| `--bui-bg-app`                | The base background color of your Backstage instance.        |
-| `--bui-bg-neutral-1`          | First elevated layer. Use for cards, dialogs, and panels.    |
-| `--bui-bg-neutral-1-hover`    | Hover state for elements on neutral-1.                       |
-| `--bui-bg-neutral-1-pressed`  | Pressed state for elements on neutral-1.                     |
-| `--bui-bg-neutral-1-disabled` | Disabled state for elements on neutral-1.                    |
-| `--bui-bg-neutral-2`          | Second elevated layer. Use for elements on top of neutral-1. |
-| `--bui-bg-neutral-2-hover`    | Hover state for elements on neutral-2.                       |
-| `--bui-bg-neutral-2-pressed`  | Pressed state for elements on neutral-2.                     |
-| `--bui-bg-neutral-2-disabled` | Disabled state for elements on neutral-2.                    |
-| `--bui-bg-neutral-3`          | Third elevated layer. Use for elements on top of neutral-2.  |
-| `--bui-bg-neutral-3-hover`    | Hover state for elements on neutral-3.                       |
-| `--bui-bg-neutral-3-pressed`  | Pressed state for elements on neutral-3.                     |
-| `--bui-bg-neutral-3-disabled` | Disabled state for elements on neutral-3.                    |
-| `--bui-bg-neutral-4`          | Fourth elevated layer. Use for elements on top of neutral-3. |
-| `--bui-bg-neutral-4-hover`    | Hover state for elements on neutral-4.                       |
-| `--bui-bg-neutral-4-pressed`  | Pressed state for elements on neutral-4.                     |
-| `--bui-bg-neutral-4-disabled` | Disabled state for elements on neutral-4.                    |
+| 토큰 이름                     | 설명                                                          |
+| ----------------------------- | ------------------------------------------------------------- |
+| `--bui-bg-app`                | Backstage 인스턴스의 기본 배경색이다.                         |
+| `--bui-bg-neutral-1`          | 첫 번째로 올라온 레이어다. 카드, 대화 상자, 패널에 쓴다.      |
+| `--bui-bg-neutral-1-hover`    | neutral-1 위 요소의 호버 상태다.                              |
+| `--bui-bg-neutral-1-pressed`  | neutral-1 위 요소의 누름 상태다.                              |
+| `--bui-bg-neutral-1-disabled` | neutral-1 위 요소의 비활성 상태다.                            |
+| `--bui-bg-neutral-2`          | 두 번째로 올라온 레이어다. neutral-1 위의 요소에 쓴다.        |
+| `--bui-bg-neutral-2-hover`    | neutral-2 위 요소의 호버 상태다.                              |
+| `--bui-bg-neutral-2-pressed`  | neutral-2 위 요소의 누름 상태다.                              |
+| `--bui-bg-neutral-2-disabled` | neutral-2 위 요소의 비활성 상태다.                            |
+| `--bui-bg-neutral-3`          | 세 번째로 올라온 레이어다. neutral-2 위의 요소에 쓴다.        |
+| `--bui-bg-neutral-3-hover`    | neutral-3 위 요소의 호버 상태다.                              |
+| `--bui-bg-neutral-3-pressed`  | neutral-3 위 요소의 누름 상태다.                              |
+| `--bui-bg-neutral-3-disabled` | neutral-3 위 요소의 비활성 상태다.                            |
+| `--bui-bg-neutral-4`          | 네 번째로 올라온 레이어다. neutral-3 위의 요소에 쓴다.        |
+| `--bui-bg-neutral-4-hover`    | neutral-4 위 요소의 호버 상태다.                              |
+| `--bui-bg-neutral-4-pressed`  | neutral-4 위 요소의 누름 상태다.                              |
+| `--bui-bg-neutral-4-disabled` | neutral-4 위 요소의 비활성 상태다.                            |
 
-#### Solid background colors
+#### 단색 배경색
 
-| Token Name                | Description                                     |
-| ------------------------- | ----------------------------------------------- |
-| `--bui-bg-solid`          | Used for solid background colors.               |
-| `--bui-bg-solid-hover`    | Used for solid background colors when hovered.  |
-| `--bui-bg-solid-pressed`  | Used for solid background colors when pressed.  |
-| `--bui-bg-solid-disabled` | Used for solid background colors when disabled. |
+| 토큰 이름                 | 설명                                    |
+| ------------------------- | --------------------------------------- |
+| `--bui-bg-solid`          | 단색 배경색에 쓴다.                     |
+| `--bui-bg-solid-hover`    | 호버했을 때의 단색 배경색에 쓴다.       |
+| `--bui-bg-solid-pressed`  | 눌렀을 때의 단색 배경색에 쓴다.         |
+| `--bui-bg-solid-disabled` | 비활성일 때의 단색 배경색에 쓴다.       |
 
-#### Status background colors
+#### 상태 배경색
 
-| Token Name         | Description                         |
-| ------------------ | ----------------------------------- |
-| `--bui-bg-danger`  | Used to show errors information.    |
-| `--bui-bg-warning` | Used to show warnings information.  |
-| `--bui-bg-success` | Used to show success information.   |
-| `--bui-bg-info`    | Used to show informational content. |
+| 토큰 이름          | 설명                              |
+| ------------------ | --------------------------------- |
+| `--bui-bg-danger`  | 오류 정보를 보여 줄 때 쓴다.      |
+| `--bui-bg-warning` | 경고 정보를 보여 줄 때 쓴다.      |
+| `--bui-bg-success` | 성공 정보를 보여 줄 때 쓴다.      |
+| `--bui-bg-info`    | 안내 콘텐츠를 보여 줄 때 쓴다.    |
 
-#### Foreground colors
+#### 전경색
 
-Foreground colours are meant to work in pair with a background colours. Typically this would work for icons, texts, shapes, ... Use a matching name to know what foreground color to use. These colors are prefixed with `fg` to make it easier to identify.
+전경색은 배경색과 짝을 이루어 쓰도록 만들어졌다. 보통 아이콘, 텍스트, 도형 등에 쓴다. 어떤 전경색을 써야 할지는 이름이 맞는 것을 고르면 된다. 이 색에는 알아보기 쉽도록 `fg` 접두사가 붙는다.
 
-| Token Name               | Description                                            |
-| ------------------------ | ------------------------------------------------------ |
-| `--bui-fg-primary`       | It should be used on top of main background surfaces.  |
-| `--bui-fg-secondary`     | It should be used on top of main background surfaces.  |
-| `--bui-fg-disabled`      | It should be used on top of main background surfaces.  |
-| `--bui-fg-solid`         | It should be used on top of solid background colors.   |
-| `--bui-fg-danger`        | Used for error states and destructive actions.         |
-| `--bui-fg-warning`       | Used for warning states and cautionary information.    |
-| `--bui-fg-success`       | Used for success states and positive feedback.         |
-| `--bui-fg-info`          | Used for informational content and neutral status.     |
-| `--bui-fg-danger-on-bg`  | It should be used on top of danger background colors.  |
-| `--bui-fg-warning-on-bg` | It should be used on top of warning background colors. |
-| `--bui-fg-success-on-bg` | It should be used on top of success background colors. |
-| `--bui-fg-info-on-bg`    | It should be used on top of info background colors.    |
+| 토큰 이름                | 설명                                       |
+| ------------------------ | ------------------------------------------ |
+| `--bui-fg-primary`       | 주 배경 표면 위에 써야 한다.               |
+| `--bui-fg-secondary`     | 주 배경 표면 위에 써야 한다.               |
+| `--bui-fg-disabled`      | 주 배경 표면 위에 써야 한다.               |
+| `--bui-fg-solid`         | 단색 배경색 위에 써야 한다.                |
+| `--bui-fg-danger`        | 오류 상태와 파괴적인 액션에 쓴다.          |
+| `--bui-fg-warning`       | 경고 상태와 주의 정보에 쓴다.              |
+| `--bui-fg-success`       | 성공 상태와 긍정적인 피드백에 쓴다.        |
+| `--bui-fg-info`          | 안내 콘텐츠와 중립 상태에 쓴다.            |
+| `--bui-fg-danger-on-bg`  | danger 배경색 위에 써야 한다.              |
+| `--bui-fg-warning-on-bg` | warning 배경색 위에 써야 한다.             |
+| `--bui-fg-success-on-bg` | success 배경색 위에 써야 한다.             |
+| `--bui-fg-info-on-bg`    | info 배경색 위에 써야 한다.                |
 
-#### Border colors
+#### 테두리 색
 
-These border colors are mostly meant to be used as borders on top of any components with low contrast to help as a separator with the different background colors.
+이 테두리 색은 주로 대비가 낮은 컴포넌트 위에 테두리로 써서 서로 다른 배경색 사이를 구분하는 데 도움을 주려는 것이다.
 
-| Token Name             | Description                                       |
+| 토큰 이름              | 설명                                              |
 | ---------------------- | ------------------------------------------------- |
-| `--bui-border-1`       | Subtle border for low-contrast separators.        |
-| `--bui-border-2`       | It should be used on top of `--bui-bg-neutral-1`. |
-| `--bui-border-danger`  | It should be used on top of `--bui-bg-danger`.    |
-| `--bui-border-warning` | It should be used on top of `--bui-bg-warning`.   |
-| `--bui-border-success` | It should be used on top of `--bui-bg-success`.   |
-| `--bui-border-info`    | It should be used on top of `--bui-bg-info`.      |
+| `--bui-border-1`       | 대비가 낮은 구분선에 쓰는 은은한 테두리다.        |
+| `--bui-border-2`       | `--bui-bg-neutral-1` 위에 써야 한다.              |
+| `--bui-border-danger`  | `--bui-bg-danger` 위에 써야 한다.                 |
+| `--bui-border-warning` | `--bui-bg-warning` 위에 써야 한다.                |
+| `--bui-border-success` | `--bui-bg-success` 위에 써야 한다.                |
+| `--bui-border-info`    | `--bui-bg-info` 위에 써야 한다.                   |
 
-#### Special colors
+#### 특수 색
 
-These colors are used for special purposes like ring, scrollbar, ...
+이 색은 링, 스크롤바 등 특수한 용도에 쓴다.
 
-| Token Name              | Description                       |
-| ----------------------- | --------------------------------- |
-| `--bui-ring`            | The color of the ring.            |
-| `--bui-scrollbar`       | The color of the scrollbar.       |
-| `--bui-scrollbar-thumb` | The color of the scrollbar thumb. |
+| 토큰 이름               | 설명                          |
+| ----------------------- | ----------------------------- |
+| `--bui-ring`            | 링의 색이다.                  |
+| `--bui-scrollbar`       | 스크롤바의 색이다.            |
+| `--bui-scrollbar-thumb` | 스크롤바 썸(thumb)의 색이다.  |
 
-#### Font families
+#### 글꼴 패밀리
 
-We have two fonts that we use across Backstage UI. The first one is the sans-serif font that we use for the body of the application. The second one is the monospace font that we use for code blocks and tables.
+Backstage UI 전반에서 쓰는 글꼴은 두 가지다. 첫 번째는 애플리케이션 본문에 쓰는 산세리프 글꼴이다. 두 번째는 코드 블록과 표에 쓰는 고정폭 글꼴이다.
 
-| Token Name           | Description                        |
-| -------------------- | ---------------------------------- |
-| `--bui-font-regular` | The sans-serif font for the theme. |
-| `--bui-font-mono`    | The monospace font for the theme.  |
+| 토큰 이름            | 설명                          |
+| -------------------- | ----------------------------- |
+| `--bui-font-regular` | 테마의 산세리프 글꼴이다.     |
+| `--bui-font-mono`    | 테마의 고정폭 글꼴이다.       |
 
-#### Font weights
+#### 글꼴 굵기
 
-We have two font weights that we use across Backstage UI. Regular or Bold.
+Backstage UI 전반에서 쓰는 글꼴 굵기는 Regular와 Bold 두 가지다.
 
-| Token Name                  | Description                            |
-| --------------------------- | -------------------------------------- |
-| `--bui-font-weight-regular` | The regular font weight for the theme. |
-| `--bui-font-weight-bold`    | The bold font weight for the theme.    |
+| 토큰 이름                   | 설명                            |
+| --------------------------- | ------------------------------- |
+| `--bui-font-weight-regular` | 테마의 보통 글꼴 굵기다.        |
+| `--bui-font-weight-bold`    | 테마의 굵은 글꼴 굵기다.        |
 
-#### Spacing
+#### 간격
 
-We built a spacing system based on a single value `--bui-space`. This value is used to calculate the spacing for all the components. By default if you would like to increase or decrease the spacing between your components you can do it simply by updating `--bui-space` and it will apply to all spacing values.
+간격 시스템은 `--bui-space`라는 값 하나를 바탕으로 만들었다. 이 값으로 모든 컴포넌트의 간격을 계산한다. 컴포넌트 사이의 간격을 늘리거나 줄이고 싶다면 `--bui-space`만 바꾸면 되고, 그 변경이 모든 간격 값에 적용된다.
 
-`--bui-space` is not used directly in any components but serve as an easy way to calculate the other values.
+`--bui-space`는 컴포넌트에서 직접 쓰지 않고, 다른 값을 쉽게 계산하는 기준 역할을 한다.
 
-| Token Name    | Description                                                       |
-| ------------- | ----------------------------------------------------------------- |
-| `--bui-space` | The base unit for the spacing system. Default value is `0.25rem.` |
+| 토큰 이름     | 설명                                                    |
+| ------------- | ------------------------------------------------------- |
+| `--bui-space` | 간격 시스템의 기본 단위다. 기본값은 `0.25rem.`이다.     |
 
-#### Radius
+#### 모서리 반경
 
-We use a radius system to make sure that the components have a consistent look and feel.
+컴포넌트의 모양과 느낌이 일관되도록 모서리 반경 시스템을 쓴다.
 
-| Token Name          | Description                                               |
-| ------------------- | --------------------------------------------------------- |
-| `--bui-radius-1`    | The radius of the component. Default value is `0.125rem`. |
-| `--bui-radius-2`    | The radius of the component. Default value is `0.25rem`.  |
-| `--bui-radius-3`    | The radius of the component. Default value is `0.5rem`.   |
-| `--bui-radius-4`    | The radius of the component. Default value is `0.75rem`.  |
-| `--bui-radius-5`    | The radius of the component. Default value is `1rem`.     |
-| `--bui-radius-6`    | The radius of the component. Default value is `1.25rem`.  |
-| `--bui-radius-full` | The radius of the component. Default value is `9999px`.   |
+| 토큰 이름           | 설명                                                 |
+| ------------------- | ---------------------------------------------------- |
+| `--bui-radius-1`    | 컴포넌트의 모서리 반경이다. 기본값은 `0.125rem`이다. |
+| `--bui-radius-2`    | 컴포넌트의 모서리 반경이다. 기본값은 `0.25rem`이다.  |
+| `--bui-radius-3`    | 컴포넌트의 모서리 반경이다. 기본값은 `0.5rem`이다.   |
+| `--bui-radius-4`    | 컴포넌트의 모서리 반경이다. 기본값은 `0.75rem`이다.  |
+| `--bui-radius-5`    | 컴포넌트의 모서리 반경이다. 기본값은 `1rem`이다.     |
+| `--bui-radius-6`    | 컴포넌트의 모서리 반경이다. 기본값은 `1.25rem`이다.  |
+| `--bui-radius-full` | 컴포넌트의 모서리 반경이다. 기본값은 `9999px`이다.   |
 
 </details>
 
-### Component class names
+### 컴포넌트 클래스 이름
 
-All Backstage UI components come with a set of CSS classes that you can use to style them. To make it easier to identify the class name you can use, we use a specific structure for the class names.
+모든 Backstage UI 컴포넌트에는 스타일 지정에 쓸 수 있는 CSS 클래스 묶음이 딸려 있다. 쓸 수 있는 클래스 이름을 알아보기 쉽도록 클래스 이름에 정해진 구조를 쓴다.
 
-![classname-structure](../../assets/user-interface/css-classname-structure.png)
+![클래스 이름 구조](../../assets/user-interface/css-classname-structure.png)
 
-Every component has a unique prefix `.bui-` followed by the component name. Component props are represented using the `data-` attribute. That way, class names are easily identifiable.
+모든 컴포넌트는 고유한 접두사 `.bui-` 뒤에 컴포넌트 이름이 붙는다. 컴포넌트 props는 `data-` 속성으로 나타낸다. 그래서 클래스 이름을 쉽게 알아볼 수 있다.
 
-### BUI Theme Converter
+<a id="bui-theme-converter"></a>
 
-If you already have a custom MUI theme and want to adopt Backstage UI, the **BUI Theme Converter** plugin can help bridge the gap. It reads the MUI themes installed in your app, maps palette colors, typography, spacing, and border-radius values to the corresponding BUI CSS variables, and lets you preview the result—all without requiring a backend.
+### BUI 테마 변환기
 
-The plugin detects every theme registered in your app through the `AppThemeApi` and, for each one, generates a complete set of BUI CSS custom properties derived from the MUI theme object. The generated output includes colors (background, foreground, border, and status), typography (font family and weights), spacing (when non-default), and border radius (when set to `0`).
+이미 사용자 정의 MUI 테마가 있고 Backstage UI를 도입하려 한다면 **BUI Theme Converter** 플러그인이 그 사이를 이어 줄 수 있다. 이 플러그인은 앱에 설치된 MUI 테마를 읽어 팔레트 색, 타이포그래피, 간격, 모서리 반경 값을 대응하는 BUI CSS 변수에 매핑하고, 그 결과를 미리 볼 수 있게 해 준다. 이 모든 과정에 백엔드는 필요 없다.
 
-You can view the generated CSS, copy it to the clipboard, or download it as a `.css` file. A live preview tab shows common BUI components rendered with your converted theme so you can verify the result before adding it to your app.
+플러그인은 `AppThemeApi`로 앱에 등록된 모든 테마를 찾아내고, 테마마다 MUI 테마 오브젝트에서 도출한 BUI CSS 사용자 정의 속성 전체를 생성한다. 생성 결과에는 색(배경, 전경, 테두리, 상태), 타이포그래피(글꼴 패밀리와 굵기), 간격(기본값이 아닐 때), 모서리 반경(`0`으로 설정했을 때)이 들어간다.
 
-To install the plugin, add it to your app:
+생성된 CSS를 보거나 클립보드에 복사하거나 `.css` 파일로 내려받을 수 있다. 실시간 미리 보기 탭에서는 변환한 테마로 렌더링한 일반적인 BUI 컴포넌트를 보여 주므로 앱에 추가하기 전에 결과를 확인할 수 있다.
+
+플러그인을 설치하려면 앱에 추가한다.
 
 ```bash
 yarn --cwd packages/app add @backstage/plugin-mui-to-bui
 ```
 
-If you are using the **new frontend system**, the plugin is automatically discovered and no additional wiring is needed. For more details and alternative installation methods, see [installing plugins](../../frontend-system/building-apps/05-installing-plugins.md).
+**새 프론트엔드 시스템**을 쓴다면 플러그인이 자동으로 발견되므로 따로 연결할 필요가 없다. 자세한 내용과 다른 설치 방법은 [플러그인 설치](../../frontend-system/building-apps/05-installing-plugins.md)를 참고한다.
 
-If your app uses the **old frontend system**, add a route manually:
+앱이 **기존 프론트엔드 시스템**을 쓴다면 라우트를 직접 추가한다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { BuiThemerPage } from '@backstage/plugin-mui-to-bui';
 
-// Inside your FlatRoutes:
+// FlatRoutes 안에:
 <Route path="/mui-to-bui" element={<BuiThemerPage />} />;
 ```
 
-Once installed, start your Backstage app locally with `yarn start` and navigate to `/mui-to-bui`. The page lists every theme installed in your app. For each theme you can switch to the **Generated CSS** tab to inspect the output, switch to the **Live Preview** tab to see BUI components rendered with the converted variables, or click **Copy CSS** / **Download CSS** to export the result. Paste or import the CSS file into your app (for example as `packages/app/src/styles.css`) and import it as described in the [creating custom themes](#creating-custom-themes) section above.
+설치한 뒤 `yarn start`로 Backstage 앱을 로컬에서 시작하고 `/mui-to-bui`로 이동한다. 이 페이지에는 앱에 설치된 모든 테마가 나열된다. 테마마다 **Generated CSS** 탭으로 바꿔 결과를 살펴보거나, **Live Preview** 탭으로 바꿔 변환한 변수로 렌더링한 BUI 컴포넌트를 보거나, **Copy CSS** / **Download CSS**를 눌러 결과를 내보낼 수 있다. CSS 파일을 앱에 붙여 넣거나 가져온 다음(예: `packages/app/src/styles.css`), 위의 [사용자 정의 테마 만들기](#creating-custom-themes) 절에서 설명한 대로 import한다.
 
-Light-theme variables are placed under `:root` while dark-theme variables use the `[data-theme-mode='dark']` selector, matching the convention described in [Create a theme for Backstage UI (New)](#create-a-theme-for-backstage-ui-new).
+라이트 테마 변수는 `:root` 아래에 놓이고 다크 테마 변수는 `[data-theme-mode='dark']` 셀렉터를 쓴다. 이는 [Backstage UI(신규) 테마 만들기](#create-a-theme-for-backstage-ui-new)에서 설명한 관례와 같다.
 
-The converter produces a best-effort mapping. Because MUI and BUI have different design foundations, not every MUI token has a direct BUI equivalent. After generating the CSS you should review the output and adjust values that don't look right—especially neutral background layers and hover/pressed states that MUI doesn't expose directly. Use the live preview as a starting point and refer to the full list of [CSS variables](#css-variables) for further tweaking.
+변환기는 최선을 다한 매핑을 만들어 낸다. MUI와 BUI는 디자인 기반이 서로 달라서 모든 MUI 토큰에 딱 맞는 BUI 대응값이 있지는 않다. CSS를 생성한 뒤에는 결과를 검토하고 어색해 보이는 값을 조정해야 한다. 특히 중립 배경 레이어와 호버/누름 상태는 MUI가 직접 드러내지 않으므로 잘 살펴봐야 한다. 실시간 미리 보기를 출발점으로 삼고, 더 세밀하게 조정하려면 [CSS 변수](#css-variables) 전체 목록을 참고한다.
 
-## Create a theme for MUI (Legacy)
+## MUI(레거시) 테마 만들기
 
-To customize the appearance of your Backstage app using the legacy MUI theming system, you can define your own theme by extending the built-in light or dark themes. This is done using the createUnifiedTheme utility provided by the [`@backstage/theme`](https://www.npmjs.com/package/@backstage/theme) package. This function allows you to override key aspects of the theme—such as color palette, typography, spacing, and shape—while preserving Backstage’s base configuration and component compatibility.
+레거시 MUI 테마 시스템으로 Backstage 앱의 외관을 사용자 정의하려면 내장 라이트 테마나 다크 테마를 확장해 자신만의 테마를 정의하면 된다. 이 작업에는 [`@backstage/theme`](https://www.npmjs.com/package/@backstage/theme) 패키지가 제공하는 createUnifiedTheme 유틸리티를 쓴다. 이 함수를 쓰면 Backstage의 기본 설정과 컴포넌트 호환성을 유지하면서 색 팔레트, 타이포그래피, 간격, 모양 같은 테마의 주요 요소를 덮어쓸 수 있다.
 
-The example below shows how to create a new theme based on the default light theme:
+아래 예제는 기본 라이트 테마를 바탕으로 새 테마를 만드는 방법을 보여 준다.
 
 ```ts title="packages/app/src/themes.ts"
 import {
@@ -354,13 +362,13 @@ export const darkTheme = createUnifiedTheme({
 });
 ```
 
-You can also create a theme from scratch that matches the `BackstageTheme` type exported by [`@backstage/theme`](https://www.npmjs.com/package/@backstage/theme). See the
-[Material UI docs on theming](https://material-ui.com/customization/theming/) for more information about how that can be done.
+[`@backstage/theme`](https://www.npmjs.com/package/@backstage/theme)이 내보내는 `BackstageTheme` 타입에 맞는 테마를 처음부터 만들 수도 있다. 그 방법은
+[테마에 관한 Material UI 문서](https://material-ui.com/customization/theming/)를 참고한다.
 
 <details>
-  <summary>Example of a custom MUI theme</summary>
+  <summary>사용자 정의 MUI 테마 예시</summary>
 
-For a more complete example of a custom theme including Backstage and Material UI component overrides, see the [Aperture theme](https://github.com/backstage/demo/blob/master/packages/app/src/theme/aperture.ts) from the [Backstage demo site](https://demo.backstage.io).
+Backstage와 Material UI 컴포넌트 오버라이드까지 포함한 더 완전한 사용자 정의 테마 예시는 [Backstage 데모 사이트](https://demo.backstage.io)의 [Aperture 테마](https://github.com/backstage/demo/blob/master/packages/app/src/theme/aperture.ts)를 참고한다.
 
 ```ts title="packages/app/src/themes.ts"
 import {
@@ -416,7 +424,7 @@ export const myTheme = createUnifiedTheme({
   }),
   defaultPageTheme: 'home',
   fontFamily: 'Comic Sans MS',
-  /* below drives the header colors */
+  /* 아래 설정이 헤더 색을 결정한다 */
   pageTheme: {
     home: genPageTheme({ colors: ['#8c4351', '#343b58'], shape: shapes.wave }),
     documentation: genPageTheme({
@@ -446,9 +454,9 @@ export const myTheme = createUnifiedTheme({
 </details>
 
 <details>
-  <summary>Custom Typography</summary>
+  <summary>사용자 정의 타이포그래피</summary>
 
-When creating a custom theme you can also customize various aspects of the default typography, here's an example using simplified theme:
+사용자 정의 테마를 만들 때 기본 타이포그래피의 여러 요소도 사용자 정의할 수 있다. 다음은 단순화한 테마를 쓰는 예시다.
 
 ```ts title="packages/app/src/theme/myTheme.ts"
 import {
@@ -499,7 +507,7 @@ export const myTheme = createUnifiedTheme({
 });
 ```
 
-If you wanted to only override a sub-set of the typography setting, for example just `h1` then you would do this:
+타이포그래피 설정의 일부만, 예를 들어 `h1`만 덮어쓰고 싶다면 다음과 같이 한다.
 
 ```ts title="packages/app/src/theme/myTheme.ts"
 import {
@@ -530,13 +538,13 @@ export const myTheme = createUnifiedTheme({
 </details>
 
 <details>
-  <summary>Custom Fonts</summary>
+  <summary>사용자 정의 글꼴</summary>
 
-To add custom fonts, you first need to store the font so that it can be imported. We suggest creating the `assets/fonts` directory in your front-end application `src` folder.
+사용자 정의 글꼴을 추가하려면 먼저 글꼴을 가져올(import) 수 있도록 저장해야 한다. 프론트엔드 애플리케이션의 `src` 폴더에 `assets/fonts` 디렉터리를 만들기를 권한다.
 
-You can then declare the font style following the `@font-face` syntax from [Material UI Typography](https://mui.com/material-ui/customization/typography/).
+그런 다음 [Material UI Typography](https://mui.com/material-ui/customization/typography/)의 `@font-face` 문법에 따라 글꼴 스타일을 선언한다.
 
-After that you can then utilize the `styleOverrides` of `MuiCssBaseline` under components to add a font to the `@font-face` array.
+그다음 components 아래 `MuiCssBaseline`의 `styleOverrides`를 써서 `@font-face` 배열에 글꼴을 추가한다.
 
 ```ts title="packages/app/src/theme/myTheme.ts"
 import MyCustomFont from '../assets/fonts/My-Custom-Font.woff2';
@@ -565,7 +573,7 @@ export const myTheme = createUnifiedTheme({
 });
 ```
 
-If you want to utilize different or multiple fonts, then you can set the top level `fontFamily` to what you want for your body, and then override `fontFamily` in `typography` to control fonts for various headings.
+다른 글꼴이나 여러 글꼴을 쓰고 싶다면 최상위 `fontFamily`를 본문에 쓸 글꼴로 설정한 다음, `typography`의 `fontFamily`를 덮어써서 여러 제목의 글꼴을 제어하면 된다.
 
 ```ts title="packages/app/src/theme/myTheme.ts"
 import MyCustomFont from '../assets/fonts/My-Custom-Font.woff2';
@@ -623,9 +631,9 @@ export const myTheme = createUnifiedTheme({
 </details>
 
 <details>
-  <summary>Overriding Backstage and Material UI components styles</summary>
+  <summary>Backstage와 Material UI 컴포넌트 스타일 덮어쓰기</summary>
 
-When creating a custom theme you would be applying different values to component's CSS rules that use the theme object. For example, a Backstage component's styles might look like this:
+사용자 정의 테마를 만들면 테마 오브젝트를 쓰는 컴포넌트의 CSS 규칙에 다른 값을 적용하게 된다. 예를 들어 Backstage 컴포넌트의 스타일은 다음과 같을 수 있다.
 
 ```tsx
 const useStyles = makeStyles<BackstageTheme>(
@@ -640,9 +648,9 @@ const useStyles = makeStyles<BackstageTheme>(
 );
 ```
 
-Notice how the `padding` is getting its value from `theme.spacing`, that means that setting a value for spacing in your custom theme would affect this component padding property and the same goes for `backgroundImage` which uses `theme.page.backgroundImage`. However, the `boxShadow` property doesn't reference any value from the theme, that means that creating a custom theme wouldn't be enough to alter the `box-shadow` property or to add css rules that aren't already defined like a margin. For these cases you should also create an override.
+`padding`이 `theme.spacing`에서 값을 가져온다는 점을 보자. 사용자 정의 테마에서 spacing 값을 설정하면 이 컴포넌트의 padding 속성에도 영향을 준다는 뜻이다. `theme.page.backgroundImage`를 쓰는 `backgroundImage`도 마찬가지다. 하지만 `boxShadow` 속성은 테마의 어떤 값도 참조하지 않는다. 따라서 사용자 정의 테마를 만드는 것만으로는 `box-shadow` 속성을 바꾸거나 margin처럼 아직 정의되지 않은 CSS 규칙을 추가할 수 없다. 이런 경우에는 오버라이드도 만들어야 한다.
 
-Here's how you would do that:
+방법은 다음과 같다.
 
 ```ts title="packages/app/src/theme/myTheme.ts"
 import {
@@ -675,11 +683,11 @@ export const myTheme = createUnifiedTheme({
 </details>
 
 <details>
-  <summary>Missing v5 prefix for MUI 5 class names</summary>
+  <summary>MUI 5 클래스 이름에 v5 접두사가 없는 문제</summary>
 
-If an existing plugin uses Material UI v5 components in the main app, you may notice that the rendered elements have a `v5-` prefix in front of the MUI class names, but not when you try to use the class name props in code.
+기존 플러그인이 메인 앱에서 Material UI v5 컴포넌트를 쓰면, 렌더링된 요소의 MUI 클래스 이름 앞에는 `v5-` 접두사가 붙지만 코드에서 클래스 이름 props를 쓰려고 하면 접두사가 없는 것을 볼 수 있다.
 
-Example:
+예시:
 
 ```html
 <button class="v5-MuiButtonBase-root v5-MuiButton-root ..." ...
@@ -691,17 +699,17 @@ import { buttonClasses } from '@mui/material/Button'
 ...
 
 console.log(buttonClasses.root)
-// outputs "MuiButton-root" instead of "v5-MuiButton-root"
+// "v5-MuiButton-root" 대신 "MuiButton-root"를 출력한다
 ```
 
-The reason for this is that the `UnifiedThemeProvider` is configuring the MUI class name generator function too late. According to [MUI 5 docs](https://v5.mui.com/material-ui/experimental-api/classname-generator/#caveat), it should be configured before any MUI 5 components load.
+`UnifiedThemeProvider`가 MUI 클래스 이름 생성 함수를 너무 늦게 설정하기 때문이다. [MUI 5 문서](https://v5.mui.com/material-ui/experimental-api/classname-generator/#caveat)에 따르면 이 함수는 MUI 5 컴포넌트가 로드되기 전에 설정해야 한다.
 
-To resolve this issue:
+이 문제를 해결하려면 다음과 같이 한다.
 
-1. Create a file that configures the class name generator, e.g. `packages/app/src/MuiClassnameSetup.ts`, containing:
+1. 클래스 이름 생성기를 설정하는 파일(예: `packages/app/src/MuiClassnameSetup.ts`)을 만들고 다음 내용을 넣는다.
 
 ```ts
-// this replicates functionality from UnifiedThemeProvider
+// UnifiedThemeProvider의 기능을 그대로 재현한다
 import { unstable_ClassNameGenerator as ClassNameGenerator } from '@mui/material/className';
 
 ClassNameGenerator.configure(componentName => {
@@ -712,11 +720,11 @@ ClassNameGenerator.configure(componentName => {
 });
 ```
 
-2. Import this as the very first thing in `packages/app/src/index.tsx`
+2. `packages/app/src/index.tsx`에서 이 파일을 가장 먼저 가져온다.
 
 ```tsx
-// CRITICAL: Must be first import so that static MUI V5 class names are
-// generated before any MUI V5 components load
+// 중요: 정적 MUI V5 클래스 이름이 MUI V5 컴포넌트가 로드되기 전에
+// 생성되도록 반드시 첫 번째 import여야 한다
 import './MuiClassnameSetup'
 
 ...

@@ -1,36 +1,34 @@
 ---
-title: Writing Custom Field Extensions (Old Frontend System)
-description: How to write your own field extensions
+title: 사용자 정의 필드 익스텐션 작성(기존 프론트엔드 시스템)
+description: 직접 필드 익스텐션을 작성하는 방법
 ---
 
 ::::note
-This documentation is for Backstage apps that still use the old frontend
-system. If your app uses the new frontend system, read the
-[current guide](./writing-custom-field-extensions.md) instead.
+이 문서는 아직 기존 프론트엔드 시스템을 쓰는 Backstage 앱을 위한 것이다.
+앱이 새 프론트엔드 시스템을 쓴다면 [최신 가이드](./writing-custom-field-extensions.md)를
+읽는다.
 ::::
 
-Collecting input from the user is a very large part of the scaffolding process
-and Software Templates as a whole. Sometimes the built in components and fields
-just aren't good enough, and sometimes you want to enrich the form that the
-users sees with better inputs that fit better.
+사용자에게서 입력을 받는 일은 스캐폴딩 과정과 소프트웨어 템플릿 전체에서
+아주 큰 부분을 차지한다. 내장 컴포넌트와 필드만으로는 부족할 때가 있고,
+사용자가 보는 폼을 상황에 더 잘 맞는 입력으로 풍부하게 만들고 싶을 때도 있다.
 
-This is where `Custom Field Extensions` come in.
+이럴 때 `Custom Field Extensions`를 쓴다.
 
-With them you can show your own `React` Components and use them to control the
-state of the JSON schema, as well as provide your own validation functions to
-validate the data too.
+사용자 정의 필드 익스텐션을 쓰면 직접 만든 `React` 컴포넌트를 보여 주고 이를 이용해
+JSON 스키마의 상태를 제어할 수 있으며, 데이터를 검증하는 검증 함수도 직접 제공할 수 있다.
 
-## Creating a Field Extension
+## 필드 익스텐션 만들기
 
-Field extensions are a way to combine an ID, a `React` Component and a
-`validation` function together in a modular way that you can then use to pass to
-the `Scaffolder` frontend plugin in your own `App.tsx`.
+필드 익스텐션은 ID, `React` 컴포넌트, `validation` 함수를 모듈 방식으로
+하나로 묶는 수단이며, 이렇게 묶은 것을 직접 관리하는 `App.tsx`에서 `Scaffolder` 프론트엔드
+플러그인에 전달할 수 있다.
 
-You can create your own Field Extension by using the
+다음과 같이
 [`createScaffolderFieldExtension`](https://backstage.io/api/stable/variables/_backstage_plugin-scaffolder.index.createScaffolderFieldExtension.html)
-`API` like below.
+`API`로 필드 익스텐션을 직접 만들 수 있다.
 
-As an example, we will create a component that validates whether a string is in the `Kebab-case` pattern:
+예시로 문자열이 `Kebab-case` 패턴인지 검증하는 컴포넌트를 만들어 보자.
 
 ```tsx
 //packages/app/src/scaffolder/ValidateKebabCase/ValidateKebabCaseExtension.tsx
@@ -41,7 +39,7 @@ import FormHelperText from '@material-ui/core/FormHelperText';
 import Input from '@material-ui/core/Input';
 import InputLabel from '@material-ui/core/InputLabel';
 /*
- This is the actual component that will get rendered in the form
+ 폼에 실제로 렌더링되는 컴포넌트다
 */
 export const ValidateKebabCase = ({
   onChange,
@@ -69,8 +67,8 @@ export const ValidateKebabCase = ({
 };
 
 /*
- This is a validation function that will run when the form is submitted.
-  You will get the value from the `onChange` handler before as the value here to make sure that the types are aligned\
+ 폼을 제출할 때 실행되는 검증 함수다.
+  타입이 맞도록 앞의 `onChange` 핸들러에서 넘긴 값이 여기서 value로 들어온다\
 */
 
 export const validateKebabCaseValidation = (
@@ -119,11 +117,11 @@ export const ValidateKebabCaseFieldExtension = scaffolderPlugin.provide(
 export { ValidateKebabCaseFieldExtension } from './extensions';
 ```
 
-Once all these files are in place, you then need to provide your custom
-extension to the `scaffolder` plugin.
+파일을 모두 준비했으면 사용자 정의 익스텐션을 `scaffolder` 플러그인에
+제공해야 한다.
 
-You do this in `packages/app/src/App.tsx`. You need to provide the
-`customFieldExtensions` as children to the `ScaffolderPage`.
+이 작업은 `packages/app/src/App.tsx`에서 한다. `customFieldExtensions`를
+`ScaffolderPage`의 자식으로 제공해야 한다.
 
 ```tsx
 const routes = (
@@ -135,7 +133,7 @@ const routes = (
 );
 ```
 
-Should look something like this instead:
+대신 다음과 같은 모습이 되어야 한다.
 
 ```tsx
 import { ValidateKebabCaseFieldExtension } from './scaffolder/ValidateKebabCase';
@@ -154,9 +152,9 @@ const routes = (
 );
 ```
 
-### Async Validation Function
+### 비동기 검증 함수
 
-A validation function can be asynchronous and use [Utility APIs](https://backstage.io/docs/api/utility-apis/) via the `ApiHolder` in the [field validation context](https://backstage.io/api/stable/types/_backstage_plugin-scaffolder-react.index.CustomFieldValidator.html). The example below uses the `catalogApiRef` to check if the submitted value (in this scenario an entity ref) exists in the catalog.
+검증 함수는 비동기일 수 있으며, [필드 검증 컨텍스트](https://backstage.io/api/stable/types/_backstage_plugin-scaffolder-react.index.CustomFieldValidator.html)의 `ApiHolder`로 [유틸리티 API](https://backstage.io/docs/api/utility-apis/)를 쓸 수 있다. 다음 예시는 `catalogApiRef`로 제출된 값(이 시나리오에서는 엔티티 참조)이 카탈로그에 있는지 확인한다.
 
 ```tsx
 import { FieldValidation } from '@rjsf/utils';
@@ -164,7 +162,7 @@ import { ApiHolder } from '@backstage/core-plugin-api';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
 
 /*
-  This validation function checks if the submitted entity ref value is present in the catalog.
+  제출된 엔티티 참조 값이 카탈로그에 있는지 확인하는 검증 함수다.
 */
 
 export const customFieldExtensionValidator = async (
@@ -180,13 +178,13 @@ export const customFieldExtensionValidator = async (
 };
 ```
 
-## Using the Custom Field Extension
+## 사용자 정의 필드 익스텐션 사용하기
 
-Once it's been passed to the `ScaffolderPage` you should now be able to use the
-`ui:field` property in your templates to point it to the name of the
-`customFieldExtension` that you registered.
+`ScaffolderPage`에 전달하고 나면 템플릿에서 `ui:field` 속성으로
+등록한 `customFieldExtension`의 이름을 가리킬 수
+있다.
 
-Something like this:
+예를 들면 다음과 같다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -210,11 +208,11 @@ spec:
   [...]
 ```
 
-## Access Data from other Fields
+## 다른 필드의 데이터에 접근하기
 
-Custom fields extensions can read data from other fields in the form via the form context. This
-is something that we discourage due to the coupling that it creates, but is sometimes still
-the most sensible solution.
+사용자 정의 필드 익스텐션은 폼 컨텍스트로 폼의 다른 필드 데이터를 읽을 수 있다. 결합도가
+높아지므로 권장하지 않지만, 그래도 가장 합리적인 해결책일 때가
+있다.
 
 ```tsx
 const CustomFieldExtensionComponent = (props: FieldExtensionComponentProps<string[]>) => {
@@ -231,15 +229,15 @@ const CustomFieldExtension = scaffolderPlugin.provide(
 );
 ```
 
-## Previewing Custom Field Extensions
+## 사용자 정의 필드 익스텐션 미리 보기
 
-You can preview custom field extensions you write in the Backstage UI using the Custom Field Explorer
-(accessible via the `/create/edit` route by default):
+작성한 사용자 정의 필드 익스텐션은 Backstage UI의 Custom Field Explorer에서 미리 볼 수 있다
+(기본적으로 `/create/edit` 라우트로 접근한다).
 
-![Custom Field Explorer](../../assets/software-templates/custom-field-explorer.png)
+![Custom Field Explorer 화면](../../assets/software-templates/custom-field-explorer.png)
 
-In order to make your new custom field extension available in the explorer you will have to define a
-JSON schema that describes the input/output types on your field like in the following example:
+새 사용자 정의 필드 익스텐션을 탐색기에서 쓸 수 있게 하려면 다음 예시처럼 필드의 입력/출력 타입을
+설명하는 JSON 스키마를 정의해야 한다.
 
 ```tsx
 //packages/app/src/scaffolder/MyCustomExtensionWithOptions/MyCustomExtensionWithOptions.tsx
@@ -295,9 +293,9 @@ export const MyCustomFieldWithOptionsExtension = scaffolderPlugin.provide(
 );
 ```
 
-We recommend using a library like [zod](https://github.com/colinhacks/zod) to define your schema
-and the provided `makeFieldSchemaFromZod` helper utility function to generate both the JSON schema
-and type for your field props to preventing having to duplicate the definitions:
+스키마는 [zod](https://github.com/colinhacks/zod) 같은 라이브러리로 정의하고, 제공되는
+`makeFieldSchemaFromZod` 헬퍼 함수로 JSON 스키마와 필드 props 타입을 함께 생성하기를
+권장한다. 그러면 정의를 중복해서 쓰지 않아도 된다.
 
 ```tsx
 //packages/app/src/scaffolder/MyCustomExtensionWithOptions/MyCustomExtensionWithOptions.tsx

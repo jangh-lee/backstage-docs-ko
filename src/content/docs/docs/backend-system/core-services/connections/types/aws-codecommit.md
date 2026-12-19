@@ -1,14 +1,14 @@
 ---
-title: AWS CodeCommit connections
-description: Configure and consume AWS CodeCommit connections
+title: AWS CodeCommit 커넥션
+description: AWS CodeCommit 커넥션을 설정하고 소비한다
 ---
 
-The `aws-codecommit` connection type represents an AWS CodeCommit endpoint and
-region. It has [multiton cardinality](../01-concepts.md#cardinality) and uses the
-`host` [lookup strategy](../01-concepts.md#lookup-strategies), so each configured
-entry must have a unique host.
+`aws-codecommit` 커넥션 유형은 AWS CodeCommit 엔드포인트와 리전을 나타낸다.
+[멀티톤 카디널리티](../01-concepts.md#cardinality)이고 `host`
+[조회 전략](../01-concepts.md#lookup-strategies)을 쓰므로, 설정한 항목마다 호스트가
+고유해야 한다.
 
-## Configure AWS CodeCommit
+## AWS CodeCommit 설정하기
 
 ```yaml title="app-config.yaml"
 connections:
@@ -21,41 +21,38 @@ connections:
         externalId: ${AWS_CODECOMMIT_EXTERNAL_ID}
 ```
 
-## Connection fields
+## 커넥션 필드
 
-| Field     | Type     | Required | Description                                                    |
-| --------- | -------- | -------- | -------------------------------------------------------------- |
-| `baseUrl` | `string` | Yes      | HTTP(S) base URL of the instance. Its host is used for lookup. |
-| `region`  | `string` | Yes      | AWS region containing the CodeCommit repositories.             |
+| 필드      | 타입     | 필수 | 설명                                                  |
+| --------- | -------- | ---- | ----------------------------------------------------- |
+| `baseUrl` | `string` | 예   | 인스턴스의 HTTP(S) 기본 URL. 조회에 이 URL의 호스트를 쓴다 |
+| `region`  | `string` | 예   | CodeCommit 리포지터리가 있는 AWS 리전                 |
 
-## Authentication methods
+## 인증 방식
 
-AWS CodeCommit requires authentication and does not support the `none` method.
+AWS CodeCommit은 인증이 필요하며 `none` 방식을 지원하지 않는다.
 
-| Method       | Field             | Type     | Required | Description                                |
-| ------------ | ----------------- | -------- | -------- | ------------------------------------------ |
-| `accessKey`  | `accessKeyId`     | `string` | Yes      | Static AWS access key ID.                  |
-| `accessKey`  | `secretAccessKey` | `string` | Yes      | Static AWS secret access key.              |
-| `assumeRole` | `roleArn`         | `string` | Yes      | ARN of the role to assume.                 |
-| `assumeRole` | `externalId`      | `string` | No       | External ID passed when assuming the role. |
+| 방식         | 필드              | 타입     | 필수   | 설명                            |
+| ------------ | ----------------- | -------- | ------ | ------------------------------- |
+| `accessKey`  | `accessKeyId`     | `string` | 예     | 정적 AWS 액세스 키 ID           |
+| `accessKey`  | `secretAccessKey` | `string` | 예     | 정적 AWS 시크릿 액세스 키       |
+| `assumeRole` | `roleArn`         | `string` | 예     | 위임받을 역할의 ARN             |
+| `assumeRole` | `externalId`      | `string` | 아니요 | 역할을 위임받을 때 넘기는 외부 ID |
 
-The service returns the configured static access keys or role parameters. An
-AWS credential provider is responsible for assuming the role and refreshing
-temporary credentials.
+서비스는 설정한 정적 액세스 키나 역할 파라미터를 반환한다. 역할 위임과 임시 자격 증명
+갱신은 AWS 자격 증명 프로바이더가 맡는다.
 
-## Lookup and selection
+## 조회와 선택
 
-The consumer supplies a [lookup query](../01-concepts.md#lookup-queries) containing
-a URL. The service parses `query.url` and selects the connection whose `baseUrl` host
-matches exactly.
+소비자는 URL이 담긴 [조회 쿼리](../01-concepts.md#lookup-queries)를 넘긴다.
+서비스는 `query.url`을 파싱해 `baseUrl` 호스트가 정확히 일치하는 커넥션을 고른다.
 
-When more than one authentication entry is visible to the calling plugin, the
-first visible entry is selected. Use
-[plugin scoping](../01-concepts.md#plugin-scoping) to supply different credentials
-to a specific plugin; otherwise, configuration order determines which entry is
-selected. The selected method must appear in the consumer's `authMethods` list.
+호출한 플러그인에 보이는 인증 항목이 여러 개면 처음 보이는 항목을 고른다. 특정
+플러그인에 다른 자격 증명을 주려면 [플러그인 범위 지정](../01-concepts.md#plugin-scoping)을
+쓴다. 그렇지 않으면 설정 순서에 따라 선택되는 항목이 정해진다. 선택된 방식은 소비자의
+`authMethods` 목록에 있어야 한다.
 
-## Consume an AWS CodeCommit connection
+## AWS CodeCommit 커넥션 소비하기
 
 ```ts
 const connection = await connections.find({
@@ -72,4 +69,4 @@ if (connection.auth.method === 'assumeRole') {
 }
 ```
 
-Return to the [built-in connection type index](../04-built-in-connection-types.md).
+[내장 커넥션 유형 목록](../04-built-in-connection-types.md)으로 돌아간다.

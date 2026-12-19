@@ -1,52 +1,35 @@
 ---
-title: Plugin Analytics
+title: 플러그인 분석(analytics)
 slug: docs/frontend-system/building-plugins/analytics
-description: Measuring usage of your Backstage instance
+description: Backstage 인스턴스의 사용량 측정
 sidebar:
-  label: Analytics
+  label: 분석
 ---
 
-Setting up, maintaining, and iterating on an instance of Backstage can be a
-large investment. To help measure return on this investment, Backstage comes
-with an event-based Analytics API that grants app integrators the flexibility to
-collect and analyze Backstage usage in the analytics tool of their choice, while
-providing plugin developers a standard interface for instrumenting key user
-interactions.
+Backstage 인스턴스를 구축하고 유지하며 개선하는 일에는 큰 투자가 들 수 있다. 이 투자의 효과를 측정할 수 있도록 Backstage는 이벤트 기반 분석 API를 제공한다. 앱 통합 담당자는 원하는 분석 도구로 Backstage 사용 현황을 수집하고 분석할 수 있고, 플러그인 개발자는 주요 사용자 상호작용을 계측하는 표준 인터페이스를 쓸 수 있다.
 
-## Concepts
+## 개념
 
-- **Events** consist of, at a minimum, an `action` (like `click`) and a
-  `subject` (like `thing that was clicked on`).
-- **Attributes** represent additional dimensional data (in the form of key/value
-  pairs) that may be provided on an event-by-event basis. To continue the above
-  example, the URL a user clicked to might look like `{ "to": "/a/page" }`.
-- **Context** represents the broader context in which an event took place. By
-  default, it includes `pluginId` and `extensionId`.
+- **이벤트(event)**는 최소한 `action`(예: `click`)과 `subject`(예: `클릭한 대상`)로 구성된다.
+- **속성(attribute)**은 이벤트마다 추가로 제공할 수 있는 차원 데이터이며, 키/값 쌍으로 표현한다. 위 예에서 사용자가 클릭해 이동한 URL은 `{ "to": "/a/page" }`처럼 나타낼 수 있다.
+- **컨텍스트(context)**는 이벤트가 발생한 더 넓은 맥락을 나타낸다. 기본적으로 `pluginId`와 `extensionId`를 포함한다.
 
-This composition of events aims to allow analysis at different levels of detail,
-enabling very granular questions (like "what is the most clicked on thing on a
-particular route") as well as very high-level questions (like "what is the most
-used plugin in my Backstage instance") to be answered.
+이렇게 이벤트를 나눠 구성하면 여러 수준의 상세도로 분석할 수 있다. "특정 라우트에서 가장 많이 클릭된 대상은 무엇인가" 같은 아주 세부적인 질문과 "내 Backstage 인스턴스에서 가장 많이 쓰이는 플러그인은 무엇인가" 같은 상위 수준의 질문에 모두 답할 수 있다.
 
-## Supported Analytics Tools
+## 지원하는 분석 도구
 
-While all that's needed to consume and forward these events to an analytics tool
-is a concrete implementation of [AnalyticsApi][analytics-api-type], common
-integrations are packaged and provided as plugins. Find your analytics tool of
-choice below.
+이벤트를 받아 분석 도구로 전달하는 데 필요한 것은 [AnalyticsApi][analytics-api-type]의 구체적인 구현뿐이다. 널리 쓰이는 통합은 플러그인으로 패키징해 제공한다. 아래에서 사용하는 분석 도구를 찾을 수 있다.
 
-| Analytics Tool                        | Support Status |
+| 분석 도구                             | 지원 상태      |
 | ------------------------------------- | -------------- |
-| [Google Analytics][ga]                | Yes ✅         |
-| [Google Analytics 4][ga4]             | Yes ✅         |
-| [New Relic Browser][newrelic-browser] | Community ✅   |
-| [Matomo][matomo]                      | Community ✅   |
-| [Quantum Metric][qm]                  | Community ✅   |
-| [Generic HTTP][generic-http]          | Community ✅   |
+| [Google Analytics][ga]                | 지원 ✅        |
+| [Google Analytics 4][ga4]             | 지원 ✅        |
+| [New Relic Browser][newrelic-browser] | 커뮤니티 ✅    |
+| [Matomo][matomo]                      | 커뮤니티 ✅    |
+| [Quantum Metric][qm]                  | 커뮤니티 ✅    |
+| [Generic HTTP][generic-http]          | 커뮤니티 ✅    |
 
-To suggest an integration, please [open an issue][add-tool] for the analytics
-tool your organization uses. Or jump to [Writing Integrations][int-howto] to
-learn how to contribute the integration yourself!
+통합을 제안하려면 조직에서 쓰는 분석 도구로 [이슈를 열어][add-tool] 주길 바란다. 직접 통합을 기여하려면 [통합 작성](#통합-작성)으로 이동한다.
 
 [ga]: https://github.com/backstage/community-plugins/blob/main/workspaces/analytics/plugins/analytics-module-ga/README.md
 [ga4]: https://github.com/backstage/community-plugins/blob/main/workspaces/analytics/plugins/analytics-module-ga4/README.md
@@ -54,44 +37,34 @@ learn how to contribute the integration yourself!
 [qm]: https://github.com/quantummetric/analytics-module-qm/blob/main/README.md
 [matomo]: https://github.com/backstage/community-plugins/blob/main/workspaces/analytics/plugins/analytics-module-matomo/README.md
 [add-tool]: https://github.com/backstage/backstage/issues/new?assignees=&labels=plugin&template=plugin_template.md&title=%5BAnalytics+Module%5D+THE+ANALYTICS+TOOL+TO+INTEGRATE
-[int-howto]: #writing-integrations
+[int-howto]: #통합-작성
 [analytics-api-type]: https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.AnalyticsApi.html
 [generic-http]: https://github.com/pfeifferj/backstage-plugin-analytics-generic/blob/main/README.md
 
-## Key Events
+## 주요 이벤트
 
-The following table summarizes events that, depending on the plugins you have
-installed, may be captured.
+설치한 플러그인에 따라 수집될 수 있는 이벤트를 다음 표에 정리했다.
 
-| Action      | Subject                                                                                                                                                            | Other Notes                                                                                                                                                                                                                                                                                         |
+| Action      | Subject | 기타 참고 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigate`  | The URL of the page that was navigated to.                                                                                                                         | Fired immediately when route location changes (unless associated plugin/route data is ambiguous, in which case the event is fired after plugin/route data becomes known, immediately before the next event or document unload). The parameters of the current route will be included as attributes. |
-| `click`     | The text of the link that was clicked on.                                                                                                                          | The `to` attribute represents the URL clicked to.                                                                                                                                                                                                                                                   |
-| `create`    | The `name` of the software being created; if no `name` property is requested by the given Software Template, then the string `new {templateName}` is used instead. | The context holds an `entityRef`, set to the template's ref (e.g. `template:default/template-name`). The `value` represents the number of minutes saved by running the template (based on the template's `backstage.io/time-saved` annotation, if available).                                       |
-| `search`    | The search term entered in any search bar component.                                                                                                               | The context holds `searchTypes`, representing `types` constraining the search. The `value` represents the total number of search results for the query. This may not be visible if the permission framework is being used.                                                                          |
-| `discover`  | The title of the search result that was clicked on                                                                                                                 | The `value` is the result rank. A `to` attribute is also provided.                                                                                                                                                                                                                                  |
-| `not-found` | The path of the resource that resulted in a not found page                                                                                                         | Fired by at least TechDocs.                                                                                                                                                                                                                                                                         |
+| `navigate`  | 이동한 페이지의 URL.                                                                                                                         | 라우트 위치가 바뀌면 즉시 발생한다. 단, 연관된 플러그인/라우트 데이터가 불분명하면 그 데이터가 확정된 뒤, 다음 이벤트나 문서 언로드 직전에 발생한다. 현재 라우트의 파라미터가 속성으로 포함된다. |
+| `click`     | 클릭한 링크의 텍스트.                                                                                                                          | `to` 속성은 클릭해 이동한 URL이다.                                                                                                                                                                                                                                                   |
+| `create`    | 생성 중인 소프트웨어의 `name`. 해당 소프트웨어 템플릿이 `name` 속성을 요청하지 않으면 `new {templateName}` 문자열을 대신 쓴다. | 컨텍스트에 템플릿의 참조(예: `template:default/template-name`)로 설정된 `entityRef`가 들어 있다. `value`는 템플릿 실행으로 절약한 시간(분)이며, 템플릿에 `backstage.io/time-saved` 어노테이션이 있으면 그 값을 기준으로 한다.                                       |
+| `search`    | 검색창 컴포넌트에 입력한 검색어.                                                                                                               | 컨텍스트에 검색 범위를 제한하는 `types`를 나타내는 `searchTypes`가 들어 있다. `value`는 쿼리의 전체 검색 결과 수다. 권한 프레임워크를 쓰면 이 값이 보이지 않을 수 있다.                                                                          |
+| `discover`  | 클릭한 검색 결과의 제목                                                                                                                 | `value`는 결과 순위다. `to` 속성도 함께 제공된다.                                                                                                                                                                                                                                  |
+| `not-found` | 찾을 수 없음 페이지가 표시된 리소스의 경로                                                                                                         | 최소한 TechDocs에서 발생시킨다.                                                                                                                                                                                                                                                                         |
 
-If there is an event you'd like to see captured, please [open an issue](https://github.com/backstage/backstage/issues/new?assignees=&labels=enhancement&template=feature_template.md&title=[Analytics%20Event]:%20THE+EVENT+TO+CAPTURE) describing the event you want to see and the questions it
-would help you answer. Or jump to [Capturing Events](#capturing-events) to learn how
-to contribute the instrumentation yourself!
+수집하고 싶은 이벤트가 있다면, 원하는 이벤트와 그 이벤트로 답하고 싶은 질문을 적어 [이슈를 열어](https://github.com/backstage/backstage/issues/new?assignees=&labels=enhancement&template=feature_template.md&title=[Analytics%20Event]:%20THE+EVENT+TO+CAPTURE) 주길 바란다. 직접 계측을 기여하려면 [이벤트 수집](#이벤트-수집)으로 이동한다.
 
-_OSS plugin maintainers: feel free to document your events in the table above._
+_OSS 플러그인 메인테이너는 위 표에 자신의 이벤트를 자유롭게 문서화해도 된다._
 
-## Writing Integrations
+## 통합 작성
 
-Analytics event forwarding is implemented as a Backstage [Utility API](../utility-apis/01-index.md). The
-provided API need only provide a single method `captureEvent`, which takes
-an `AnalyticsEvent` object.
+분석 이벤트 전달은 Backstage [유틸리티 API](../utility-apis/01-index.md)로 구현한다. 제공하는 API에는 `AnalyticsEvent` 객체를 받는 `captureEvent` 메서드 하나만 있으면 된다.
 
-Use `AnalyticsImplementationBlueprint` from `@backstage/plugin-app-react` to
-provide integrations. The same package exports `AnalyticsImplementation` for
-explicitly typing an integration and `AnalyticsImplementationFactory` for its
-factory. Import `AnalyticsImplementation` from this package instead of
-`@backstage/frontend-plugin-api`. Event types, the Analytics API, `useAnalytics`,
-and `AnalyticsContext` remain in `@backstage/frontend-plugin-api`.
+통합을 제공하려면 `@backstage/plugin-app-react`의 `AnalyticsImplementationBlueprint`를 사용한다. 같은 패키지가 통합에 명시적으로 타입을 지정하는 `AnalyticsImplementation`과 그 팩토리용 `AnalyticsImplementationFactory`도 내보낸다. `AnalyticsImplementation`은 `@backstage/frontend-plugin-api`가 아니라 이 패키지에서 가져온다. 이벤트 타입, 분석 API, `useAnalytics`, `AnalyticsContext`는 계속 `@backstage/frontend-plugin-api`에 있다.
 
-A simple implementation using `AnalyticsImplementationBlueprint`:
+`AnalyticsImplementationBlueprint`를 사용한 간단한 구현은 다음과 같다.
 
 ```ts
 import { AnalyticsImplementationBlueprint } from '@backstage/plugin-app-react';
@@ -113,8 +86,7 @@ export const acmeAnalyticsImplementation =
   });
 ```
 
-In reality, you would likely want to encapsulate instantiation logic and pull
-some details from configuration. A more complete example might look like:
+실제로는 인스턴스 생성 로직을 캡슐화하고 일부 값을 설정에서 가져오는 편이 좋다. 더 완전한 예시는 다음과 같다.
 
 ```ts
 import {
@@ -152,30 +124,20 @@ export const acmeAnalyticsImplementation =
   });
 ```
 
-If you are integrating with an analytics service (as opposed to an internal
-tool), consider contributing your API implementation as a plugin!
+내부 도구가 아니라 외부 분석 서비스와 통합한다면 API 구현을 플러그인으로 기여하는 것도 고려해 보자.
 
-By convention, such packages should be named
-`@backstage/analytics-module-[name]`, and any configuration should be keyed
-under `app.analytics.[name]`.
+관례상 이런 패키지의 이름은 `@backstage/analytics-module-[name]`으로 짓고, 설정은 `app.analytics.[name]` 아래에 둔다.
 
-### Handling User Identity
+### 사용자 아이덴티티 처리
 
-If the analytics platform you are integrating with has a first-class concept of
-user identity, you can (optionally) choose to support this by the following this
-convention:
+연동하는 분석 플랫폼에 사용자 아이덴티티라는 개념이 있다면 다음 관례에 따라 이를 (선택적으로) 지원할 수 있다.
 
-- Allow your implementation to be instantiated with the `identityApi` as one of
-  its dependencies.
-- Use the `userEntityRef` resolved by `identityApi`'s `getBackstageIdentity()`
-  method as the basis for the user ID you send to your analytics platform.
+- 구현을 인스턴스화할 때 `identityApi`를 의존성 중 하나로 받을 수 있게 한다.
+- `identityApi`의 `getBackstageIdentity()` 메서드가 반환하는 `userEntityRef`를 분석 플랫폼에 보낼 사용자 ID의 기준으로 쓴다.
 
-## Capturing Events
+## 이벤트 수집
 
-To instrument an event in a component, start by retrieving an analytics tracker
-using the `useAnalytics()` hook provided by `@backstage/frontend-plugin-api`. The
-tracker includes a `captureEvent` method which takes an `action` and a `subject`
-as arguments.
+컴포넌트에서 이벤트를 계측하려면 먼저 `@backstage/frontend-plugin-api`가 제공하는 `useAnalytics()` 훅으로 분석 트래커를 가져온다. 트래커의 `captureEvent` 메서드는 `action`과 `subject`를 인자로 받는다.
 
 ```ts
 import { useAnalytics } from '@backstage/frontend-plugin-api';
@@ -184,20 +146,11 @@ const analytics = useAnalytics();
 analytics.captureEvent('deploy', serviceName);
 ```
 
-The events you capture should reflect user intent and domain actions your
-plugin is uniquely responsible for, rather than generic clicks or UI
-lifecycle events. Many `@backstage/ui` components (such as `Link`,
-`ButtonLink`, `Tab`, `MenuItem`, `Tag`, and `Table` rows) often capture
-`click` events automatically, so you rarely need to instrument
-navigation-style clicks by hand. If one of those components is the right UI
-primitive but the default event is not what you want to capture, pass the
-`noTrack` prop to suppress it and call `captureEvent` from your own click
-handler instead.
+수집하는 이벤트는 일반적인 클릭이나 UI 라이프사이클 이벤트가 아니라, 사용자의 의도와 해당 플러그인이 고유하게 책임지는 도메인 액션을 반영해야 한다. `@backstage/ui`의 많은 컴포넌트(`Link`, `ButtonLink`, `Tab`, `MenuItem`, `Tag`, `Table` 행 등)는 `click` 이벤트를 자동으로 수집하는 경우가 많아서, 내비게이션 성격의 클릭을 직접 계측할 일은 드물다. 이런 컴포넌트가 알맞은 UI 요소이지만 기본 이벤트가 원하는 것과 다르다면 `noTrack` prop으로 기본 이벤트를 끄고, 직접 만든 클릭 핸들러에서 `captureEvent`를 호출한다.
 
-### Providing Extra Attributes
+### 추가 속성 제공
 
-Additional dimensional `attributes` as well as a numeric `value` can be provided
-on a third `options` argument if/when relevant for the event:
+이벤트와 관련이 있다면 세 번째 인자인 `options`로 차원 `attributes`와 숫자 `value`를 추가로 제공할 수 있다.
 
 ```ts
 analytics.captureEvent('merge', pullRequestName, {
@@ -209,8 +162,7 @@ analytics.captureEvent('merge', pullRequestName, {
 });
 ```
 
-In the above example, an event resembling the following object would be
-captured:
+위 예시에서는 다음과 비슷한 이벤트가 수집된다.
 
 ```json
 {
@@ -224,12 +176,9 @@ captured:
 }
 ```
 
-### Providing Context for Events
+### 이벤트에 컨텍스트 제공
 
-The `attributes` option is good for capturing details available to you within
-the component that you're instrumenting. For capturing metadata only available
-further up the react tree, or to help app integrators aggregate distinct events
-by some common value, use an `<AnalyticsContext>`.
+`attributes` 옵션은 계측 중인 컴포넌트 안에서 얻을 수 있는 세부 정보를 수집하는 데 알맞다. React 트리의 상위에서만 알 수 있는 메타데이터를 수집하거나, 앱 통합 담당자가 공통 값으로 서로 다른 이벤트를 집계하게 하려면 `<AnalyticsContext>`를 사용한다.
 
 ```tsx
 import { AnalyticsContext, useAnalytics } from '@backstage/frontend-plugin-api';
@@ -249,8 +198,7 @@ const MyWrapper = () => {
 };
 ```
 
-In the above example, clicking on `<SomeThing />` would result in an analytics
-event resembling:
+위 예시에서 `<SomeThing />`을 클릭하면 다음과 비슷한 분석 이벤트가 발생한다.
 
 ```json
 {
@@ -262,40 +210,23 @@ event resembling:
 }
 ```
 
-Note that, for brevity in the example above, the context keys provided by
-Backstage core (`pluginId` and `extensionId`) have been omitted. In reality,
-those details would be included alongside any additional context provided by
-you.
+위 예시에서는 간결하게 보이려고 Backstage 코어가 제공하는 컨텍스트 키(`pluginId`, `extensionId`)를 생략했다. 실제로는 이 값들이 직접 제공한 컨텍스트와 함께 포함된다.
 
-Analytics contexts can be nested; their values are merged down the react tree,
-allowing keys to be overwritten.
+분석 컨텍스트는 중첩할 수 있다. 값은 React 트리를 따라 내려가며 병합되고, 같은 키는 덮어쓴다.
 
-### Event Naming Considerations
+### 이벤트 이름 짓기
 
-An event is split into its constituent parts to enable analysis at various
-levels of granularity. In order to maintain this flexibility at analysis-time,
-it's important to keep each of these levels of detail disaggregated.
+이벤트는 여러 수준의 세분성으로 분석할 수 있도록 구성 요소별로 나뉜다. 분석할 때도 이 유연성을 유지하려면 각 수준의 상세 정보를 분리해 두는 것이 중요하다.
 
-- Avoid providing an overly specific `action`. For example, instead of
-  `filterEntityTable`, consider just using `filter` as the action, and allowing
-  `EntityTable` to be specified as part of the event's `context` (most likely
-  automatically as part of the `extensionId` in which the `filter` event was
-  captured).
+- 지나치게 구체적인 `action`은 피한다. 예를 들어 `filterEntityTable` 대신 `filter`만 action으로 쓰고, `EntityTable`은 이벤트의 `context`로 지정되게 한다. 대개 `filter` 이벤트를 수집한 `extensionId`의 일부로 자동 지정된다.
 
-- On the flip side, when adding `attributes` to or `context` around an event,
-  look at existing events and see if the data you are capturing matches the
-  intention, type, or even the content of _their_ `attributes` or `context`.
-  For instance, it's common for events that involve the Catalog to include an
-  `entityRef` contextual key. Using the same keys and values in your event will
-  ensure that events instrumented across plugins can easily be aggregated.
+- 반대로 이벤트에 `attributes`를 추가하거나 `context`를 두를 때는 기존 이벤트를 살펴보고, 수집하려는 데이터가 기존 이벤트의 `attributes`나 `context`와 의도, 타입, 내용까지 맞는지 확인한다. 예를 들어 카탈로그와 관련된 이벤트는 흔히 `entityRef` 컨텍스트 키를 포함한다. 같은 키와 값을 쓰면 여러 플러그인에서 계측한 이벤트를 쉽게 집계할 수 있다.
 
-### Unit Testing Event Capture
+### 이벤트 수집 단위 테스트
 
-The `@backstage/frontend-test-utils` package includes a `mockApis.analytics()`
-helper that you can use in your unit tests to spy on and make assertions about
-any analytics events captured.
+`@backstage/frontend-test-utils` 패키지의 `mockApis.analytics()` 헬퍼를 단위 테스트에서 사용하면 수집된 분석 이벤트를 감시하고 검증할 수 있다.
 
-Use it like this:
+다음과 같이 사용한다.
 
 ```tsx
 import { render, fireEvent, waitFor } from '@testing-library/react';

@@ -1,78 +1,76 @@
 ---
-title: Configuring authentication
+title: 인증 설정
 slug: docs/golden-path/deployment/authentication
-description: How to set up a production authentication provider for Backstage
+description: Backstage의 프로덕션 인증 프로바이더를 설정하는 방법
 sidebar:
-  label: Authentication
+  label: 인증
 ---
 
-Audience: Developers and Admins
+대상: 개발자와 관리자
 
-## Summary
+## 요약
 
-By default, Backstage uses a guest authentication provider that lets anyone
-log in without credentials. This is convenient for local development but
-creates a security risk when deployed to production. Before deploying, you
-should configure a real authentication provider.
+기본적으로 Backstage는 자격 증명 없이 누구나 로그인할 수 있는 게스트 인증
+프로바이더를 쓴다. 로컬 개발에는 편리하지만 프로덕션에 배포하면 보안 위험이
+생긴다. 배포하기 전에 실제 인증 프로바이더를 설정해야 한다.
 
-By the end of this page, you will understand what needs to change and where
-to find the setup instructions for your chosen provider.
+이 페이지를 마치면 무엇을 바꿔야 하는지, 선택한 프로바이더의 설정 방법을
+어디서 찾는지 알게 된다.
 
-## Why replace guest authentication?
+## 게스트 인증을 바꿔야 하는 이유
 
-The guest provider is explicitly not intended for containerized or production
-environments. With guest auth enabled, any user who can reach your Backstage
-instance shares the same identity and has the same level of access. Replacing
-it is one of the most important steps before going to production.
+게스트 프로바이더는 컨테이너 환경이나 프로덕션 환경에서 쓰도록 만든 것이
+아니다. 게스트 인증을 켜 두면 Backstage 인스턴스에 접근할 수 있는 모든
+사용자가 같은 아이덴티티를 공유하고 같은 수준의 접근 권한을 갖는다. 이를
+바꾸는 것은 프로덕션에 가기 전에 해야 할 가장 중요한 단계 중 하나다.
 
 :::danger
 
-Deploying Backstage with the guest authentication provider exposes your
-instance to unauthorized access. Configure a real provider before deploying.
+게스트 인증 프로바이더로 Backstage를 배포하면 인스턴스가 무단 접근에
+노출된다. 배포하기 전에 실제 프로바이더를 설정한다.
 
 :::
 
-## Choosing an authentication provider
+## 인증 프로바이더 선택
 
-Backstage supports a wide range of authentication providers. GitHub is a
-common choice since most developers already have accounts, but you should
-pick whatever your organization already uses for single sign-on.
+Backstage는 다양한 인증 프로바이더를 지원한다. 대부분의 개발자가 이미 계정을
+갖고 있으므로 GitHub가 흔한 선택이지만, 조직이 이미 싱글 사인온에 쓰는 것을
+고르는 편이 좋다.
 
-Some popular options:
+널리 쓰이는 옵션은 다음과 같다.
 
-| Provider             | Good fit when...                                  |
+| 프로바이더           | 적합한 경우                                       |
 | :------------------- | :------------------------------------------------ |
-| GitHub               | Your team uses GitHub and you want a quick setup. |
-| Microsoft / Azure AD | Your company uses Microsoft Entra ID (Azure AD).  |
-| Google               | Your company uses Google Workspace.               |
-| Okta                 | You use Okta as your identity provider.           |
-| OIDC                 | You have a generic OpenID Connect provider.       |
-| OAuth2 Proxy         | You already use an authenticating reverse proxy.  |
+| GitHub               | 팀이 GitHub를 쓰고 빠르게 설정하고 싶을 때.       |
+| Microsoft / Azure AD | 회사가 Microsoft Entra ID(Azure AD)를 쓸 때.      |
+| Google               | 회사가 Google Workspace를 쓸 때.                  |
+| Okta                 | Okta를 아이덴티티 프로바이더로 쓸 때.             |
+| OIDC                 | 일반 OpenID Connect 프로바이더가 있을 때.         |
+| OAuth2 Proxy         | 이미 인증 리버스 프록시를 쓰고 있을 때.           |
 
-The full list of providers and their configuration is available in the
-[Authentication documentation](../../auth/index.md).
+전체 프로바이더 목록과 설정 방법은
+[인증 문서](../../auth/index.md)에 있다.
 
-## What the setup involves
+## 설정 과정
 
-Regardless of which provider you choose, the setup follows the same pattern:
+어떤 프로바이더를 고르든 설정은 같은 패턴을 따른다.
 
-1. **Create an OAuth application** (or equivalent) with your identity
-   provider. You will get a client ID and client secret.
-2. **Add the provider configuration** to `app-config.yaml` with the
-   credentials, typically using environment variables for secrets.
-3. **Install the backend auth module** for your chosen provider in
-   `packages/backend`.
-4. **Configure a sign-in resolver** that maps the authenticated user identity
-   to a Backstage catalog user entity.
-5. **Update the frontend** to show the correct sign-in page.
+1. 아이덴티티 프로바이더에서 **OAuth 애플리케이션**(또는 이에 상응하는 것)을
+   만든다. 클라이언트 ID와 클라이언트 시크릿을 받는다.
+2. 자격 증명과 함께 **프로바이더 설정**을 `app-config.yaml`에 추가한다. 보통
+   시크릿은 환경 변수로 지정한다.
+3. 선택한 프로바이더의 **백엔드 인증 모듈**을 `packages/backend`에 설치한다.
+4. 인증된 사용자 아이덴티티를 Backstage 카탈로그의 User 엔티티에 대응시키는
+   **로그인 리졸버**를 설정한다.
+5. 올바른 로그인 페이지가 나오도록 **프론트엔드를 수정**한다.
 
-The [Authentication getting started guide](../../getting-started/config/authentication.md)
-walks through this process step by step using GitHub as the example provider.
+[인증 시작 가이드](../../getting-started/config/authentication.md)는 GitHub를
+예시 프로바이더로 이 과정을 단계별로 안내한다.
 
-## Production configuration
+## 프로덕션 설정
 
-Once authentication is configured, make sure that the guest provider is
-disabled in your production config:
+인증을 설정했다면 프로덕션 설정에서 게스트 프로바이더가 비활성화되어 있는지
+확인한다.
 
 ```yaml title="app-config.production.yaml"
 auth:
@@ -80,12 +78,11 @@ auth:
     guest: null
 ```
 
-This ensures that even if the guest provider is configured in your base
-`app-config.yaml` for local development, it is explicitly disabled in
-production.
+이렇게 하면 로컬 개발용으로 기본 `app-config.yaml`에 게스트 프로바이더가
+설정되어 있더라도 프로덕션에서는 명시적으로 비활성화된다.
 
-## Next steps
+## 다음 단계
 
-With both a database and authentication configured, you are ready to deploy.
+데이터베이스와 인증을 모두 설정했으니 배포할 준비가 되었다.
 
-- [Deploying to production](./004-deploying.md)
+- [프로덕션에 배포하기](./004-deploying.md)

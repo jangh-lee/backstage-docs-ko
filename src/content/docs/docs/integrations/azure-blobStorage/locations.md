@@ -1,51 +1,50 @@
 ---
-title: Azure Blob Storage account Locations
+title: Azure Blob Storage 계정 로케이션
 slug: docs/integrations/azure-blobStorage/locations
-description: Setting up an integration with Azure Blob Storage account
+description: Azure Blob Storage 계정 통합 설정
 sidebar:
-  label: Locations
+  label: 로케이션
 ---
 
-The Azure Blob Storage account integration supports loading catalog entities from an blob storage account container.
-Entities can be added to
-[static catalog configuration](../../features/software-catalog/configuration.md),
-or registered with the
+Azure Blob Storage 계정 통합은 Blob 스토리지 계정 컨테이너에서 카탈로그 엔티티를 불러오는 기능을 지원한다.
+엔티티는
+[정적 카탈로그 설정](../../features/software-catalog/configuration.md)에 추가하거나
 [catalog-import](https://github.com/backstage/backstage/tree/master/plugins/catalog-import)
-plugin.
+플러그인으로 등록할 수 있다.
 
-## Configuration
+## 설정
 
-To use this integration, add configuration to your `app-config.yaml`:
+이 통합을 사용하려면 `app-config.yaml`에 설정을 추가한다.
 
-Using Azure active directory credentials:
+Azure Active Directory 자격 증명을 사용하는 경우:
 
 ```yaml
 integrations:
   azureBlobStorage:
     - accountName: ${ACCOUNT_NAME} # required
-      endpoint: ${CUSTOM_ENDPOINT} # custom endpoint will require either aadCredentials or sasToken
+      endpoint: ${CUSTOM_ENDPOINT} # 사용자 정의 엔드포인트는 aadCredentials나 sasToken이 필요하다
       aadCredential:
         clientId: ${CLIENT_ID}
         tenantId: ${TENANT_ID}
         clientSecret: ${CLIENT_SECRET}
 ```
 
-Using Azure storage account SAS token:
+Azure 스토리지 계정 SAS 토큰을 사용하는 경우:
 
 ```yaml
 integrations:
   azureBlobStorage:
     - accountName: ${ACCOUNT_NAME} # required
-      endpoint: ${CUSTOM_ENDPOINT} # custom endpoint will require either aadCredentials or sasToken
+      endpoint: ${CUSTOM_ENDPOINT} # 사용자 정의 엔드포인트는 aadCredentials나 sasToken이 필요하다
       sasToken: ${SAS_TOKEN}
 ```
 
-Using Azure storage account access key:
+Azure 스토리지 계정 액세스 키를 사용하는 경우:
 
 ```yaml
 integrations:
   azureBlobStorage:
     - accountName: ${ACCOUNT_NAME} # required
-      endpoint: ${CUSTOM_ENDPOINT} # custom endpoint will require either aadCredentials or sasToken
+      endpoint: ${CUSTOM_ENDPOINT} # 사용자 정의 엔드포인트는 aadCredentials나 sasToken이 필요하다
       accountKey: ${ACCOUNT_KEY}
 ```

@@ -1,72 +1,74 @@
 ---
-title: Module Federation
+title: 모듈 페더레이션
 slug: docs/frontend-system/building-apps/module-federation
-description: Using Module Federation in Backstage
+description: Backstage에서 모듈 페더레이션 사용하기
 ---
 
-## Introduction
+## 소개
 
-Module Federation is a feature that enables sharing code and dependencies between separately built JavaScript applications at runtime. In Backstage, module federation support allows you to:
+모듈 페더레이션(module federation)은 따로 빌드한 JavaScript 애플리케이션끼리 런타임에 코드와 의존성을 공유하게 해 주는 기능이다. Backstage의 모듈 페더레이션 지원으로 다음을 할 수 있다.
 
-- Build your frontend application as a **module federation host** that can load remote modules at runtime
-- Package individual plugins or bundles of several plugins as **module federation remotes** that can be loaded dynamically
-- Share dependencies efficiently between the host and remotes to avoid code duplication
+- 런타임에 원격 모듈을 불러오는 **모듈 페더레이션 호스트**로 프론트엔드 애플리케이션을 빌드한다
+- 플러그인 하나 또는 여러 플러그인 묶음을 동적으로 불러올 수 있는 **모듈 페더레이션 리모트**로 패키징한다
+- 호스트와 리모트 사이에 의존성을 효율적으로 공유해 코드 중복을 피한다
 
-This guide explains how to configure and build both module federation hosts and remotes in Backstage, and how to initialize module federation at runtime using the standard Module Federation Runtime API.
+이 가이드는 Backstage에서 모듈 페더레이션 호스트와 리모트를 설정하고 빌드하는 방법, 그리고 표준 Module Federation Runtime API로 런타임에 모듈 페더레이션을 초기화하는 방법을 설명한다.
 
-## Overview
+## 개요
 
-### Module Federation Host vs Remotes
+### 모듈 페더레이션 호스트와 리모트
 
-In module federation terminology:
+모듈 페더레이션 용어로는 다음과 같다.
 
-- **Host**: The main frontend application that loads and consumes remote modules. In Backstage, this is your app package (typically `packages/app`).
-- **Remote**: A separately built module that can be loaded by the host at runtime. In Backstage, these are typically plugin packages built as module federation remotes.
+- **호스트**: 원격 모듈을 불러와 사용하는 주 프론트엔드 애플리케이션. Backstage에서는 앱 패키지(보통 `packages/app`)다.
+- **리모트**: 따로 빌드되어 런타임에 호스트가 불러올 수 있는 모듈. Backstage에서는 보통 모듈 페더레이션 리모트로 빌드한 플러그인 패키지다.
 
-### Shared Dependencies
+### 공유 의존성
 
-A critical aspect of module federation is **shared dependencies**. When a host loads remote modules, both need to share common dependencies (like React, React Router, Material-UI) in order to ensure singleton dependencies only have one instance.
+모듈 페더레이션에서 중요한 부분은 **공유 의존성**이다. 호스트가 원격 모듈을 불러올 때, 싱글턴 의존성이 인스턴스를 하나만 갖도록 둘이 공통 의존성(React, React Router, Material-UI 등)을 공유해야 한다.
 
-Backstage provides a list of default shared dependencies for common packages like React, React Router, and Material-UI. At build-time the `version` field is automatically resolved from your `package.json` files.
+Backstage는 React, React Router, Material-UI 같은 흔한 패키지에 대한 기본 공유 의존성 목록을 제공한다. 빌드할 때 `version` 필드는 `package.json` 파일에서 자동으로 결정된다.
 
-## Building the Module Federation Host
+## 모듈 페더레이션 호스트 빌드
 
-The module federation host is your main frontend application. By default, Backstage frontend applications include a default list of module federation shared dependencies.
+모듈 페더레이션 호스트는 주 프론트엔드 애플리케이션이다. Backstage 프론트엔드 애플리케이션에는 기본적으로 모듈 페더레이션 공유 의존성의 기본 목록이 들어 있다.
 
-When building and bundling the frontend application, the CLI automatically:
+프론트엔드 애플리케이션을 빌드하고 번들링할 때 CLI는 자동으로 다음을 한다.
 
-1. Resolves versions of the shared dependencies based on the monorepo dependencies
-2. Adds an additional entrypoint to the frontend application bundle with the list of resolved runtime shared dependencies
+1. 모노레포 의존성을 기준으로 공유 의존성의 버전을 결정한다
+2. 결정된 런타임 공유 의존성 목록을 담은 진입점을 프론트엔드 애플리케이션 번들에 추가한다
 
-## Building Module Federation Remotes
+<a id="building-module-federation-remotes"></a>
 
-Plugin packages can be built as module federation remotes, allowing them to be loaded dynamically by a host application.
+## 모듈 페더레이션 리모트 빌드
 
-### Using the CLI
+플러그인 패키지를 모듈 페더레이션 리모트로 빌드하면 호스트 애플리케이션이 동적으로 불러올 수 있다.
 
-To build a plugin as a module federation remote, use the `--module-federation` option with the `package build` command:
+### CLI 사용
+
+플러그인을 모듈 페더레이션 리모트로 빌드하려면 `package build` 명령에 `--module-federation` 옵션을 쓴다.
 
 ```bash
 cd plugins/my-plugin
 yarn build --module-federation
 ```
 
-### Build Output
+### 빌드 결과물
 
-When building a plugin as a module federation remote, the CLI:
+플러그인을 모듈 페더레이션 리모트로 빌드할 때 CLI는 다음을 한다.
 
-1. Resolves versions of the shared dependencies based on the monorepo dependencies (done automatically by the Rspack/Webpack module federation plugin)
-2. Produces the bundle assets in the `dist` folder, including:
-   - a `mf-manifest.json` file which contains the module federation manifest
-   - a `remoteEntry.js` file which is the main entrypoint for the remote module
+1. 모노레포 의존성을 기준으로 공유 의존성의 버전을 결정한다(Rspack/Webpack 모듈 페더레이션 플러그인이 자동으로 처리한다)
+2. `dist` 폴더에 다음을 포함한 번들 애셋을 만든다
+   - 모듈 페더레이션 매니페스트를 담은 `mf-manifest.json` 파일
+   - 원격 모듈의 주 진입점인 `remoteEntry.js` 파일
 
-## Runtime Usage
+## 런타임 사용
 
-To use module federation in your Backstage app, you need to initialize the Module Federation Runtime with the shared dependencies configuration.
+Backstage 앱에서 모듈 페더레이션을 쓰려면 공유 의존성 설정으로 Module Federation Runtime을 초기화해야 한다.
 
-### Basic Usage
+### 기본 사용법
 
-Here's how to initialize module federation in your app, and load remote modules:
+앱에서 모듈 페더레이션을 초기화하고 원격 모듈을 불러오는 방법은 다음과 같다.
 
 ```typescript title="packages/app/src/moduleFederation.ts"
 import {
@@ -96,7 +98,7 @@ export async function loadRemote(
 }
 ```
 
-The `loadModuleFederationHostShared` function loads all shared dependencies in parallel and returns them in the format expected by the Module Federation Runtime. By default it will throw if any shared dependency fails to load. You can pass an `onError` callback to handle errors gracefully instead:
+`loadModuleFederationHostShared` 함수는 모든 공유 의존성을 병렬로 불러와 Module Federation Runtime이 요구하는 형식으로 반환한다. 기본적으로 공유 의존성 중 하나라도 불러오지 못하면 예외를 던진다. 대신 `onError` 콜백을 넘겨 오류를 매끄럽게 처리할 수 있다.
 
 ```typescript
 const shared = await loadModuleFederationHostShared({
@@ -104,10 +106,9 @@ const shared = await loadModuleFederationHostShared({
 });
 ```
 
-### Integration with Feature Loaders
+### 피처 로더와 통합
 
-Standard Module Federation runtime API integrates very well with frontend feature loaders,
-as shown in the example below:
+표준 Module Federation 런타임 API는 아래 예시처럼 프론트엔드 피처 로더(feature loader)와 잘 맞물린다.
 
 ```typescript title="packages/app/src/loader.tsx"
 import { createInstance } from '@module-federation/enhanced/runtime';
@@ -156,10 +157,10 @@ const app = createApp({
 export default app.createRoot();
 ```
 
-Note that, on top of the standard API, we plan to provide a more simplified way to configure module federation remotes.
+표준 API와 별도로, 모듈 페더레이션 리모트를 더 간단하게 설정하는 방법도 제공할 계획이다.
 
-Additionally, the [`dynamicFrontendFeaturesLoader`](https://github.com/backstage/backstage/blob/master/packages/frontend-dynamic-feature-loader/src/loader.ts) provided in the [`@backstage/frontend-dynamic-feature-loader`](https://github.com/backstage/backstage/blob/master/packages/frontend-dynamic-feature-loader/README.md) package, which provides an integrated solution to load module federation remotes as dynamic frontend plugins, is a more complete example of a feature loader based on the module federation support.
+또한 [`@backstage/frontend-dynamic-feature-loader`](https://github.com/backstage/backstage/blob/master/packages/frontend-dynamic-feature-loader/README.md) 패키지가 제공하는 [`dynamicFrontendFeaturesLoader`](https://github.com/backstage/backstage/blob/master/packages/frontend-dynamic-feature-loader/src/loader.ts)는 모듈 페더레이션 리모트를 동적 프론트엔드 플러그인으로 불러오는 통합 솔루션으로, 모듈 페더레이션 지원을 기반으로 한 피처 로더의 더 완전한 예시다.
 
-## Default Shared Dependencies
+## 기본 공유 의존성
 
-Default shared dependencies are the same for both the host and remotes, and the list can be found in the [`@backstage/module-federation-common`](https://github.com/backstage/backstage/blob/master/packages/module-federation-common/src/defaults.ts) package.
+기본 공유 의존성은 호스트와 리모트가 같다. 목록은 [`@backstage/module-federation-common`](https://github.com/backstage/backstage/blob/master/packages/module-federation-common/src/defaults.ts) 패키지에서 볼 수 있다.

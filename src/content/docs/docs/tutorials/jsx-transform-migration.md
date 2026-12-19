@@ -1,48 +1,48 @@
 ---
-title: Transitioning to the New JSX Transform
-description: A guide to migrating your project to the New JSX Transform
+title: 새 JSX 트랜스폼으로 전환하기
+description: 프로젝트를 새 JSX 트랜스폼으로 마이그레이션하는 방법을 안내하는 가이드
 ---
 
-Backstage core libraries currently support React 18. We are actively evaluating the upgrade to React 19, which introduces significant changes, including making the [New JSX Transform](https://legacy.reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html) mandatory.
+Backstage 코어 라이브러리는 현재 React 18을 지원한다. React 19로의 업그레이드를 적극적으로 검토하고 있다. React 19에는 [새 JSX 트랜스폼](https://legacy.reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html)을 필수로 만드는 것을 비롯해 중요한 변경이 포함되어 있다.
 
-## What this means for you
+## 이것이 의미하는 바
 
-- **If you are already using the New JSX Transform:** You are not impacted by this change, regardless of your React version (17, 18, or when 19 becomes available for Backstage).
-- **If you are NOT using the New JSX Transform (likely if you're importing React like `import React from 'react'`):** You will need to adopt it before upgrading to React 19. This typically involves changing your imports, as the New JSX Transform doesn't require importing the entire React namespace to use JSX. This is recommended even on React 17 or 18, as it was a change introduced with React 17. Although a best practice since React 17, Backstage did not adopt this transform when it upgraded.
+- **이미 새 JSX 트랜스폼을 쓰고 있다면:** React 버전(17, 18, 또는 Backstage에서 19를 지원하게 된 이후)과 관계없이 이 변경의 영향을 받지 않는다.
+- **새 JSX 트랜스폼을 쓰고 있지 않다면(`import React from 'react'`처럼 React를 가져오고 있다면 해당할 가능성이 높다):** React 19로 업그레이드하기 전에 새 JSX 트랜스폼을 도입해야 한다. 새 JSX 트랜스폼은 JSX를 쓰려고 React 네임스페이스 전체를 가져올 필요가 없으므로, 보통 import 구문을 바꾸는 작업이 필요하다. React 17에서 도입된 변경이므로 React 17이나 18에서도 도입을 권장한다. React 17 이후 모범 사례였지만, Backstage는 React를 업그레이드할 때 이 트랜스폼을 도입하지 않았다.
 
-## Action Required
+## 필요한 조치
 
-While upgrading to React 19 within Backstage is not yet officially supported, it's recommended to proactively adopt the New JSX Transform if you haven't already. This will ensure a smoother transition when React 19 support is introduced and improve compatibility with the current React ecosystem.
+Backstage에서 React 19로의 업그레이드는 아직 공식 지원하지 않는다. 그래도 아직 도입하지 않았다면 새 JSX 트랜스폼을 미리 도입하기를 권장한다. 그러면 React 19 지원이 시작될 때 더 매끄럽게 전환할 수 있고, 현재 React 생태계와의 호환성도 좋아진다.
 
-## Timeline
+## 일정
 
-We are currently evaluating React 19 and will provide further guidance on the upgrade path and timelines soon. For now, you can prepare by adopting the New JSX Transform.
+현재 React 19를 검토하고 있으며, 업그레이드 경로와 일정에 관한 안내는 곧 제공할 예정이다. 그때까지는 새 JSX 트랜스폼을 도입해 미리 준비할 수 있다.
 
-## Migration Process
+## 마이그레이션 과정
 
-### Updating React Imports
+### React import 업데이트
 
-Find and replace all occurrences of `import * as React from 'react'` and `import React from 'react'` with named imports like:
+`import * as React from 'react'`와 `import React from 'react'`를 모두 찾아 다음과 같은 이름 있는 import로 바꾼다.
 
 ```tsx
 import { useState, useEffect } from 'react';
 ```
 
-If you must preserve the default React import for compatibility reasons, you can use:
+호환성 때문에 기본 React import를 유지해야 한다면 다음과 같이 쓸 수 있다.
 
 ```tsx
 import { default as React } from 'react';
 ```
 
-To streamline this process, consider using an [automated codemod](https://app.codemod.com/registry/jsx-new-transform).
+이 과정은 [자동화된 codemod](https://app.codemod.com/registry/jsx-new-transform)를 사용하면 간단해진다.
 
-### Updating Configuration Files
+### 설정 파일 업데이트
 
-To ensure compatibility when using `@backstage/cli`, you must update your `tsconfig.json` to use the new JSX transforms.
+`@backstage/cli`를 쓸 때 호환성을 보장하려면 `tsconfig.json`이 새 JSX 트랜스폼을 사용하도록 업데이트해야 한다.
 
-#### TypeScript Configuration (TSConfig)
+#### TypeScript 설정(TSConfig)
 
-Update the `compilerOptions.jsx` setting in `tsconfig.json` to `react-jsx`. This file is typically located in the root directory.
+`tsconfig.json`의 `compilerOptions.jsx` 설정을 `react-jsx`로 바꾼다. 이 파일은 보통 루트 디렉터리에 있다.
 
 ```json title="tsconfig.json"
 {
@@ -57,17 +57,17 @@ Update the `compilerOptions.jsx` setting in `tsconfig.json` to `react-jsx`. This
 }
 ```
 
-In the future, this setting will change to `preserve` once React 17 is fully deprecated.
+React 17이 완전히 사용 중단되면 이 설정은 앞으로 `preserve`로 바뀔 예정이다.
 
-##### Explanation of `compilerOptions.jsx` Values
+##### `compilerOptions.jsx` 값 설명
 
-- The `react` mode: This mode converts JSX into `React.createElement` calls, making it directly usable by React. The code doesn't require a separate JSX transformation step, and the output files will use the `.js` extension.
+- `react` 모드: JSX를 `React.createElement` 호출로 변환해 React에서 바로 쓸 수 있게 한다. 코드에 별도의 JSX 변환 단계가 필요 없으며, 출력 파일은 `.js` 확장자를 쓴다.
 
-- The `react-jsx` mode: Introduced with React 17, this mode automatically handles the JSX transformation, allowing you to use JSX without needing to import `React` in each file.
+- `react-jsx` 모드: React 17에서 도입된 모드로, JSX 변환을 자동으로 처리한다. 파일마다 `React`를 가져오지 않고도 JSX를 쓸 수 있다.
 
-- The `preserve` mode: This option leaves the JSX code untouched, embedding it directly into the output files. This is useful when you're planning to process the JSX with another tool like Babel later. The resulting files will use the `.jsx` extension to indicate the presence of JSX.
+- `preserve` 모드: JSX 코드를 건드리지 않고 출력 파일에 그대로 넣는다. 나중에 Babel 같은 다른 도구로 JSX를 처리할 계획일 때 유용하다. JSX가 있다는 것을 나타내기 위해 출력 파일은 `.jsx` 확장자를 쓴다.
 
-## Additional Resources
+## 추가 자료
 
-- [Introducing the New JSX Transform](https://legacy.reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html)
-- [React 19 Upgrade Guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide)
+- [새 JSX 트랜스폼 소개](https://legacy.reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html)
+- [React 19 업그레이드 가이드](https://react.dev/blog/2024/04/25/react-19-upgrade-guide)

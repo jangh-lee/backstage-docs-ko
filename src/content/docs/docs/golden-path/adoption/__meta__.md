@@ -1,71 +1,68 @@
 ---
-title: __meta__
+title: 메타
 ---
 
-<!-- THIS FILE IS NOT INTENDED TO BE DISPLAYED ON THE DOCSITE -->
+<!-- 이 파일은 문서 사이트에 표시하지 않는다 -->
 
-# Adoption Golden Path author guidance
+# 도입 골든 패스 작성 지침
 
-## Audience and goal
+## 대상과 목표
 
-This Golden Path is for adoption leads with limited technical expertise, such as
-product managers, platform leaders, program leads, and executive sponsors. It
-helps them use Backstage to address a recognized organizational problem while
-working with a technical partner.
+이 골든 패스는 기술 전문성이 제한적인 도입 리더를 위한 것이다. 프로덕트
+매니저, 플랫폼 리더, 프로그램 리드, 경영진 후원자가 여기에 해당한다. 기술
+파트너와 협력하면서 Backstage로 조직이 인식한 문제를 해결하도록 돕는다.
 
-The guide should not assume that the reader can configure, deploy, or evaluate
-the technical readiness of Backstage. It should make the reader's decisions and
-the technical partner's responsibilities explicit.
+가이드는 독자가 Backstage를 설정하거나 배포하거나 기술적 준비 상태를
+평가할 수 있다고 가정하지 않는다. 독자가 내릴 결정과 기술 파트너의 책임을
+분명히 드러내야 한다.
 
-## Principles
+## 원칙
 
-- Begin with a developer or organizational problem, not a Backstage feature.
-- Use a small proof of concept (PoC) to create evidence before requesting formal
-  sponsorship and product-team investment.
-- Evolve the useful parts of the PoC into a shared pilot rather than rebuilding
-  the experience from scratch.
-- Treat outputs and decision prompts as adaptable guidance, not universal
-  governance gates.
-- Record evidence, uncertainty, ownership, and the next review date.
-- Treat Backstage as an internal product that requires ongoing research,
-  operation, support, and adoption work.
-- Keep adopter resources optional and place them at the end of a page.
+- Backstage의 기능이 아니라 개발자나 조직의 문제에서 시작한다.
+- 공식 후원과 제품 팀 투자를 요청하기 전에, 작은 개념 증명(PoC)으로 근거를
+  만든다.
+- 경험을 처음부터 다시 만들지 말고, PoC에서 쓸모 있는 부분을 공유 파일럿으로
+  발전시킨다.
+- 산출물과 판단 질문은 보편적인 거버넌스 관문이 아니라 조정 가능한 지침으로
+  다룬다.
+- 근거, 불확실성, 소유권, 다음 검토 날짜를 기록한다.
+- Backstage를 지속적인 조사, 운영, 지원, 도입 작업이 필요한 내부 제품으로
+  다룬다.
+- 도입 조직 자료는 선택 사항으로 두고 페이지 끝에 배치한다.
 
-## Recurring roles
+## 반복해서 나오는 역할
 
-- **Adoption lead:** Frames the problem, coordinates research, records decisions,
-  and manages the journey.
-- **Technical partner:** Evaluates feasibility, builds and operates the instance,
-  and explains technical risks and readiness.
-- **Participating developers:** Test real workflows and provide evidence.
-- **Executive sponsor:** Supports continued investment after the PoC produces
-  useful evidence.
-- **Product team:** Owns research, roadmap, operation, and adoption after formal
-  investment.
+- **도입 리더:** 문제를 정의하고, 조사를 조율하고, 결정을 기록하고, 여정을
+  관리한다.
+- **기술 파트너:** 실현 가능성을 평가하고, 인스턴스를 구축하고 운영하며,
+  기술적 위험과 준비 상태를 설명한다.
+- **참여 개발자:** 실제 워크플로를 테스트하고 근거를 제공한다.
+- **경영진 후원자:** PoC가 쓸모 있는 근거를 내놓은 뒤 지속적인 투자를 지원한다.
+- **제품 팀:** 공식 투자 이후 조사, 로드맵, 운영, 도입을 맡는다.
 
-## Page contract
+## 페이지 규약
 
-Each stage should contain:
+각 단계에는 다음이 들어가야 한다.
 
-1. A short purpose statement.
-2. One bold **Decision prompt**.
-3. Only the roles needed for that stage.
-4. A concise sequence of nontechnical actions.
-5. An explicit technical-partner handoff when implementation detail is needed.
-6. A worked example that continues the ownership-and-runbook discovery scenario.
-7. A brief **Before you continue** paragraph that describes what should now be
-   true without prescribing a template.
-8. Contextual guidance about when to continue and which stage comes next.
-9. Optional **Learn from adopters** resources.
+1. 목적을 설명하는 짧은 문장.
+2. 굵게 표시한 **판단 질문** 하나.
+3. 해당 단계에 필요한 역할만.
+4. 비기술적 행동의 간결한 순서.
+5. 구현 세부 사항이 필요할 때의 명시적인 기술 파트너 인계.
+6. 소유권과 런북 탐색 시나리오를 이어 가는 실제 사례.
+7. 템플릿을 정해 주지 않고, 이제 무엇이 사실이어야 하는지 설명하는 짧은
+   **다음으로 넘어가기 전에** 문단.
+8. 언제 계속할지, 다음 단계가 무엇인지에 대한 맥락 안내.
+9. 선택 사항인 **도입 조직의 사례** 자료.
 
-## Journey
+## 여정
 
-1. Define the problem and decide whether it is worth exploring with Backstage.
-2. Build a focused PoC with a small team and limited organizational permission.
-3. Evaluate the PoC and recommend continuing, adjusting, or pausing.
-4. Use the evidence to request leadership sponsorship and continued investment.
-5. Evolve the PoC into a shared pilot with realistic users and integrations.
-6. Prepare for general availability with product and technical readiness input.
-7. Operate after launch through feedback, measurement, and recurring decisions.
-8. Govern ownership and contributions as more teams extend the product.
-9. Scale catalog coverage around explicit organizational outcomes.
+1. 문제를 정의하고 Backstage로 탐색할 가치가 있는지 판단한다.
+2. 작은 팀과 제한된 조직 허가로 집중된 PoC를 만든다.
+3. PoC를 평가하고 계속, 조정, 중단 중 하나를 권고한다.
+4. 근거를 활용해 리더십 후원과 지속적인 투자를 요청한다.
+5. PoC를 현실적인 사용자와 통합을 갖춘 공유 파일럿으로 발전시킨다.
+6. 제품과 기술 준비 상태에 대한 의견을 받아 정식 출시(GA)를 준비한다.
+7. 피드백, 측정, 반복되는 결정으로 출시 후를 운영한다.
+8. 더 많은 팀이 제품을 확장함에 따라 소유권과 기여를 관리한다.
+9. 명확한 조직 성과를 중심으로 카탈로그 범위를 넓힌다.

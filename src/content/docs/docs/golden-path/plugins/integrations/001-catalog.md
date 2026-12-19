@@ -1,64 +1,57 @@
 ---
-title: Integrating with Catalog
+title: 카탈로그와 통합하기
 slug: docs/golden-path/plugins/integrations/catalog
-description: How to integrate your plugin with the Backstage Software Catalog
+description: 플러그인을 Backstage 소프트웨어 카탈로그와 통합하는 방법
 sidebar:
-  label: Catalog
+  label: 카탈로그
 ---
 
-## Software Catalog
+## 소프트웨어 카탈로그
 
-### What is the Software Catalog?
+### 소프트웨어 카탈로그란?
 
-The [Software Catalog](../../../features/software-catalog/index.md) is
-Backstage's directory of the software, teams, and people in an organization.
-Each item in the Catalog is called an
-[**entity**](../../../features/software-catalog/descriptor-format.md#overall-shape-of-an-entity).
-For example, a service can be a
-[Component entity](../../../features/software-catalog/system-model.md#component)
-and a team can be a
-[Group entity](../../../features/software-catalog/system-model.md#group).
+[소프트웨어 카탈로그](../../../features/software-catalog/index.md)는
+조직의 소프트웨어, 팀, 사람을 담은 Backstage의 디렉터리다.
+카탈로그의 각 항목을
+[**엔티티**](../../../features/software-catalog/descriptor-format.md#overall-shape-of-an-entity)라고 한다.
+예를 들어 서비스는
+[Component 엔티티](../../../features/software-catalog/system-model.md#component)가 될 수 있고,
+팀은 [Group 엔티티](../../../features/software-catalog/system-model.md#group)가 될 수 있다.
 
-Every entity has a unique address called an
-[entity reference](../../../features/software-catalog/references.md). It
-combines the entity's type, optional namespace, and name. For example,
-`component:default/petstore` identifies the `petstore` Component.
+모든 엔티티에는 [엔티티 참조](../../../features/software-catalog/references.md)라는
+고유한 주소가 있다. 엔티티 참조는 엔티티의 종류, 선택 사항인 네임스페이스, 이름을 합친 값이다.
+예를 들어 `component:default/petstore`는 `petstore` Component를 가리킨다.
 
-The todo plugin will store this address on each TODO to record which Catalog
-entity the TODO is about. The TODO remains in the todo plugin's database; the
-Catalog only stores the Component.
+할 일 플러그인은 이 주소를 각 TODO에 저장해 TODO가 어느 카탈로그 엔티티에 관한 것인지 기록한다.
+TODO는 계속 할 일 플러그인의 데이터베이스에 있고, 카탈로그에는 Component만 저장된다.
 
-## Showing todos for a catalog entity
+## 카탈로그 엔티티의 할 일 보여 주기
 
-Store the entity reference on each TODO in a field named `forEntityRef`. When a
-user opens a Component page, the frontend asks the todo backend for TODOs whose
-`forEntityRef` points to that Component.
+각 TODO에 엔티티 참조를 `forEntityRef`라는 필드로 저장한다. 사용자가 Component 페이지를 열면
+프론트엔드가 `forEntityRef`가 그 Component를 가리키는 TODO를 할 일 백엔드에 요청한다.
 
-### Prerequisites
+### 사전 준비
 
-Before starting this guide, you should have:
+이 가이드를 시작하기 전에 다음이 있어야 한다.
 
-- A todo backend plugin with database persistence from [Persistence](../backend/003-persistence.md).
-- A `plugins/todo-backend/src/router.ts` file that exposes the todo API.
-- A `plugins/todo-backend/src/services/TodoListService.ts` file that owns todo reads and writes.
-- A todo frontend plugin with a `TodoList` component and a `plugins/todo/src/plugin.tsx` file.
-- At least one entity in the Software Catalog that you can open in the Backstage UI.
+- [할 일 영속화하기](../backend/003-persistence.md)에서 만든, 데이터베이스 영속성이 있는 할 일 백엔드 플러그인.
+- 할 일 API를 노출하는 `plugins/todo-backend/src/router.ts` 파일.
+- 할 일 읽기와 쓰기를 맡는 `plugins/todo-backend/src/services/TodoListService.ts` 파일.
+- `TodoList` 컴포넌트와 `plugins/todo/src/plugin.tsx` 파일이 있는 할 일 프론트엔드 플러그인.
+- Backstage UI에서 열 수 있는, 소프트웨어 카탈로그의 엔티티 하나 이상.
 
-### Mental model
+### 개념 모델
 
-Think of this as tracking todos for software components.
+소프트웨어 컴포넌트의 할 일을 추적하는 것이라고 생각하면 된다.
 
-In Backstage, a software component usually represents a codebase or service
-that developers work on every day. For example, `component:default/petstore`
-might be the service whose repository a team commits to. If your todo plugin
-has a task like "Migrate to the new auth API", that task is more useful when
-it appears on the `petstore` component page instead of living in a disconnected
-todo list.
+Backstage에서 소프트웨어 컴포넌트는 보통 개발자가 매일 작업하는 코드베이스나 서비스를 나타낸다.
+예를 들어 `component:default/petstore`는 한 팀이 리포지터리에 커밋하는 서비스일 수 있다.
+할 일 플러그인에 "새 인증 API로 마이그레이션"이라는 작업이 있다면, 이 작업은 따로 떨어진
+할 일 목록에 있을 때보다 `petstore` 컴포넌트 페이지에 나타날 때 더 쓸모 있다.
 
-To make that connection, store the component's entity ref on the todo. Right
-now, `TodoListService.ts` stores each todo with fields like `id`, `title`,
-`createdBy`, and `createdAt`. This guide adds one more field: `forEntityRef`.
-That field answers "which software component is this todo for?"
+이 연결을 만들려면 컴포넌트의 엔티티 참조를 할 일에 저장한다. 지금 `TodoListService.ts`는
+각 할 일을 `id`, `title`, `createdBy`, `createdAt` 같은 필드로 저장한다. 이 가이드에서는
+`forEntityRef` 필드를 하나 더 추가한다. 이 필드는 "이 할 일은 어느 소프트웨어 컴포넌트를 위한 것인가?"에 답한다.
 
 ```text
 todo row
@@ -68,59 +61,54 @@ todo row
   forEntityRef: component:default/petstore
 ```
 
-The Catalog is responsible for the Component and its page. The todo backend is
-responsible for the TODO records. The `forEntityRef` field is simply the link
-between them: the TODO points to the Component, but the Catalog does not need to
-store or manage the TODO.
+카탈로그는 Component와 그 페이지를 맡고, 할 일 백엔드는 TODO 레코드를 맡는다.
+`forEntityRef` 필드는 둘을 잇는 링크일 뿐이다. TODO는 Component를 가리키지만 카탈로그가
+TODO를 저장하거나 관리할 필요는 없다.
 
-### What to expect
+### 결과 미리 보기
 
-You'll do this in three steps:
+세 단계로 진행한다.
 
-1. Associate todos with an entity ref.
-2. Expose a route that returns the todos for a given entity ref.
-3. Render the todos as a tab on the entity page.
+1. 할 일을 엔티티 참조와 연결한다.
+2. 주어진 엔티티 참조의 할 일을 반환하는 라우트를 노출한다.
+3. 엔티티 페이지의 탭으로 할 일을 렌더링한다.
 
-By the end, each Component page will have a **Todos** tab. The tab will show the Component's TODOs or an empty message when it has none.
+끝나면 각 Component 페이지에 **Todos** 탭이 생긴다. 이 탭은 Component의 TODO를 보여 주고, 없으면 빈 상태 메시지를 보여 준다.
 
-Install the catalog packages used by the snippets:
+코드 조각에서 쓰는 카탈로그 패키지를 설치한다.
 
 ```shell
 yarn workspace @internal/backstage-plugin-todo-backend add @backstage/catalog-model
 yarn workspace @internal/backstage-plugin-todo add @backstage/catalog-model @backstage/plugin-catalog-react
 ```
 
-### Step 1: Associate todos with an entity ref
+### 1단계: 할 일을 엔티티 참조와 연결하기
 
-Whenever your plugin creates a TODO, store the entity reference alongside it.
-The existing `createdBy` field answers "who created this TODO?"
-`forEntityRef` answers "which Component is this TODO about?"
+플러그인이 TODO를 만들 때마다 엔티티 참조를 함께 저장한다.
+기존 `createdBy` 필드는 "누가 이 TODO를 만들었는가?"에 답하고,
+`forEntityRef`는 "이 TODO는 어느 Component에 관한 것인가?"에 답한다.
 
-Use `stringifyEntityRef` from `@backstage/catalog-model` to turn a Catalog
-entity into a consistently formatted reference. Use `parseEntityRef` when you
-need to split that reference back into its `kind`, `namespace`, and `name`.
+`@backstage/catalog-model`의 `stringifyEntityRef`로 카탈로그 엔티티를 일관된 형식의 참조로 바꾼다.
+이 참조를 다시 `kind`, `namespace`, `name`으로 나눠야 할 때는 `parseEntityRef`를 쓴다.
 
-Add the field to the `TodoItem` interface introduced in [Persistence](../backend/003-persistence.md):
+[할 일 영속화하기](../backend/003-persistence.md)에서 소개한 `TodoItem` 인터페이스에 필드를 추가한다.
 
 ```diff title="plugins/todo-backend/src/services/TodoListService.ts"
  export interface TodoItem {
    title: string;
    id: string;
    createdBy: string;
-+  forEntityRef: string; // e.g. 'component:default/petstore'
++  forEntityRef: string; // 예: 'component:default/petstore'
    createdAt: string;
  }
 ```
 
-Add a matching column to the database. Earlier chapters may already have
-created TODOs. TODOs found by the source sync in
-[Git-tracked TODOs](../backend/004-reading-from-source.md) already store the
-Component they were found in as `entity_ref`, so the migration copies that value
-into the new column. Any other existing TODO was created by hand and has no
-Component yet, so it gets a placeholder reference that matches no real entity.
-Those rows never show up on a Component page, and no ownership-based policy can
-grant access to them through a Component. Assign them to a real Component later
-if you want them to appear:
+데이터베이스에도 대응하는 컬럼을 추가한다. 앞선 장에서 이미 TODO를 만들었을 수 있다.
+[Git에서 추적하는 할 일](../backend/004-reading-from-source.md)의 소스 동기화로 찾은 TODO는
+발견된 Component를 이미 `entity_ref`로 저장하고 있으므로, 마이그레이션이 그 값을 새 컬럼으로 복사한다.
+그 밖의 기존 TODO는 직접 만든 것이라 아직 Component가 없으므로, 실제 엔티티와 일치하지 않는
+자리 표시자 참조를 받는다. 이런 행은 Component 페이지에 나타나지 않고, 소유권 기반 정책도
+Component를 통해 이 행에 접근 권한을 줄 수 없다. 나타나게 하려면 나중에 실제 Component에 지정한다.
 
 ```js title="plugins/todo-backend/migrations/<timestamp>_add_for_entity_ref.js"
 const existingTodoEntityRef = 'component:default/legacy-todo-without-entity';
@@ -134,7 +122,7 @@ exports.up = async knex => {
       .index();
   });
 
-  // Scanned TODOs already record the Component they came from.
+  // 스캔한 TODO는 출처 Component를 이미 기록하고 있다.
   await knex('todo')
     .whereNotNull('entity_ref')
     .update({ for_entity_ref: knex.ref('entity_ref') });
@@ -147,12 +135,10 @@ exports.down = async knex => {
 };
 ```
 
-The default gives older manually created rows a valid reference on both SQLite
-and PostgreSQL. The create route below always supplies `for_entity_ref` explicitly for new
-TODOs.
+기본값은 예전에 직접 만든 행에 SQLite와 PostgreSQL 모두에서 유효한 참조를 준다.
+아래의 생성 라우트는 새 TODO에 항상 `for_entity_ref`를 명시적으로 넣는다.
 
-The source sync from the previous chapter builds its TODOs without this field,
-so make it set `forEntityRef` to the Component it scanned:
+이전 장의 소스 동기화는 이 필드 없이 TODO를 만들므로, 스캔한 Component로 `forEntityRef`를 설정하게 한다.
 
 ```diff title="plugins/todo-backend/src/services/TodoListService.ts"
          discovered.push({
@@ -165,7 +151,7 @@ so make it set `forEntityRef` to the Component it scanned:
            },
 ```
 
-Update the row type and the mappers in `TodoListService` to carry the new field:
+`TodoListService`의 행 타입과 매퍼가 새 필드를 담도록 수정한다.
 
 ```diff title="plugins/todo-backend/src/services/TodoListService.ts"
  interface TodoDatabaseRow {
@@ -197,9 +183,9 @@ Update the row type and the mappers in `TodoListService` to carry the new field:
  }
 ```
 
-When the backend creates a TODO, make `entityRef` required and non-empty. Look up the entity
-in the Catalog and use `stringifyEntityRef` before saving it. This ensures that
-every TODO stores the reference in the same format:
+백엔드가 TODO를 만들 때 `entityRef`를 필수이며 비어 있지 않은 값으로 만든다. 저장하기 전에
+카탈로그에서 엔티티를 조회하고 `stringifyEntityRef`를 쓴다. 이렇게 하면 모든 TODO가 같은 형식으로
+참조를 저장한다.
 
 ```diff title="plugins/todo-backend/src/router.ts"
  const todoSchema = z.object({
@@ -244,7 +230,7 @@ every TODO stores the reference in the same format:
      };
 ```
 
-Add a lookup method that returns the todos for a single entity:
+단일 엔티티의 할 일을 반환하는 조회 메서드를 추가한다.
 
 ```ts title="plugins/todo-backend/src/services/TodoListService.ts"
 async listTodosForEntity(request: {
@@ -258,9 +244,9 @@ async listTodosForEntity(request: {
 }
 ```
 
-Keep every reference in the same lowercase `kind:namespace/name` format so that exact database matches work. If TODOs also come from a tracker, code scan, or checklist file, add the Component reference when each TODO is first saved.
+데이터베이스에서 정확히 일치하는 조회가 동작하도록 모든 참조를 소문자 `kind:namespace/name` 형식으로 통일한다. TODO가 트래커, 코드 스캔, 체크리스트 파일에서도 들어온다면 각 TODO를 처음 저장할 때 Component 참조를 추가한다.
 
-**What you should see after this step:** every todo your plugin creates or returns now carries a `forEntityRef`. If you `console.log` a todo, or query your store directly, the record should look like:
+**이 단계가 끝나면 보이는 결과:** 플러그인이 만들거나 반환하는 모든 할 일에 이제 `forEntityRef`가 있다. 할 일을 `console.log`로 출력하거나 저장소를 직접 조회하면 레코드가 다음과 같아야 한다.
 
 ```json
 {
@@ -272,20 +258,19 @@ Keep every reference in the same lowercase `kind:namespace/name` format so that 
 }
 ```
 
-If `forEntityRef` is missing, `undefined`, or capitalized differently per row, fix that here before moving on — the next step relies on exact matches.
+`forEntityRef`가 없거나 `undefined`이거나 행마다 대소문자가 다르면, 다음 단계로 넘어가기 전에 여기서 고친다. 다음 단계는 정확히 일치하는 값에 의존한다.
 
-### Step 2: Expose a "todos for this entity" route
+### 2단계: "이 엔티티의 할 일" 라우트 노출하기
 
-The Component page needs one backend call that returns its TODOs. Put the
-entity's `kind`, `namespace`, and `name` in separate parts of the URL. The
-route:
+Component 페이지에는 그 Component의 TODO를 반환하는 백엔드 호출이 하나 필요하다. 엔티티의 `kind`,
+`namespace`, `name`을 URL의 서로 다른 부분에 넣는다. 이 라우트는 다음과 같이 동작한다.
 
-1. Reads those three values from the URL.
-2. Confirms that the Component exists in the Catalog.
-3. Formats its entity reference consistently.
-4. Returns TODOs whose `forEntityRef` matches it.
+1. URL에서 세 값을 읽는다.
+2. 카탈로그에 해당 Component가 있는지 확인한다.
+3. 엔티티 참조를 일관된 형식으로 만든다.
+4. `forEntityRef`가 일치하는 TODO를 반환한다.
 
-First add the catalog service to your plugin setup:
+먼저 플러그인 설정에 카탈로그 서비스를 추가한다.
 
 ```diff title="plugins/todo-backend/src/plugin.ts"
 +import { catalogServiceRef } from '@backstage/plugin-catalog-node';
@@ -351,27 +336,25 @@ export async function createRouter({
   });
   /* highlight-add-end */
 
-  // ... the existing routes ...
+  // ... 기존 라우트 ...
 
   return router;
 }
 ```
 
-The Catalog lookup confirms that the Component exists. It also turns shortened
-or differently capitalized input into one consistent reference, such as
-`component:default/petstore`. The Catalog still stores only the Component; the
-todo database stores the matching TODOs.
+카탈로그 조회는 Component가 있는지 확인한다. 또 줄여 쓰거나 대소문자가 다른 입력을
+`component:default/petstore` 같은 일관된 참조로 바꾼다. 카탈로그에는 여전히 Component만 저장되고,
+일치하는 TODO는 할 일 데이터베이스에 저장된다.
 
-**What you should see after this step:** with `yarn start` running, call the new
-route. The command below signs in as the local guest user, gets a Backstage
-token, and uses that token to request the TODOs:
+**이 단계가 끝나면 보이는 결과:** `yarn start`를 실행한 상태에서 새 라우트를 호출한다.
+아래 명령은 로컬 게스트 사용자로 로그인해 Backstage 토큰을 받고, 그 토큰으로 TODO를 요청한다.
 
 ```shell
 curl http://localhost:7007/api/todo/todos/by-entity/component/default/petstore \
   -H "Authorization: Bearer $(curl -s http://localhost:7007/api/auth/guest/refresh | jq -r '.backstageIdentity.token')"
 ```
 
-The output is similar to this:
+출력은 다음과 비슷하다.
 
 ```json
 {
@@ -387,11 +370,11 @@ The output is similar to this:
 }
 ```
 
-For a Component with no TODOs, the response is `{"items":[]}`. For a Component that does not exist, the response is `404 Entity not found`. A `403` response means the signed-in user may not read that Component.
+TODO가 없는 Component의 응답은 `{"items":[]}`이고, 없는 Component의 응답은 `404 Entity not found`다. `403` 응답은 로그인한 사용자가 그 Component를 읽을 수 없다는 뜻이다.
 
-### Step 3: Render the todos on the entity page
+### 3단계: 엔티티 페이지에 할 일 렌더링하기
 
-On the frontend, `useEntity` provides the Component page the user is viewing. Format that Component's reference and call the new todo route. The component below shows progress while loading, an error if the request fails, an empty message when there are no TODOs, or the TODO list:
+프론트엔드에서는 `useEntity`가 사용자가 보고 있는 Component 페이지를 제공한다. 그 Component의 참조를 만들어 새 할 일 라우트를 호출한다. 아래 컴포넌트는 로딩 중에는 진행 표시를, 요청이 실패하면 오류를, TODO가 없으면 빈 상태 메시지를, 그 밖에는 TODO 목록을 보여 준다.
 
 ```tsx
 // plugins/todo/src/components/EntityTodoContent.tsx
@@ -443,9 +426,9 @@ export const EntityTodoContent = () => {
 };
 ```
 
-With the component in place, export an
-[`EntityContentBlueprint`](../../../frontend-system/building-plugins/03-common-extension-blueprints.md)
-and register it in your plugin:
+컴포넌트가 준비되면
+[`EntityContentBlueprint`](../../../frontend-system/building-plugins/03-common-extension-blueprints.md)를
+내보내고 플러그인에 등록한다.
 
 ```diff title="plugins/todo/src/plugin.tsx"
 +import { EntityContentBlueprint } from '@backstage/plugin-catalog-react/alpha';
@@ -473,32 +456,30 @@ and register it in your plugin:
 });
 ```
 
-**What you should see after this step:** start the example app with `yarn start`, open any component in the catalog (for example `/catalog/default/component/petstore`), and a **Todos** tab should appear in the entity header.
+**이 단계가 끝나면 보이는 결과:** `yarn start`로 예제 앱을 시작하고 카탈로그에서 아무 컴포넌트(예: `/catalog/default/component/petstore`)를 열면 엔티티 헤더에 **Todos** 탭이 나타나야 한다.
 
-- On an entity that has todos, the tab shows the list.
-- On an entity that has none, it shows "No todos for this entity" rather than an error or a blank page.
-- Switching to another entity should load the todos for that entity.
+- 할 일이 있는 엔티티에서는 탭에 목록이 나타난다.
+- 할 일이 없는 엔티티에서는 오류나 빈 페이지 대신 "No todos for this entity"가 나타난다.
+- 다른 엔티티로 이동하면 그 엔티티의 할 일을 불러와야 한다.
 
-If the tab is missing, confirm that `todoEntityContent` is included in the plugin's `extensions` array. If the tab is present but empty, compare `forEntityRef` on the TODO records with the Component reference shown in the Catalog URL.
+탭이 보이지 않으면 `todoEntityContent`가 플러그인의 `extensions` 배열에 들어 있는지 확인한다. 탭은 있는데 비어 있으면 TODO 레코드의 `forEntityRef`를 카탈로그 URL에 나타난 Component 참조와 비교한다.
 
-### What you did
+### 지금까지 한 일
 
-You connected each TODO to a Catalog Component by storing its entity reference
-in `forEntityRef`. The todo backend can now return the TODOs for one Component,
-and the frontend shows them in a **Todos** tab on that Component's page.
+엔티티 참조를 `forEntityRef`에 저장해 각 TODO를 카탈로그 Component와 연결했다.
+이제 할 일 백엔드가 Component 하나의 TODO를 반환할 수 있고, 프론트엔드는 그 Component 페이지의
+**Todos** 탭에 TODO를 보여 준다.
 
-This keeps the responsibilities clear: the Catalog owns the Component, and the
-todo plugin owns the TODO records.
+역할은 분명하게 나뉜다. 카탈로그는 Component를, 할 일 플러그인은 TODO 레코드를 맡는다.
 
-### Further reading
+### 더 읽을거리
 
-This guide keeps TODOs in the todo plugin and stores only the Catalog entity
-reference on each TODO. Some plugins need deeper Catalog customization. Read
-the following specialized guides when you need them:
+이 가이드는 TODO를 할 일 플러그인에 두고 각 TODO에 카탈로그 엔티티 참조만 저장한다.
+플러그인에 따라 카탈로그를 더 깊이 사용자 정의해야 할 수 있다. 필요할 때 다음 전문 가이드를 읽는다.
 
-- [Annotations](../../../features/software-catalog/descriptor-format.md#annotations-optional)
-  add plugin-specific information to an existing Catalog entity.
-- [Custom processors](../../../features/software-catalog/external-integrations/processors.md)
-  check or change entity data as the Catalog reads it.
-- [Extending the model](../../../features/software-catalog/extending-the-model.md)
-  adds a new kind of Catalog entity.
+- [어노테이션](../../../features/software-catalog/descriptor-format.md#annotations-optional):
+  기존 카탈로그 엔티티에 플러그인 전용 정보를 추가한다.
+- [사용자 정의 프로세서](../../../features/software-catalog/external-integrations/processors.md):
+  카탈로그가 엔티티 데이터를 읽을 때 데이터를 검사하거나 바꾼다.
+- [모델 확장하기](../../../features/software-catalog/extending-the-model.md):
+  새 종류의 카탈로그 엔티티를 추가한다.

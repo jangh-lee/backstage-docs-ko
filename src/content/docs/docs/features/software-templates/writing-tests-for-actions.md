@@ -1,15 +1,15 @@
 ---
-title: Unit Testing Custom Actions
-description: How to write tests for actions
+title: 사용자 정의 액션 단위 테스트
+description: 액션 테스트를 작성하는 방법
 sidebar:
-  label: Writing Tests For Actions
+  label: 액션 테스트 작성하기
 ---
 
-Unit tests help prevent regressions in custom action functionality. The `createTemplateAction` function that is the core of a custom action can be difficult to mock. There are helper methods that can assist.
+단위 테스트는 사용자 정의 액션 기능의 회귀를 막는 데 도움이 된다. 사용자 정의 액션의 핵심인 `createTemplateAction` 함수는 목(mock)으로 만들기 어려울 수 있다. 이를 도와주는 헬퍼 메서드가 있다.
 
-## Mocking the Context
+## 컨텍스트 목 만들기
 
-The `handler` property of the `createTemplateAction` input object expects a context. You can create a mock context using the code below:
+`createTemplateAction` 입력 객체의 `handler` 속성은 컨텍스트를 받는다. 아래 코드로 목 컨텍스트를 만들 수 있다.
 
 ```typescript
 import { createMockActionContext } from '@backstage/plugin-scaffolder-node-test-utils';
@@ -26,11 +26,11 @@ expect(mockContext.output).toHaveBeenCalledWith(
 );
 ```
 
-### Mocking a Workspace within the Context object
+### 컨텍스트 객체 안의 워크스페이스 목 만들기
 
-One thing to be aware about: if you would like to call `createMockActionContext` inside `it`,
-you have to provide a `workspacePath`. By default, `createMockActionContext` uses
-`import { createMockDirectory } from '@backstage/backend-test-utils';` to create it for you. You can use the code below to customize the `workspacePath` without using the default workspace of the `createMockActionContext` function.
+주의할 점이 하나 있다. `it` 안에서 `createMockActionContext`를 호출하려면
+`workspacePath`를 제공해야 한다. 기본적으로 `createMockActionContext`는
+`import { createMockDirectory } from '@backstage/backend-test-utils';`를 사용해 워크스페이스를 만들어 준다. 아래 코드를 사용하면 `createMockActionContext` 함수의 기본 워크스페이스를 쓰지 않고 `workspacePath`를 직접 지정할 수 있다.
 
 ```typescript
 describe('github:autolinks:create', async () => {
@@ -54,9 +54,9 @@ describe('github:autolinks:create', async () => {
 });
 ```
 
-## Mocking a Config Core Service
+## Config 코어 서비스 목 만들기
 
-If your custom Action requires the Config Core Service within execution of the `handler(ctx)` such as the custom action below, mocking the context object can be done by building a `mockContext` with the `ConfigReader` function within the `@backstage/config` package.
+아래 사용자 정의 액션처럼 `handler(ctx)` 실행 중에 Config 코어 서비스가 필요하다면, `@backstage/config` 패키지의 `ConfigReader` 함수로 `mockContext`를 만들어 컨텍스트 객체를 목으로 대신할 수 있다.
 
 ```typescript
 // custom-action.ts
@@ -67,7 +67,7 @@ export const customActionRequiringConfigCoreService = (config: Config) => {
   return createTemplateAction({
     ...
     async handler(ctx) {
-      // Some code requiring the config const
+      // config 상수가 필요한 코드
       ctx.logger.info(fieldRequiringValueFromConfig);
     }
   })
@@ -95,9 +95,9 @@ await action.handler({
 })
 ```
 
-## Mocking a Cache Core Service
+## Cache 코어 서비스 목 만들기
 
-Similar to the `Mocking a Config Core Service` section above, if your custom action expects a Cache Core Service Object as part of the function input, you can mock it out with the following:
+위의 `Config 코어 서비스 목 만들기` 절과 비슷하게, 사용자 정의 액션이 함수 입력으로 Cache 코어 서비스 객체를 받는다면 다음과 같이 목으로 대신할 수 있다.
 
 ```typescript
 import { CacheService } from '@backstage/backend-plugin-api';

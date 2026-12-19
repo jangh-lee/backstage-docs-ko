@@ -1,40 +1,28 @@
 ---
-title: Custom entity providers
-description: How to create custom entity providers for the Backstage Software Catalog
+title: 사용자 정의 엔티티 프로바이더
+description: Backstage 소프트웨어 카탈로그용 사용자 정의 엔티티 프로바이더를 만드는 방법
 ---
 
-Entity providers sit at the very edge of the catalog. They are the original
-sources of entities that form roots of the processing tree. The dynamic
-location store API and the static locations you specify in `app-config.yaml`
-are two examples of built-in providers.
+엔티티 프로바이더는 카탈로그의 가장 바깥쪽에 있다. 엔티티 프로바이더는 처리 트리의 루트가 되는 엔티티의 원래 출처다. 동적 로케이션 저장소 API와 `app-config.yaml`에 지정하는 정적 로케이션이 내장 프로바이더의 두 가지 예다.
 
-Some defining traits of entity providers:
+엔티티 프로바이더의 주요 특징은 다음과 같다.
 
-- You instantiate them using code in your backend and pass them to the catalog
-  builder. Often there is one provider instance per remote system.
-- You may be responsible for actively running them. Some providers need to be
-  triggered periodically; others react to webhooks or pub/sub events.
-- Their timing is detached from the processing loops. One provider may run
-  every 30 seconds, another on every incoming webhook call.
-- They can perform detailed updates on their set of entities, either replacing
-  the full set or issuing individual additions and removals.
-- Their output is a set of unprocessed entities, which then go through the
-  processing loops before becoming final, stitched entities.
-- When they remove an entity, the entire subtree of processor-generated
-  entities under that root is removed as well.
+- 백엔드 코드에서 인스턴스를 만들어 카탈로그 빌더에 넘긴다. 원격 시스템 하나마다 프로바이더 인스턴스를 하나 두는 경우가 많다.
+- 직접 실행을 책임져야 할 수도 있다. 어떤 프로바이더는 주기적으로 실행해야 하고, 어떤 프로바이더는 웹훅이나 pub/sub 이벤트에 반응한다.
+- 실행 시점이 처리 루프와 분리되어 있다. 어떤 프로바이더는 30초마다 실행되고, 다른 프로바이더는 웹훅 호출이 들어올 때마다 실행될 수 있다.
+- 자기 엔티티 집합을 세밀하게 갱신할 수 있다. 전체 집합을 교체하거나 개별 추가·삭제를 보낼 수 있다.
+- 출력은 처리되지 않은 엔티티 집합이다. 이 엔티티는 처리 루프를 거친 뒤에 최종적으로 스티칭된 엔티티가 된다.
+- 엔티티를 삭제하면 그 루트 아래에 프로세서가 생성한 엔티티 하위 트리 전체도 함께 삭제된다.
 
-## Creating an entity provider
+## 엔티티 프로바이더 만들기
 
-The fastest way to get started is with the Backstage CLI, which scaffolds a
-complete backend module with the provider class, configuration parsing,
-scheduling, and tests:
+가장 빠르게 시작하는 방법은 Backstage CLI를 쓰는 것이다. Backstage CLI는 프로바이더 클래스, 설정 파싱, 스케줄링, 테스트를 갖춘 완전한 백엔드 모듈의 뼈대를 만들어 준다.
 
 ```sh
 yarn new --select catalog-provider-module
 ```
 
-The CLI prompts for a module ID (for example, `frobs`). This generates a
-backend module package in the `plugins` folder with the following structure:
+CLI가 모듈 ID(예: `frobs`)를 묻는다. 그러면 `plugins` 폴더에 다음 구조로 백엔드 모듈 패키지가 생성된다.
 
 ```text
 plugins/catalog-backend-module-frobs-provider/
@@ -49,11 +37,9 @@ plugins/catalog-backend-module-frobs-provider/
 │       └── readProviderConfigs.ts
 ```
 
-### Provider class
+### 프로바이더 클래스
 
-The generated provider class implements the `EntityProvider` interface and
-handles scheduling, connection management, and mutation. Here is the key
-structure (with the module ID `frobs` as an example):
+생성된 프로바이더 클래스는 `EntityProvider` 인터페이스를 구현하고 스케줄링, 커넥션 관리, 변경(mutation)을 처리한다. 핵심 구조는 다음과 같다(모듈 ID `frobs`를 예로 든다).
 
 ```ts title="plugins/catalog-backend-module-frobs-provider/src/provider/FrobsProvider.ts"
 import { Config } from '@backstage/config';
@@ -137,35 +123,22 @@ export class FrobsProvider implements EntityProvider {
     const { logger } = options;
     logger.info(`Reading entities from ${this.#target}`);
 
-    // Replace this with your actual data-fetching logic
+    // 실제 데이터 조회 로직으로 바꾼다
     const entities: DeferredEntity[] = [];
     return entities;
   }
 }
 ```
 
-The `fromConfig` static method reads all configured provider instances from
-`app-config.yaml` and creates one provider per configuration block, each with
-its own schedule. The `getProviderName` method returns a name that must be
-unique across all providers and stable over time — the catalog uses it to
-identify which "bucket" of entities belongs to this provider.
+`fromConfig` 정적 메서드는 `app-config.yaml`에 설정된 프로바이더 인스턴스를 모두 읽고, 설정 블록마다 프로바이더를 하나씩 만든다. 각 프로바이더는 자기 일정을 따로 갖는다. `getProviderName` 메서드가 반환하는 이름은 모든 프로바이더 사이에서 고유해야 하고 시간이 지나도 바뀌지 않아야 한다. 카탈로그는 이 이름으로 어떤 엔티티 "버킷"이 이 프로바이더에 속하는지 식별한다.
 
-When the catalog engine starts up, it calls `connect` on every registered
-provider. The generated code uses this hook to schedule a recurring task that
-calls the `read` method. The `read` method is where you add your logic for
-fetching data from the external system and returning it as `DeferredEntity`
-objects.
+카탈로그 엔진은 시작할 때 등록된 모든 프로바이더의 `connect`를 호출한다. 생성된 코드는 이 훅에서 `read` 메서드를 호출하는 반복 태스크를 예약한다. `read` 메서드에는 외부 시스템에서 데이터를 가져와 `DeferredEntity` 오브젝트로 반환하는 로직을 넣는다.
 
-Each `DeferredEntity` must include the `backstage.io/managed-by-location`
-and `backstage.io/managed-by-origin-location` annotations; without these, the
-entity does not appear in the catalog and generates warning logs. See the
-[well-known annotations](../well-known-annotations.md#backstageiomanaged-by-location)
-documentation for guidance on what values to use.
+각 `DeferredEntity`에는 `backstage.io/managed-by-location`과 `backstage.io/managed-by-origin-location` 어노테이션이 반드시 있어야 한다. 이 어노테이션이 없으면 엔티티가 카탈로그에 나타나지 않고 경고 로그가 남는다. 어떤 값을 써야 하는지는 [잘 알려진 어노테이션](../well-known-annotations.md#backstageiomanaged-by-location) 문서를 참고한다.
 
-### Module registration
+### 모듈 등록
 
-The generated `module.ts` wires the provider into the catalog using the
-backend module system:
+생성된 `module.ts`는 백엔드 모듈 시스템으로 프로바이더를 카탈로그에 연결한다.
 
 ```ts title="plugins/catalog-backend-module-frobs-provider/src/module.ts"
 import {
@@ -199,8 +172,7 @@ export const catalogModuleFrobs = createBackendModule({
 });
 ```
 
-The CLI template generates all of this, including registering the module in
-your backend:
+CLI 템플릿은 백엔드에 모듈을 등록하는 부분까지 포함해 이 모두를 생성한다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -212,11 +184,9 @@ backend.add(import('./plugins/catalog-backend-module-frobs-provider'));
 backend.start();
 ```
 
-### Configuration
+### 설정
 
-The generated `readProviderConfigs.ts` parses configuration from
-`app-config.yaml`. The template supports both a single provider instance and
-multiple named instances:
+생성된 `readProviderConfigs.ts`는 `app-config.yaml`의 설정을 파싱한다. 템플릿은 단일 프로바이더 인스턴스와 이름을 붙인 여러 인스턴스를 모두 지원한다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -228,7 +198,7 @@ catalog:
         timeout: { minutes: 3 }
 ```
 
-For multiple instances pointing at different environments:
+서로 다른 환경을 가리키는 여러 인스턴스는 다음과 같이 설정한다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -246,25 +216,17 @@ catalog:
           timeout: { minutes: 3 }
 ```
 
-If you do not specify a schedule, the provider defaults to running every 30
-minutes with a 3-minute timeout. You can also
-[add a schema to your config](../../../conf/defining.md) using the generated
-`config.d.ts` file.
+일정을 지정하지 않으면 프로바이더는 기본으로 30분마다 3분 타임아웃으로 실행된다. 생성된 `config.d.ts` 파일로 [설정에 스키마를 추가](../../../conf/defining.md)할 수도 있다.
 
-## Provider mutations
+<a id="provider-mutations"></a>
 
-Each provider instance has its own "bucket" of entities, identified by the
-stable name returned from `getProviderName`. Every time the provider issues
-a "mutation", it changes the contents of that bucket. Nothing outside the
-bucket is accessible.
+## 프로바이더 변경
 
-There are two types of mutation.
+각 프로바이더 인스턴스는 자기 엔티티 "버킷"을 하나씩 갖는다. 버킷은 `getProviderName`이 반환하는 고정된 이름으로 식별한다. 프로바이더가 "변경(mutation)"을 보낼 때마다 그 버킷의 내용이 바뀐다. 버킷 바깥에는 접근할 수 없다.
 
-_Full mutation_ — replaces the entire bucket contents. The catalog
-implements this as an efficient delta internally, since the difference
-between runs is typically small. This is the default strategy in the
-generated template, and works well when you can batch-fetch all entities
-from the remote source.
+변경에는 두 가지 유형이 있다.
+
+_전체 변경(full mutation)_ — 버킷 내용 전체를 교체한다. 실행 사이의 차이는 보통 작으므로 카탈로그는 내부에서 이를 효율적인 델타로 구현한다. 생성된 템플릿의 기본 전략이며, 원격 소스에서 모든 엔티티를 한 번에 가져올 수 있을 때 잘 맞는다.
 
 ```ts
 await connection.applyMutation({
@@ -276,9 +238,7 @@ await connection.applyMutation({
 });
 ```
 
-_Delta mutation_ — upserts or deletes specific entities in the bucket.
-This is a better fit for event-based providers where you receive individual
-change notifications rather than full snapshots.
+_델타 변경(delta mutation)_ — 버킷의 특정 엔티티를 업서트하거나 삭제한다. 전체 스냅샷 대신 개별 변경 알림을 받는 이벤트 기반 프로바이더에 더 잘 맞는다.
 
 ```ts
 await connection.applyMutation({
@@ -294,36 +254,26 @@ await connection.applyMutation({
 });
 ```
 
-In both cases, the catalog treats the entities as unprocessed. After they
-land in the database, the registered processors transform them into final,
-processed and stitched entities.
+두 경우 모두 카탈로그는 이 엔티티를 처리되지 않은 상태로 다룬다. 엔티티가 데이터베이스에 들어가면 등록된 프로세서가 이를 처리하고 스티칭해 최종 엔티티로 바꾼다.
 
-### Location keys
+### 로케이션 키
 
-Every entity emitted by a provider can have a `locationKey`. This is a
-conflict resolution key — an opaque string that should be unique for each
-location where an entity could originate. Set it to a string that distinctly
-identifies the provider and its instance properties.
+프로바이더가 내보내는 모든 엔티티에는 `locationKey`를 둘 수 있다. 이 값은 충돌 해결 키다. 엔티티가 나올 수 있는 로케이션마다 고유해야 하는 불투명한 문자열이다. 프로바이더와 그 인스턴스 속성을 뚜렷하게 구별하는 문자열로 설정한다.
 
-A conflict happens when two entity definitions share the same entity
-reference (kind, namespace, and name). The location key resolves conflicts
-using these rules:
+두 엔티티 정의가 같은 엔티티 참조(kind, 네임스페이스, 이름)를 가리키면 충돌이 생긴다. 로케이션 키는 다음 규칙으로 충돌을 해결한다.
 
-- If the existing entity has no location key, the new entity wins.
-- If the existing entity has a location key, the new entity only wins when
-  the location keys match.
-- If the entity does not already exist, the catalog inserts it with the
-  provided location key.
+- 기존 엔티티에 로케이션 키가 없으면 새 엔티티가 이긴다.
+- 기존 엔티티에 로케이션 키가 있으면 로케이션 키가 일치할 때만 새 엔티티가 이긴다.
+- 엔티티가 아직 없으면 카탈로그는 주어진 로케이션 키로 엔티티를 넣는다.
 
-This prevents "rogue" takeovers of entities that belong to other providers.
+이렇게 해서 다른 프로바이더에 속한 엔티티를 "부당하게" 가로채는 일을 막는다.
 
-## Example: User entity provider
+## 예: User 엔티티 프로바이더
 
-This example shows a provider that syncs user entities from an HR system
-and enriches them with Slack profile links.
+이 예는 HR 시스템에서 User 엔티티를 동기화하고 Slack 프로필 링크를 덧붙이는 프로바이더를 보여 준다.
 
 <details>
-<summary>Full user entity provider example</summary>
+<summary>User 엔티티 프로바이더 전체 예</summary>
 
 ```ts
 import {

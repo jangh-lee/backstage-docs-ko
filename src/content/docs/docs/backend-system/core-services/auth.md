@@ -1,25 +1,22 @@
 ---
-title: Auth Service
-description: Documentation for the Auth service
+title: Auth 서비스
+description: Auth 서비스 문서
 sidebar:
   label: Auth
 ---
 
-This service deals with the generation and verification of tokens and their
-associated representations as credentials objects. You can use it for validating
-incoming tokens, and generating tokens for calling other services.
+이 서비스는 토큰을 생성·검증하고, 토큰에 대응하는 자격 증명 오브젝트를 다룬다.
+들어오는 토큰을 검증하거나 다른 서비스를 호출할 토큰을 생성할 때 쓸 수 있다.
 
-If you want to deal with credentials specifically in the HTTP request/response
-flow, see also [the `httpAuth` service](./http-auth.md). If you want to extract
-more details about authenticated users such as their ownership entity refs, use
-[the `userInfo` service](./user-info.md).
+HTTP 요청·응답 흐름에서 자격 증명을 다루려면 [`httpAuth` 서비스](./http-auth.md)도
+참고한다. 인증된 사용자의 소유권 엔티티 참조 같은 세부 정보를 더 얻으려면
+[`userInfo` 서비스](./user-info.md)를 쓴다.
 
-## Using the Service
+## 서비스 사용하기
 
-In the following code examples, the `auth` and `httpAuth` variables are assumed
-to be dependency-injected instances of the `coreServices.auth` and
-`coreServices.httpAuth` service, respectively. For a backend plugin, it might
-look like this:
+다음 코드 예시에서 `auth`와 `httpAuth` 변수는 각각 `coreServices.auth`와
+`coreServices.httpAuth` 서비스를 의존성 주입으로 받은 인스턴스라고 가정한다.
+백엔드 플러그인에서는 다음과 같은 모습이다.
 
 ```ts
 export default createBackendPlugin({
@@ -32,17 +29,16 @@ export default createBackendPlugin({
         httpRouter: coreServices.httpRouter,
       },
       async init({ auth, httpAuth, httpRouter }) {
-        // Your code goes here
+        // 여기에 코드를 작성한다
       },
     });
   },
 });
 ```
 
-### Creating Request Tokens
+### 요청 토큰 생성하기
 
-If you need to create a token that can be used for making a request to another
-backend plugin:
+다른 백엔드 플러그인에 요청할 때 쓸 토큰을 만들려면 다음과 같이 한다.
 
 ```ts
 const { token } = await auth.getPluginRequestToken({
@@ -53,19 +49,16 @@ const { token } = await auth.getPluginRequestToken({
 
 :::note
 
-Never store and reuse tokens. Always call `getPluginRequestToken` immediately
-before making a request. Otherwise you run the risk of running into permission
-problems when expired tokens are being used for requests.
+토큰을 저장해 두고 재사용해서는 안 된다. 항상 요청 직전에 `getPluginRequestToken`을
+호출한다. 그러지 않으면 만료된 토큰으로 요청해 권한 문제가 생길 수 있다.
 
 :::
 
-This example is suitable when you need to make the request "as your own plugin",
-i.e. when your code is the original initiator of the call. An example of this
-could be periodic batch processes that index content in another service.
+이 예시는 "자기 플러그인으로서" 요청해야 할 때, 즉 코드가 호출을 처음 시작하는 쪽일
+때 알맞다. 다른 서비스의 콘텐츠를 인덱싱하는 주기적인 배치 프로세스가 그 예다.
 
-In situations where you are making a call on-behalf-of someone else, for example
-when making upstream requests inside a request handler, please always instead
-use the extracted credentials from the request.
+요청 핸들러 안에서 업스트림 요청을 보낼 때처럼 다른 누군가를 대신해 호출하는
+상황이라면, 항상 요청에서 추출한 자격 증명을 쓴다.
 
 ```ts
 router.get('/makes-calls', async (req, res) => {
@@ -74,68 +67,60 @@ router.get('/makes-calls', async (req, res) => {
     targetPluginId: 'catalog',
   });
 });
-// make a call using the token
+// 토큰으로 호출한다
 ```
 
-This ensures that the original caller and their associated permissions are
-properly carried along with the request chain. See [the `httpAuth` service docs](./http-auth.md)
-for more details.
+이렇게 하면 원래 호출자와 그 권한이 요청 체인을 따라 제대로 전달된다. 자세한 내용은
+[`httpAuth` 서비스 문서](./http-auth.md)를 참고한다.
 
-The [service to service auth docs](../../auth/service-to-service-auth.md)
-contain more details about how to properly use tokens in your HTTP request
-paths.
+HTTP 요청 경로에서 토큰을 올바르게 쓰는 방법은 [서비스 간 인증 문서](../../auth/service-to-service-auth.md)에
+더 자세히 나와 있다.
 
-### Authorizing Tokens
+### 토큰 인가하기
 
-Most plugins should not deal with incoming request tokens directly at all, but
-rather use [`httpAuth.credentials`](./http-auth.md) instead as part of their
-request handlers. But in the rare cases where you are holding an incoming token
-and want to validate it and turn it into a credentials object, you can do so:
+대부분의 플러그인은 들어오는 요청 토큰을 직접 다루지 말고, 요청 핸들러에서
+[`httpAuth.credentials`](./http-auth.md)를 써야 한다. 하지만 드물게 들어온 토큰을
+가지고 있어 이를 검증해 자격 증명 오브젝트로 바꾸려는 경우에는 다음과 같이 한다.
 
 ```ts
 const credentials = await auth.authenticate(token);
 ```
 
-There is an optional second parameter that you can set to `{ allowLimitedAccess:
-true }` if you specifically built a plugin that deals with cookie based access,
-which is rare.
+쿠키 기반 접근을 다루는 플러그인을 일부러 만든 경우라면(드문 경우다) 선택 사항인
+두 번째 파라미터를 `{ allowLimitedAccess:
+true }`로 설정할 수 있다.
 
-### Inspecting Credentials
+### 자격 증명 살펴보기
 
-The `auth` service also contains facilities for working with credentials
-objects. For example checking what type of principal (caller type - e.g. user or
-service) they represent. For example:
+`auth` 서비스에는 자격 증명 오브젝트를 다루는 기능도 있다. 예를 들어 자격 증명이
+어떤 유형의 주체(호출자 유형, 예: 사용자 또는 서비스)를 나타내는지 확인할 수 있다.
 
 ```ts
 if (auth.isPrincipal(credentials, 'user')) {
-  // In here, the TypeScript type of the credentials object has been properly
-  // narrowed to `BackstageCredentials<BackstageUserPrincipal>` so you can
-  // access its specific properties such as `credentials.principal.userEntityRef`.
+  // 이 안에서는 자격 증명 오브젝트의 TypeScript 타입이
+  // `BackstageCredentials<BackstageUserPrincipal>`로 좁혀지므로
+  // `credentials.principal.userEntityRef` 같은 고유 속성에 접근할 수 있다.
 }
 ```
 
-## Configuring the service
+## 서비스 설정하기
 
 :::note
 
-The `auth` service is not suitable for having its implementation replaced
-entirely in your private repo. If you desire additional service auth related
-features, don't hesitate to [file an issue](https://github.com/backstage/backstage/issues/new/choose)
-or [contribute](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md) to the open source features.
+`auth` 서비스는 비공개 리포지터리에서 구현 전체를 교체하기에 적합하지 않다. 서비스
+인증 관련 기능이 더 필요하다면 주저하지 말고 [이슈를 등록](https://github.com/backstage/backstage/issues/new/choose)하거나
+오픈 소스 기능에 [기여](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md)한다.
 
 :::
 
-For configuring service-to-service access methods, see [the auth docs](../../auth/service-to-service-auth.md).
+서비스 간 접근 방식을 설정하려면 [인증 문서](../../auth/service-to-service-auth.md)를 참고한다.
 
-The default auth policy requires all requests to be authenticated with either
-user or service credentials. This can be disabled by setting the
-`backend.auth.dangerouslyDisableDefaultAuthPolicy` app-config flag to `true`.
-Disabling this check means that the backend will no longer block unauthenticated
-requests, but instead allow them to pass through to plugins. Do not do this in
-production unless absolutely necessary.
+기본 인증 정책에서는 모든 요청을 사용자 자격 증명이나 서비스 자격 증명으로
+인증해야 한다. app-config 플래그 `backend.auth.dangerouslyDisableDefaultAuthPolicy`를 `true`로
+설정하면 이 정책을 끌 수 있다. 이 검사를 끄면 백엔드는 인증되지 않은 요청을 더 이상
+막지 않고 플러그인까지 통과시킨다. 꼭 필요한 경우가 아니면 운영 환경에서 이렇게 하지
+않는다.
 
-If permissions are enabled, unauthenticated requests will be treated exactly as
-such, leaving it to the permission policy to determine what permissions should
-be allowed for an unauthenticated identity. Note that this will also apply to
-service-to-service calls between plugins unless you configure credentials for
-service calls.
+권한이 켜져 있으면 인증되지 않은 요청은 인증되지 않은 요청 그대로 취급된다. 인증되지
+않은 아이덴티티에 어떤 권한을 허용할지는 권한 정책이 정한다. 서비스 호출용 자격 증명을
+설정하지 않으면 플러그인 사이의 서비스 간 호출에도 이 규칙이 적용된다는 점에 유의한다.

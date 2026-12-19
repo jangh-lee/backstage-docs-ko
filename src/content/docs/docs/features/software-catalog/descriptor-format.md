@@ -1,41 +1,44 @@
 ---
-title: Descriptor Format of Catalog Entities
-description: Documentation on Descriptor Format of Catalog Entities which describes the default data shape and semantics of catalog entities
+title: 카탈로그 엔티티의 디스크립터 형식
+description: 카탈로그 엔티티의 기본 데이터 구조와 의미를 설명하는 디스크립터 형식 문서
 sidebar:
-  label: YAML File Format
+  label: YAML 파일 형식
 ---
 
-This section describes the default data shape and semantics of catalog entities.
+이 절에서는 카탈로그 엔티티의 기본 데이터 구조와 의미를 설명한다.
 
-This both applies to objects given to and returned from the software catalog
-API, as well as to the descriptor files that the software catalog can ingest
-natively. In the API request/response cycle, a JSON representation is used,
-while the descriptor files are on YAML format to be more easily maintainable by
-humans. However, the structure and semantics are the same in both cases.
+이 내용은 소프트웨어 카탈로그 API에 넘기고 API가 반환하는 오브젝트에도,
+소프트웨어 카탈로그가 기본으로 수집할 수 있는 디스크립터 파일에도 똑같이
+적용된다. API 요청·응답에서는 JSON 표현을 쓰고, 디스크립터 파일은 사람이 더 쉽게
+관리할 수 있도록 YAML 형식을 쓴다. 하지만 두 경우 모두 구조와 의미는 같다.
 
-Although it's possible to name catalog entity descriptor files however you wish,
-we recommend that you name them `catalog-info.yaml`.
+카탈로그 엔티티 디스크립터 파일의 이름은 원하는 대로 지어도 되지만,
+`catalog-info.yaml`로 짓기를 권장한다.
 
-## Contents
+<a id="contents"></a>
 
-- [Overall Shape Of An Entity](#overall-shape-of-an-entity)
-- [Common to All Kinds: The Envelope](#common-to-all-kinds-the-envelope)
-- [Common to All Kinds: The Metadata](#common-to-all-kinds-the-metadata)
-- [Common to All Kinds: Relations](#common-to-all-kinds-relations)
-- [Common to All Kinds: Status](#common-to-all-kinds-status)
-- [Kind: Component](#kind-component)
-- [Kind: Template](#kind-template)
-- [Kind: API](#kind-api)
-- [Kind: Group](#kind-group)
-- [Kind: User](#kind-user)
-- [Kind: Resource](#kind-resource)
-- [Kind: System](#kind-system)
-- [Kind: Domain](#kind-domain)
-- [Kind: Location](#kind-location)
+## 목차
 
-## Overall Shape Of An Entity
+- [엔티티의 전체 구조](#overall-shape-of-an-entity)
+- [모든 `kind` 공통: 엔벨로프](#common-to-all-kinds-the-envelope)
+- [모든 `kind` 공통: 메타데이터](#common-to-all-kinds-the-metadata)
+- [모든 `kind` 공통: 관계](#common-to-all-kinds-relations)
+- [모든 `kind` 공통: 상태](#common-to-all-kinds-status)
+- [`kind`: Component](#kind-component)
+- [`kind`: Template](#kind-template)
+- [`kind`: API](#kind-api)
+- [`kind`: Group](#kind-group)
+- [`kind`: User](#kind-user)
+- [`kind`: Resource](#kind-resource)
+- [`kind`: System](#kind-system)
+- [`kind`: Domain](#kind-domain)
+- [`kind`: Location](#kind-location)
 
-The following is an example of a descriptor file for a Component entity:
+<a id="overall-shape-of-an-entity"></a>
+
+## 엔티티의 전체 구조
+
+다음은 Component 엔티티의 디스크립터 파일 예시다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -62,7 +65,7 @@ spec:
   system: public-websites
 ```
 
-This is the same entity as returned in JSON from the software catalog API:
+다음은 같은 엔티티를 소프트웨어 카탈로그 API가 JSON으로 반환한 모습이다.
 
 ```json
 {
@@ -100,35 +103,31 @@ This is the same entity as returned in JSON from the software catalog API:
 }
 ```
 
-The root fields `apiVersion`, `kind`, `metadata`, and `spec` are part of the
-_envelope_, defining the overall structure of all kinds of entity. Likewise,
-some metadata fields like `name`, `labels`, and `annotations` are of special
-significance and have reserved purposes and distinct shapes.
+루트 필드 `apiVersion`, `kind`, `metadata`, `spec`은 _엔벨로프_ 의 일부이며,
+모든 `kind`의 엔티티에 공통인 전체 구조를 정의한다. 마찬가지로 `name`,
+`labels`, `annotations` 같은 일부 메타데이터 필드는 특별한 의미가 있어서 용도가
+예약되어 있고 고유한 형태를 띤다.
 
-See below for details about these fields.
+이 필드에 대한 자세한 내용은 아래를 참고한다.
 
-## Substitutions In The Descriptor Format
+<a id="substitutions-in-the-descriptor-format"></a>
 
-The descriptor format supports substitutions using `$text`, `$json`, and
-`$yaml`.
+## 디스크립터 형식의 치환
 
-Placeholders like `$json: https://example.com/entity.json` are substituted by
-the content of the referenced file. Files can be referenced from any configured
-integration similar to locations by passing an absolute URL. It's also possible
-to reference relative files like `./referenced.yaml` from the same location.
-Relative references are handled relative to the folder of the
-`catalog-info.yaml` that contains the placeholder. There are three different
-types of placeholders:
+디스크립터 형식은 `$text`, `$json`, `$yaml`을 사용한 치환을 지원한다.
 
-- `$text`: Interprets the contents of the referenced file as plain text and
-  embeds it as a string.
-- `$json`: Interprets the contents of the referenced file as JSON and embeds the
-  parsed structure.
-- `$yaml`: Interprets the contents of the referenced file as YAML and embeds the
-  parsed structure.
+`$json: https://example.com/entity.json` 같은 플레이스홀더는 참조한 파일의
+내용으로 치환된다. 로케이션과 마찬가지로 절대 URL을 넘기면 설정된 어떤 통합에서든
+파일을 참조할 수 있다. 같은 로케이션에 있는 `./referenced.yaml` 같은 상대 경로
+파일을 참조할 수도 있다. 상대 참조는 플레이스홀더가 들어 있는
+`catalog-info.yaml`의 폴더를 기준으로 처리한다. 플레이스홀더는 세 가지다.
 
-For example, this can be used to load the definition of an API entity from a web
-server and embed it as a string in the field `spec.definition`:
+- `$text`: 참조한 파일의 내용을 일반 텍스트로 해석해 문자열로 넣는다.
+- `$json`: 참조한 파일의 내용을 JSON으로 해석해 파싱한 구조를 넣는다.
+- `$yaml`: 참조한 파일의 내용을 YAML로 해석해 파싱한 구조를 넣는다.
+
+예를 들어 웹 서버에서 API 엔티티의 정의를 불러와 `spec.definition` 필드에
+문자열로 넣을 때 쓸 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -144,10 +143,9 @@ spec:
     $text: https://petstore.swagger.io/v2/swagger.json
 ```
 
-Note that to be able to read from targets that are outside of the normal
-integration points such as `github.com`, you'll need to explicitly allow it by
-adding an entry in the `backend.reading.allow` list. Paths can be specified to
-further restrict targets For example:
+`github.com` 같은 일반 통합 지점 밖의 대상에서 읽으려면 `backend.reading.allow`
+목록에 항목을 추가해 명시적으로 허용해야 한다. 경로를 지정해 대상을 더 제한할
+수도 있다. 예:
 
 ```yml
 backend:
@@ -160,259 +158,253 @@ backend:
         paths: ['/api/']
 ```
 
-## Common to All Kinds: The Envelope
+<a id="common-to-all-kinds-the-envelope"></a>
 
-The root envelope object has the following structure.
+## 모든 `kind` 공통: 엔벨로프
 
-### `apiVersion` and `kind` [required]
+루트 엔벨로프 오브젝트의 구조는 다음과 같다.
 
-The `kind` is the high level entity type being described.
-[ADR005](../../architecture-decisions/adr005-catalog-core-entities.md) describes
-a number of core kinds that plugins can know of and understand, but an
-organization using Backstage is free to also add entities of other kinds to the
-catalog.
+<a id="apiversion-and-kind-required"></a>
 
-The perhaps most central kind of entity, that the catalog focuses on in the
-initial phase, is `Component` ([see below](#kind-component)).
+### `apiVersion`과 `kind` [필수]
 
-The `apiVersion` is the version of specification format for that particular
-entity that the specification is made against. The version is used for being
-able to evolve the format, and the tuple of `apiVersion` and `kind` should be
-enough for a parser to know how to interpret the contents of the rest of the
-data.
+`kind`는 기술하는 엔티티의 상위 유형이다.
+[ADR005](../../architecture-decisions/adr005-catalog-core-entities.md)는
+플러그인이 알고 이해할 수 있는 여러 핵심 `kind`를 설명한다. 하지만 Backstage를
+쓰는 조직은 다른 `kind`의 엔티티도 카탈로그에 자유롭게 추가할 수 있다.
 
-Backstage specific entities have an `apiVersion` that is prefixed with
-`backstage.io/`, to distinguish them from other types of object that share the
-same type of structure. This may be relevant when co-hosting these
-specifications with e.g. Kubernetes object manifests, or when an organization
-adds their own specific kinds of entity to the catalog.
+초기 단계에 카탈로그가 집중하는, 아마도 가장 중심이 되는 엔티티 `kind`는
+`Component`다([아래 참고](#kind-component)).
 
-Early versions of the catalog will be using alpha/beta versions, e.g.
-`backstage.io/v1alpha1`, to signal that the format may still change. After that,
-we will be using `backstage.io/v1` and up.
+`apiVersion`은 해당 엔티티의 스펙이 따르는 스펙 형식의 버전이다. 버전은 형식을
+발전시킬 수 있게 하려고 쓴다. 파서는 `apiVersion`과 `kind` 쌍만으로 나머지
+데이터의 내용을 어떻게 해석할지 알 수 있어야 한다.
 
-### `metadata` [required]
+Backstage 전용 엔티티의 `apiVersion`에는 `backstage.io/` 접두사가 붙는다. 같은
+종류의 구조를 쓰는 다른 유형의 오브젝트와 구분하기 위해서다. 이는 쿠버네티스
+오브젝트 매니페스트 같은 것과 이 스펙을 함께 둘 때나, 조직이 자체 `kind`의
+엔티티를 카탈로그에 추가할 때 중요할 수 있다.
 
-A structure that contains metadata about the entity, i.e. things that aren't
-directly part of the entity specification itself. See below for more details
-about this structure.
+카탈로그 초기 버전에서는 형식이 아직 바뀔 수 있다는 신호로
+`backstage.io/v1alpha1` 같은 alpha/beta 버전을 쓴다. 그 뒤로는
+`backstage.io/v1` 이상을 쓸 예정이다.
 
-### `spec` [varies]
+### `metadata` [필수]
 
-The actual specification data that describes the entity.
+엔티티에 대한 메타데이터, 즉 엔티티 스펙 자체에 직접 속하지 않는 정보를 담는
+구조다. 이 구조에 대한 자세한 내용은 아래를 참고한다.
 
-The precise structure of the `spec` depends on the `apiVersion` and `kind`
-combination, and some kinds may not even have a `spec` at all. See further down
-in this document for the specification structure of specific kinds.
+<a id="spec-varies"></a>
 
-## Common to All Kinds: The Metadata
+### `spec` [가변]
 
-The `metadata` root field has a number of reserved fields with specific meaning,
-described below.
+엔티티를 기술하는 실제 스펙 데이터다.
 
-In addition to these, you may add any number of other fields directly under
-`metadata`, but be aware that general plugins and tools may not be able to
-understand their semantics. See [Extending the model](extending-the-model.md)
-for more information.
+`spec`의 정확한 구조는 `apiVersion`과 `kind` 조합에 따라 다르며, 어떤
+`kind`에는 `spec`이 아예 없을 수도 있다. 개별 `kind`의 스펙 구조는 이 문서
+뒷부분을 참고한다.
 
-### `name` [required]
+<a id="common-to-all-kinds-the-metadata"></a>
 
-The name of the entity. This name is both meant for human eyes to recognize the
-entity, and for machines and other components to reference the entity (e.g. in
-URLs or from other entity specification files).
+## 모든 `kind` 공통: 메타데이터
 
-Names must be unique per kind, within a given namespace (if specified), at any
-point in time. This uniqueness constraint is case insensitive. Names may be
-reused at a later time, after an entity is deleted from the registry.
+`metadata` 루트 필드에는 특정한 의미가 있는 예약 필드가 여럿 있다. 아래에서
+설명한다.
 
-Names are required to follow a certain format. Entities that do not follow those
-rules will not be accepted for registration in the catalog. The ruleset is
-configurable to fit your organization's needs, but the default behavior is as
-follows.
+이 필드 말고도 `metadata` 바로 아래에 다른 필드를 몇 개든 추가할 수 있다. 다만
+일반 플러그인과 도구는 그 의미를 이해하지 못할 수 있다는 점을 알아 두자. 자세한
+내용은 [모델 확장](extending-the-model.md)을 참고한다.
 
-- Strings of length at least 1, and at most 63
-- Must consist of sequences of `[a-z0-9A-Z]` possibly separated by one of
-  `[-_.]`
+<a id="name-required"></a>
 
-Example: `visits-tracking-service`, `CircleciBuildsDumpV2_avro_gcs`
+### `name` [필수]
 
-### `namespace` [optional]
+엔티티의 이름이다. 이 이름은 사람이 엔티티를 알아보는 데에도, 기계나 다른
+컴포넌트가 엔티티를 참조하는 데에도(예: URL이나 다른 엔티티 스펙 파일에서)
+쓰인다.
 
-The ID of a namespace that the entity belongs to. This field is optional, and
-has no special semantics apart from bounding the name uniqueness constraint if
-specified.
+이름은 어느 시점에서든 주어진 네임스페이스(지정한 경우) 안에서 `kind`별로
+고유해야 한다. 이 고유성 제약은 대소문자를 구분하지 않는다. 엔티티가
+레지스트리에서 삭제된 뒤에는 나중에 같은 이름을 다시 쓸 수 있다.
 
-This can be used for ingesting entities (of the same kind) from different
-contexts where their names might otherwise end up overlapping. An example of
-this is to import users and groups from your HR system into the default
-namespace, but also wanting to ingest users from your GitHub enterprise
-installation and those potentially having the same names as the HR system users.
-Then you could set up your GitHub enterprise ingestion to place those users in a
-`"ghe"` namespace to avoid collisions.
+이름은 정해진 형식을 따라야 한다. 이 규칙을 따르지 않는 엔티티는 카탈로그에
+등록되지 않는다. 규칙은 조직의 요구에 맞게 설정할 수 있지만, 기본 동작은
+다음과 같다.
 
-If you do not specify a namespace, it assumes the value `"default"`.
+- 길이가 1 이상 63 이하인 문자열
+- `[a-z0-9A-Z]`의 연속으로 이루어져야 하며, 그 사이를 `[-_.]` 중 하나로 구분할
+  수 있다
 
-Namespaces must be sequences of `[a-zA-Z0-9]`, possibly separated by `-`, at
-most 63 characters in total. Namespace names are case insensitive and will be
-rendered as lower case in most places.
+예: `visits-tracking-service`, `CircleciBuildsDumpV2_avro_gcs`
 
-Example: `tracking-services`, `payment`
+<a id="namespace-optional"></a>
 
-Note that using namespaces typically means that you need to explicitly specify
-the namespace when referring to the entity. In some contexts, notably in entity
-catalog-info definition YAML files, you often refer to other entities by name.
-When they are in a different namespace, you need to use the syntax
-`<namespace>/<name>`, while if they are in the default namespace you can omit
-that part as a shorthand. Therefore it's practical to use the default namespace
-for simplicity until it's necessary to use supplemental ones. See [the references article](references.md) for more information.
+### `namespace` [선택]
 
-### `uid` [output]
+엔티티가 속한 네임스페이스의 ID다. 이 필드는 선택 사항이며, 지정했을 때 이름
+고유성 제약의 범위를 한정한다는 것 말고는 특별한 의미가 없다.
 
-Each entity gets an automatically generated globally unique ID when it first
-enters the database. This field is not meant to be specified as input data, but
-is rather created by the database engine itself when producing the output entity.
+이름이 겹칠 수 있는 서로 다른 맥락에서 (같은 `kind`의) 엔티티를 수집할 때 쓸 수
+있다. 예를 들어 HR 시스템의 사용자와 그룹을 기본 네임스페이스로 가져오면서,
+GitHub Enterprise 설치본의 사용자도 수집하고 싶은데 그 사용자 이름이 HR 시스템
+사용자와 같을 수 있는 경우다. 이때 GitHub Enterprise 수집 설정에서 해당 사용자를
+`"ghe"` 네임스페이스에 두면 충돌을 피할 수 있다.
 
-Note that `uid` values are _not_ to be seen as stable, and should _not_ be used
-as external references to an entity. The `uid` can change over time even when a
-human observer might think that it wouldn't. As one of many examples,
-unregistering and re-registering the exact same file will result in a different
-`uid` value even though everything else is the same. Therefore there is very
-little, if any, reason to read or use this field externally.
+네임스페이스를 지정하지 않으면 값은 `"default"`로 간주된다.
 
-If you want to refer to an entity by some form of an identifier, you should
-always use [string-form entity reference](references.md#string-references)
-instead.
+네임스페이스는 `[a-zA-Z0-9]`의 연속이어야 하고, 그 사이를 `-`로 구분할 수 있으며,
+전체 길이는 63자 이하다. 네임스페이스 이름은 대소문자를 구분하지 않으며 대부분의
+곳에서 소문자로 표시된다.
 
-### `title` [optional]
+예: `tracking-services`, `payment`
 
-A display name of the entity, to be presented in user interfaces instead of the
-`name` property above, when available.
+네임스페이스를 쓰면 보통 엔티티를 참조할 때 네임스페이스를 명시해야 한다. 어떤
+맥락에서는, 특히 엔티티의 catalog-info 정의 YAML 파일에서는 다른 엔티티를 이름으로
+참조하는 경우가 많다. 참조 대상이 다른 네임스페이스에 있으면
+`<namespace>/<name>` 문법을 써야 하고, 기본 네임스페이스에 있으면 그 부분을
+생략해 줄여 쓸 수 있다. 그러므로 보조 네임스페이스가 필요해질 때까지는 단순하게
+기본 네임스페이스를 쓰는 것이 실용적이다. 자세한 내용은 [참조 문서](references.md)를
+참고한다.
 
-This field is sometimes useful when the `name` is cumbersome or ends up being
-perceived as overly technical. The title generally does not have as stringent
-format requirements on it, so it may contain special characters and be more
-explanatory. Do keep it very short though, and avoid situations where a title
-can be confused with the name of another entity, or where two entities share a
-title.
+### `uid` [출력]
 
-Note that this is only for display purposes, and may be ignored by some parts of
-the code. [Entity references](references.md) still always make use of the `name`
-property for example, not the title.
+모든 엔티티는 처음 데이터베이스에 들어갈 때 전역적으로 고유한 ID를 자동으로
+부여받는다. 이 필드는 입력 데이터로 지정하는 값이 아니라, 출력 엔티티를 만들 때
+데이터베이스 엔진이 직접 생성하는 값이다.
 
-### `description` [optional]
+`uid` 값은 안정적인 값으로 보아서는 _안 되며_, 엔티티에 대한 외부 참조로 써서는
+_안 된다_. `uid`는 사람이 보기에 바뀌지 않을 것 같은 상황에서도 시간이 지나면서
+바뀔 수 있다. 많은 예 가운데 하나를 들면, 똑같은 파일을 등록 해제했다가 다시
+등록하면 다른 모든 것이 같아도 `uid` 값은 달라진다. 그러므로 외부에서 이 필드를
+읽거나 사용할 이유는 거의 없다.
 
-A human readable description of the entity, to be shown in Backstage. Should be
-kept short and informative, suitable to give an overview of the entity's purpose
-at a glance. More detailed explanations and documentation should be placed
-elsewhere.
+어떤 식별자로 엔티티를 참조하고 싶다면 언제나
+[문자열 형식 엔티티 참조](references.md#string-references)를 써야 한다.
 
-### `labels` [optional]
+### `title` [선택]
 
-Labels are optional key/value pairs of that are attached to the entity, and
-their use is identical to
-[Kubernetes object labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
+엔티티의 표시 이름으로, 값이 있으면 사용자 인터페이스에서 위의 `name` 속성
+대신 표시된다.
 
-Their main purpose is for references to other entities, and for information that
-is in one way or another classifying for the current entity. They are often used
-as values in queries or filters.
+이 필드는 `name`이 다루기 번거롭거나 지나치게 기술적으로 느껴질 때 유용하다.
+제목에는 대개 엄격한 형식 요구 사항이 없으므로 특수 문자를 넣거나 더 풀어서 쓸
+수 있다. 하지만 아주 짧게 유지하고, 제목이 다른 엔티티의 이름과 헷갈리거나 두
+엔티티가 같은 제목을 쓰는 상황은 피하자.
 
-Both the key and the value are strings, subject to the following restrictions.
+이 필드는 표시 용도일 뿐이며 코드의 일부에서는 무시될 수 있다. 예를 들어
+[엔티티 참조](references.md)는 제목이 아니라 언제나 `name` 속성을 쓴다.
 
-Keys have an optional prefix followed by a slash, and then the name part which
-is required. The prefix, if present, must be a valid lowercase domain name, at
-most 253 characters in total. The name part must be sequences of `[a-zA-Z0-9]`
-separated by any of `[-_.]`, at most 63 characters in total.
+### `description` [선택]
 
-The `backstage.io/` prefix is reserved for use by Backstage core components.
+Backstage에 표시되는, 사람이 읽을 수 있는 엔티티 설명이다. 엔티티의 목적을
+한눈에 파악할 수 있도록 짧고 유익하게 써야 한다. 더 자세한 설명과 문서는 다른
+곳에 두어야 한다.
 
-Values are strings that follow the same restrictions as `name` above.
+### `labels` [선택]
 
-### `annotations` [optional]
+레이블은 엔티티에 붙이는 선택적인 키/값 쌍이며, 용도는
+[쿠버네티스 오브젝트 레이블](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)과
+같다.
 
-An object with arbitrary non-identifying metadata attached to the entity,
-identical in use to
-[Kubernetes object annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).
+주된 용도는 다른 엔티티를 참조하는 것과, 어떤 식으로든 현재 엔티티를 분류하는
+정보를 담는 것이다. 쿼리나 필터의 값으로 자주 쓰인다.
 
-Their purpose is mainly, but not limited, to reference into external systems.
-This could for example be a reference to the git ref the entity was ingested
-from, to monitoring and logging systems, to PagerDuty schedules, etc. Users may
-add these to descriptor YAML files, but in addition to this automated systems
-may also add annotations, either during ingestion into the catalog, or at a
-later time.
+키와 값은 모두 문자열이며 다음 제약을 따른다.
 
-Both the key and the value are strings, subject to the following restrictions.
+키는 선택적인 접두사와 슬래시, 그 뒤의 필수 이름 부분으로 이루어진다. 접두사가
+있다면 유효한 소문자 도메인 이름이어야 하며 전체 길이는 253자 이하다. 이름
+부분은 `[a-zA-Z0-9]`의 연속을 `[-_.]` 중 하나로 구분한 형태여야 하며 전체 길이는
+63자 이하다.
 
-Keys have an optional prefix followed by a slash, and then the name part which
-is required. The prefix must be a valid lowercase domain name if specified, at
-most 253 characters in total. The name part must be sequences of `[a-zA-Z0-9]`
-separated by any of `[-_.]`, at most 63 characters in total.
+`backstage.io/` 접두사는 Backstage 핵심 컴포넌트용으로 예약되어 있다.
 
-The `backstage.io/` prefix is reserved for use by Backstage core components.
+값은 위의 `name`과 같은 제약을 따르는 문자열이다.
 
-Values can be of any length, but are limited to being strings.
+<a id="annotations-optional"></a>
 
-There is a list of [well-known annotations](well-known-annotations.md), but
-anybody is free to add more annotations as they see fit.
+### `annotations` [선택]
 
-### `tags` [optional]
+엔티티에 붙이는, 식별에 쓰이지 않는 임의의 메타데이터를 담은 오브젝트이며, 용도는
+[쿠버네티스 오브젝트 어노테이션](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)과
+같다.
 
-A list of single-valued strings, for example to classify catalog entities in
-various ways. This is different to the labels in metadata, as labels are
-key-value pairs.
+주로 외부 시스템을 참조하는 데 쓰지만 그 용도로만 한정되지는 않는다. 예를 들어
+엔티티를 수집한 git ref, 모니터링·로깅 시스템, PagerDuty 일정 등에 대한 참조가
+될 수 있다. 사용자가 디스크립터 YAML 파일에 추가할 수도 있고, 자동화된 시스템이
+카탈로그로 수집하는 동안이나 그 뒤에 어노테이션을 추가할 수도 있다.
 
-The values are user defined, for example the programming language used for the
-component, like `java` or `go`.
+키와 값은 모두 문자열이며 다음 제약을 따른다.
 
-This field is optional, and currently has no special semantics.
+키는 선택적인 접두사와 슬래시, 그 뒤의 필수 이름 부분으로 이루어진다. 접두사를
+지정한다면 유효한 소문자 도메인 이름이어야 하며 전체 길이는 253자 이하다. 이름
+부분은 `[a-zA-Z0-9]`의 연속을 `[-_.]` 중 하나로 구분한 형태여야 하며 전체 길이는
+63자 이하다.
 
-Each tag must be sequences of `[a-z0-9:+#]` separated by `-`, at most 63 characters
-in total.
+`backstage.io/` 접두사는 Backstage 핵심 컴포넌트용으로 예약되어 있다.
 
-### `links` [optional]
+값의 길이에는 제한이 없지만 문자열이어야 한다.
 
-A list of external hyperlinks related to the entity. Links can provide
-additional contextual information that may be located outside of Backstage
-itself. For example, an admin dashboard or external CMS page.
+[잘 알려진 어노테이션](well-known-annotations.md) 목록이 있지만, 누구든 필요에
+따라 어노테이션을 자유롭게 추가할 수 있다.
 
-Users may add links to descriptor YAML files to provide additional reference
-information to external content & resources. Links are not intended to drive any
-additional functionality within Backstage, which is best left to `annotations`
-and `labels`. It is recommended to use links only when an equivalent well-known
-`annotation` does not cover a similar use case.
+### `tags` [선택]
 
-Fields of a link are:
+단일 값 문자열의 목록으로, 예를 들어 카탈로그 엔티티를 여러 방식으로 분류할 때
+쓴다. 메타데이터의 레이블은 키-값 쌍이라는 점에서 태그와 다르다.
 
-| Field   | Type   | Description                                                                          |
+값은 사용자가 정한다. 예를 들어 컴포넌트에 쓰인 프로그래밍 언어인 `java`나
+`go` 같은 값이다.
+
+이 필드는 선택 사항이며 현재 특별한 의미는 없다.
+
+각 태그는 `[a-z0-9:+#]`의 연속을 `-`로 구분한 형태여야 하며 전체 길이는 63자
+이하다.
+
+### `links` [선택]
+
+엔티티와 관련된 외부 하이퍼링크 목록이다. 링크는 Backstage 밖에 있을 수 있는
+추가적인 맥락 정보를 제공한다. 예를 들어 관리자 대시보드나 외부 CMS 페이지다.
+
+사용자는 디스크립터 YAML 파일에 링크를 추가해 외부 콘텐츠와 리소스에 대한 추가
+참조 정보를 제공할 수 있다. 링크는 Backstage 안에서 추가 기능을 구동하기 위한
+것이 아니며, 그런 용도는 `annotations`와 `labels`에 맡기는 것이 가장 좋다.
+비슷한 유스케이스를 다루는 잘 알려진 `annotation`이 없을 때만 링크를 쓰기를
+권장한다.
+
+링크의 필드는 다음과 같다.
+
+| 필드    | 타입   | 설명                                                                                 |
 | ------- | ------ | ------------------------------------------------------------------------------------ |
-| `url`   | String | [Required] A `url` in a standard `uri` format (e.g. `https://example.com/some/page`) |
-| `title` | String | [Optional] A user friendly display name for the link.                                |
-| `icon`  | String | [Optional] A key representing a visual icon to be displayed in the UI.               |
-| `type`  | String | [Optional] An optional value to categorize links into specific groups.               |
+| `url`   | String | [필수] 표준 `uri` 형식의 `url`(예: `https://example.com/some/page`)                  |
+| `title` | String | [선택] 사용자가 알아보기 쉬운 링크 표시 이름                                         |
+| `icon`  | String | [선택] UI에 표시할 시각적 아이콘을 나타내는 키                                       |
+| `type`  | String | [선택] 링크를 특정 그룹으로 분류하는 선택적인 값                                     |
 
 :::note
 
-The `icon` field value is meant to be a semantic key that will map to a
-specific icon that may be provided by an icon library (e.g. `material-ui`
-icons). These keys should be a sequence of `[a-z0-9A-Z]`, possibly separated by
-one of `[-_.]`. Backstage may support some basic icons out of the box such as those [defined in app-defaults](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx), but the
-Backstage integrator will ultimately be left to provide the appropriate icon
-component mappings. A generic fallback icon would be provided if a mapping
-cannot be resolved.
+`icon` 필드 값은 아이콘 라이브러리(예: `material-ui` 아이콘)가 제공하는 특정
+아이콘에 대응하는 의미상의 키다. 이 키는 `[a-z0-9A-Z]`의 연속이어야 하며, 그
+사이를 `[-_.]` 중 하나로 구분할 수 있다. Backstage는
+[app-defaults에 정의된 것](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx)처럼
+몇 가지 기본 아이콘을 기본으로 지원할 수 있지만, 알맞은 아이콘 컴포넌트 대응은
+결국 Backstage를 통합하는 쪽에서 제공해야 한다. 대응을 찾지 못하면 일반적인 대체
+아이콘이 제공된다.
 
 :::
 
-The semantics of the `type` field are undefined. The adopter is free to define their own set of types and utilize them as they wish. Some potential use cases can be to utilize the type field to validate certain links exist on entities or to create customized UI components for specific link types.
+`type` 필드의 의미는 정의되어 있지 않다. 도입 조직은 자체 유형 집합을 정의하고
+원하는 대로 활용할 수 있다. 예를 들어 `type` 필드로 엔티티에 특정 링크가 있는지
+검증하거나, 특정 링크 유형에 맞춘 UI 컴포넌트를 만들 수 있다.
 
-## Common to All Kinds: Relations
+<a id="common-to-all-kinds-relations"></a>
 
-The `relations` root field is a read-only list of relations, between the current
-entity and other entities, described in the
-[well-known relations section](well-known-relations.md). Relations are commonly
-two-way, so that there's a pair of relation types each describing one direction
-of the relation.
+## 모든 `kind` 공통: 관계
 
-A relation as part of a single entity that's read out of the API may look as
-follows.
+`relations` 루트 필드는 현재 엔티티와 다른 엔티티 사이의 관계를 담은 읽기 전용
+목록이다. 관계는 [잘 알려진 관계 절](well-known-relations.md)에서 설명한다.
+관계는 보통 양방향이어서, 관계 유형이 쌍을 이루어 각각 한 방향을 나타낸다.
+
+API에서 읽어 온 단일 엔티티에 포함된 관계는 다음과 같은 모습일 수 있다.
 
 ```js
 {
@@ -430,46 +422,43 @@ follows.
 }
 ```
 
-The fields of a relation are:
+관계의 필드는 다음과 같다.
 
-| Field       | Type   | Description                                                                |
+| 필드        | 타입   | 설명                                                                       |
 | ----------- | ------ | -------------------------------------------------------------------------- |
-| `targetRef` | String | A full [entity reference](references.md) to the other end of the relation. |
-| `type`      | String | The type of relation FROM a source entity TO the target entity.            |
-| `metadata`  | Object | Reserved for future use.                                                   |
+| `targetRef` | String | 관계의 반대편 끝을 가리키는 완전한 [엔티티 참조](references.md)            |
+| `type`      | String | 소스 엔티티에서 대상 엔티티로 향하는 관계의 유형                           |
+| `metadata`  | Object | 향후 사용을 위해 예약됨                                                    |
 
-Entity descriptor YAML files are not supposed to contain this field. Instead,
-catalog processors analyze the entity descriptor data and its surroundings, and
-deduce relations that are then attached onto the entity as read from the
-catalog.
+엔티티 디스크립터 YAML 파일에는 이 필드가 들어가지 않는다. 대신 카탈로그
+프로세서가 엔티티 디스크립터 데이터와 그 주변을 분석해 관계를 추론하고, 카탈로그에서
+읽어 오는 엔티티에 그 관계를 붙인다.
 
-Where relations are produced, they are to be considered the authoritative source
-for that piece of data. In the example above, a plugin would do better to
-consume the relation rather than `spec.owner` for deducing the owner of the
-entity, because it may even be the case that the owner isn't taken from the YAML
-at all - it could be taken from a CODEOWNERS file nearby instead for example.
-Also, the `spec.owner` is on a shortened form and may have semantics associated
-with it (such as the default kind being `Group` if not specified).
+관계가 생성되면 그 데이터에 대해서는 관계를 신뢰할 수 있는 원본으로 보아야 한다.
+위 예시에서 플러그인이 엔티티의 소유자를 알아내려면 `spec.owner`보다 관계를
+사용하는 편이 낫다. 소유자를 YAML에서 아예 가져오지 않았을 수도 있기 때문이다.
+예를 들어 근처의 CODEOWNERS 파일에서 가져왔을 수도 있다. 또한 `spec.owner`는
+축약된 형태이며, 의미가 함께 따라붙을 수 있다(예: 지정하지 않으면 기본 `kind`가
+`Group`).
 
-See the [well-known relations section](well-known-relations.md) for a list of
-well-known / common relations and their semantics.
+잘 알려진 관계나 일반적인 관계와 그 의미의 목록은
+[잘 알려진 관계 절](well-known-relations.md)을 참고한다.
 
-## Common to All Kinds: Status
+<a id="common-to-all-kinds-status"></a>
 
-The `status` root object is a read-only set of statuses, pertaining to the
-current state or health of the entity, described in the
-[well-known statuses section](well-known-statuses.md).
+## 모든 `kind` 공통: 상태
 
-Currently, the only defined field is the `items` array. Each of its items
-contains a specific data structure that describes some aspect of the state of
-the entity, as seen from the point of view of some specific system. Different
-systems may contribute to this array, under their own respective `type` keys.
+`status` 루트 오브젝트는 엔티티의 현재 상태나 건강 상태에 관한 읽기 전용 상태
+집합이다. 상태는 [잘 알려진 상태 절](well-known-statuses.md)에서 설명한다.
 
-The current main use case for this field is for the ingestion processes of the
-catalog itself to convey information about errors and warnings back to the user.
+현재 정의된 필드는 `items` 배열뿐이다. 배열의 각 항목에는 특정 시스템의 관점에서
+본 엔티티 상태의 한 측면을 기술하는 특정 데이터 구조가 들어 있다. 여러 시스템이
+각자의 `type` 키로 이 배열에 항목을 넣을 수 있다.
 
-A status field as part of a single entity that's read out of the API may look as
-follows.
+현재 이 필드의 주된 유스케이스는 카탈로그 자체의 수집 프로세스가 오류와 경고
+정보를 사용자에게 전달하는 것이다.
+
+API에서 읽어 온 단일 엔티티에 포함된 상태 필드는 다음과 같은 모습일 수 있다.
 
 ```js
 {
@@ -494,43 +483,42 @@ follows.
 }
 ```
 
-The fields of a status item are:
+상태 항목의 필드는 다음과 같다.
 
-| Field     | Type   | Description                                                                                      |
+| 필드      | 타입   | 설명                                                                                             |
 | --------- | ------ | ------------------------------------------------------------------------------------------------ |
-| `type`    | String | The type of status as a unique key per source. Each type may appear more than once in the array. |
-| `level`   | String | The level / severity of the status item: 'info', 'warning, or 'error'.                           |
-| `message` | String | A brief message describing the status, intended for human consumption.                           |
-| `error`   | Object | An optional serialized error object related to the status.                                       |
+| `type`    | String | 소스별 고유 키인 상태 유형. 각 유형은 배열에 두 번 이상 나타날 수 있다.                          |
+| `level`   | String | 상태 항목의 수준·심각도: 'info', 'warning, 'error' 중 하나                                       |
+| `message` | String | 사람이 읽도록 상태를 설명하는 짧은 메시지                                                        |
+| `error`   | Object | 상태와 관련된, 직렬화된 오류 오브젝트(선택)                                                      |
 
-The `type` is an arbitrary string, but we recommend that types that are not
-strictly private within the organization be namespaced to avoid collisions.
-Types emitted by Backstage core processes will for example be prefixed with
-`backstage.io/` as in the example above.
+`type`은 임의의 문자열이지만, 조직 내부에서만 쓰는 것이 아닌 유형에는 충돌을
+피하도록 네임스페이스를 붙이기를 권장한다. 예를 들어 Backstage 코어 프로세스가
+내보내는 유형에는 위 예시처럼 `backstage.io/` 접두사가 붙는다.
 
-Entity descriptor YAML files are not supposed to contain a `status` root key.
-Instead, catalog processors analyze the entity descriptor data and its
-surroundings, and deduce status entries that are then attached onto the entity
-as read from the catalog.
+엔티티 디스크립터 YAML 파일에는 `status` 루트 키가 들어가지 않는다. 대신 카탈로그
+프로세서가 엔티티 디스크립터 데이터와 그 주변을 분석해 상태 항목을 추론하고,
+카탈로그에서 읽어 오는 엔티티에 그 항목을 붙인다.
 
-See the [well-known statuses section](well-known-statuses.md) for a list of
-well-known / common status types.
+잘 알려진 상태 유형이나 일반적인 상태 유형의 목록은
+[잘 알려진 상태 절](well-known-statuses.md)을 참고한다.
 
-## Kind: Component
+<a id="kind-component"></a>
 
-Describes the following entity kind:
+## `kind`: Component
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `Component`             |
 
-A Component describes a software component. It is typically intimately linked to
-the source code that constitutes the component, and should be what a developer
-may regard a "unit of software", usually with a distinct deployable or linkable
-artifact.
+Component는 소프트웨어 컴포넌트를 기술한다. 보통 컴포넌트를 이루는 소스 코드와
+밀접하게 연결되어 있으며, 개발자가 "소프트웨어 단위"로 여길 만한 것이어야 한다.
+대개 별도로 배포하거나 링크할 수 있는 아티팩트가 있다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -551,141 +539,143 @@ spec:
     - artist-api
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `Component`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `Component`다.
 
-### `spec.type` [required]
+<a id="spectype-required"></a>
 
-The type of component as a string, e.g. `website`. This field is required.
+### `spec.type` [필수]
 
-The software catalog accepts any type value, but an organization should take
-great care to establish a proper taxonomy for these. Tools including Backstage
-itself may read this field and behave differently depending on its value. For
-example, a website type component may present tooling in the Backstage interface
-that is specific to just websites.
+컴포넌트의 유형을 나타내는 문자열이다(예: `website`). 이 필드는 필수다.
 
-The current set of well-known and common values for this field is:
+소프트웨어 카탈로그는 어떤 유형 값이든 받아들이지만, 조직은 이에 대한 적절한 분류
+체계를 세우는 데 각별히 신경 써야 한다. Backstage 자체를 포함한 도구는 이 필드를
+읽고 값에 따라 다르게 동작할 수 있다. 예를 들어 website 유형 컴포넌트는 Backstage
+인터페이스에서 웹사이트 전용 도구를 보여 줄 수 있다.
 
-- `service` - a backend service, typically exposing an API
-- `website` - a website
-- `library` - a software library, such as an npm module or a Java library
+현재 이 필드의 잘 알려진 일반적인 값은 다음과 같다.
 
-### `spec.lifecycle` [required]
+- `service` - 백엔드 서비스로, 보통 API를 노출한다
+- `website` - 웹사이트
+- `library` - npm 모듈이나 Java 라이브러리 같은 소프트웨어 라이브러리
 
-The lifecycle state of the component, e.g. `production`. This field is required.
+<a id="speclifecycle-required"></a>
 
-The software catalog accepts any lifecycle value, but an organization should
-take great care to establish a proper taxonomy for these.
+### `spec.lifecycle` [필수]
 
-The current set of well-known and common values for this field is:
+컴포넌트의 라이프사이클 상태다(예: `production`). 이 필드는 필수다.
 
-- `experimental` - an experiment or early, non-production component, signaling
-  that users may not prefer to consume it over other more established
-  components, or that there are low or no reliability guarantees
-- `production` - an established, owned, maintained component
-- `deprecated` - a component that is at the end of its lifecycle, and may
-  disappear at a later point in time
+소프트웨어 카탈로그는 어떤 라이프사이클 값이든 받아들이지만, 조직은 이에 대한
+적절한 분류 체계를 세우는 데 각별히 신경 써야 한다.
 
-### `spec.owner` [required]
+현재 이 필드의 잘 알려진 일반적인 값은 다음과 같다.
 
-An [entity reference](references.md#string-references) to the owner of the
-component, e.g. `artist-relations-team`. This field is required.
+- `experimental` - 실험 단계이거나 운영 전 초기 단계인 컴포넌트. 사용자가 더
+  자리 잡은 다른 컴포넌트보다 이것을 선호하지 않을 수 있다는 것, 또는 신뢰성
+  보장이 낮거나 없다는 것을 나타낸다
+- `production` - 자리 잡았고 소유자가 있으며 유지 관리되는 컴포넌트
+- `deprecated` - 라이프사이클이 끝나 가며 나중에 사라질 수 있는 컴포넌트
 
-In Backstage, the owner of a component is the singular entity (commonly a team)
-that bears ultimate responsibility for the component, and has the authority and
-capability to develop and maintain it. They will be the point of contact if
-something goes wrong, or if features are to be requested. The main purpose of
-this field is for display purposes in Backstage, so that people looking at
-catalog items can get an understanding of to whom this component belongs. It is
-not to be used by automated processes to for example assign authorization in
-runtime systems. There may be others that also develop or otherwise touch the
-component, but there will always be one ultimate owner.
+### `spec.owner` [필수]
 
-| [`kind`](#apiversion-and-kind-required)                | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                              |
+컴포넌트 소유자를 가리키는 [엔티티 참조](references.md#string-references)다(예:
+`artist-relations-team`). 이 필드는 필수다.
+
+Backstage에서 컴포넌트의 소유자는 그 컴포넌트에 최종 책임을 지고, 개발하고 유지
+관리할 권한과 역량이 있는 단일 엔티티(보통 팀)다. 문제가 생기거나 기능을 요청할
+때 연락할 대상이 된다. 이 필드의 주된 목적은 Backstage에서 표시하는 것이다.
+카탈로그 항목을 보는 사람이 이 컴포넌트가 누구의 것인지 알 수 있게 하려는 것이다.
+예를 들어 런타임 시스템에서 인가를 부여하는 자동화 프로세스에 쓰기 위한 것은
+아니다. 컴포넌트를 함께 개발하거나 손대는 사람이 더 있을 수 있지만, 최종 소유자는
+언제나 하나다.
+
+| [`kind`](#apiversion-and-kind-required)                | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                   |
 | ------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default), [`User`](#kind-user) | Same as this entity, typically `default`   | [`ownedBy`, and reverse `ownerOf`](well-known-relations.md#ownedby-and-ownerof) |
+| [`Group`](#kind-group)(기본값), [`User`](#kind-user)   | 이 엔티티와 같음, 보통 `default`           | [`ownedBy`와 그 역방향 `ownerOf`](well-known-relations.md#ownedby-and-ownerof)  |
 
-### `spec.system` [optional]
+### `spec.system` [선택]
 
-An [entity reference](references.md#string-references) to the system that the
-component belongs to, e.g. `artist-engagement-portal`. This field is optional.
+컴포넌트가 속한 시스템을 가리키는 [엔티티 참조](references.md#string-references)다
+(예: `artist-engagement-portal`). 이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                 |
 | --------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| [`System`](#kind-system) (default)      | Same as this entity, typically `default`   | [`partOf`, and reverse `hasPart`](well-known-relations.md#partof-and-haspart) |
+| [`System`](#kind-system)(기본값)        | 이 엔티티와 같음, 보통 `default`           | [`partOf`와 그 역방향 `hasPart`](well-known-relations.md#partof-and-haspart)  |
 
-### `spec.subcomponentOf` [optional]
+### `spec.subcomponentOf` [선택]
 
-An [entity reference](references.md#string-references) to another component of
-which the component is a part, e.g. `spotify-ios-app`. This field is optional.
+이 컴포넌트가 일부를 이루는 다른 컴포넌트를 가리키는
+[엔티티 참조](references.md#string-references)다(예: `spotify-ios-app`). 이 필드는
+선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required)  | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                            |
+| [`kind`](#apiversion-and-kind-required)  | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                 |
 | ---------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| [`Component`](#kind-component) (default) | Same as this entity, typically `default`   | [`partOf`, and reverse `hasPart`](well-known-relations.md#partof-and-haspart) |
+| [`Component`](#kind-component)(기본값)   | 이 엔티티와 같음, 보통 `default`           | [`partOf`와 그 역방향 `hasPart`](well-known-relations.md#partof-and-haspart)  |
 
-### `spec.providesApis` [optional]
+### `spec.providesApis` [선택]
 
-An array of [entity references](references.md#string-references) to the APIs
-that are provided by the component, e.g. `artist-api`. This field is optional.
+컴포넌트가 제공하는 API를 가리키는 [엔티티 참조](references.md#string-references)의
+배열이다(예: `artist-api`). 이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                                  |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                                       |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| [`API`](#kind-api) (default)            | Same as this entity, typically `default`   | [`providesApi`, and reverse `apiProvidedBy`](well-known-relations.md#providesapi-and-apiprovidedby) |
+| [`API`](#kind-api)(기본값)              | 이 엔티티와 같음, 보통 `default`           | [`providesApi`와 그 역방향 `apiProvidedBy`](well-known-relations.md#providesapi-and-apiprovidedby)  |
 
-### `spec.consumesApis` [optional]
+### `spec.consumesApis` [선택]
 
-An array of [entity references](references.md#string-references) to the APIs
-that are consumed by the component, e.g. `artist-api`. This field is optional.
+컴포넌트가 사용하는 API를 가리키는 [엔티티 참조](references.md#string-references)의
+배열이다(예: `artist-api`). 이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                                  |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                                       |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| [`API`](#kind-api) (default)            | Same as this entity, typically `default`   | [`consumesApi`, and reverse `apiConsumedBy`](well-known-relations.md#consumesapi-and-apiconsumedby) |
+| [`API`](#kind-api)(기본값)              | 이 엔티티와 같음, 보통 `default`           | [`consumesApi`와 그 역방향 `apiConsumedBy`](well-known-relations.md#consumesapi-and-apiconsumedby)  |
 
-### `spec.dependsOn` [optional]
+### `spec.dependsOn` [선택]
 
-An array of [entity references](references.md#string-references) to the
-components and resources that the component depends on, e.g. `artists-db`. This
-field is optional.
+컴포넌트가 의존하는 컴포넌트와 리소스를 가리키는
+[엔티티 참조](references.md#string-references)의 배열이다(예: `artists-db`). 이
+필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                                 |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [`Component`](#kind-component)          | Same as this entity, typically `default`   | [`dependsOn`, and reverse `dependencyOf`](well-known-relations.md#dependson-and-dependencyof) |
-| [`Resource`](#kind-resource)            | Same as this entity, typically `default`   | [`dependsOn`, and reverse `dependencyOf`](well-known-relations.md#dependson-and-dependencyof) |
+| [`Component`](#kind-component)          | 이 엔티티와 같음, 보통 `default`           | [`dependsOn`과 그 역방향 `dependencyOf`](well-known-relations.md#dependson-and-dependencyof)  |
+| [`Resource`](#kind-resource)            | 이 엔티티와 같음, 보통 `default`           | [`dependsOn`과 그 역방향 `dependencyOf`](well-known-relations.md#dependson-and-dependencyof)  |
 
-### `spec.dependencyOf` [optional]
+### `spec.dependencyOf` [선택]
 
-An array of [entity references](references.md#string-references) to the
-components and resources that the component is a dependency of, e.g. `artist-web-lookup`.
-This field is optional.
+이 컴포넌트에 의존하는 컴포넌트와 리소스를 가리키는
+[엔티티 참조](references.md#string-references)의 배열이다(예: `artist-web-lookup`).
+이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                                 |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [`Component`](#kind-component)          | Same as this entity, typically `default`   | [`dependencyOf`, and reverse `dependsOn`](well-known-relations.md#dependson-and-dependencyof) |
-| [`Resource`](#kind-resource)            | Same as this entity, typically `default`   | [`dependencyOf`, and reverse `dependsOn`](well-known-relations.md#dependson-and-dependencyof) |
+| [`Component`](#kind-component)          | 이 엔티티와 같음, 보통 `default`           | [`dependencyOf`와 그 역방향 `dependsOn`](well-known-relations.md#dependson-and-dependencyof)  |
+| [`Resource`](#kind-resource)            | 이 엔티티와 같음, 보통 `default`           | [`dependencyOf`와 그 역방향 `dependsOn`](well-known-relations.md#dependson-and-dependencyof)  |
 
-## Kind: Template
+<a id="kind-template"></a>
 
-The following describes the following entity kind:
+## `kind`: Template
 
-| Field        | Value                  |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                     |
 | ------------ | ---------------------- |
 | `apiVersion` | `backstage.io/v1beta2` |
 | `kind`       | `Template`             |
 
-A template definition describes both the parameters that are rendered in the
-frontend part of the scaffolding wizard, and the steps that are executed when
-scaffolding that component.
+템플릿 정의는 스캐폴딩 마법사의 프론트엔드 부분에 렌더링되는 파라미터와, 그
+컴포넌트를 스캐폴딩할 때 실행되는 단계를 함께 기술한다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1beta2
 kind: Template
-# some metadata about the template itself
+# 템플릿 자체에 대한 메타데이터
 metadata:
   name: v1beta2-demo
   title: Test Action template
@@ -696,7 +686,7 @@ spec:
   owner: backstage/techdocs-core
   type: service
 
-  # these are the steps which are rendered in the frontend with the form input
+  # 프론트엔드에서 폼 입력과 함께 렌더링되는 단계
   parameters:
     - title: Fill in some steps
       required:
@@ -721,7 +711,7 @@ spec:
             allowedHosts:
               - github.com
 
-  # here's the steps that are executed in series in the scaffolder backend
+  # 스캐폴더 백엔드에서 차례로 실행되는 단계
   steps:
     - id: fetch-base
       name: Fetch Base
@@ -753,82 +743,80 @@ spec:
         catalogInfoPath: '/catalog-info.yaml'
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1beta2` and `Template`, respectively.
+각각 정확히 `backstage.io/v1beta2`와 `Template`이다.
 
-### `metadata.tags` [optional]
+### `metadata.tags` [선택]
 
-A list of strings that can be associated with the template, e.g.
-`['recommended', 'react']`.
+템플릿에 연결할 수 있는 문자열 목록이다(예: `['recommended', 'react']`).
 
-This list will also be used in the frontend to display to the user so you can
-potentially search and group templates by these tags.
+이 목록은 프론트엔드에서 사용자에게도 표시되므로, 이 태그로 템플릿을 검색하거나
+묶을 수 있다.
 
-### `metadata.annotations.[backstage.io/time-saved]` [optional]
+### `metadata.annotations.[backstage.io/time-saved]` [선택]
 
-An ISO 8601 duration representing the approximate amount of time saved when
-someone uses this template (e.g. `PT8H` to mean "8 hours saved" or `PT15M` to
-mean "15 minutes saved").
+누군가 이 템플릿을 사용할 때 절약되는 대략적인 시간을 나타내는 ISO 8601 기간
+값이다(예: "8시간 절약"은 `PT8H`, "15분 절약"은 `PT15M`).
 
-Can be used in combination with the `backstage.io/source-template` annotation,
-or analytics data, to calculate how much time has been saved through the use
-of the Scaffolder plugin.
+`backstage.io/source-template` 어노테이션이나 분석 데이터와 함께 써서 Scaffolder
+플러그인 사용으로 절약된 시간을 계산할 수 있다.
 
-### `spec.type` [required]
+### `spec.type` [필수]
 
-The type of component created by the template, e.g. `website`. This is used for
-filtering templates, and should ideally match the Component
-[spec.type](#spectype-required) created by the template.
+템플릿이 생성하는 컴포넌트의 유형이다(예: `website`). 템플릿을 필터링하는 데 쓰이며,
+템플릿이 생성하는 Component의 [spec.type](#spectype-required)과 일치하는 것이
+이상적이다.
 
-### `spec.parameters` [required]
+### `spec.parameters` [필수]
 
-You can find out more about the `parameters` key
-[here](../software-templates/writing-templates.md)
+`parameters` 키에 대한 자세한 내용은
+[여기](../software-templates/writing-templates.md)에서 볼 수 있다.
 
-### `spec.steps` [required]
+### `spec.steps` [필수]
 
-You can find out more about the `steps` key
-[here](../software-templates/writing-templates.md)
+`steps` 키에 대한 자세한 내용은
+[여기](../software-templates/writing-templates.md)에서 볼 수 있다.
 
-### `spec.owner` [optional]
+### `spec.owner` [선택]
 
-An [entity reference](references.md#string-references) to the owner of the
-template, e.g. `artist-relations-team`. This field is required.
+템플릿 소유자를 가리키는 [엔티티 참조](references.md#string-references)다(예:
+`artist-relations-team`). 이 필드는 필수다.
 
-In Backstage, the owner of a Template is the singular entity (commonly a team)
-that bears ultimate responsibility for the Template, and has the authority and
-capability to develop and maintain it. They will be the point of contact if
-something goes wrong, or if features are to be requested. The main purpose of
-this field is for display purposes in Backstage, so that people looking at
-catalog items can get an understanding of to whom this Template belongs. It is
-not to be used by automated processes to for example assign authorization in
-runtime systems. There may be others that also develop or otherwise touch the
-Template, but there will always be one ultimate owner.
+Backstage에서 Template의 소유자는 그 Template에 최종 책임을 지고, 개발하고 유지
+관리할 권한과 역량이 있는 단일 엔티티(보통 팀)다. 문제가 생기거나 기능을 요청할
+때 연락할 대상이 된다. 이 필드의 주된 목적은 Backstage에서 표시하는 것이다.
+카탈로그 항목을 보는 사람이 이 Template이 누구의 것인지 알 수 있게 하려는 것이다.
+예를 들어 런타임 시스템에서 인가를 부여하는 자동화 프로세스에 쓰기 위한 것은
+아니다. Template을 함께 개발하거나 손대는 사람이 더 있을 수 있지만, 최종 소유자는
+언제나 하나다.
 
-| [`kind`](#apiversion-and-kind-required)                | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                              |
+| [`kind`](#apiversion-and-kind-required)                | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                   |
 | ------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default), [`User`](#kind-user) | Same as this entity, typically `default`   | [`ownedBy`, and reverse `ownerOf`](well-known-relations.md#ownedby-and-ownerof) |
+| [`Group`](#kind-group)(기본값), [`User`](#kind-user)   | 이 엔티티와 같음, 보통 `default`           | [`ownedBy`와 그 역방향 `ownerOf`](well-known-relations.md#ownedby-and-ownerof)  |
 
-## Kind: API
+<a id="kind-api"></a>
 
-Describes the following entity kind:
+## `kind`: API
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `API`                   |
 
-An API describes an interface that can be exposed by a component. The API can be
-defined in different formats, like [OpenAPI](https://swagger.io/specification/),
+API는 컴포넌트가 노출할 수 있는 인터페이스를 기술한다. API는
+[OpenAPI](https://swagger.io/specification/),
 [AsyncAPI](https://www.asyncapi.com/docs/reference/specification/latest),
 [GraphQL](https://graphql.org/learn/schema/),
-[gRPC](https://developers.google.com/protocol-buffers), or other formats.
+[gRPC](https://developers.google.com/protocol-buffers) 등 여러 형식으로 정의할 수
+있다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -857,106 +845,102 @@ spec:
     ...
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `API`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `API`다.
 
-### `spec.type` [required]
+### `spec.type` [필수]
 
-The type of the API definition as a string, e.g. `openapi`. This field is
-required.
+API 정의의 유형을 나타내는 문자열이다(예: `openapi`). 이 필드는 필수다.
 
-The software catalog accepts any type value, but an organization should take
-great care to establish a proper taxonomy for these. Tools including Backstage
-itself may read this field and behave differently depending on its value. For
-example, an OpenAPI type API may be displayed using an OpenAPI viewer tooling in
-the Backstage interface.
+소프트웨어 카탈로그는 어떤 유형 값이든 받아들이지만, 조직은 이에 대한 적절한 분류
+체계를 세우는 데 각별히 신경 써야 한다. Backstage 자체를 포함한 도구는 이 필드를
+읽고 값에 따라 다르게 동작할 수 있다. 예를 들어 OpenAPI 유형 API는 Backstage
+인터페이스에서 OpenAPI 뷰어 도구로 표시될 수 있다.
 
-The current set of well-known and common values for this field is:
+현재 이 필드의 잘 알려진 일반적인 값은 다음과 같다.
 
-- `openapi` - An API definition in YAML or JSON format based on the
-  [OpenAPI](https://swagger.io/specification/) version 2 or version 3 spec.
-- `asyncapi` - An API definition based on the
-  [AsyncAPI](https://www.asyncapi.com/docs/reference/specification/latest) version 2 or version 3 spec.
-- `graphql` - An API definition based on
-  [GraphQL schemas](https://spec.graphql.org/) for consuming
-  [GraphQL](https://graphql.org/) based APIs.
-- `grpc` - An API definition based on
-  [Protocol Buffers](https://developers.google.com/protocol-buffers) to use with
-  [gRPC](https://grpc.io/).
+- `openapi` - [OpenAPI](https://swagger.io/specification/) 버전 2 또는 버전 3
+  스펙을 기반으로 한 YAML이나 JSON 형식의 API 정의
+- `asyncapi` -
+  [AsyncAPI](https://www.asyncapi.com/docs/reference/specification/latest) 버전 2
+  또는 버전 3 스펙을 기반으로 한 API 정의
+- `graphql` - [GraphQL](https://graphql.org/) 기반 API를 사용하기 위한
+  [GraphQL 스키마](https://spec.graphql.org/) 기반 API 정의
+- `grpc` - [gRPC](https://grpc.io/)와 함께 쓰는
+  [Protocol Buffers](https://developers.google.com/protocol-buffers) 기반 API 정의
 
-### `spec.lifecycle` [required]
+### `spec.lifecycle` [필수]
 
-The lifecycle state of the API, e.g. `production`. This field is required.
+API의 라이프사이클 상태다(예: `production`). 이 필드는 필수다.
 
-The software catalog accepts any lifecycle value, but an organization should
-take great care to establish a proper taxonomy for these.
+소프트웨어 카탈로그는 어떤 라이프사이클 값이든 받아들이지만, 조직은 이에 대한
+적절한 분류 체계를 세우는 데 각별히 신경 써야 한다.
 
-The current set of well-known and common values for this field is:
+현재 이 필드의 잘 알려진 일반적인 값은 다음과 같다.
 
-- `experimental` - an experiment or early, non-production API, signaling that
-  users may not prefer to consume it over other more established APIs, or that
-  there are low or no reliability guarantees
-- `production` - an established, owned, maintained API
-- `deprecated` - an API that is at the end of its lifecycle, and may disappear
-  at a later point in time
+- `experimental` - 실험 단계이거나 운영 전 초기 단계인 API. 사용자가 더 자리
+  잡은 다른 API보다 이것을 선호하지 않을 수 있다는 것, 또는 신뢰성 보장이 낮거나
+  없다는 것을 나타낸다
+- `production` - 자리 잡았고 소유자가 있으며 유지 관리되는 API
+- `deprecated` - 라이프사이클이 끝나 가며 나중에 사라질 수 있는 API
 
-### `spec.owner` [required]
+### `spec.owner` [필수]
 
-An [entity reference](references.md#string-references) to the owner of the
-component, e.g. `artist-relations-team`. This field is required.
+컴포넌트 소유자를 가리키는 [엔티티 참조](references.md#string-references)다(예:
+`artist-relations-team`). 이 필드는 필수다.
 
-In Backstage, the owner of an API is the singular entity (commonly a team) that
-bears ultimate responsibility for the API, and has the authority and capability
-to develop and maintain it. They will be the point of contact if something goes
-wrong, or if features are to be requested. The main purpose of this field is for
-display purposes in Backstage, so that people looking at catalog items can get
-an understanding of to whom this API belongs. It is not to be used by automated
-processes to for example assign authorization in runtime systems. There may be
-others that also develop or otherwise touch the API, but there will always be
-one ultimate owner.
+Backstage에서 API의 소유자는 그 API에 최종 책임을 지고, 개발하고 유지 관리할
+권한과 역량이 있는 단일 엔티티(보통 팀)다. 문제가 생기거나 기능을 요청할 때
+연락할 대상이 된다. 이 필드의 주된 목적은 Backstage에서 표시하는 것이다.
+카탈로그 항목을 보는 사람이 이 API가 누구의 것인지 알 수 있게 하려는 것이다.
+예를 들어 런타임 시스템에서 인가를 부여하는 자동화 프로세스에 쓰기 위한 것은
+아니다. API를 함께 개발하거나 손대는 사람이 더 있을 수 있지만, 최종 소유자는
+언제나 하나다.
 
-| [`kind`](#apiversion-and-kind-required)                | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                              |
+| [`kind`](#apiversion-and-kind-required)                | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                   |
 | ------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default), [`User`](#kind-user) | Same as this entity, typically `default`   | [`ownedBy`, and reverse `ownerOf`](well-known-relations.md#ownedby-and-ownerof) |
+| [`Group`](#kind-group)(기본값), [`User`](#kind-user)   | 이 엔티티와 같음, 보통 `default`           | [`ownedBy`와 그 역방향 `ownerOf`](well-known-relations.md#ownedby-and-ownerof)  |
 
-### `spec.system` [optional]
+### `spec.system` [선택]
 
-An [entity reference](references.md#string-references) to the system that the
-API belongs to, e.g. `artist-engagement-portal`. This field is optional.
+API가 속한 시스템을 가리키는 [엔티티 참조](references.md#string-references)다(예:
+`artist-engagement-portal`). 이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                 |
 | --------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| [`System`](#kind-system) (default)      | Same as this entity, typically `default`   | [`partOf`, and reverse `hasPart`](well-known-relations.md#partof-and-haspart) |
+| [`System`](#kind-system)(기본값)        | 이 엔티티와 같음, 보통 `default`           | [`partOf`와 그 역방향 `hasPart`](well-known-relations.md#partof-and-haspart)  |
 
-### `spec.definition` [required]
+### `spec.definition` [필수]
 
-The definition of the API, based on the format defined by `spec.type`. This
-field is required.
+`spec.type`이 정한 형식에 따른 API 정의다. 이 필드는 필수다.
 
-**Note:** Be sure to specify the API base URL of your API within the `spec.definition`. If this is not provided, some widgets (such as OpenAPI) will fallback to the base URL of the Backstage instance. Below are some examples of specifying API base URL for different formats:
+**참고:** `spec.definition` 안에 API의 기본 URL을 반드시 지정하자. 지정하지 않으면
+일부 위젯(OpenAPI 등)은 Backstage 인스턴스의 기본 URL로 대체한다. 다음은 형식별로
+API 기본 URL을 지정하는 예시다.
 
-- [OpenAPI 3.x - use the `server` field](https://swagger.io/docs/specification/v3_0/api-host-and-base-path/#:~:text=All%20API%20endpoints%20are%20relative,.com%2Fv1%2Fusers%20.&text=In%20OpenAPI%203.0%2C%20you%20use,base%20URLs%20for%20your%20API.)
-- [OpenAPI 2.0 (Swagger) — use `host`, `basePath`, and `schemes`](https://swagger.io/docs/specification/v2_0/api-host-and-base-path/)
-- [AsyncAPI - use the `server` field](https://www.asyncapi.com/docs/concepts/asyncapi-document/structure#servers-field)
+- [OpenAPI 3.x - `server` 필드 사용](https://swagger.io/docs/specification/v3_0/api-host-and-base-path/#:~:text=All%20API%20endpoints%20are%20relative,.com%2Fv1%2Fusers%20.&text=In%20OpenAPI%203.0%2C%20you%20use,base%20URLs%20for%20your%20API.)
+- [OpenAPI 2.0 (Swagger) — `host`, `basePath`, `schemes` 사용](https://swagger.io/docs/specification/v2_0/api-host-and-base-path/)
+- [AsyncAPI - `server` 필드 사용](https://www.asyncapi.com/docs/concepts/asyncapi-document/structure#servers-field)
 
-## Kind: Group
+<a id="kind-group"></a>
 
-Describes the following entity kind:
+## `kind`: Group
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `Group`                 |
 
-A group describes an organizational entity, such as for example a team, a
-business unit, or a loose collection of people in an interest group. Members of
-these groups are modeled in the catalog as kind [`User`](#kind-user).
+그룹은 팀, 사업부, 관심 그룹처럼 느슨하게 모인 사람들 같은 조직 단위를 기술한다.
+이 그룹의 구성원은 카탈로그에서 [`User`](#kind-user) `kind`로 모델링한다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -975,98 +959,96 @@ spec:
   members: [jdoe]
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `Group`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `Group`이다.
 
-### `spec.type` [required]
+### `spec.type` [필수]
 
-The type of group as a string, e.g. `team`. There is currently no enforced set
-of values for this field, so it is left up to the adopting organization to
-choose a nomenclature that matches their org hierarchy.
+그룹의 유형을 나타내는 문자열이다(예: `team`). 현재 이 필드에 강제되는 값 집합은
+없으므로, 도입 조직이 조직 계층에 맞는 명명 체계를 직접 고르면 된다.
 
-Some common values for this field could be:
+이 필드에 흔히 쓰일 수 있는 값은 다음과 같다.
 
 - `team`
 - `business-unit`
 - `product-area`
-- `root` - as a common virtual root of the hierarchy, if desired
+- `root` - 원한다면 계층의 공통 가상 루트로 사용
 
-### `spec.profile` [optional]
+### `spec.profile` [선택]
 
-Optional profile information about the group, mainly for display purposes. All
-fields of this structure are also optional. The email would be a group email of
-some form, that the group may wish to be used for contacting them. The picture
-is expected to be a URL pointing to an image that's representative of the group,
-and that a browser could fetch and render on a group page or similar.
+그룹에 대한 선택적인 프로필 정보로, 주로 표시 용도다. 이 구조의 모든 필드도 선택
+사항이다. 이메일은 그룹이 연락용으로 쓰고 싶어 하는 그룹 이메일 같은 것이다.
+사진은 그룹을 대표하는 이미지를 가리키는 URL이며, 브라우저가 가져와 그룹 페이지
+등에 렌더링할 수 있어야 한다.
 
-The fields of a profile are:
+프로필의 필드는 다음과 같다.
 
-| Field                    | Type   | Description                                                    |
+| 필드                     | 타입   | 설명                                                           |
 | ------------------------ | ------ | -------------------------------------------------------------- |
-| `displayName` (optional) | String | A human-readable name for the group.                           |
-| `email` (optional)       | String | An email the group may wish to be used for contacting them.    |
-| `picture` (optional)     | String | A URL pointing to an image that's representative of the group. |
+| `displayName`(선택)      | String | 사람이 읽을 수 있는 그룹 이름                                  |
+| `email`(선택)            | String | 그룹이 연락용으로 쓰고 싶어 하는 이메일                        |
+| `picture`(선택)          | String | 그룹을 대표하는 이미지를 가리키는 URL                          |
 
-### `spec.parent` [optional]
+### `spec.parent` [선택]
 
-The immediate parent group in the hierarchy, if any. Not all groups must have a
-parent; the catalog supports multi-root hierarchies. Groups may however not have
-more than one parent.
+계층에서 바로 위의 부모 그룹이 있다면 그 그룹이다. 모든 그룹에 부모가 있어야 하는
+것은 아니며, 카탈로그는 루트가 여러 개인 계층을 지원한다. 하지만 그룹에 부모가 둘
+이상 있을 수는 없다.
 
-This field is an
-[entity reference](https://backstage.io/docs/features/software-catalog/references).
+이 필드는
+[엔티티 참조](https://backstage.io/docs/features/software-catalog/references)다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                     |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default)        | Same as this entity, typically `default`   | [`childOf`, and reverse `parentOf`](well-known-relations.md#parentof-and-childof) |
+| [`Group`](#kind-group)(기본값)          | 이 엔티티와 같음, 보통 `default`           | [`childOf`와 그 역방향 `parentOf`](well-known-relations.md#parentof-and-childof)  |
 
-### `spec.children` [required]
+### `spec.children` [필수]
 
-The immediate child groups of this group in the hierarchy (whose `parent` field
-points to this group). The list must be present, but may be empty if there are
-no child groups. The items are not guaranteed to be ordered in any particular
-way.
+계층에서 이 그룹의 바로 아래 자식 그룹(`parent` 필드가 이 그룹을 가리키는 그룹)이다.
+목록은 반드시 있어야 하지만, 자식 그룹이 없으면 비어 있어도 된다. 항목의 순서는
+보장되지 않는다.
 
-The entries of this array are
-[entity references](https://backstage.io/docs/features/software-catalog/references).
+이 배열의 항목은
+[엔티티 참조](https://backstage.io/docs/features/software-catalog/references)다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                     |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default)        | Same as this entity, typically `default`   | [`parentOf`, and reverse `childOf`](well-known-relations.md#parentof-and-childof) |
+| [`Group`](#kind-group)(기본값)          | 이 엔티티와 같음, 보통 `default`           | [`parentOf`와 그 역방향 `childOf`](well-known-relations.md#parentof-and-childof)  |
 
-### `spec.members` [optional]
+### `spec.members` [선택]
 
-The users that are direct members of this group. The items are not guaranteed to
-be ordered in any particular way.
+이 그룹의 직접 구성원인 사용자다. 항목의 순서는 보장되지 않는다.
 
-The entries of this array are
-[entity references](https://backstage.io/docs/features/software-catalog/references).
+이 배열의 항목은
+[엔티티 참조](https://backstage.io/docs/features/software-catalog/references)다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                    |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                         |
 | --------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
-| [`User`](#kind-user) (default)          | Same as this entity, typically `default`   | [`hasMember`, and reverse `memberOf`](well-known-relations.md#memberof-and-hasmember) |
+| [`User`](#kind-user)(기본값)            | 이 엔티티와 같음, 보통 `default`           | [`hasMember`와 그 역방향 `memberOf`](well-known-relations.md#memberof-and-hasmember)  |
 
-## Kind: User
+<a id="kind-user"></a>
 
-Describes the following entity kind:
+## `kind`: User
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `User`                  |
 
-A user describes a person, such as an employee, a contractor, or similar. Users
-belong to [`Group`](#kind-group) entities in the catalog.
+사용자는 직원, 계약자 같은 사람을 기술한다. 사용자는 카탈로그에서
+[`Group`](#kind-group) 엔티티에 속한다.
 
-These catalog user entries are connected to the way that authentication within
-the Backstage ecosystem works. See the [auth](https://backstage.io/docs/auth)
-section of the docs for a discussion of these concepts.
+카탈로그의 사용자 항목은 Backstage 생태계에서 인증이 동작하는 방식과 연결되어
+있다. 이 개념에 대한 설명은 문서의 [인증](https://backstage.io/docs/auth) 절을
+참고한다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -1081,58 +1063,57 @@ spec:
   memberOf: [team-b, employees]
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `User`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `User`다.
 
-### `spec.profile` [optional]
+### `spec.profile` [선택]
 
-Optional profile information about the user, mainly for display purposes. All
-fields of this structure are also optional. The email would be a primary email
-of some form, that the user may wish to be used for contacting them. The picture
-is expected to be a URL pointing to an image that's representative of the user,
-and that a browser could fetch and render on a profile page or similar.
+사용자에 대한 선택적인 프로필 정보로, 주로 표시 용도다. 이 구조의 모든 필드도
+선택 사항이다. 이메일은 사용자가 연락용으로 쓰고 싶어 하는 주 이메일 같은 것이다.
+사진은 사용자를 대표하는 이미지를 가리키는 URL이며, 브라우저가 가져와 프로필
+페이지 등에 렌더링할 수 있어야 한다.
 
-The fields of a profile are:
+프로필의 필드는 다음과 같다.
 
-| Field                    | Type   | Description                                                   |
+| 필드                     | 타입   | 설명                                                          |
 | ------------------------ | ------ | ------------------------------------------------------------- |
-| `displayName` (optional) | String | A human-readable name for the user.                           |
-| `email` (optional)       | String | An email the user may wish to be used for contacting them.    |
-| `picture` (optional)     | String | A URL pointing to an image that's representative of the user. |
+| `displayName`(선택)      | String | 사람이 읽을 수 있는 사용자 이름                               |
+| `email`(선택)            | String | 사용자가 연락용으로 쓰고 싶어 하는 이메일                     |
+| `picture`(선택)          | String | 사용자를 대표하는 이미지를 가리키는 URL                       |
 
-### `spec.memberOf` [required]
+### `spec.memberOf` [필수]
 
-The list of groups that the user is a direct member of (i.e., no transitive
-memberships are listed here). The list must be present, but may be empty if the
-user is not member of any groups. The items are not guaranteed to be ordered in
-any particular way.
+사용자가 직접 구성원으로 속한 그룹 목록이다(즉, 간접 구성원 관계는 여기에 나열하지
+않는다). 목록은 반드시 있어야 하지만, 사용자가 어느 그룹에도 속하지 않으면 비어
+있어도 된다. 항목의 순서는 보장되지 않는다.
 
-The entries of this array are
-[entity references](https://backstage.io/docs/features/software-catalog/references).
+이 배열의 항목은
+[엔티티 참조](https://backstage.io/docs/features/software-catalog/references)다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                    |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                         |
 | --------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default)        | Same as this entity, typically `default`   | [`memberOf`, and reverse `hasMember`](well-known-relations.md#memberof-and-hasmember) |
+| [`Group`](#kind-group)(기본값)          | 이 엔티티와 같음, 보통 `default`           | [`memberOf`와 그 역방향 `hasMember`](well-known-relations.md#memberof-and-hasmember)  |
 
-## Kind: Resource
+<a id="kind-resource"></a>
 
-Describes the following entity kind:
+## `kind`: Resource
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `Resource`              |
 
-A Resource describes the infrastructure a system needs to operate, like BigTable
-databases, Pub/Sub topics, S3 buckets or CDNs. Modelling them together with
-components and systems allows to visualize resource footprint, and create
-tooling around them.
+Resource는 BigTable 데이터베이스, Pub/Sub 토픽, S3 버킷, CDN처럼 시스템이
+동작하는 데 필요한 인프라를 기술한다. 리소스를 컴포넌트, 시스템과 함께 모델링하면
+리소스 사용 현황을 시각화하고 그에 맞는 도구를 만들 수 있다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -1146,92 +1127,92 @@ spec:
   system: artist-engagement-portal
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `Resource`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `Resource`다.
 
-### `spec.owner` [required]
+### `spec.owner` [필수]
 
-An [entity reference](references.md#string-references) to the owner of the
-resource, e.g. `artist-relations-team`. This field is required.
+리소스 소유자를 가리키는 [엔티티 참조](references.md#string-references)다(예:
+`artist-relations-team`). 이 필드는 필수다.
 
-In Backstage, the owner of a resource is the singular entity (commonly a team)
-that bears ultimate responsibility for the resource, and has the authority and
-capability to develop and maintain it. They will be the point of contact if
-something goes wrong, or if features are to be requested. The main purpose of
-this field is for display purposes in Backstage, so that people looking at
-catalog items can get an understanding of to whom this resource belongs. It is
-not to be used by automated processes to for example assign authorization in
-runtime systems. There may be others that also manage or otherwise touch the
-resource, but there will always be one ultimate owner.
+Backstage에서 리소스의 소유자는 그 리소스에 최종 책임을 지고, 개발하고 유지
+관리할 권한과 역량이 있는 단일 엔티티(보통 팀)다. 문제가 생기거나 기능을 요청할
+때 연락할 대상이 된다. 이 필드의 주된 목적은 Backstage에서 표시하는 것이다.
+카탈로그 항목을 보는 사람이 이 리소스가 누구의 것인지 알 수 있게 하려는 것이다.
+예를 들어 런타임 시스템에서 인가를 부여하는 자동화 프로세스에 쓰기 위한 것은
+아니다. 리소스를 함께 관리하거나 손대는 사람이 더 있을 수 있지만, 최종 소유자는
+언제나 하나다.
 
-| [`kind`](#apiversion-and-kind-required)                | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                              |
+| [`kind`](#apiversion-and-kind-required)                | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                   |
 | ------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default), [`User`](#kind-user) | Same as this entity, typically `default`   | [`ownedBy`, and reverse `ownerOf`](well-known-relations.md#ownedby-and-ownerof) |
+| [`Group`](#kind-group)(기본값), [`User`](#kind-user)   | 이 엔티티와 같음, 보통 `default`           | [`ownedBy`와 그 역방향 `ownerOf`](well-known-relations.md#ownedby-and-ownerof)  |
 
-### `spec.type` [required]
+<a id="spectype-required-4"></a>
 
-The type of resource as a string, e.g. `database`. This field is required. There
-is currently no enforced set of values for this field, so it is left up to the
-adopting organization to choose a nomenclature that matches the resources used
-in their tech stack.
+### `spec.type` [필수]
 
-Some common values for this field could be:
+리소스의 유형을 나타내는 문자열이다(예: `database`). 이 필드는 필수다. 현재 이
+필드에 강제되는 값 집합은 없으므로, 도입 조직이 기술 스택에서 쓰는 리소스에 맞는
+명명 체계를 직접 고르면 된다.
+
+이 필드에 흔히 쓰일 수 있는 값은 다음과 같다.
 
 - `database`
 - `s3-bucket`
 - `kubernetes-cluster`
 
-### `spec.system` [optional]
+### `spec.system` [선택]
 
-An [entity reference](references.md#string-references) to the system that the
-resource belongs to, e.g. `artist-engagement-portal`. This field is optional.
+리소스가 속한 시스템을 가리키는 [엔티티 참조](references.md#string-references)다
+(예: `artist-engagement-portal`). 이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                 |
 | --------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| [`System`](#kind-system) (default)      | Same as this entity, typically `default`   | [`partOf`, and reverse `hasPart`](well-known-relations.md#partof-and-haspart) |
+| [`System`](#kind-system)(기본값)        | 이 엔티티와 같음, 보통 `default`           | [`partOf`와 그 역방향 `hasPart`](well-known-relations.md#partof-and-haspart)  |
 
-### `spec.dependsOn` [optional]
+### `spec.dependsOn` [선택]
 
-An array of [entity references](references.md#string-references) to the
-components and resources that the resource depends on, e.g. `artist-lookup`.
-This field is optional.
+리소스가 의존하는 컴포넌트와 리소스를 가리키는
+[엔티티 참조](references.md#string-references)의 배열이다(예: `artist-lookup`).
+이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                                 |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [`Component`](#kind-component)          | Same as this entity, typically `default`   | [`dependsOn`, and reverse `dependencyOf`](well-known-relations.md#dependson-and-dependencyof) |
-| [`Resource`](#kind-resource)            | Same as this entity, typically `default`   | [`dependsOn`, and reverse `dependencyOf`](well-known-relations.md#dependson-and-dependencyof) |
+| [`Component`](#kind-component)          | 이 엔티티와 같음, 보통 `default`           | [`dependsOn`과 그 역방향 `dependencyOf`](well-known-relations.md#dependson-and-dependencyof)  |
+| [`Resource`](#kind-resource)            | 이 엔티티와 같음, 보통 `default`           | [`dependsOn`과 그 역방향 `dependencyOf`](well-known-relations.md#dependson-and-dependencyof)  |
 
-### `spec.dependencyOf` [optional]
+### `spec.dependencyOf` [선택]
 
-An array of [entity references](references.md#string-references) to the
-components and resources that the resource is a dependency of, e.g. `artist-lookup`.
-This field is optional.
+이 리소스에 의존하는 컴포넌트와 리소스를 가리키는
+[엔티티 참조](references.md#string-references)의 배열이다(예: `artist-lookup`).
+이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                                 |
 | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [`Component`](#kind-component)          | Same as this entity, typically `default`   | [`dependencyOf`, and reverse `dependsOn`](well-known-relations.md#dependson-and-dependencyof) |
-| [`Resource`](#kind-resource)            | Same as this entity, typically `default`   | [`dependencyOf`, and reverse `dependsOn`](well-known-relations.md#dependson-and-dependencyof) |
+| [`Component`](#kind-component)          | 이 엔티티와 같음, 보통 `default`           | [`dependencyOf`와 그 역방향 `dependsOn`](well-known-relations.md#dependson-and-dependencyof)  |
+| [`Resource`](#kind-resource)            | 이 엔티티와 같음, 보통 `default`           | [`dependencyOf`와 그 역방향 `dependsOn`](well-known-relations.md#dependson-and-dependencyof)  |
 
-## Kind: System
+<a id="kind-system"></a>
 
-Describes the following entity kind:
+## `kind`: System
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `System`                |
 
-A system is a collection of resources and components. The system may expose or
-consume one or several APIs. It is viewed as abstraction level that provides
-potential consumers insights into exposed features without needing a too
-detailed view into the details of all components. This also gives the owning
-team the possibility to decide about published artifacts and APIs.
+시스템은 리소스와 컴포넌트의 모음이다. 시스템은 API를 하나 이상 노출하거나 사용할
+수 있다. 시스템은 하나의 추상화 수준으로, 잠재적인 사용자가 모든 컴포넌트의 세부
+사항을 지나치게 자세히 들여다보지 않고도 노출된 기능을 파악할 수 있게 해 준다.
+또한 소유 팀이 공개할 아티팩트와 API를 결정할 수 있게 해 준다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -1244,66 +1225,65 @@ spec:
   domain: artists
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `System`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `System`이다.
 
-### `spec.owner` [required]
+### `spec.owner` [필수]
 
-An [entity reference](references.md#string-references) to the owner of the
-system, e.g. `artist-relations-team`. This field is required.
+시스템 소유자를 가리키는 [엔티티 참조](references.md#string-references)다(예:
+`artist-relations-team`). 이 필드는 필수다.
 
-In Backstage, the owner of a system is the singular entity (commonly a team)
-that bears ultimate responsibility for the system, and has the authority and
-capability to develop and maintain it. They will be the point of contact if
-something goes wrong, or if features are to be requested. The main purpose of
-this field is for display purposes in Backstage, so that people looking at
-catalog items can get an understanding of to whom this system belongs. It is not
-to be used by automated processes to for example assign authorization in runtime
-systems. There may be others that also develop or otherwise touch the system,
-but there will always be one ultimate owner.
+Backstage에서 시스템의 소유자는 그 시스템에 최종 책임을 지고, 개발하고 유지
+관리할 권한과 역량이 있는 단일 엔티티(보통 팀)다. 문제가 생기거나 기능을 요청할
+때 연락할 대상이 된다. 이 필드의 주된 목적은 Backstage에서 표시하는 것이다.
+카탈로그 항목을 보는 사람이 이 시스템이 누구의 것인지 알 수 있게 하려는 것이다.
+예를 들어 런타임 시스템에서 인가를 부여하는 자동화 프로세스에 쓰기 위한 것은
+아니다. 시스템을 함께 개발하거나 손대는 사람이 더 있을 수 있지만, 최종 소유자는
+언제나 하나다.
 
-| [`kind`](#apiversion-and-kind-required)                | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                              |
+| [`kind`](#apiversion-and-kind-required)                | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                   |
 | ------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default), [`User`](#kind-user) | Same as this entity, typically `default`   | [`ownedBy`, and reverse `ownerOf`](well-known-relations.md#ownedby-and-ownerof) |
+| [`Group`](#kind-group)(기본값), [`User`](#kind-user)   | 이 엔티티와 같음, 보통 `default`           | [`ownedBy`와 그 역방향 `ownerOf`](well-known-relations.md#ownedby-and-ownerof)  |
 
-### `spec.domain` [optional]
+### `spec.domain` [선택]
 
-An [entity reference](references.md#string-references) to the domain that the
-system belongs to, e.g. `artists`. This field is optional.
+시스템이 속한 도메인을 가리키는 [엔티티 참조](references.md#string-references)다
+(예: `artists`). 이 필드는 선택 사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                 |
 | --------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| [`Domain`](#kind-domain) (default)      | Same as this entity, typically `default`   | [`partOf`, and reverse `hasPart`](well-known-relations.md#partof-and-haspart) |
+| [`Domain`](#kind-domain)(기본값)        | 이 엔티티와 같음, 보통 `default`           | [`partOf`와 그 역방향 `hasPart`](well-known-relations.md#partof-and-haspart)  |
 
-### `spec.type` [optional]
+### `spec.type` [선택]
 
-The type of system. There is currently no enforced set of values for this field,
-so it is left up to the adopting organization to choose a nomenclature that
-matches their catalog hierarchy. This field is optional.
+시스템의 유형이다. 현재 이 필드에 강제되는 값 집합은 없으므로, 도입 조직이
+카탈로그 계층에 맞는 명명 체계를 직접 고르면 된다. 이 필드는 선택 사항이다.
 
-Some common values for this field could be:
+이 필드에 흔히 쓰일 수 있는 값은 다음과 같다.
 
 - `product`
 - `service`
 - `feature-set`
 
-## Kind: Domain
+<a id="kind-domain"></a>
 
-Describes the following entity kind:
+## `kind`: Domain
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `Domain`                |
 
-A Domain groups a collection of systems that share terminology, domain models,
-business purpose, or documentation, i.e. form a bounded context.
+Domain은 용어, 도메인 모델, 비즈니스 목적, 문서를 공유하는, 즉 하나의 경계
+컨텍스트(bounded context)를 이루는 시스템의 모음을 묶는다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -1316,65 +1296,65 @@ spec:
   subdomainOf: audio-domain
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `Domain`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `Domain`이다.
 
-### `spec.owner` [required]
+### `spec.owner` [필수]
 
-An [entity reference](references.md#string-references) to the owner of the
-domain, e.g. `artist-relations-team`. This field is required.
+도메인 소유자를 가리키는 [엔티티 참조](references.md#string-references)다(예:
+`artist-relations-team`). 이 필드는 필수다.
 
-In Backstage, the owner of a domain is the singular entity (commonly a team)
-that bears ultimate responsibility for the domain, and has the authority and
-capability to develop and maintain it. They will be the point of contact if
-something goes wrong, or if features are to be requested. The main purpose of
-this field is for display purposes in Backstage, so that people looking at
-catalog items can get an understanding of to whom this domain belongs. It is not
-to be used by automated processes to for example assign authorization in runtime
-systems. There may be others that also develop or otherwise touch the domain,
-but there will always be one ultimate owner.
+Backstage에서 도메인의 소유자는 그 도메인에 최종 책임을 지고, 개발하고 유지
+관리할 권한과 역량이 있는 단일 엔티티(보통 팀)다. 문제가 생기거나 기능을 요청할
+때 연락할 대상이 된다. 이 필드의 주된 목적은 Backstage에서 표시하는 것이다.
+카탈로그 항목을 보는 사람이 이 도메인이 누구의 것인지 알 수 있게 하려는 것이다.
+예를 들어 런타임 시스템에서 인가를 부여하는 자동화 프로세스에 쓰기 위한 것은
+아니다. 도메인을 함께 개발하거나 손대는 사람이 더 있을 수 있지만, 최종 소유자는
+언제나 하나다.
 
-| [`kind`](#apiversion-and-kind-required)                | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                              |
+| [`kind`](#apiversion-and-kind-required)                | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                   |
 | ------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`Group`](#kind-group) (default), [`User`](#kind-user) | Same as this entity, typically `default`   | [`ownedBy`, and reverse `ownerOf`](well-known-relations.md#ownedby-and-ownerof) |
+| [`Group`](#kind-group)(기본값), [`User`](#kind-user)   | 이 엔티티와 같음, 보통 `default`           | [`ownedBy`와 그 역방향 `ownerOf`](well-known-relations.md#ownedby-and-ownerof)  |
 
-### `spec.subdomainOf` [optional]
+### `spec.subdomainOf` [선택]
 
-An [entity reference](references.md#string-references) to another domain of
-which the domain is a part, e.g. `audio`. This field is optional.
+이 도메인이 일부를 이루는 다른 도메인을 가리키는
+[엔티티 참조](references.md#string-references)다(예: `audio`). 이 필드는 선택
+사항이다.
 
-| [`kind`](#apiversion-and-kind-required) | Default [`namespace`](#namespace-optional) | Generated [relation](well-known-relations.md) type                            |
+| [`kind`](#apiversion-and-kind-required) | 기본 [`namespace`](#namespace-optional)    | 생성되는 [관계](well-known-relations.md) 유형                                 |
 | --------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| [`Domain`](#kind-domain) (default)      | Same as this entity, typically `default`   | [`partOf`, and reverse `hasPart`](well-known-relations.md#partof-and-haspart) |
+| [`Domain`](#kind-domain)(기본값)        | 이 엔티티와 같음, 보통 `default`           | [`partOf`와 그 역방향 `hasPart`](well-known-relations.md#partof-and-haspart)  |
 
-### `spec.type` [optional]
+### `spec.type` [선택]
 
-The type of domain. There is currently no enforced set of values for this field,
-so it is left up to the adopting organization to choose a nomenclature that
-matches their catalog hierarchy. This field is optional.
+도메인의 유형이다. 현재 이 필드에 강제되는 값 집합은 없으므로, 도입 조직이
+카탈로그 계층에 맞는 명명 체계를 직접 고르면 된다. 이 필드는 선택 사항이다.
 
-Some common values for this field could be:
+이 필드에 흔히 쓰일 수 있는 값은 다음과 같다.
 
 - `product-area`
 - `product-group`
 - `bundle`
 
-## Kind: Location
+<a id="kind-location"></a>
 
-Describes the following entity kind:
+## `kind`: Location
 
-| Field        | Value                   |
+다음 엔티티 `kind`를 기술한다.
+
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `Location`              |
 
-A location is a marker that references other places to look for catalog data.
+로케이션은 카탈로그 데이터를 찾을 다른 위치를 참조하는 표식이다.
 
-Descriptor files for this kind may look as follows.
+이 `kind`의 디스크립터 파일은 다음과 같은 모습일 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -1388,40 +1368,39 @@ spec:
     - http://github.com/myorg/myproject/org-data-dump/catalog-info-consultants.yaml
 ```
 
-In addition to the [common envelope metadata](#common-to-all-kinds-the-metadata)
-shape, this kind has the following structure.
+이 `kind`는 [공통 엔벨로프 메타데이터](#common-to-all-kinds-the-metadata) 구조에
+더해 다음 구조를 가진다.
 
-### `apiVersion` and `kind` [required]
+### `apiVersion`과 `kind` [필수]
 
-Exactly equal to `backstage.io/v1alpha1` and `Location`, respectively.
+각각 정확히 `backstage.io/v1alpha1`과 `Location`이다.
 
-### `spec` [required]
+### `spec` [필수]
 
-The `spec` field is required. The minimal spec should be an empty object.
+`spec` 필드는 필수다. 최소한의 스펙은 빈 오브젝트여야 한다.
 
-### `spec.type` [optional]
+### `spec.type` [선택]
 
-The single location type, that's common to the targets specified in the spec. If
-it is left out, it is inherited from the location type that originally read the
-entity data. For example, if you have a `url` type location, that when read
-results in a `Location` kind entity with no `spec.type`, then the referenced
-targets in the entity will implicitly also be of `url` type. This is useful
-because you can define a hierarchy of things in a directory structure using
-relative target paths (see below), and it will work out no matter if it's
-consumed locally on disk from a `file` location, or as uploaded on a VCS.
+스펙에 지정한 대상에 공통인 단일 로케이션 유형이다. 생략하면 엔티티 데이터를
+처음 읽어 들인 로케이션의 유형을 물려받는다. 예를 들어 `url` 유형 로케이션을
+읽었더니 `spec.type`이 없는 `Location` `kind` 엔티티가 나왔다면, 그 엔티티가
+참조하는 대상도 암묵적으로 `url` 유형이 된다. 이 동작은 유용하다. 상대 대상
+경로(아래 참고)를 써서 디렉터리 구조로 계층을 정의할 수 있고, 그 계층을 `file`
+로케이션으로 로컬 디스크에서 읽든 VCS에 올린 상태로 읽든 똑같이 동작하기 때문이다.
 
-### `spec.target` [optional]
+### `spec.target` [선택]
 
-A single target as a string. Can be either an absolute path/URL (depending on
-the type), or a relative path such as `./details/catalog-info.yaml` which is
-resolved relative to the location of this Location entity itself.
+문자열로 된 단일 대상이다. (유형에 따라) 절대 경로나 URL일 수도 있고,
+`./details/catalog-info.yaml` 같은 상대 경로일 수도 있다. 상대 경로는 이
+Location 엔티티 자체의 위치를 기준으로 해석한다.
 
-### `spec.targets` [optional]
+### `spec.targets` [선택]
 
-A list of targets as strings. They can all be either absolute paths/URLs
-(depending on the type), or relative paths such as `./details/catalog-info.yaml`
-which are resolved relative to the location of this Location entity itself.
+문자열로 된 대상 목록이다. 모두 (유형에 따라) 절대 경로나 URL일 수도 있고,
+`./details/catalog-info.yaml` 같은 상대 경로일 수도 있다. 상대 경로는 이 Location
+엔티티 자체의 위치를 기준으로 해석한다.
 
-### `spec.presence` [optional]
+### `spec.presence` [선택]
 
-Describes whether the target of a location is required to exist or not. It defaults to `'required'` if not specified, can also be `'optional'`.
+로케이션의 대상이 반드시 존재해야 하는지를 나타낸다. 지정하지 않으면 기본값은
+`'required'`이고, `'optional'`로 지정할 수도 있다.

@@ -1,20 +1,20 @@
 ---
-title: "ADR015: Types and naming for element and component options"
+title: "ADR015: 엘리먼트와 컴포넌트 옵션의 타입과 이름"
 slug: docs/architecture-decisions/adrs-adr015
-description: Architecture Decision Record (ADR) for the proper types and naming for element and component options
+description: 엘리먼트와 컴포넌트 옵션의 올바른 타입과 이름에 관한 아키텍처 결정 기록(ADR)
 ---
 
-## Context
+## 배경
 
-Until now there hasn't been a clear standard for how to define options that are intended to provide JSX elements or components. This led to a mix of different patterns in public APIs, which this ADR aims to standardize.
+지금까지는 JSX 엘리먼트나 컴포넌트를 제공하기 위한 옵션을 정의하는 방법에 명확한 표준이 없었다. 그래서 공개 API에 여러 패턴이 섞이게 되었고, 이 ADR은 이를 표준화하려 한다.
 
-## Decision
+## 결정
 
-We will use one of the following option property names and types when defining options that are intended to provide JSX elements or components:
+JSX 엘리먼트나 컴포넌트를 제공하기 위한 옵션을 정의할 때는 다음 옵션 속성 이름과 타입 중 하나를 사용한다.
 
-### Simple element
+### 단순 엘리먼트
 
-This option is used when a simple synchronous JSX element is provided. It must only be used in areas where lazy-loading is not needed.
+단순한 동기 JSX 엘리먼트를 제공할 때 쓰는 옵션이다. 지연 로딩(lazy-loading)이 필요 없는 곳에서만 사용해야 한다.
 
 ```tsx
 {
@@ -22,9 +22,9 @@ This option is used when a simple synchronous JSX element is provided. It must o
 }
 ```
 
-### Simple component
+### 단순 컴포넌트
 
-This option is used when a simple synchronous component is provided. It must only be used in areas where lazy-loading is not needed.
+단순한 동기 컴포넌트를 제공할 때 쓰는 옵션이다. 지연 로딩이 필요 없는 곳에서만 사용해야 한다.
 
 ```tsx
 {
@@ -32,9 +32,9 @@ This option is used when a simple synchronous component is provided. It must onl
 }
 ```
 
-### Async element loader
+### 비동기 엘리먼트 로더
 
-This option is used when a simple asynchronous JSX element is provided. It is the preferred option when only producing a single instance and there is no need to pass properties to the component. This format simplifies the creation of closures for passing additional properties in the loader implementation.
+단순한 비동기 JSX 엘리먼트를 제공할 때 쓰는 옵션이다. 인스턴스를 하나만 만들고 컴포넌트에 속성을 넘길 필요가 없을 때 권장하는 옵션이다. 이 형식을 쓰면 로더 구현에서 추가 속성을 넘기기 위한 클로저를 만들기가 쉬워진다.
 
 ```tsx
 {
@@ -42,9 +42,9 @@ This option is used when a simple asynchronous JSX element is provided. It is th
 }
 ```
 
-### Async component loader
+### 비동기 컴포넌트 로더
 
-This option is used when a simple asynchronous component is provided. It is the preferred option when properties need to be passed to the component or multiple instance are needed, and lazy-loading is required.
+단순한 비동기 컴포넌트를 제공할 때 쓰는 옵션이다. 컴포넌트에 속성을 넘겨야 하거나 인스턴스가 여러 개 필요하고, 지연 로딩이 필요할 때 권장하는 옵션이다.
 
 ```tsx
 {
@@ -52,9 +52,9 @@ This option is used when a simple asynchronous component is provided. It is the 
 }
 ```
 
-### Any component loader
+### 모든 컴포넌트 로더
 
-This option is used in the same cases as the async component loader, but when the option of synchronous loading is also needed. The structure of always having the outer loader function, even in the synchronous case, makes it possible to determine the type of the loader at runtime.
+비동기 컴포넌트 로더와 같은 경우에 쓰지만, 동기 로딩 옵션도 필요할 때 쓰는 옵션이다. 동기인 경우에도 항상 바깥쪽 로더 함수를 두는 구조이므로 런타임에 로더의 타입을 판별할 수 있다.
 
 ```tsx
 {
@@ -62,7 +62,7 @@ This option is used in the same cases as the async component loader, but when th
 }
 ```
 
-Note that when consuming this loader we'll need to unconditionally wrap it with `React.lazy`. This is because you can't delay the call to `React.lazy` until rendering, because you're not allowed to call it within a render function. This means that we can't first call the loader to check whether the returned value is a promise or not, and we must instead unconditionally wrap it with `React.lazy`. Therefore the implementation of accepting one of these loaders as an option needs to look something like this:
+이 로더를 사용할 때는 무조건 `React.lazy`로 감싸야 한다는 점에 유의한다. 렌더 함수 안에서는 `React.lazy`를 호출할 수 없으므로 렌더링 시점까지 호출을 미룰 수 없기 때문이다. 즉, 먼저 로더를 호출해 반환값이 프로미스인지 확인할 수 없고, 대신 무조건 `React.lazy`로 감싸야 한다. 따라서 이런 로더 중 하나를 옵션으로 받는 구현은 대략 다음과 같아야 한다.
 
 ```tsx
 const LazyComponent = React.lazy(() =>
@@ -70,8 +70,8 @@ const LazyComponent = React.lazy(() =>
 );
 ```
 
-## Consequences
+## 결과
 
-We will update all APIs for the new frontend system in the `@backstage/frontend-*` packages.
+`@backstage/frontend-*` 패키지에 있는 새 프론트엔드 시스템의 모든 API를 업데이트한다.
 
-We will not update any of the existing APIs for the old frontend system in the `@backstage/core-*` packages.
+`@backstage/core-*` 패키지에 있는 기존 프론트엔드 시스템의 API는 업데이트하지 않는다.

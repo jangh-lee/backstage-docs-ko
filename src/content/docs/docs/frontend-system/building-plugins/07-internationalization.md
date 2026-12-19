@@ -1,16 +1,16 @@
 ---
-title: Internationalization
+title: 국제화
 slug: docs/frontend-system/building-plugins/internationalization
-description: Adding internationalization to plugins and apps
+description: 플러그인과 앱에 국제화를 추가하는 방법
 ---
 
-## Overview
+## 개요
 
-The Backstage core function provides internationalization for plugins and apps. The underlying library is [`i18next`](https://www.i18next.com/) with some additional Backstage typescript magic for type safety with keys.
+Backstage 코어 기능은 플러그인과 앱에 국제화(i18n)를 제공한다. 내부 라이브러리는 [`i18next`](https://www.i18next.com/)이며, 키의 타입 안전성을 위해 Backstage의 TypeScript 기법이 일부 더해져 있다.
 
-## For a plugin developer
+## 플러그인 개발자용
 
-When you are creating your plugin, you have the possibility to use `createTranslationRef` to define all messages for your plugin. For example:
+플러그인을 만들 때 `createTranslationRef`로 플러그인의 모든 메시지를 정의할 수 있다. 예를 들면 다음과 같다.
 
 ```ts
 import { createTranslationRef } from '@backstage/frontend-plugin-api';
@@ -30,7 +30,7 @@ export const myPluginTranslationRef = createTranslationRef({
 });
 ```
 
-And then use these messages in your components like:
+그런 다음 컴포넌트에서 이 메시지를 다음과 같이 사용한다.
 
 ```tsx
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
@@ -46,15 +46,15 @@ return (
 );
 ```
 
-You will see how the initial dictionary structure and nesting get converted into dot notation, so we encourage `camelCase` in key names and lean on the nesting structure to separate keys.
+처음 정의한 사전 구조와 중첩이 점 표기법으로 바뀌는 것을 볼 수 있다. 그래서 키 이름에는 `camelCase`를 쓰고, 키를 구분할 때는 중첩 구조를 활용하기를 권장한다.
 
-### Guidelines for `i18n` messages and keys
+### `i18n` 메시지와 키 가이드라인
 
-The API for `i18n` messages and keys can be pretty tricky to get right, as it's a pretty flexible API. We've put together some guidelines to help you get started that encourage good practices when thinking about translating plugins:
+`i18n` 메시지와 키 API는 유연한 만큼 제대로 쓰기가 꽤 까다롭다. 플러그인 번역을 고민할 때 좋은 관행을 따를 수 있도록 시작에 도움이 되는 가이드라인을 정리했다.
 
-#### Key names
+#### 키 이름
 
-When defining messages it is recommended to use a nested structure that represents the semantic hierarchy in your translations. This allows for better organization and understanding of the structure. For example:
+메시지를 정의할 때는 번역의 의미 계층을 나타내는 중첩 구조를 사용하는 것을 권장한다. 그러면 구조를 더 잘 정리하고 이해할 수 있다. 예를 들면 다음과 같다.
 
 ```ts
 export const myPluginTranslationRef = createTranslationRef({
@@ -81,13 +81,13 @@ export const myPluginTranslationRef = createTranslationRef({
 });
 ```
 
-Think about the semantic placement of content rather than the text content itself. Group related translations under a common prefix, and use nesting to represent relationships between different parts of your application. It's good to start grouping under extensions, page sections, or visual scopes and experiences.
+텍스트 내용 자체보다 콘텐츠가 의미상 어디에 놓이는지를 생각한다. 관련된 번역은 공통 접두사 아래에 묶고, 애플리케이션 각 부분 사이의 관계는 중첩으로 나타낸다. 익스텐션, 페이지 구역, 시각적 범위와 경험 단위로 묶기 시작하면 좋다.
 
-Translations should avoid using their own text content as key where possible, as this can lead to confusion if the translation changes. Instead prefer to use keys that describe the location or usage of the text.
+번역은 가능하면 자신의 텍스트 내용을 키로 쓰지 않는다. 번역이 바뀌면 혼란이 생길 수 있기 때문이다. 대신 텍스트의 위치나 용도를 설명하는 키를 쓴다.
 
-#### Common Key names
+#### 자주 쓰는 키 이름
 
-This list is intended to grow over time, but below are some examples of common key names and patterns that we encourage you to use where possible:
+이 목록은 앞으로 늘려 갈 예정이다. 아래는 가능하면 사용하기를 권장하는 자주 쓰는 키 이름과 패턴의 예다.
 
 - `${page}.title`
 - `${page}.subtitle`
@@ -95,22 +95,22 @@ This list is intended to grow over time, but below are some examples of common k
 
 - `${page}.header.title`
 
-#### Key reuse
+#### 키 재사용
 
-Reusing the same key in multiple places is discouraged. This helps prevent ambiguity, and instead keeps the usage of each key as clear as possible. Consider creating duplicate keys that are grouped under a semantic section instead.
+같은 키를 여러 곳에서 재사용하는 것은 권장하지 않는다. 그래야 모호함을 막고 각 키의 용도를 최대한 명확하게 유지할 수 있다. 대신 의미 단위 구역 아래에 묶인 중복 키를 만드는 것을 고려한다.
 
-#### Flat keys
+#### 평면 키
 
-Avoid a flat key structure at the root level, as it can lead to naming conflicts and make the translation file harder to manage and change evolve over time. Instead, group translations under a common prefix.
+루트 수준의 평면 키 구조는 피한다. 이름 충돌이 생길 수 있고, 시간이 지나면서 번역 파일을 관리하고 바꾸기 어려워진다. 대신 번역을 공통 접두사 아래에 묶는다.
 
 ```ts
 export const myPluginTranslationRef = createTranslationRef({
   id: 'plugin.my-plugin',
   messages: {
-    // this is BAD
+    // 나쁜 예
     title: 'My page',
     subtitle: 'My subtitle',
-    // this is GOOD
+    // 좋은 예
     dashboardPage: {
       header: {
         title: 'All your components',
@@ -121,11 +121,11 @@ export const myPluginTranslationRef = createTranslationRef({
 });
 ```
 
-#### Plurals
+#### 복수형
 
-The `i18next` library, which is used as the underlying implementation, has built-in support for pluralization. You can use this feature as is described in [the documentation](https://www.i18next.com/translation-function/plurals).
+내부 구현으로 쓰는 `i18next` 라이브러리는 복수형을 기본 지원한다. 이 기능은 [해당 문서](https://www.i18next.com/translation-function/plurals)에 설명된 대로 사용하면 된다.
 
-We encourage you to use this feature and avoid creating different key prefixes for pluralized content. For example:
+이 기능을 사용하고, 복수형 콘텐츠를 위해 서로 다른 키 접두사를 만들지 않기를 권장한다. 예를 들면 다음과 같다.
 
 ```ts
 export const myPluginTranslationRef = createTranslationRef({
@@ -147,11 +147,11 @@ export const myPluginTranslationRef = createTranslationRef({
 });
 ```
 
-#### JSX Elements
+#### JSX 엘리먼트
 
-The translation API supports interpolation of JSX elements by passing them directly as values to the translation function. If any of the provided interpolation values are JSX elements, the translation function will return a JSX element instead of a string.
+번역 API는 JSX 엘리먼트를 값으로 번역 함수에 바로 넘기는 방식의 보간을 지원한다. 넘긴 보간 값 중 하나라도 JSX 엘리먼트이면 번역 함수는 문자열 대신 JSX 엘리먼트를 반환한다.
 
-For example, you might define the following messages:
+예를 들어 다음과 같은 메시지를 정의했다고 하자.
 
 ```ts title="define the message"
 export const myPluginTranslationRef = createTranslationRef({
@@ -167,7 +167,7 @@ export const myPluginTranslationRef = createTranslationRef({
 });
 ```
 
-Which can be used within a component like this:
+이 메시지는 컴포넌트 안에서 다음과 같이 사용할 수 있다.
 
 ```tsx title="use within a component"
 const { t } = useTranslationRef(myPluginTranslationRef);
@@ -181,15 +181,15 @@ return (
 );
 ```
 
-The return type of the outer `t` function will be a `JSX.Element`, with the underlying value being a React fragment of the different parts of the message.
+바깥 `t` 함수의 반환 타입은 `JSX.Element`이며, 실제 값은 메시지의 각 부분으로 이루어진 React 프래그먼트다.
 
-## For an application developer
+## 애플리케이션 개발자용
 
-As an app developer you can both override the default English messages of any plugin, and provide translations for additional languages.
+앱 개발자는 모든 플러그인의 기본 영어 메시지를 오버라이드할 수도 있고, 다른 언어의 번역을 제공할 수도 있다.
 
-### Overriding messages
+### 메시지 오버라이드
 
-To customize specific messages without adding new languages, create a translation extension using `TranslationBlueprint` from `@backstage/plugin-app-react` together with `createTranslationMessages` from `@backstage/frontend-plugin-api`:
+새 언어를 추가하지 않고 특정 메시지만 바꾸려면 `@backstage/plugin-app-react`의 `TranslationBlueprint`와 `@backstage/frontend-plugin-api`의 `createTranslationMessages`로 번역 익스텐션을 만든다.
 
 ```ts
 import { createTranslationMessages } from '@backstage/frontend-plugin-api';
@@ -210,7 +210,7 @@ const catalogTranslations = TranslationBlueprint.make({
 });
 ```
 
-Register the extension in an app module, then add the module to your app's existing features:
+익스텐션을 앱 모듈에 등록한 다음, 그 모듈을 앱의 기존 기능 목록에 추가한다.
 
 ```ts
 import { createApp } from '@backstage/frontend-defaults';
@@ -223,19 +223,19 @@ const appModuleTranslations = createFrontendModule({
 
 const app = createApp({
   features: [
-    // ...your existing features
+    // ...기존 기능
     appModuleTranslations,
   ],
 });
 ```
 
-The examples in this guide define modules inline for simplicity. You can also place a frontend module in a separate package in your workspace.
+이 가이드의 예시는 간단하게 보이도록 모듈을 인라인으로 정의한다. 프론트엔드 모듈을 워크스페이스의 별도 패키지에 둘 수도 있다.
 
-You only need to include the keys you want to override — any missing keys fall back to the plugin's defaults.
+오버라이드할 키만 넣으면 된다. 빠진 키는 플러그인 기본값으로 대체된다.
 
-### Adding language translations
+### 언어 번역 추가
 
-To add support for additional languages, create a translation resource with lazy-loaded message files for each language, and install it using `TranslationBlueprint`:
+다른 언어를 지원하려면 언어마다 지연 로드되는 메시지 파일로 번역 리소스를 만들고, `TranslationBlueprint`로 설치한다.
 
 ```ts
 import { createTranslationResource } from '@backstage/frontend-plugin-api';
@@ -255,7 +255,7 @@ const userSettingsTranslations = TranslationBlueprint.make({
 });
 ```
 
-The translation messages can be defined using `createTranslationMessages` for type safety:
+타입 안전성을 위해 `createTranslationMessages`로 번역 메시지를 정의할 수 있다.
 
 ```ts
 // packages/app/src/translations/userSettings-zh.ts
@@ -265,7 +265,7 @@ import { userSettingsTranslationRef } from '@backstage/plugin-user-settings/alph
 
 const zh = createTranslationMessages({
   ref: userSettingsTranslationRef,
-  full: false, // False means that this is a partial translation
+  full: false, // false는 부분 번역이라는 뜻이다
   messages: {
     'languageToggle.title': '语言',
     'languageToggle.select': '选择{{language}}',
@@ -275,7 +275,7 @@ const zh = createTranslationMessages({
 export default zh;
 ```
 
-Or as a plain object export:
+일반 객체로 익스포트할 수도 있다.
 
 ```ts
 // packages/app/src/translations/userSettings-zh.ts
@@ -293,7 +293,7 @@ export default {
 };
 ```
 
-Register the translation extension in an app module. If you already have an app module for translations, add it to that module's `extensions` array instead:
+번역 익스텐션을 앱 모듈에 등록한다. 번역용 앱 모듈이 이미 있다면 대신 그 모듈의 `extensions` 배열에 추가한다.
 
 ```ts
 import { createApp } from '@backstage/frontend-defaults';
@@ -306,15 +306,15 @@ const appModuleTranslations = createFrontendModule({
 
 const app = createApp({
   features: [
-    // ...your existing features
+    // ...기존 기능
     appModuleTranslations,
   ],
 });
 ```
 
-### Declaring available languages
+### 사용 가능한 언어 선언
 
-Installing translation extensions makes the translated messages available, but the language switcher in the Settings page only appears once you declare two or more supported languages. Configure this in your `app-config.yaml` using the `api:app/app-language` extension:
+번역 익스텐션을 설치하면 번역된 메시지를 쓸 수 있게 되지만, 설정 페이지의 언어 전환기는 지원 언어를 두 개 이상 선언해야 나타난다. `app-config.yaml`에서 `api:app/app-language` 익스텐션으로 설정한다.
 
 ```yaml
 app:
@@ -327,15 +327,15 @@ app:
           defaultLanguage: en
 ```
 
-The `availableLanguages` array controls which languages appear as options in the Settings page. The `defaultLanguage` sets the language used before the user makes a selection, and defaults to `en` if not specified. If you configure `availableLanguages`, the `defaultLanguage` must be one of those entries — if you omit `defaultLanguage`, make sure `en` is included in `availableLanguages`, otherwise the app can fail to start.
+`availableLanguages` 배열은 설정 페이지에 어떤 언어를 선택지로 표시할지 정한다. `defaultLanguage`는 사용자가 선택하기 전에 쓸 언어를 지정하며, 지정하지 않으면 `en`이 기본값이다. `availableLanguages`를 설정했다면 `defaultLanguage`는 그 항목 중 하나여야 한다. `defaultLanguage`를 생략한다면 `availableLanguages`에 `en`이 포함되어 있는지 확인한다. 그렇지 않으면 앱이 시작되지 않을 수 있다.
 
-Go to the Settings page — you should see a language select dropdown. Switch languages to verify your translations are loaded correctly.
+설정 페이지로 이동하면 언어 선택 드롭다운이 보여야 한다. 언어를 바꿔 번역이 제대로 로드되는지 확인한다.
 
-### Translating page titles
+### 페이지 제목 번역
 
-Page and sub-page blueprints accept either a plain title string or a message
-reference. To enable a translated title, select a message from your plugin's
-existing translation ref:
+페이지와 하위 페이지 블루프린트는 일반 제목 문자열이나 메시지 참조를 받는다.
+번역된 제목을 쓰려면 플러그인의 기존 번역 참조에서 메시지를
+선택한다.
 
 ```tsx
 PageBlueprint.make({
@@ -347,9 +347,9 @@ PageBlueprint.make({
 });
 ```
 
-`SubPageBlueprint` accepts the same title form for its tab and breadcrumb label.
-`EntityContentBlueprint` from `@backstage/plugin-catalog-react/alpha` also accepts
-message references for entity content titles:
+`SubPageBlueprint`도 탭과 이동 경로(breadcrumb) 레이블에 같은 형태의 제목을 받는다.
+`@backstage/plugin-catalog-react/alpha`의 `EntityContentBlueprint`도
+엔티티 콘텐츠 제목에 메시지 참조를 받는다.
 
 ```tsx
 EntityContentBlueprint.make({
@@ -362,48 +362,46 @@ EntityContentBlueprint.make({
 });
 ```
 
-Both catalog entity page layouts update tab labels, grouped tab ordering, and the
-active content's document title when the language changes, preserving mounted
-content and form state.
+두 카탈로그 엔티티 페이지 레이아웃 모두 언어가 바뀌면 탭 레이블, 그룹 탭 순서,
+활성 콘텐츠의 문서 제목을 갱신하며, 마운트된 콘텐츠와 폼 상태는
+유지한다.
 
-Install translations using the existing `TranslationBlueprint` and translation
-resources described above. No additional title bundles or APIs are required.
-Existing string title parameters keep their behavior.
+번역은 위에서 설명한 기존 `TranslationBlueprint`와 번역 리소스로
+설치한다. 별도의 제목 번들이나 API는 필요 없다.
+기존 문자열 제목 파라미터는 동작이 그대로 유지된다.
 
-Translated title groups wait until their selected-language resources are ready
-before first rendering, showing the app's loading indicator in the meantime.
-When English (`en`) is selected, a `title` configured on a page, sub-page, or
-entity content extension overrides its English message. Other languages use the
-translation API's usual fallbacks. For example, a missing Swedish translation
-falls back to the English message even if you configured a title.
-During later language changes, each group updates together once all of its
-translation resources are ready. Until then, the previous resolved titles remain
-visible without remounting page content. Hidden entity tabs and pages excluded
-from navigation do not delay the corresponding visible titles.
+번역된 제목 그룹은 선택한 언어의 리소스가 준비될 때까지 첫 렌더링을
+기다리며, 그동안 앱의 로딩 표시기를 보여 준다.
+영어(`en`)를 선택하면 페이지, 하위 페이지, 엔티티 콘텐츠 익스텐션에 설정한
+`title`이 영어 메시지를 오버라이드한다. 다른 언어는 번역 API의 일반적인 대체 규칙을
+따른다. 예를 들어 스웨덴어 번역이 없으면 제목을 설정했더라도 영어 메시지로 대체된다.
+이후 언어가 바뀔 때는 각 그룹의 번역 리소스가 모두 준비되면 그룹 전체가 한꺼번에
+갱신된다. 그때까지는 이전에 해석된 제목이 계속 보이며 페이지 콘텐츠는
+다시 마운트되지 않는다. 숨겨진 엔티티 탭과 내비게이션에서 제외된 페이지는
+해당하는 보이는 제목을 지연시키지 않는다.
 
-If a title resource fails to load, previously resolved titles remain visible.
-A group without resolved titles uses the translation API's available fallback
-messages instead. Failures are reported without replacing the page or navigation
-with an error screen. Selecting another language resumes normal loading.
+제목 리소스를 로드하지 못하면 이전에 해석된 제목이 계속 보인다.
+해석된 제목이 없는 그룹은 대신 번역 API가 제공하는 대체 메시지를 사용한다.
+실패는 보고되지만 페이지나 내비게이션이 오류 화면으로 바뀌지는
+않는다. 다른 언어를 선택하면 정상 로딩이 재개된다.
 
-When an entity refresh changes the available tabs, existing visible tabs keep
-their resolved titles and form state. Newly visible translated tabs wait until
-the replacement title group is ready. Opening a pending tab directly shows the
-loading indicator until that group is ready.
+엔티티 갱신으로 사용 가능한 탭이 바뀌면, 기존에 보이던 탭은 해석된 제목과
+폼 상태를 유지한다. 새로 보이게 된 번역 탭은 대체 제목 그룹이 준비될 때까지
+기다린다. 대기 중인 탭을 직접 열면 그 그룹이 준비될 때까지 로딩 표시기가 보인다.
 
-TypeScript checks the selected key and rejects title messages that require
-replacement values or a plural count. Nested messages are supported when none
-of the referenced messages require values.
+TypeScript는 선택한 키를 검사하며, 대체 값이나 복수형 개수가 필요한
+제목 메시지는 거부한다. 참조한 메시지 중 값이 필요한 것이 없다면
+중첩 메시지도 지원한다.
 
-### Consuming title translations
+### 제목 번역 사용
 
-Extensions can provide `coreExtensionData.titleTranslation` alongside their static
-title. It contains a `TranslationRefTuple<undefined>` with a `ref` and `key`,
-selecting a message that needs no formatting values.
+익스텐션은 정적 제목과 함께 `coreExtensionData.titleTranslation`을 제공할 수 있다.
+여기에는 `ref`와 `key`를 담은 `TranslationRefTuple<undefined>`가 들어 있으며,
+서식 값이 필요 없는 메시지를 선택한다.
 
-To render the translated title in React, pass the ref to `useTranslationRef` and
-translate the selected key. The hook uses the app translation API and waits for
-the selected language's resources:
+React에서 번역된 제목을 렌더링하려면 참조를 `useTranslationRef`에 넘기고
+선택한 키를 번역한다. 이 훅은 앱 번역 API를 사용하며, 선택한 언어의 리소스를
+기다린다.
 
 ```tsx
 import {
@@ -417,19 +415,19 @@ function TranslatedTitle({ title }: { title: TranslationRefTuple<undefined> }) {
 }
 ```
 
-### Using the CLI for full translation workflows
+### CLI로 전체 번역 워크플로 진행
 
-When translating your app to other languages at scale — especially when working with external translation systems — the Backstage CLI provides `translations export` and `translations import` commands that automate the extraction and wiring of translation messages across all your plugin dependencies.
+앱을 대규모로 다른 언어로 번역할 때, 특히 외부 번역 시스템과 함께 작업할 때는 Backstage CLI의 `translations export`와 `translations import` 명령을 쓸 수 있다. 이 명령은 모든 플러그인 의존성에서 번역 메시지를 추출하고 연결하는 작업을 자동화한다.
 
-#### Exporting default messages
+#### 기본 메시지 내보내기
 
-From your app package directory (e.g. `packages/app`), run:
+앱 패키지 디렉터리(예: `packages/app`)에서 다음을 실행한다.
 
 ```bash
 yarn backstage-cli translations export
 ```
 
-This scans all frontend plugin dependencies (including transitive ones) for `TranslationRef` definitions and writes their default English messages as JSON files:
+이 명령은 모든 프론트엔드 플러그인 의존성(전이 의존성 포함)에서 `TranslationRef` 정의를 찾아, 기본 영어 메시지를 JSON 파일로 쓴다.
 
 ```text
 translations/
@@ -441,7 +439,7 @@ translations/
     ...
 ```
 
-Each `.en.json` file contains the flattened message keys and their default values:
+각 `.en.json` 파일에는 평면화된 메시지 키와 기본값이 들어 있다.
 
 ```json
 {
@@ -451,29 +449,29 @@ Each `.en.json` file contains the flattened message keys and their default value
 }
 ```
 
-#### Creating translations
+#### 번역 만들기
 
-Copy the exported files and translate them for your target languages:
+내보낸 파일을 복사해 대상 언어로 번역한다.
 
 ```bash
 cp translations/messages/catalog.en.json translations/messages/catalog.zh.json
 ```
 
-Then edit `catalog.zh.json` with the translated strings. You only need to include the keys you want to translate — missing keys fall back to the English defaults at runtime.
+그런 다음 `catalog.zh.json`을 번역된 문자열로 편집한다. 번역할 키만 넣으면 된다. 빠진 키는 런타임에 영어 기본값으로 대체된다.
 
-#### Generating wiring code
+#### 연결 코드 생성
 
-Once you have translated files in place, run:
+번역 파일을 준비했다면 다음을 실행한다.
 
 ```bash
 yarn backstage-cli translations import
 ```
 
-This generates a TypeScript module at `src/translations/resources.ts` that exports an array of translation resources with lazy-loaded message files:
+이 명령은 `src/translations/resources.ts`에 TypeScript 모듈을 생성한다. 이 모듈은 지연 로드되는 메시지 파일로 이루어진 번역 리소스 배열을 익스포트한다.
 
 ```ts
-// This file is auto-generated by backstage-cli translations import
-// Do not edit manually.
+// 이 파일은 backstage-cli translations import가 자동 생성한다
+// 직접 편집하지 않는다.
 
 import { createTranslationResource } from '@backstage/frontend-plugin-api';
 import { catalogTranslationRef } from '@backstage/plugin-catalog/alpha';
@@ -488,7 +486,7 @@ export default [
 ];
 ```
 
-Create a `TranslationBlueprint` extension for each resource and register the extensions in a module for the `app` plugin. Use each resource's `id` as its extension name so the names are unique within the module:
+리소스마다 `TranslationBlueprint` 익스텐션을 만들고, 이 익스텐션을 `app` 플러그인용 모듈에 등록한다. 모듈 안에서 이름이 고유하도록 각 리소스의 `id`를 익스텐션 이름으로 쓴다.
 
 ```ts
 import { createApp } from '@backstage/frontend-defaults';
@@ -508,40 +506,40 @@ const appModuleTranslations = createFrontendModule({
 
 const app = createApp({
   features: [
-    // ...your existing features
+    // ...기존 기능
     appModuleTranslations,
   ],
 });
 ```
 
-Keep this registration outside the generated file so it is preserved when you rerun `translations import`.
+이 등록 코드는 생성된 파일 밖에 두어야 `translations import`를 다시 실행해도 보존된다.
 
-To make the imported languages selectable, also [declare the available languages](#declaring-available-languages).
+가져온 언어를 선택할 수 있게 하려면 [사용 가능한 언어도 선언](#사용-가능한-언어-선언)한다.
 
-#### Custom file patterns
+#### 사용자 정의 파일 패턴
 
-By default, message files use the pattern `messages/{id}.{lang}.json` (e.g. `messages/catalog.en.json`). You can change this with the `--pattern` option:
+기본적으로 메시지 파일은 `messages/{id}.{lang}.json` 패턴(예: `messages/catalog.en.json`)을 쓴다. `--pattern` 옵션으로 바꿀 수 있다.
 
 ```bash
 yarn backstage-cli translations export --pattern '{lang}/{id}.json'
 ```
 
-This produces a directory structure grouped by language instead:
+이렇게 하면 언어별로 묶인 디렉터리 구조가 만들어진다.
 
 ```text
 translations/en/catalog.json
 translations/zh/catalog.json
 ```
 
-The pattern is stored in the manifest, so the `import` command automatically uses the same layout.
+패턴은 매니페스트에 저장되므로 `import` 명령이 자동으로 같은 구조를 사용한다.
 
-#### Integration with external translation systems
+#### 외부 번역 시스템과 통합
 
-The exported JSON files are standard key-value pairs compatible with most external translation systems. A typical workflow looks like:
+내보낸 JSON 파일은 대부분의 외부 번역 시스템과 호환되는 표준 키-값 쌍이다. 일반적인 워크플로는 다음과 같다.
 
-1. Run `translations export` to generate the source English files
-2. Upload the `.en.json` files to your translation system
-3. Download the translated files back into the translations directory
-4. Run `translations import` to regenerate the wiring code
+1. `translations export`를 실행해 원본 영어 파일을 생성한다
+2. `.en.json` 파일을 번역 시스템에 업로드한다
+3. 번역된 파일을 translations 디렉터리로 다시 내려받는다
+4. `translations import`를 실행해 연결 코드를 다시 생성한다
 
-For full command reference, see the [CLI commands documentation](../../tooling/cli/module-translations.md#translations-export).
+전체 명령 참조는 [CLI 명령 문서](../../tooling/cli/module-translations.md#translations-export)를 참고한다.

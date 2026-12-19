@@ -1,41 +1,38 @@
 ---
-title: Enabling a public entry point
-description: A guide for how to experiment with public and protected Backstage app bundles
+title: 공개 진입점 활성화
+description: 공개 Backstage 앱 번들과 보호된 Backstage 앱 번들을 시험해 보는 가이드
 ---
 
 ::::note
-This documentation is written for the new frontend system, which is the default
-in new Backstage apps. If your Backstage app still uses the old frontend system,
-read the [old frontend system version of this guide](./enable-public-entry--old.md)
-instead.
+이 문서는 새 Backstage 앱의 기본인 새 프론트엔드 시스템을 기준으로 작성했다. Backstage 앱이 아직 기존 프론트엔드 시스템을 쓴다면 [기존 프론트엔드 시스템용 가이드](./enable-public-entry--old.md)를 읽는다.
 ::::
 
-# Enable Public Entry (Experimental)
+# 공개 진입점 활성화(실험적 기능)
 
-In this tutorial, you will learn how to restrict access to your main Backstage app bundle to authenticated users only.
+이 튜토리얼에서는 메인 Backstage 앱 번들에 인증된 사용자만 접근하도록 제한하는 방법을 설명한다.
 
-It is expected that the protected bundle feature will be refined in future development iterations, but for now, here is a simplified explanation of how it works:
+보호된 번들 기능은 앞으로 개발을 거치며 다듬어질 예정이다. 현재 동작 방식을 간단히 설명하면 다음과 같다.
 
-Your Backstage app bundle is split into two code entries:
+Backstage 앱 번들은 두 개의 코드 진입점으로 나뉜다.
 
-- Public entry point containing login pages;
-- There is also a protected main entry point that contains the code for what you see after signing in.
+- 로그인 페이지를 담은 공개 진입점
+- 로그인한 뒤에 보이는 화면의 코드를 담은 보호된 메인 진입점
 
-With that, Backstage's cli and backend will detect public entry point and serve it to unauthenticated users, while serving the main, protected entry point only to authenticated users.
+이렇게 하면 Backstage의 CLI와 백엔드가 공개 진입점을 감지해 인증되지 않은 사용자에게 제공하고, 보호된 메인 진입점은 인증된 사용자에게만 제공한다.
 
-## Requirements
+## 요구 사항
 
-- The app needs to be served by the `app-backend` plugin, or this won't work;
-- Also it will only work for those using `backstage-cli` to build and serve their Backstage app.
+- 앱을 `app-backend` 플러그인으로 서비스해야 한다. 그렇지 않으면 동작하지 않는다.
+- 또한 `backstage-cli`로 Backstage 앱을 빌드하고 서비스하는 경우에만 동작한다.
 
-## Step-by-step
+## 단계별 안내
 
-1. Create a `index-public-experimental.tsx` in your app `src` folder.
+1. 앱의 `src` 폴더에 `index-public-experimental.tsx`를 만든다.
    :::note
-   The filename is a convention, so it is not currently configurable.
+   파일 이름은 관례이므로 현재는 설정할 수 없다.
    :::
 
-2. This file is the public entry point for your application, and it should only contain what unauthenticated users should see:
+2. 이 파일은 애플리케이션의 공개 진입점이며, 인증되지 않은 사용자에게 보여 줄 내용만 담아야 한다.
 
    ```tsx title="in packages/app/src/index-public-experimental.tsx"
    import ReactDOM from 'react-dom/client';
@@ -52,32 +49,30 @@ With that, Backstage's cli and backend will detect public entry point and serve 
    );
    ```
 
-   The `signInPageModule` is your custom sign-in page extension that you should already have configured in your app. The `appModulePublicSignIn` from `@backstage/plugin-app/alpha` provides the `CookieAuthRedirect` component that triggers an authenticated redirect to the main app after sign-in. Repeated redirect handoffs for the same user are safe and continue to the main app when the user is already authenticated.
+   `signInPageModule`은 앱에 이미 설정해 두었을 사용자 정의 로그인 페이지 익스텐션이다. `@backstage/plugin-app/alpha`의 `appModulePublicSignIn`은 `CookieAuthRedirect` 컴포넌트를 제공하며, 이 컴포넌트는 로그인한 뒤 인증된 상태로 메인 앱으로 리디렉션한다. 같은 사용자에 대한 리디렉션 핸드오프가 반복되어도 안전하며, 사용자가 이미 인증되어 있으면 메인 앱으로 이어진다.
 
    :::note
-   The frontend will handle cookie refreshing automatically, so you don't have to worry about it.
+   프론트엔드가 쿠키 갱신을 자동으로 처리하므로 신경 쓰지 않아도 된다.
    :::
 
-3. Let's verify that everything is working locally. From your project root folder, run the following commands to build the app and start the backend:
+3. 로컬에서 모든 것이 동작하는지 확인한다. 프로젝트 루트 폴더에서 다음 명령을 실행해 앱을 빌드하고 백엔드를 시작한다.
 
    ```sh
-   # building the app package
+   # 앱 패키지 빌드
    yarn workspace app start
-   # starting the backend api
+   # 백엔드 API 시작
    yarn start-backend
    ```
 
-4. Visit <http://localhost:7007> to see the public app and validate that the _index.html_ response only contains a minimal application.
+4. <http://localhost:7007>에 접속해 공개 앱을 확인하고, _index.html_ 응답에 최소한의 애플리케이션만 들어 있는지 검증한다.
    :::note
-   Regular app serving will always serve protected apps without authenticating.
+   일반적인 앱 서비스에서는 인증 없이도 항상 보호된 앱을 제공한다.
    :::
 
-5. Finally, as soon as you log in, you will be redirected to the main app home page (inspect the page and see that the protected bundle was served from the app backend after the redirect).
+5. 마지막으로 로그인하면 메인 앱 홈 페이지로 리디렉션된다. 페이지를 검사해 보면 리디렉션 후 앱 백엔드에서 보호된 번들을 제공했음을 알 수 있다.
 
-That's it!
+이것으로 끝이다!
 
-## Restricting public configuration
+## 공개 설정 제한
 
-To restrict configuration exposed to unauthenticated users, see
-[Restricting public configuration](../conf/writing.md#restricting-public-configuration)
-in the configuration guide.
+인증되지 않은 사용자에게 노출되는 설정을 제한하려면 설정 가이드의 [공개 설정 제한](../conf/writing.md#restricting-public-configuration)을 참고한다.

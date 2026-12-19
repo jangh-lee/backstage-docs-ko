@@ -1,87 +1,75 @@
 ---
-title: Plugin Development
-description: Documentation on Plugin Development
+title: 플러그인 개발
+description: 플러그인 개발 문서
 ---
 
-:::caution[Legacy Documentation]
+:::caution[레거시 문서]
 
-This page covers plugin development patterns for the **old frontend system**, including `createPlugin`, `createRoutableExtension`, and `RouteRef` from `@backstage/core-plugin-api`. For the new frontend system equivalents, see [Building Frontend Plugins](../frontend-system/building-plugins/01-index.md) and [Routes](../frontend-system/architecture/36-routes.md).
+이 페이지는 `@backstage/core-plugin-api`의 `createPlugin`, `createRoutableExtension`, `RouteRef` 등 **기존 프론트엔드 시스템**의 플러그인 개발 패턴을 다룬다. 새 프론트엔드 시스템의 대응 문서는 [프론트엔드 플러그인 만들기](../frontend-system/building-plugins/01-index.md)와 [라우트](../frontend-system/architecture/36-routes.md)를 참고한다.
 
 :::
 
-Backstage plugins provide features to a Backstage App.
+Backstage 플러그인은 Backstage 앱에 기능을 제공한다.
 
-Each plugin is treated as a self-contained web app and can include almost any
-type of content. Plugins all use a common set of platform APIs and reusable UI
-components. Plugins can fetch data from external sources using the regular
-browser APIs or by depending on external modules to do the work.
+각 플러그인은 독립된 웹 앱으로 취급되며, 거의 모든 종류의 콘텐츠를 담을 수 있다. 플러그인은 모두 공통 플랫폼 API와 재사용 가능한 UI 컴포넌트를 사용한다. 플러그인은 일반 브라우저 API로 외부 소스에서 데이터를 가져오거나, 외부 모듈에 그 작업을 맡길 수 있다.
 
-## Developing guidelines
+## 개발 지침
 
-- Consider writing plugins in `TypeScript`.
-- Plan the directory structure of your plugin so that it becomes easy to manage.
-- Prefer using the [Backstage components](https://backstage.io/storybook),
-  otherwise go with [Material UI](https://material-ui.com/).
-- Check out the shared Backstage APIs before building a new one.
+- 플러그인은 `TypeScript`로 작성하는 것을 고려한다.
+- 관리하기 쉽도록 플러그인의 디렉터리 구조를 미리 계획한다.
+- [Backstage 컴포넌트](https://backstage.io/storybook)를 우선 사용하고, 없으면 [Material UI](https://material-ui.com/)를 쓴다.
+- 새 API를 만들기 전에 공유 Backstage API를 먼저 확인한다.
 
-## Plugin concepts / API
+## 플러그인 개념과 API
 
-### Routing
+### 라우팅
 
-Each plugin can export routable extensions, which are then imported into the app
-and mounted at a path.
+각 플러그인은 라우터블 익스텐션(routable extension)을 내보낼 수 있다. 앱은 이 익스텐션을 가져와 특정 경로에 마운트한다.
 
-First you will need a `RouteRef` instance to serve as the mount point of your
-extensions. This can be used within your own plugin to create a link to the
-extension page using `useRouteRef`, as well as for other plugins to link to your
-extension.
+먼저 익스텐션의 마운트 지점 역할을 할 `RouteRef` 인스턴스가 필요하다. 플러그인 안에서는 `useRouteRef`로 익스텐션 페이지로 가는 링크를 만들 때 쓰고, 다른 플러그인은 이것으로 이 익스텐션에 링크할 수 있다.
 
-It is best to place these in a separate top-level `src/routes.ts` file, in order
-to avoid import cycles, for example like this:
+임포트 순환을 피하려면 이를 최상위의 별도 `src/routes.ts` 파일에 두는 것이 좋다. 예를 들면 다음과 같다.
 
 ```tsx
 /* src/routes.ts */
 import { createRouteRef } from '@backstage/core-plugin-api';
 
-// Note: This route ref is for internal use only, don't export it from the plugin
+// 참고: 이 라우트 참조는 내부용이므로 플러그인에서 내보내지 않는다
 export const rootRouteRef = createRouteRef({
   id: 'Example Page',
 });
 ```
 
-Now that we have a `RouteRef`, we import it into `src/plugin.ts`, create our
-plugin instance with `createPlugin`, as well as create and wrap our routable
-extension using `createRoutableExtension` from `@backstage/core-plugin-api`:
+`RouteRef`를 만들었으면 `src/plugin.ts`로 가져온다. `createPlugin`으로 플러그인 인스턴스를 만들고, `@backstage/core-plugin-api`의 `createRoutableExtension`으로 라우터블 익스텐션을 만들어 감싼다.
 
 ```tsx
 /* src/plugin.ts */
 import { createPlugin, createRouteRef } from '@backstage/core-plugin-api';
 import ExampleComponent from './components/ExampleComponent';
 
-// Create a plugin instance and export this from your plugin package
+// 플러그인 인스턴스를 만들고 플러그인 패키지에서 내보낸다
 export const examplePlugin = createPlugin({
   id: 'example',
   routes: {
-    root: rootRouteRef, // This is where the route ref should be exported for usage in the app
+    root: rootRouteRef, // 앱에서 쓸 수 있도록 라우트 참조를 내보내는 곳이다
   },
 });
 
-// This creates a routable extension, which are typically full pages of content.
-// Each extension should also be exported from your plugin package.
+// 라우터블 익스텐션을 만든다. 보통 콘텐츠 전체를 채우는 페이지다.
+// 각 익스텐션도 플러그인 패키지에서 내보내야 한다.
 export const ExamplePage = examplePlugin.provide(
   createRoutableExtension({
     name: 'ExamplePage',
-    // The component needs to be lazy-loaded. It's what will actually be rendered in the end.
+    // 컴포넌트는 지연 로딩해야 한다. 최종적으로 실제 렌더링되는 것이 이 컴포넌트다.
     component: () =>
       import('./components/ExampleComponent').then(m => m.ExampleComponent),
-    // This binds the extension to this route ref, which allows for routing within and across plugin extensions
+    // 익스텐션을 이 라우트 참조에 바인딩해 플러그인 익스텐션 안팎의 라우팅을 가능하게 한다
     mountPoint: rootRouteRef,
   }),
 );
 ```
 
-This extension can then be imported and used in the app as follow, typically
-placed within the top-level `<FlatRoutes>`:
+이 익스텐션은 다음과 같이 앱에서 가져와 사용한다. 보통 최상위 `<FlatRoutes>` 안에 둔다.
 
 ```tsx
 <Route path="/any-path" element={<ExamplePage />} />

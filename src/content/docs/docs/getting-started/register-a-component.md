@@ -1,59 +1,59 @@
 ---
-title: Registering a Component
-description: Start populating your Backstage app with your data.
+title: 컴포넌트 등록하기
+description: 내 데이터로 Backstage 앱을 채우기 시작한다.
 ---
 
-Audience: Developers
+대상: 개발자
 
 :::note
-Entity files are stored in YAML format, if you are not familiar with YAML, you can learn more about it [here](https://yaml.org).
+엔티티 파일은 YAML 형식으로 저장한다. YAML이 낯설다면 [여기](https://yaml.org)에서 자세히 알아볼 수 있다.
 
-[Descriptor Format of Catalog Entities](../features/software-catalog/descriptor-format.md) provides additional information on the format of the YAML entity files.
+YAML 엔티티 파일의 형식은 [카탈로그 엔티티의 디스크립터 형식](../features/software-catalog/descriptor-format.md)에서 더 자세히 설명한다.
 :::
 
-## Overview
+## 개요
 
-This guide will walk you through how to pull Backstage data from other locations manually. There are integrations that will automatically do this for you.
+이 가이드는 다른 위치에 있는 Backstage 데이터를 수동으로 가져오는 방법을 안내한다. 이 작업을 자동으로 처리해 주는 통합도 있다.
 
-When registering a component, you can:
+컴포넌트를 등록할 때는 다음 중 하나를 할 수 있다.
 
-- Link to an existing entity file: The file is analyzed to determine which entities are defined, and the entities are added to the Scaffolded Backstage App Catalog. For example, `https://github.com/backstage/backstage/blob/master/catalog-info.yaml`.
+- 기존 엔티티 파일에 링크: 파일을 분석해 어떤 엔티티가 정의되어 있는지 확인하고, 그 엔티티를 스캐폴드로 만든 Backstage 앱 카탈로그에 추가한다. 예: `https://github.com/backstage/backstage/blob/master/catalog-info.yaml`.
 
-- Link to a repository: All `catalog-info.yaml` files are discovered in the repository and their defined entities are added to the Scaffolded Backstage App Catalog. For example, `https://github.com/backstage/backstage`.
+- 리포지터리에 링크: 리포지터리에서 모든 `catalog-info.yaml` 파일을 찾아 그 안에 정의된 엔티티를 스캐폴드로 만든 Backstage 앱 카탈로그에 추가한다. 예: `https://github.com/backstage/backstage`.
 
   :::note
-  If no entities are found, a Pull Request is created that adds an example `catalog-info.yaml` file to the repository. When the Pull Request is merged, the Scaffolded Backstage App Catalog loads all of the defined entities.
+  엔티티를 찾지 못하면 예시 `catalog-info.yaml` 파일을 리포지터리에 추가하는 풀 리퀘스트가 만들어진다. 이 풀 리퀘스트가 병합되면 스캐폴드로 만든 Backstage 앱 카탈로그가 정의된 엔티티를 모두 불러온다.
 
   :::
 
-## Prerequisites
+## 사전 요구 사항
 
-- You should have already [installed a standalone app](./index.md).
+- [독립 실행형 앱을 설치](./index.md)해 두어야 한다.
 
-## Registering a component
+## 컴포넌트 등록하기
 
-To manually register a component in the Software Catalog:
+소프트웨어 카탈로그에 컴포넌트를 수동으로 등록하는 방법은 다음과 같다.
 
-1. Select `Create`.
-2. Select `REGISTER EXISTING COMPONENT`.
+1. `Create`를 선택한다.
+2. `REGISTER EXISTING COMPONENT`를 선택한다.
 
-   ![Select Register existing component.](../assets/uiguide/select-register-existing-component.png)
+   ![Register existing component 선택](../assets/uiguide/select-register-existing-component.png)
 
-3. Fill out the template.
+3. 템플릿을 작성한다.
 
-   The standalone Backstage application includes one template. For this example, enter the repository URL to the entity file, `https://github.com/backstage/backstage/blob/master/catalog-info.yaml`. This is used in the Backstage [demo site](https://demo.backstage.io) catalog.
+   독립 실행형 Backstage 애플리케이션에는 템플릿이 하나 들어 있다. 이 예시에서는 엔티티 파일의 리포지터리 URL `https://github.com/backstage/backstage/blob/master/catalog-info.yaml`을 입력한다. Backstage [데모 사이트](https://demo.backstage.io)의 카탈로그에서 쓰는 URL이다.
 
-   ![enter url of component entity file.](../assets/uiguide/enter-url-of-component.png)
+   ![컴포넌트 엔티티 파일의 URL 입력](../assets/uiguide/enter-url-of-component.png)
 
-4. Select `ANALYZE`.
-5. If the changes from `ANALYZE` are correct, select `IMPORT`.
+4. `ANALYZE`를 선택한다.
+5. `ANALYZE` 결과가 맞으면 `IMPORT`를 선택한다.
 
-   ![review and select import.](../assets/uiguide/review-select-import.png)
+   ![검토 후 import 선택](../assets/uiguide/review-select-import.png)
 
-   If your entity was successfully imported, the details will be displayed.
+   엔티티를 성공적으로 가져오면 상세 정보가 표시된다.
 
-   ![details of registered component.](../assets/uiguide/details-for-registered-backstage-website.png)
+   ![등록한 컴포넌트의 상세 정보](../assets/uiguide/details-for-registered-backstage-website.png)
 
-6. Select `Home` to view your new entity in the Software Catalog.
+6. `Home`을 선택하면 소프트웨어 카탈로그에서 새 엔티티를 볼 수 있다.
 
-   ![Backstage website component in software catalog.](../assets/uiguide/backstage-website-registered-catalog-view.png)
+   ![소프트웨어 카탈로그에 등록된 Backstage 웹사이트 컴포넌트](../assets/uiguide/backstage-website-registered-catalog-view.png)

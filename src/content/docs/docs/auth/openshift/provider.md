@@ -1,24 +1,24 @@
 ---
-title: OpenShift Authentication Provider
-description: Adding OpenShift OAuth as an authentication provider in Backstage
+title: OpenShift 인증 프로바이더
+description: Backstage에 OpenShift OAuth를 인증 프로바이더로 추가하기
 sidebar:
   label: OpenShift
 ---
 
-The Backstage `core-plugin-api` package comes with a OpenShift authentication
-provider that can authenticate users using OpenShift OAuth.
+Backstage `core-plugin-api` 패키지에는 OpenShift OAuth로 사용자를 인증하는
+OpenShift 인증 프로바이더가 들어 있다.
 
-## Use Case
+## 유스케이스
 
-This setup enables the [Kubernetes plugin](../../features/kubernetes/index.md) to access OpenShift clusters using the user's permissions,
-leveraging OAuth 2.0 _On-Behalf-Of_ flow via the [Kubernetes Client Side Provider](../../features/kubernetes/authentication.md).
+이 설정을 하면 [쿠버네티스 플러그인](../../features/kubernetes/index.md)이 [쿠버네티스 클라이언트 측 프로바이더](../../features/kubernetes/authentication.md)를 이용한
+OAuth 2.0 _On-Behalf-Of_ 흐름으로 사용자 권한을 사용해 OpenShift 클러스터에 접근할 수 있다.
 
-To make this work, the corresponding `User` entities must exist in the Backstage catalog,
-and their names must match the OpenShift users.
+이렇게 하려면 대응하는 `User` 엔티티가 Backstage 카탈로그에 있어야 하고,
+그 이름이 OpenShift 사용자와 일치해야 한다.
 
-Although the OpenShift authentication provider does not support OIDC natively,
-you can still configure it for use with the Kubernetes integration by treating it as an OIDC provider
-in the `KubernetesAuthProviders` configuration.
+OpenShift 인증 프로바이더는 OIDC를 기본으로 지원하지 않지만,
+`KubernetesAuthProviders` 설정에서 OIDC 프로바이더로 취급하면
+쿠버네티스 통합에 쓰도록 설정할 수 있다.
 
 ```ts title="packages/app/src/apis.ts"
 import {
@@ -60,24 +60,24 @@ export const apis: AnyApiFactory[] = [
 
 :::note
 
-The OpenShift auth API does **not** implement the `OpenIdConnectApi` interface. In other words, it does **not** return an ID token.
-Instead, it returns an **access token**, which is used by the Kubernetes integration in place of an ID token.
-This is the only functional difference from the standard OIDC-based authentication flow.
+OpenShift 인증 API는 `OpenIdConnectApi` 인터페이스를 구현하지 **않는다**. 즉, ID 토큰을 반환하지 **않는다**.
+대신 **액세스 토큰**을 반환하며, 쿠버네티스 통합은 ID 토큰 자리에 이 토큰을 쓴다.
+표준 OIDC 기반 인증 흐름과 기능상 다른 점은 이것뿐이다.
 
 :::
 
-## Create an OAuth client in OpenShift
+## OpenShift에 OAuth 클라이언트 만들기
 
-Make sure that an OAuth client exists in the OpenShift cluster.
+OpenShift 클러스터에 OAuth 클라이언트가 있는지 확인한다.
 
-To configure the OpenShift integration, create an [`OAuthClient`](https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html/authentication_and_authorization/configuring-oauth-clients).
+OpenShift 통합을 설정하려면 [`OAuthClient`](https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html/authentication_and_authorization/configuring-oauth-clients)를 만든다.
 
-The redirect URI must be in the following format: `https://<fqdn>/api/auth/openshift/handler/frame`.
+리다이렉트 URI는 `https://<fqdn>/api/auth/openshift/handler/frame` 형식이어야 한다.
 
-## Configuration
+## 설정
 
-The provider configuration can then be added to your `app-config.yaml` under the
-root `auth` configuration:
+그런 다음 `app-config.yaml`의 최상위 `auth` 설정 아래에 프로바이더 설정을
+추가한다.
 
 ```yaml
 auth:
@@ -90,37 +90,37 @@ auth:
         authorizationUrl: ${AUTH_OPENSHIFT_AUTHORIZATION_URL}
         tokenUrl: ${AUTH_OPENSHIFT_TOKEN_URL}
         openshiftApiServerUrl: ${OPENSHIFT_API_SERVER_URL}
-        ## uncomment to set lifespan of user session
-        # sessionDuration: { hours: 24 } # supports `ms` library format (e.g. '24h', '2 days'), ISO duration, "human duration" as used in code
+        ## 사용자 세션 수명을 지정하려면 주석을 해제한다
+        # sessionDuration: { hours: 24 } # `ms` 라이브러리 형식(예: '24h', '2 days'), ISO 기간, 코드에서 쓰는 "human duration"을 지원한다
         # sessionDuration: 1d
         signIn:
           resolvers:
             - resolver: displayNameMatchingUserEntityName
 ```
 
-The OpenShift provider is a structure with these configuration keys:
+OpenShift 프로바이더는 다음 설정 키로 이루어진 구조다.
 
-- `clientId`: The client ID of your OpenShift OAuth client, e.g., `my-backstage`
-- `clientSecret`: The client secret tied to the OpenShift OAuth client.
-- `authorizationUrl`: The OpenShift OAuth client auth endpoint, format: `https://<oauth-client-route>/oauth/authorize`.
-- `tokenUrl`: The OpenShift OAuth client token endpoint, format: `https://<oauth-client-route>/oauth/token`.
-- `openshiftApiServerUrl`: The OpenShift API server endpoint, format: `https://<openshift-api>`.
-- `sessionDuration`: (optional): Lifespan of the user session.
-- `signIn`: The configuration for the sign-in process, including the **resolvers**
-  that should be used to match the user from the auth provider with the user
-  entity in the Backstage catalog (typically a single resolver is sufficient).
+- `clientId`: OpenShift OAuth 클라이언트의 클라이언트 ID다. 예: `my-backstage`
+- `clientSecret`: OpenShift OAuth 클라이언트에 연결된 클라이언트 시크릿이다.
+- `authorizationUrl`: OpenShift OAuth 클라이언트의 인증 엔드포인트다. 형식: `https://<oauth-client-route>/oauth/authorize`.
+- `tokenUrl`: OpenShift OAuth 클라이언트의 토큰 엔드포인트다. 형식: `https://<oauth-client-route>/oauth/token`.
+- `openshiftApiServerUrl`: OpenShift API 서버 엔드포인트다. 형식: `https://<openshift-api>`.
+- `sessionDuration`: (선택 사항) 사용자 세션의 수명이다.
+- `signIn`: 로그인 과정 설정이다. 인증 프로바이더의 사용자를 Backstage 카탈로그의
+  사용자 엔티티와 매칭할 **리졸버**도 여기에 들어간다(보통 리졸버 하나면
+  충분하다).
 
-The provider needs to use the scope **user:full**.
+프로바이더는 **user:full** 스코프를 써야 한다.
 
-## Backend Installation
+## 백엔드 설치
 
-To add the provider to the backend we will first need to install the package by running this command:
+백엔드에 프로바이더를 추가하려면 먼저 다음 명령으로 패키지를 설치한다.
 
 ```bash title="from your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-openshift-provider
 ```
 
-Then we will need to add this line:
+그런 다음 다음 줄을 추가한다.
 
 ```ts title="in packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));

@@ -1,144 +1,140 @@
 ---
-title: Documentation Style Guide
-description: Writing style guidelines for Backstage documentation
+title: 문서 스타일 가이드
+description: Backstage 문서 작성 스타일 지침
 ---
 
-This page gives writing style guidelines for the Backstage documentation.
-These are guidelines, not rules. Use your best judgment, and feel free to
-propose changes to this document in a pull request.
+이 페이지는 Backstage 문서의 작성 스타일 지침을 안내한다.
+이 내용은 규칙이 아니라 지침이다. 상황에 맞게 판단하고, 이 문서를 바꾸자는
+제안이 있으면 언제든 풀 리퀘스트로 올린다.
 
-For additional information on contributing to the docs, see the
-[Contributors Guide](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md#documentation-guidelines).
+문서 기여에 관한 추가 정보는
+[기여자 가이드](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md#documentation-guidelines)를 본다.
 
-## Language
+## 언어
 
-Backstage documentation uses U.S. English spelling and grammar.
+Backstage 문서는 미국 영어 철자와 문법을 쓴다.
 
-The documentation site is built with [Docusaurus](https://docusaurus.io/) and
-uses standard Markdown with some Docusaurus-specific features like
-[admonitions](https://docusaurus.io/docs/markdown-features/admonitions).
+문서 사이트는 [Docusaurus](https://docusaurus.io/)로 빌드하며, 표준 마크다운과 함께
+[admonition](https://docusaurus.io/docs/markdown-features/admonitions) 같은
+Docusaurus 전용 기능을 쓴다.
 
-## Tone
+## 어조
 
-Backstage documentation should feel approachable, professional, and helpful.
-Write as if you are a knowledgeable colleague explaining something to a peer
-who is new to the topic but not new to software development.
+Backstage 문서는 친근하고 전문적이며 도움이 되어야 한다. 주제는 처음이지만
+소프트웨어 개발은 처음이 아닌 동료에게 잘 아는 동료가 설명해 주듯이 쓴다.
 
-- **Be friendly but not casual.** Avoid slang, humor that might not translate,
-  or overly enthusiastic language. A warm, straightforward tone works best.
-- **Be respectful of the reader's time.** Get to the point. If a concept needs
-  a longer explanation, provide it, but don't pad content with filler.
-- **Be encouraging without being patronizing.** Assume the reader is competent.
-  Avoid phrases like "as everyone knows" or "obviously."
-- **Be inclusive.** Use gender-neutral language. Avoid cultural references that
-  might not be understood globally. Write for an international audience.
-- **Be precise.** Use the correct technical terminology for Backstage concepts.
-  When introducing a new term, define it on first use.
+- **친근하되 가볍지 않게 쓴다.** 은어, 번역하면 통하지 않을 수 있는 유머,
+  지나치게 들뜬 표현을 피한다. 따뜻하고 솔직한 어조가 가장 좋다.
+- **독자의 시간을 존중한다.** 요점부터 말한다. 개념에 긴 설명이 필요하면
+  충분히 설명하되, 군더더기로 분량을 늘리지 않는다.
+- **격려하되 가르치려 들지 않는다.** 독자가 유능하다고 가정한다. "누구나 알다시피"나
+  "당연히" 같은 표현을 피한다.
+- **포용적으로 쓴다.** 성 중립적인 표현을 쓴다. 전 세계에서 이해하지 못할 수 있는
+  문화적 언급을 피한다. 국제 독자를 위해 쓴다.
+- **정확하게 쓴다.** Backstage 개념에는 올바른 기술 용어를 쓴다. 새 용어를 소개할
+  때는 처음 쓸 때 정의한다.
 
-## Documentation formatting standards
+## 문서 서식 표준
 
-### Use bold for user interface elements
+### 사용자 인터페이스 요소는 굵게 쓴다
 
-| Do                | Don't           |
-| :---------------- | :-------------- |
-| Click **Fork**.   | Click "Fork".   |
-| Select **Other**. | Select "Other". |
+| 권장                  | 비권장                |
+| :-------------------- | :-------------------- |
+| **Fork**를 클릭한다.  | "Fork"를 클릭한다.    |
+| **Other**를 선택한다. | "Other"를 선택한다.   |
 
-### Use italics to define or introduce new terms
+### 새 용어를 정의하거나 소개할 때는 기울임꼴을 쓴다
 
-| Do                                          | Don't                                         |
-| :------------------------------------------ | :-------------------------------------------- |
-| A _plugin_ is a modular extension ...       | A "plugin" is a modular extension ...         |
-| These components form the _backend system_. | These components form the **backend system**. |
+| 권장                                            | 비권장                                            |
+| :---------------------------------------------- | :------------------------------------------------ |
+| *플러그인*은 모듈식 확장으로 ...               | "플러그인"은 모듈식 확장으로 ...                  |
+| 이 컴포넌트들이 *백엔드 시스템*을 이룬다.      | 이 컴포넌트들이 **백엔드 시스템**을 이룬다.       |
 
-### Use code style for filenames, directories, and paths
+### 파일 이름, 디렉터리, 경로에는 코드 스타일을 쓴다
 
-| Do                                             | Don't                                        |
-| :--------------------------------------------- | :------------------------------------------- |
-| Open the `app-config.yaml` file.               | Open the app-config.yaml file.               |
-| Go to the `/plugins` directory.                | Go to the /plugins directory.                |
-| Open the `packages/backend/src/index.ts` file. | Open the packages/backend/src/index.ts file. |
+| 권장                                                 | 비권장                                             |
+| :--------------------------------------------------- | :------------------------------------------------- |
+| `app-config.yaml` 파일을 연다.                       | app-config.yaml 파일을 연다.                       |
+| `/plugins` 디렉터리로 이동한다.                      | /plugins 디렉터리로 이동한다.                      |
+| `packages/backend/src/index.ts` 파일을 연다.         | packages/backend/src/index.ts 파일을 연다.         |
 
-### Use code style for inline code and commands
+### 인라인 코드와 명령에는 코드 스타일을 쓴다
 
-| Do                                                                         | Don't                                                                |
-| :------------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| The `yarn start` command starts the app.                                   | The "yarn start" command starts the app.                             |
-| Run `yarn install` from the project root.                                  | Run "yarn install" from the project root.                            |
-| Use single backticks to enclose inline code, for example `const x = true`. | Use bold or italics for inline code, for example **const x = true**. |
-| Enclose code samples with triple backticks.                                | Enclose code samples with any other syntax.                          |
-| Use meaningful variable names that have context.                           | Use variable names such as `foo`, `bar`, and `baz`.                  |
+| 권장                                                                          | 비권장                                                                   |
+| :---------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| `yarn start` 명령은 앱을 시작한다.                                            | "yarn start" 명령은 앱을 시작한다.                                       |
+| 프로젝트 루트에서 `yarn install`을 실행한다.                                  | 프로젝트 루트에서 "yarn install"을 실행한다.                             |
+| 인라인 코드는 백틱 하나로 감싼다. 예: `const x = true`.                       | 인라인 코드에 굵게나 기울임꼴을 쓴다. 예: **const x = true**.            |
+| 코드 예제는 백틱 세 개로 감싼다.                                              | 코드 예제를 다른 문법으로 감싼다.                                        |
+| 맥락이 드러나는 의미 있는 변수 이름을 쓴다.                                   | `foo`, `bar`, `baz` 같은 변수 이름을 쓴다.                               |
 
-### Use code style for package names and API references
+### 패키지 이름과 API 참조에는 코드 스타일을 쓴다
 
 <!-- vale off -->
 
-| Do                                                               | Don't                                                            |
+| 권장                                                             | 비권장                                                           |
 | :--------------------------------------------------------------- | :--------------------------------------------------------------- |
-| Install the `@backstage/core-plugin-api` package.                | Install the @backstage/core-plugin-api package.                  |
-| The `createRouter` function creates a new router.                | The createRouter function creates a new router.                  |
-| Set the value of the `backend.baseUrl` field in the config file. | Set the value of the "backend.baseUrl" field in the config file. |
+| `@backstage/core-plugin-api` 패키지를 설치한다.                  | @backstage/core-plugin-api 패키지를 설치한다.                    |
+| `createRouter` 함수는 새 라우터를 만든다.                        | createRouter 함수는 새 라우터를 만든다.                          |
+| 설정 파일에서 `backend.baseUrl` 필드의 값을 설정한다.            | 설정 파일에서 "backend.baseUrl" 필드의 값을 설정한다.            |
 
 <!-- vale on -->
 
-### Use angle brackets for placeholders
+### 플레이스홀더에는 꺾쇠괄호를 쓴다
 
-Use angle brackets for placeholders. Tell the reader what a placeholder
-represents. For example:
+플레이스홀더에는 꺾쇠괄호를 쓴다. 플레이스홀더가 무엇을 나타내는지 독자에게
+알려 준다. 예를 들면 다음과 같다.
 
 ```shell
 yarn workspace @backstage/plugin-<plugin-name> start
 ```
 
-### Use the international standard for punctuation inside quotes
+### 따옴표 안의 문장 부호는 국제 표준을 따른다
 
-| Do                                              | Don't                                           |
+| 권장                                            | 비권장                                          |
 | :---------------------------------------------- | :---------------------------------------------- |
 | Events are recorded with an associated "stage". | Events are recorded with an associated "stage." |
 | The copy is called a "fork".                    | The copy is called a "fork."                    |
 
-## Code snippet formatting
+## 코드 조각 서식
 
-### Don't include the command prompt
+### 명령 프롬프트를 넣지 않는다
 
-| Do             | Don't            |
+| 권장           | 비권장           |
 | :------------- | :--------------- |
 | `yarn install` | `$ yarn install` |
 
-### Separate commands from output
+### 명령과 출력을 분리한다
 
-Verify that the app is running:
+앱이 실행 중인지 확인한다.
 
 ```shell
 yarn start
 ```
 
-The output is similar to this:
+출력은 다음과 비슷하다.
 
 ```log
 [0] webpack output is served from /
 [1] Loaded config from app-config.yaml
 ```
 
-### Use appropriate language tags for code blocks
+### 코드 블록에 알맞은 언어 태그를 쓴다
 
-Use the correct language identifier for fenced code blocks: `ts` or `typescript`
-for TypeScript, `yaml` for YAML configuration, `shell` for shell commands, `log`
-for command output, `shell-session` for a transcript that mixes prompts and
-output, and `diff` for changesets. Use `text` when nothing else fits, such as a
-directory tree.
+펜스 코드 블록에는 올바른 언어 식별자를 쓴다. TypeScript에는 `ts`나 `typescript`,
+YAML 설정에는 `yaml`, 셸 명령에는 `shell`, 명령 출력에는 `log`, 프롬프트와 출력이
+섞인 기록에는 `shell-session`, 체인지셋에는 `diff`를 쓴다. 디렉터리 트리처럼 맞는
+것이 없으면 `text`를 쓴다.
 
-Every identifier must be a language Prism recognizes, and anything outside the
-set Docusaurus bundles by default has to be listed in `additionalLanguages` in
-`microsite/docusaurus.config.ts`. An unrecognized identifier is not an error —
-the block simply loses its syntax highlighting, which is easy to miss.
+모든 식별자는 Prism이 인식하는 언어여야 하며, Docusaurus가 기본으로 번들하는 범위
+밖의 언어는 `microsite/docusaurus.config.ts`의 `additionalLanguages`에 넣어야 한다.
+인식하지 못하는 식별자는 오류가 아니다. 블록의 구문 강조만 사라지므로 놓치기 쉽다.
 
-## Admonitions
+## admonition
 
-Backstage documentation uses
-[Docusaurus admonitions](https://docusaurus.io/docs/markdown-features/admonitions)
-for callouts. Use `:::note`, `:::tip`, `:::caution`, and `:::danger` as
-appropriate.
+Backstage 문서는 강조 상자에
+[Docusaurus admonition](https://docusaurus.io/docs/markdown-features/admonitions)을
+쓴다. 상황에 맞게 `:::note`, `:::tip`, `:::caution`, `:::danger`를 쓴다.
 
 ```markdown
 :::note
@@ -147,16 +143,15 @@ You can use _Markdown_ inside admonitions.
 ```
 
 :::note
-You can use _Markdown_ inside admonitions.
+admonition 안에서도 *마크다운*을 쓸 수 있다.
 :::
 
-Use `:::note` for supplementary information, `:::tip` for helpful suggestions,
-`:::caution` for potential pitfalls, and `:::danger` for actions that could
-cause data loss or security issues.
+`:::note`는 보충 정보, `:::tip`은 유용한 제안, `:::caution`은 빠지기 쉬운 함정,
+`:::danger`는 데이터 손실이나 보안 문제를 일으킬 수 있는 작업에 쓴다.
 
-To give an admonition a custom title, put the title in square brackets. Writing
-the title after the type without brackets no longer works, and the admonition
-renders as plain text instead.
+admonition에 사용자 정의 제목을 붙이려면 제목을 대괄호 안에 넣는다. 종류 뒤에
+대괄호 없이 제목을 쓰는 방식은 더 이상 동작하지 않으며, admonition이 일반 텍스트로
+렌더링된다.
 
 ```markdown
 :::tip[Browser window didn't open]
@@ -164,23 +159,21 @@ Navigate to `http://localhost:3000` yourself.
 :::
 ```
 
-Only add a title when it says something the type doesn't. A `:::note` titled
-`Note` is noise, so leave it off.
+제목은 종류만으로 전달되지 않는 내용이 있을 때만 붙인다. `Note`라는 제목을 단
+`:::note`는 잡음일 뿐이므로 붙이지 않는다.
 
-Keep admonitions short and focused. Each admonition should contain a single,
-clear point. If you find yourself writing multiple paragraphs inside an
-admonition, consider whether the content belongs in the main text instead.
+admonition은 짧고 초점이 분명하게 쓴다. admonition 하나에는 분명한 요점 하나만
+담는다. admonition 안에 여러 문단을 쓰고 있다면 그 내용이 본문에 들어가야 하지
+않는지 생각해 본다.
 
-Avoid stacking multiple admonitions in a row. Too many callouts on a page
-dilute their impact and make the content harder to read. If a section has
-more than two admonitions, restructure the content so that most of the
-information is in regular paragraphs.
+admonition을 여러 개 연달아 쌓지 않는다. 한 페이지에 강조 상자가 너무 많으면 효과가
+떨어지고 내용을 읽기 어려워진다. 한 절에 admonition이 두 개를 넘으면 대부분의 정보가
+일반 문단에 들어가도록 내용을 재구성한다.
 
-## Accordions
+## 아코디언
 
-Use HTML `<details>` and `<summary>` elements to create collapsible sections.
-These are useful for "Common issues" sections, lengthy reference tables, or
-supplementary content that would otherwise break the reading flow.
+접을 수 있는 영역은 HTML `<details>`와 `<summary>` 요소로 만든다. "자주 발생하는
+문제" 절, 긴 참조 표, 읽는 흐름을 끊을 수 있는 보충 내용에 유용하다.
 
 ```markdown
 <details>
@@ -193,238 +186,225 @@ blocks, lists, and other formatting.
 ```
 
 <details>
-  <summary>Summary text visible when collapsed</summary>
+  <summary>접혀 있을 때 보이는 요약 텍스트</summary>
 
-Content inside the accordion. You can use **Markdown** here, including code
-blocks, lists, and other formatting.
+아코디언 안의 내용이다. 여기서는 코드 블록, 목록 등의 서식을 포함한 **마크다운**을
+쓸 수 있다.
 
 </details>
 
-Leave a blank line after the `<summary>` tag and before the closing
-`</details>` tag so that Markdown content inside renders correctly.
+마크다운 내용이 제대로 렌더링되도록 `<summary>` 태그 뒤와 닫는 `</details>` 태그
+앞에 빈 줄을 둔다.
 
-Use backticks for inline code inside `<summary>` elements instead of HTML
-`<code>` tags. Backticks render correctly inside summary elements and keep
-the source consistent with the rest of the Markdown content.
+`<summary>` 요소 안의 인라인 코드에는 HTML `<code>` 태그 대신 백틱을 쓴다. 백틱은
+summary 요소 안에서도 제대로 렌더링되고, 소스를 나머지 마크다운 내용과 일관되게
+유지해 준다.
 
-## Markdown elements
+## 마크다운 요소
 
-### Line breaks
+### 줄바꿈
 
-Use a single newline to separate block-level content like headings, lists,
-images, code blocks, and others. Manually wrap paragraphs in the Markdown
-source at a reasonable line length. This makes diffs easier to review and
-helps downstream localization.
+제목, 목록, 이미지, 코드 블록 같은 블록 수준 내용은 줄바꿈 하나로 구분한다.
+마크다운 소스의 문단은 적당한 줄 길이에서 직접 줄을 바꾼다. 그러면 diff를 검토하기
+쉬워지고 이후 현지화에도 도움이 된다.
 
-### Headings and titles
+### 제목
 
-| Do                                                                        | Don't                                                                  |
-| :------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
-| Use ordered headings to provide a meaningful outline of your content.     | Use headings level 4 through 6 unless absolutely necessary.            |
-| Use sentence case for headings. For example, **Extend the catalog model** | Use title case for headings. For example, **Extend The Catalog Model** |
-| Use pound signs (`#`) for headings.                                       | Use underlines (`---` or `===`) for headings.                          |
+| 권장                                                                          | 비권장                                                                     |
+| :---------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| 내용의 의미 있는 개요가 드러나도록 제목 수준을 차례대로 쓴다.                 | 꼭 필요한 경우가 아니면 4~6 수준 제목을 쓴다.                              |
+| 제목에 문장형 대소문자를 쓴다. 예: **Extend the catalog model**               | 제목에 타이틀 케이스를 쓴다. 예: **Extend The Catalog Model**              |
+| 제목에 샵 기호(`#`)를 쓴다.                                                   | 제목에 밑줄(`---`이나 `===`)을 쓴다.                                       |
 
-### Paragraphs
+### 문단
 
-| Do                                                          | Don't                                |
-| :---------------------------------------------------------- | :----------------------------------- |
-| Try to keep paragraphs under 6 sentences.                   | Write long, unbroken walls of text.  |
-| Use three hyphens (`---`) for horizontal rules when needed. | Use horizontal rules for decoration. |
+| 권장                                                        | 비권장                                     |
+| :---------------------------------------------------------- | :----------------------------------------- |
+| 문단은 되도록 6문장 이하로 유지한다.                        | 끊김 없이 긴 텍스트 덩어리를 쓴다.         |
+| 필요할 때 수평선에는 하이픈 세 개(`---`)를 쓴다.            | 장식용으로 수평선을 쓴다.                  |
 
-### Links
+### 링크
 
-| Do                                                                                                                   | Don't                                                                                      |
+| 권장                                                                                                                 | 비권장                                                                                     |
 | :------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| Write hyperlinks with descriptive text. For example: See [Getting Started](../getting-started/index.md) for details. | Use ambiguous link text. For example: See [here](../getting-started/index.md) for details. |
-| Write Markdown-style links: `[link text](./index.md)`.                                                               | Write HTML-style links or create links that open in new tabs.                              |
-| Give a plain address some markup: `<https://example.com>`.                                                           | Paste a bare address: `https://example.com`.                                               |
+| 설명이 담긴 텍스트로 하이퍼링크를 쓴다. 예: 자세한 내용은 [시작하기](../getting-started/index.md)를 본다.            | 모호한 링크 텍스트를 쓴다. 예: 자세한 내용은 [여기](../getting-started/index.md)를 본다.   |
+| 마크다운 형식 링크를 쓴다: `[link text](./index.md)`.                                                                | HTML 형식 링크를 쓰거나 새 탭에서 열리는 링크를 만든다.                                    |
+| 주소만 쓸 때도 마크업을 붙인다: `<https://example.com>`.                                                             | 주소를 그대로 붙여 넣는다: `https://example.com`.                                          |
 
-A link with descriptive text is the better choice wherever you can write one.
-People using a screen reader often navigate a page by listing its links, so link
-text such as `the Kubernetes configuration` tells them where it goes while a raw
-address does not.
+설명이 담긴 링크 텍스트를 쓸 수 있다면 그쪽이 더 낫다. 화면 낭독기를 쓰는 사람은
+페이지의 링크 목록을 보며 탐색하는 경우가 많다. `the Kubernetes configuration` 같은
+링크 텍스트는 어디로 가는지 알려 주지만 주소 그대로는 그렇지 않다.
 
-When the address itself is what you want to show, the syntax depends on the file
-extension. In `.md` files, use either angle brackets or a Markdown link. In
-`.mdx` files, use a Markdown link: angle brackets are not valid there and the
-build fails.
+주소 자체를 보여 주고 싶을 때는 파일 확장자에 따라 문법이 다르다. `.md` 파일에서는
+꺾쇠괄호나 마크다운 링크를 쓴다. `.mdx` 파일에서는 마크다운 링크를 쓴다. 이곳에서는
+꺾쇠괄호가 유효하지 않아 빌드가 실패한다.
 
-### Lists
+### 목록
 
-- End each item in a list with a period if one or more items in the list are
-  complete sentences. For consistency, either all items or none should be
-  complete sentences.
-- Use the number one (`1.`) for ordered lists.
-- Use (`-`) for unordered lists.
-- Leave a blank line after each list.
-- Indent nested lists with two spaces.
-- Use a numbered list for a sequence of steps rather than prose with
-  "First", "Then", and "Finally". Numbered lists are easier to scan, make
-  the order explicit, and give readers a clear way to reference a specific
-  step.
+- 목록 항목 중 하나 이상이 완전한 문장이면 각 항목 끝에 마침표를 찍는다. 일관성을
+  위해 모든 항목을 완전한 문장으로 쓰거나, 하나도 완전한 문장으로 쓰지 않는다.
+- 순서 있는 목록에는 숫자 1(`1.`)을 쓴다.
+- 순서 없는 목록에는 (`-`)를 쓴다.
+- 각 목록 뒤에 빈 줄을 둔다.
+- 중첩 목록은 공백 두 칸으로 들여 쓴다.
+- 연속된 단계는 "먼저", "그다음", "마지막으로"를 쓴 산문 대신 번호 목록으로 쓴다.
+  번호 목록은 훑어보기 쉽고, 순서를 분명히 하며, 독자가 특정 단계를 가리키기도
+  쉽다.
 
-| Do                                                                 | Don't                                                                           |
-| :----------------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| 1) Install the package. 2) Run the migration. 3) Start the server. | First, install the package. Then, run the migration. Finally, start the server. |
+| 권장                                                                  | 비권장                                                                          |
+| :-------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| 1) 패키지를 설치한다. 2) 마이그레이션을 실행한다. 3) 서버를 시작한다. | 먼저 패키지를 설치한다. 그다음 마이그레이션을 실행한다. 마지막으로 서버를 시작한다. |
 
-### Tables
+### 표
 
-Use Markdown tables with clear column headers. Keep table content concise.
-For large amounts of structured data, consider using a list or separate
-subsections instead.
+열 머리글이 분명한 마크다운 표를 쓴다. 표 내용은 간결하게 유지한다.
+구조화된 데이터가 많으면 목록이나 별도 하위 절을 쓰는 방안을 검토한다.
 
-## Content best practices
+## 내용 작성 모범 사례
 
-### Spell out acronyms on first use
+### 약어는 처음 쓸 때 풀어 쓴다
 
-When using an acronym, spell it out in full on first use followed by the
-acronym in parentheses. After that, you can use the acronym alone.
+약어를 쓸 때는 처음 쓸 때 전체 이름을 쓰고 괄호 안에 약어를 적는다. 그 뒤로는
+약어만 써도 된다.
 
-| Do                                                      | Don't                                 |
-| :------------------------------------------------------ | :------------------------------------ |
-| Software Development Kit (SDK)                          | SDK (without ever defining it)        |
-| Role-Based Access Control (RBAC) ... configure RBAC ... | RBAC ... configure RBAC ...           |
-| Hyper Text Markup Language (HTML)                       | HTML (on first use without expansion) |
+| 권장                                                        | 비권장                                     |
+| :---------------------------------------------------------- | :----------------------------------------- |
+| Software Development Kit (SDK)                              | SDK (한 번도 정의하지 않음)                |
+| Role-Based Access Control (RBAC) ... RBAC를 설정한다 ...    | RBAC ... RBAC를 설정한다 ...               |
+| Hyper Text Markup Language (HTML)                           | HTML (처음 쓸 때 풀어 쓰지 않음)           |
 
-Exception: Universally understood acronyms like URL, API, or HTML do not
-need to be spelled out if they are common knowledge for the target audience
-of software developers.
+예외: URL, API, HTML처럼 누구나 아는 약어는 대상 독자인 소프트웨어 개발자에게
+상식이라면 풀어 쓰지 않아도 된다.
 
-### Use `create-app` as the documentation baseline
+### `create-app`을 문서의 기준으로 삼는다
 
-Across all Backstage documentation, assume that the reader starts with a fresh
-app generated by `create-app`, unless the document explicitly defines a
-different starting point. Treat every package, plugin, and configuration
-provided by that template as already present.
+모든 Backstage 문서에서 독자는 `create-app`으로 새로 생성한 앱에서 시작한다고
+가정한다. 단, 문서에 다른 시작점을 명시한 경우는 예외다. 이 템플릿이 제공하는
+패키지, 플러그인, 설정은 모두 이미 있는 것으로 본다.
 
-Do not ask readers to install, enable, register, or confirm template defaults.
-Before adding an installation instruction, check the template in
-`packages/create-app/templates/default-app`. Document installation only when
-the target workspace does not already declare the required package. Document
-configuration only when the reader must change a value supplied by the
-template.
+독자에게 템플릿 기본값을 설치, 활성화, 등록, 확인하라고 하지 않는다. 설치 안내를
+추가하기 전에 `packages/create-app/templates/default-app`의 템플릿을 확인한다. 대상
+워크스페이스에 필요한 패키지가 아직 선언되어 있지 않을 때만 설치 방법을 문서화한다.
+독자가 템플릿이 제공한 값을 바꿔야 할 때만 설정을 문서화한다.
 
-| Do                                                                                    | Don't                                                                                                    |
-| :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------- |
-| Enable Dynamic Client Registration in `app-config.yaml`.                              | Confirm that the auth frontend and backend are installed before changing the registration configuration. |
-| Add a required dependency to a newly created plugin that does not already declare it. | Install the Search backend in `packages/backend` when the `create-app` template already includes it.     |
+| 권장                                                                                 | 비권장                                                                                                     |
+| :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| `app-config.yaml`에서 동적 클라이언트 등록(Dynamic Client Registration)을 켠다.      | 등록 설정을 바꾸기 전에 인증 프론트엔드와 백엔드가 설치되어 있는지 확인한다.                               |
+| 새로 만든 플러그인에 아직 선언되지 않은 필수 의존성을 추가한다.                      | `create-app` 템플릿에 이미 들어 있는데도 `packages/backend`에 검색 백엔드를 설치한다.                      |
 
-### Use present tense
+### 현재 시제를 쓴다
 
-| Do                                  | Don't                                   |
-| :---------------------------------- | :-------------------------------------- |
-| This command starts a proxy.        | This command will start a proxy.        |
-| The plugin provides a catalog page. | The plugin will provide a catalog page. |
+| 권장                                  | 비권장                                    |
+| :------------------------------------ | :---------------------------------------- |
+| 이 명령은 프록시를 시작한다.          | 이 명령은 프록시를 시작할 것이다.         |
+| 이 플러그인은 카탈로그 페이지를 제공한다. | 이 플러그인은 카탈로그 페이지를 제공할 것이다. |
 
-Exception: Use future or past tense if it is required to convey the correct
-meaning.
+예외: 올바른 의미를 전달하려면 미래 시제나 과거 시제가 필요한 경우에는 그것을 쓴다.
 
-### Use active voice
+### 능동태를 쓴다
 
-| Do                                       | Don't                                       |
-| :--------------------------------------- | :------------------------------------------ |
-| You can explore the API using a browser. | The API can be explored using a browser.    |
-| The YAML file specifies the base URL.    | The base URL is specified in the YAML file. |
+| 권장                                         | 비권장                                       |
+| :------------------------------------------- | :------------------------------------------- |
+| 브라우저로 API를 살펴볼 수 있다.             | API는 브라우저에 의해 탐색될 수 있다.        |
+| YAML 파일이 기본 URL을 지정한다.             | 기본 URL은 YAML 파일에서 지정된다.           |
 
-Exception: Use passive voice if active voice leads to an awkward construction.
+예외: 능동태로 쓰면 문장이 어색해질 때는 수동태를 쓴다.
 
-### Use simple and direct language
+### 간결하고 직접적인 표현을 쓴다
 
-| Do                          | Don't                                                    |
-| :-------------------------- | :------------------------------------------------------- |
-| To create a plugin, ...     | In order to create a plugin, ...                         |
-| See the configuration file. | Please see the configuration file.                       |
-| View the catalog entities.  | With this next command, we'll view the catalog entities. |
+| 권장                          | 비권장                                                       |
+| :---------------------------- | :----------------------------------------------------------- |
+| 플러그인을 만들려면 ...       | 플러그인을 만들기 위해서는 ...                               |
+| 설정 파일을 본다.             | 설정 파일을 봐 주시기 바란다.                                |
+| 카탈로그 엔티티를 본다.       | 다음 명령으로 우리는 카탈로그 엔티티를 보게 될 것이다.       |
 
-### Address the reader as "you"
+### 독자를 "you"로 부른다
 
-| Do                                       | Don't                                   |
-| :--------------------------------------- | :-------------------------------------- |
-| You can create a plugin by ...           | We'll create a plugin by ...            |
-| In the preceding output, you can see ... | In the preceding output, we can see ... |
+| 권장                                         | 비권장                                       |
+| :------------------------------------------- | :------------------------------------------- |
+| 여러분은 ... 해서 플러그인을 만들 수 있다.   | 우리는 ... 해서 플러그인을 만들 것이다.      |
+| 앞의 출력에서 여러분은 ... 을 볼 수 있다.    | 앞의 출력에서 우리는 ... 을 볼 수 있다.      |
 
-### Avoid Latin phrases
+### 라틴어 표현을 피한다
 
-Prefer English terms over Latin abbreviations.
+라틴어 약어보다 영어 표현을 쓴다.
 
-| Do               | Don't     |
+| 권장             | 비권장    |
 | :--------------- | :-------- |
 | For example, ... | e.g., ... |
 | That is, ...     | i.e., ... |
 
-Exception: Use "etc." for and so on.
+예외: "등등"의 뜻으로는 "etc."를 쓴다.
 
-## Patterns to avoid
+## 피해야 할 패턴
 
-### Be intentional with "we"
+### "we"는 의도를 갖고 쓴다
 
-"We" is fine in tutorials and walkthroughs where it means "you and I, working
-through this together." Avoid "we" when it's unclear whether it refers to the
-Backstage project, the maintainers, or the reader's team.
+"we"는 "여러분과 내가 함께 진행한다"는 뜻의 튜토리얼과 따라 하기 문서에서는 써도
+된다. Backstage 프로젝트, 메인테이너, 독자의 팀 중 누구를 가리키는지 불분명할 때는
+"we"를 피한다.
 
-| Ok                                          | Avoid                              |
-| :------------------------------------------ | :--------------------------------- |
-| Next, we need to add the backend package.   | We provide a new feature ...       |
-| We can verify this by running `yarn start`. | In version 1.25, we have added ... |
+| 괜찮음                                          | 피함                                       |
+| :---------------------------------------------- | :----------------------------------------- |
+| 다음으로 우리는 백엔드 패키지를 추가해야 한다.  | 우리는 새 기능을 제공한다 ...              |
+| `yarn start`를 실행해 이를 확인할 수 있다.      | 1.25 버전에서 우리는 ... 을 추가했다 ...   |
 
-### Avoid jargon and idioms
+### 전문 용어와 관용구를 피한다
 
-Some readers speak English as a second language. Avoid jargon and idioms to
-help them understand better.
+영어를 제2언어로 쓰는 독자도 있다. 이해를 돕기 위해 전문 용어와 관용구를 피한다.
 
-| Do                   | Don't                 |
-| :------------------- | :-------------------- |
-| Internally, ...      | Under the hood, ...   |
-| Create a new plugin. | Spin up a new plugin. |
+| 권장                   | 비권장                      |
+| :--------------------- | :-------------------------- |
+| 내부적으로 ...         | 보닛 아래에서는 ...         |
+| 새 플러그인을 만든다.  | 새 플러그인을 뚝딱 띄운다.  |
 
-### Avoid statements about the future
+### 미래에 관한 언급을 피한다
 
-Avoid making promises or giving hints about the future. If you need to talk
-about an experimental feature, clearly label it as such.
+미래를 약속하거나 암시하지 않는다. 실험적 기능을 다뤄야 한다면 실험적 기능이라고
+분명히 표시한다.
 
-### Avoid statements that will soon be out of date
+### 곧 낡을 표현을 피한다
 
-Avoid words like "currently" and "new." A feature that is new today might not
-be considered new in a few months.
+"현재"나 "새" 같은 단어를 피한다. 오늘 새로운 기능이 몇 달 뒤에는 새롭지 않을 수
+있다.
 
-| Do                              | Don't                               |
-| :------------------------------ | :---------------------------------- |
-| In version 1.25, ...            | In the current version, ...         |
-| The search feature provides ... | The new search feature provides ... |
+| 권장                              | 비권장                              |
+| :-------------------------------- | :---------------------------------- |
+| 1.25 버전에서 ...                 | 현재 버전에서 ...                   |
+| 검색 기능은 ... 을 제공한다       | 새 검색 기능은 ... 을 제공한다      |
 
-### Avoid words that assume a specific level of understanding
+### 특정 이해 수준을 전제하는 단어를 피한다
 
-Avoid words such as "just", "simply", "easy", "easily", or "simple". These
-words do not add value.
+"그냥", "간단히", "쉬운", "쉽게", "간단한" 같은 단어를 피한다. 이런 단어는
+가치를 더하지 않는다.
 
-| Do                         | Don't                           |
-| :------------------------- | :------------------------------ |
-| Include one command in ... | Include just one command in ... |
-| Run the container ...      | Simply run the container ...    |
-| You can remove ...         | You can easily remove ...       |
-| These steps ...            | These simple steps ...          |
+| 권장                         | 비권장                            |
+| :--------------------------- | :-------------------------------- |
+| ... 에 명령 하나를 넣는다    | ... 에 그냥 명령 하나만 넣는다    |
+| 컨테이너를 실행한다 ...      | 간단히 컨테이너를 실행한다 ...    |
+| ... 을 제거할 수 있다        | ... 을 쉽게 제거할 수 있다        |
+| 이 단계는 ...                | 이 간단한 단계는 ...              |
 
-## Backstage word list
+## Backstage 단어 목록
 
-A list of Backstage-specific terms and words to be used consistently across
-the site.
+사이트 전체에서 일관되게 쓸 Backstage 전용 용어와 단어 목록이다.
 
-| Term               | Usage                                                                                                                                  |
-| :----------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| Backstage          | Always capitalized.                                                                                                                    |
-| plugin             | Lowercase when referring to the concept. Use code style when referring to a specific package, for example `@backstage/plugin-catalog`. |
-| Software Catalog   | Capitalized as a product name. Use "catalog" (lowercase) when referring to the concept generically.                                    |
-| Software Templates | Capitalized as a product name.                                                                                                         |
-| TechDocs           | One word, camel case.                                                                                                                  |
-| Scaffolder         | Capitalized as a product name.                                                                                                         |
-| app-config         | Use code style: `app-config.yaml`.                                                                                                     |
-| open source        | Two words, lowercase (unless starting a sentence).                                                                                     |
-| backend system     | Lowercase when referring to the Backstage backend framework.                                                                           |
+| 용어               | 사용법                                                                                                     |
+| :----------------- | :--------------------------------------------------------------------------------------------------------- |
+| Backstage          | 항상 대문자로 시작한다.                                                                                    |
+| plugin             | 개념을 가리킬 때는 소문자로 쓴다. 특정 패키지를 가리킬 때는 코드 스타일을 쓴다. 예: `@backstage/plugin-catalog`. |
+| Software Catalog   | 제품 이름으로 쓸 때는 대문자로 시작한다. 개념을 일반적으로 가리킬 때는 "catalog"(소문자)를 쓴다.           |
+| Software Templates | 제품 이름으로 쓸 때는 대문자로 시작한다.                                                                   |
+| TechDocs           | 한 단어로, 카멜 케이스로 쓴다.                                                                             |
+| Scaffolder         | 제품 이름으로 쓸 때는 대문자로 시작한다.                                                                   |
+| app-config         | 코드 스타일을 쓴다: `app-config.yaml`.                                                                     |
+| open source        | 두 단어로, 소문자로 쓴다(문장 첫머리가 아닌 경우).                                                         |
+| backend system     | Backstage 백엔드 프레임워크를 가리킬 때는 소문자로 쓴다.                                                   |
 
-## General word list
+## 일반 단어 목록
 
-A list of general terms and words to be used consistently across the site.
+사이트 전체에서 일관되게 쓸 일반 용어와 단어 목록이다.
 
-| Term   | Usage                                                           |
-| :----- | :-------------------------------------------------------------- |
-| GitHub | Use GitHub in documentation. In code, use `github` (lowercase). |
+| 용어   | 사용법                                                              |
+| :----- | :------------------------------------------------------------------ |
+| GitHub | 문서에서는 GitHub로 쓴다. 코드에서는 `github`(소문자)를 쓴다.       |

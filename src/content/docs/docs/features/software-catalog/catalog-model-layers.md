@@ -1,68 +1,70 @@
 ---
-title: Catalog model layers
-description: Declare and extend catalog entity kinds, relations, and metadata using catalog model layers
+title: 카탈로그 모델 레이어
+description: 카탈로그 모델 레이어로 카탈로그 엔티티의 kind, 관계, 메타데이터를 선언하고 확장한다
 sidebar:
-  label: Catalog model layers (alpha)
+  label: 카탈로그 모델 레이어(알파)
 ---
 
-:::caution[Alpha feature]
+:::caution[알파 기능]
 
-Catalog model layers are an **alpha** feature. The APIs on this page come from the `/alpha` entry points of their packages and can change in breaking ways between releases. If you don't register any model sources, the catalog behaves as it always has.
+카탈로그 모델 레이어는 **알파** 기능이다. 이 페이지의 API는 각 패키지의 `/alpha` 진입점에서 오며, 릴리스 사이에 호환되지 않게 바뀔 수 있다. 모델 소스를 하나도 등록하지 않으면 카탈로그는 지금까지와 똑같이 동작한다.
 
 :::
 
-A _catalog model layer_ is a declarative description of part of the catalog model. Instead of writing a custom processor to validate a new kind and emit its relations, you describe the kind with JSON Schema and list which fields produce relations. The catalog then validates entities and emits relations based on that description.
+_카탈로그 모델 레이어_ 는 카탈로그 모델의 일부를 선언적으로 기술한 것이다. 새 `kind`를 검증하고 관계를 내보내는 사용자 정의 프로세서를 작성하는 대신, JSON Schema로 `kind`를 기술하고 관계를 만들어 내는 필드를 나열한다. 그러면 카탈로그가 이 기술을 바탕으로 엔티티를 검증하고 관계를 내보낸다.
 
-A layer can contribute:
+레이어는 다음을 제공할 수 있다.
 
-- Entity kinds, including multiple versions and per-`spec.type` variations
-- Relation pairs, such as `ownedBy` and `ownerOf`
-- Well-known annotations, labels, and tags
+- 엔티티 `kind`. 여러 버전과 `spec.type`별 변형 포함
+- `ownedBy`와 `ownerOf` 같은 관계 쌍
+- 잘 알려진 어노테이션, 레이블, 태그
 
-The catalog compiles all registered layers into one model, which it uses for validation, relation generation, and the model description it gives to AI agents.
+카탈로그는 등록된 모든 레이어를 하나의 모델로 컴파일하고, 이 모델을 검증, 관계 생성, AI 에이전트에 제공하는 모델 설명에 쓴다.
 
-## When to use model layers
+## 모델 레이어를 쓰는 경우
 
-Use model layers when you want to:
+다음과 같은 경우 모델 레이어를 쓴다.
 
-- Add a new entity kind with a schema, without writing a processor
-- Add a new `spec.type` variant to an existing kind, with its own schema
-- Change the schema or relation fields of a built-in kind
-- Declare that a relation is valid between built-in kinds and your own kinds, so that the catalog emits the inverse relation
-- Document the annotations, labels, and tags used in your organization in a machine-readable way
+- 프로세서를 작성하지 않고 스키마가 있는 새 엔티티 `kind`를 추가할 때
+- 기존 `kind`에 자체 스키마가 있는 새 `spec.type` 변형을 추가할 때
+- 내장 `kind`의 스키마나 관계 필드를 바꿀 때
+- 내장 `kind`와 직접 만든 `kind` 사이의 관계가 유효하다고 선언해 카탈로그가 역관계를 내보내게 할 때
+- 조직에서 쓰는 어노테이션, 레이블, 태그를 기계가 읽을 수 있는 방식으로 문서화할 때
 
-For background on extending the catalog with processors, see [Extending the model](extending-the-model.md).
+프로세서로 카탈로그를 확장하는 배경 지식은 [모델 확장하기](extending-the-model.md)를 참고한다.
 
-## How it works
+## 동작 방식
 
-The feature has these parts:
+이 기능은 다음 요소로 이루어진다.
 
-| Piece                        | Package                                | Purpose                                                             |
+| 요소                         | 패키지                                 | 용도                                                                |
 | ---------------------------- | -------------------------------------- | ------------------------------------------------------------------- |
-| `createCatalogModelLayer`    | `@backstage/catalog-model/alpha`       | Creates a layer using a builder                                     |
-| `defaultCatalogEntityModel`  | `@backstage/catalog-model/alpha`       | The layer containing all built-in kinds, relations, and annotations |
-| `CatalogModelSources`        | `@backstage/catalog-model/alpha`       | Helpers for creating model sources from layers                      |
-| `catalogModelExtensionPoint` | `@backstage/plugin-catalog-node/alpha` | Lets backend modules add model sources to the catalog               |
-| `provideStaticCatalogModel`  | `@backstage/plugin-catalog-node/alpha` | A ready-made backend module that registers static layers            |
+| `createCatalogModelLayer`    | `@backstage/catalog-model/alpha`       | 빌더로 레이어를 만든다                                              |
+| `defaultCatalogEntityModel`  | `@backstage/catalog-model/alpha`       | 모든 내장 `kind`, 관계, 어노테이션을 담은 레이어                     |
+| `CatalogModelSources`        | `@backstage/catalog-model/alpha`       | 레이어에서 모델 소스를 만드는 헬퍼                                  |
+| `catalogModelExtensionPoint` | `@backstage/plugin-catalog-node/alpha` | 백엔드 모듈이 카탈로그에 모델 소스를 추가할 수 있게 한다            |
+| `provideStaticCatalogModel`  | `@backstage/plugin-catalog-node/alpha` | 정적 레이어를 등록하는 기성 백엔드 모듈                             |
 
-At startup, the catalog backend reads all registered model sources and compiles their layers into one model. Once at least one model source is registered, processing changes as follows:
+카탈로그 백엔드는 시작할 때 등록된 모든 모델 소스를 읽고 그 레이어를 하나의 모델로 컴파일한다. 모델 소스가 하나라도 등록되면 처리 방식이 다음과 같이 바뀐다.
 
-- A model-driven processor replaces the built-in kinds processor (`BuiltinKindsEntityProcessor`).
-- The catalog validates each entity against the JSON Schema of the kind that matches its `kind`, `apiVersion`, and `spec.type`.
-- The catalog generates relations from the relation fields declared on the kind. It emits an inverse relation only when a relation pair declares the source kind, target kind, and relation type.
-- Other installed processors keep running alongside the model-driven processor. They still handle kinds that the model doesn't declare, and they can also validate and emit relations for kinds that the model does declare. For example, the scaffolder's entity processor keeps processing `Template` entities. Your model customizations don't override what those processors do.
+- 모델 기반 프로세서가 내장 `kind` 프로세서(`BuiltinKindsEntityProcessor`)를 대체한다.
+- 카탈로그는 각 엔티티를 `kind`, `apiVersion`, `spec.type`이 일치하는 `kind`의 JSON Schema로 검증한다.
+- 카탈로그는 `kind`에 선언된 관계 필드에서 관계를 생성한다. 역관계는 관계 쌍이 원본 `kind`, 대상 `kind`, 관계 유형을 선언한 경우에만 내보낸다.
+- 설치된 다른 프로세서는 모델 기반 프로세서와 함께 계속 실행된다. 이 프로세서는 모델이 선언하지 않은 `kind`를 여전히 처리하며, 모델이 선언한 `kind`도 검증하고 관계를 내보낼 수 있다. 예를 들어 스캐폴더(Scaffolder)의 엔티티 프로세서는 계속 `Template` 엔티티를 처리한다. 모델을 사용자 정의해도 이런 프로세서의 동작은 오버라이드되지 않는다.
 
-`provideStaticCatalogModel` and `CatalogModelSources.static` always add the default model, so with them you only provide the layers you add on top of it. If you write a model source that doesn't use these helpers, it must include `defaultCatalogEntityModel` itself, or you must register another source that does. Otherwise the catalog no longer recognizes the built-in kinds.
+`provideStaticCatalogModel`과 `CatalogModelSources.static`은 항상 기본 모델을 추가하므로, 이 둘을 쓸 때는 그 위에 얹을 레이어만 제공하면 된다. 이 헬퍼를 쓰지 않는 모델 소스를 작성한다면 그 소스에 `defaultCatalogEntityModel`을 직접 포함하거나, 이를 포함하는 다른 소스를 등록해야 한다. 그렇지 않으면 카탈로그가 더 이상 내장 `kind`를 인식하지 못한다.
 
 :::note
 
-Registering any model source, including one added by a plugin module you install, switches built-in kinds to model-based processing. If you rely on the catalog emitting inverse relations to custom kinds, see [Relations to custom kinds](#relations-to-custom-kinds).
+모델 소스를 하나라도 등록하면, 설치한 플러그인 모듈이 추가한 소스라도, 내장 `kind`가 모델 기반 처리로 바뀐다. 카탈로그가 사용자 정의 `kind`로 향하는 역관계를 내보내는 데 의존한다면 [사용자 정의 kind로의 관계](#relations-to-custom-kinds)를 참고한다.
 
 :::
 
-## Enabling model layers
+<a id="enabling-model-layers"></a>
 
-To opt in, add `provideStaticCatalogModel` to your backend. Without arguments, it registers only the default model:
+## 모델 레이어 켜기
+
+이 기능을 쓰려면 백엔드에 `provideStaticCatalogModel`을 추가한다. 인자 없이 쓰면 기본 모델만 등록한다.
 
 ```ts title="packages/backend/src/index.ts"
 import { provideStaticCatalogModel } from '@backstage/plugin-catalog-node/alpha';
@@ -70,7 +72,7 @@ import { provideStaticCatalogModel } from '@backstage/plugin-catalog-node/alpha'
 backend.add(provideStaticCatalogModel());
 ```
 
-To include more layers, pass them in the `layers` option:
+레이어를 더 포함하려면 `layers` 옵션에 넘긴다.
 
 ```ts title="packages/backend/src/index.ts"
 import { provideStaticCatalogModel } from '@backstage/plugin-catalog-node/alpha';
@@ -83,15 +85,15 @@ backend.add(
 );
 ```
 
-When the backend starts, the catalog logs each layer it loaded, for example `Loaded catalog model layer: scaffolder.backstage.io/kind-template`.
+백엔드가 시작되면 카탈로그는 불러온 레이어마다 로그를 남긴다. 예: `Loaded catalog model layer: scaffolder.backstage.io/kind-template`.
 
-## Creating a layer
+## 레이어 만들기
 
-Use `createCatalogModelLayer` to create a layer. Each layer needs a stable, unique `layerId`. Prefix it with a domain name that you control. The `backstage.io` domain is reserved for the Backstage project.
+레이어는 `createCatalogModelLayer`로 만든다. 레이어마다 변하지 않는 고유한 `layerId`가 필요하다. 직접 관리하는 도메인 이름을 접두사로 붙인다. `backstage.io` 도메인은 Backstage 프로젝트용으로 예약되어 있다.
 
-### Adding a new kind
+### 새 kind 추가하기
 
-This example declares a `Widget` kind with the `apiVersion` `example.com/v1alpha1`:
+이 예시는 `apiVersion`이 `example.com/v1alpha1`인 `Widget` `kind`를 선언한다.
 
 ```ts
 import { createCatalogModelLayer } from '@backstage/catalog-model/alpha';
@@ -139,8 +141,8 @@ export const widgetModelLayer = createCatalogModelLayer({
       ],
     });
 
-    // The default ownership pair doesn't cover Widget, so declare one
-    // to have the owner get the inverse ownerOf relation.
+    // 기본 소유권 쌍은 Widget을 다루지 않으므로, 소유자가
+    // 역관계 ownerOf를 받도록 관계 쌍을 선언한다.
     model.addRelationPair({
       fromKind: 'Widget',
       toKind: ['Group', 'User'],
@@ -152,19 +154,19 @@ export const widgetModelLayer = createCatalogModelLayer({
 });
 ```
 
-In this example:
+이 예시에서는 다음과 같다.
 
-- The kind's `group` and the version `name` together form the `apiVersion`. You can pass an array of names, such as `['v1alpha1', 'v1beta1']`, to apply the same definition to several versions.
-- The JSON Schema describes the entity _excluding_ `apiVersion`, `kind`, and `metadata`. The catalog generates the schemas for those three fields; you still write their values in each entity.
-- The kind schema has these restrictions, and the backend fails at startup if a schema breaks them:
-  - The root `type` must be `object` or omitted.
-  - The root must have a `properties` object, and it must not declare `apiVersion`, `kind`, or `metadata`.
-  - The root, and each schema directly under the root `properties`, must not use `allOf`, `anyOf`, `oneOf`, `if`, `then`, `else`, `not`, or `$ref`.
-- Each relation field reads an entity reference, or a list of them, from the `selector.path` of the entity and emits the given `relation`. Use `defaultKind` and `defaultNamespace` to fill in shorthand references.
-- `allowedKinds` limits which target kinds produce a relation. It doesn't validate the reference or reject the entity: if a reference points to a kind that isn't listed, the catalog silently skips that relation.
-- The `addRelationPair` call makes the catalog emit the inverse `ownerOf` relation on the owner. Without it, the catalog only emits `ownedBy`. See [Relations to custom kinds](#relations-to-custom-kinds).
+- `kind`의 `group`과 버전의 `name`이 합쳐져 `apiVersion`이 된다. `['v1alpha1', 'v1beta1']`처럼 이름 배열을 넘기면 같은 정의를 여러 버전에 적용할 수 있다.
+- JSON Schema는 `apiVersion`, `kind`, `metadata`를 _제외한_ 엔티티를 기술한다. 이 세 필드의 스키마는 카탈로그가 생성하지만, 값은 여전히 엔티티마다 적어야 한다.
+- `kind` 스키마에는 다음 제약이 있으며, 스키마가 이를 어기면 백엔드가 시작할 때 실패한다.
+  - 루트 `type`은 `object`이거나 생략해야 한다.
+  - 루트에는 `properties` 객체가 있어야 하고, 그 안에 `apiVersion`, `kind`, `metadata`를 선언하면 안 된다.
+  - 루트와 루트 `properties` 바로 아래의 각 스키마에는 `allOf`, `anyOf`, `oneOf`, `if`, `then`, `else`, `not`, `$ref`를 쓰면 안 된다.
+- 각 관계 필드는 엔티티의 `selector.path`에서 엔티티 참조 하나나 그 목록을 읽어 지정한 `relation`을 내보낸다. 축약형 참조를 채우려면 `defaultKind`와 `defaultNamespace`를 쓴다.
+- `allowedKinds`는 어떤 대상 `kind`가 관계를 만들지 제한한다. 참조를 검증하거나 엔티티를 거부하지는 않는다. 참조가 목록에 없는 `kind`를 가리키면 카탈로그는 아무 말 없이 그 관계를 건너뛴다.
+- `addRelationPair` 호출은 카탈로그가 소유자에 역관계 `ownerOf`를 내보내게 한다. 이 호출이 없으면 카탈로그는 `ownedBy`만 내보낸다. [사용자 정의 kind로의 관계](#relations-to-custom-kinds)를 참고한다.
 
-An entity of this kind looks like this:
+이 `kind`의 엔티티는 다음과 같다.
 
 ```yaml
 apiVersion: example.com/v1alpha1
@@ -176,7 +178,7 @@ spec:
   size: 3
 ```
 
-Registering a layer doesn't change the catalog's ingestion rules. By default, entities read from registered locations can only have the kinds `Component`, `API`, and `Location`, so the catalog rejects this `Widget`. Allow the new kind in `catalog.rules`:
+레이어를 등록해도 카탈로그의 수집(ingestion) 규칙은 바뀌지 않는다. 기본적으로 등록된 로케이션에서 읽은 엔티티는 `Component`, `API`, `Location` `kind`만 가질 수 있으므로 카탈로그는 이 `Widget`을 거부한다. `catalog.rules`에서 새 `kind`를 허용한다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -184,13 +186,13 @@ catalog:
     - allow: [Component, API, Location, Widget]
 ```
 
-An explicit `catalog.rules` list replaces the defaults, so include every kind you still want to allow. For more details, see [Catalog rules](configuration.md#catalog-rules).
+`catalog.rules` 목록을 명시하면 기본값을 대체하므로, 계속 허용할 모든 `kind`를 포함한다. 자세한 내용은 [카탈로그 규칙](configuration.md#catalog-rules)을 참고한다.
 
-### Variants per spec type
+### spec type별 변형
 
-Some kinds have fields that depend on `spec.type`. Declare one version entry per `specType` to give each variant its own schema and relation fields. A version entry without a `specType` applies to entities with no type, or with a type that no other entry declares.
+어떤 `kind`에는 `spec.type`에 따라 달라지는 필드가 있다. `specType`마다 버전 항목을 하나씩 선언하면 변형마다 자체 스키마와 관계 필드를 줄 수 있다. `specType`이 없는 버전 항목은 type이 없는 엔티티나, 다른 어떤 항목도 선언하지 않은 type의 엔티티에 적용된다.
 
-The built-in `AiResource` kind uses this to give `skill` and `rule` resources different required fields:
+내장 `AiResource` `kind`는 이 방식으로 `skill` 리소스와 `rule` 리소스에 서로 다른 필수 필드를 준다.
 
 ```ts
 model.addKind({
@@ -209,9 +211,9 @@ model.addKind({
 });
 ```
 
-### Adding a variant to an existing kind
+### 기존 kind에 변형 추가하기
 
-Use `addKindVersion` to add a new version or `spec.type` variant to a kind that another layer declared. This is how the `mcp-server` API type is added to the built-in `API` kind:
+다른 레이어가 선언한 `kind`에 새 버전이나 `spec.type` 변형을 추가하려면 `addKindVersion`을 쓴다. 내장 `API` `kind`에 `mcp-server` API 유형을 추가하는 방식이 이렇다.
 
 ```ts
 export const mcpServerApiEntityModel = createCatalogModelLayer({
@@ -235,9 +237,9 @@ export const mcpServerApiEntityModel = createCatalogModelLayer({
 });
 ```
 
-### Adding metadata
+### 메타데이터 추가하기
 
-Layers can declare the annotations, labels, and tags your organization uses. Annotations and labels can also have a JSON Schema for their value.
+레이어는 조직에서 쓰는 어노테이션, 레이블, 태그를 선언할 수 있다. 어노테이션과 레이블에는 값에 대한 JSON Schema도 둘 수 있다.
 
 ```ts
 createCatalogModelLayer({
@@ -261,11 +263,11 @@ createCatalogModelLayer({
 });
 ```
 
-### Composing layers
+### 레이어 조합하기
 
-A layer can include other layers with `import`. The default model works this way: it imports one layer per built-in kind.
+레이어는 `import`로 다른 레이어를 포함할 수 있다. 기본 모델이 이렇게 동작한다. 기본 모델은 내장 `kind`마다 레이어를 하나씩 가져온다.
 
-`import` copies the declarations of the imported layer into the layer that imports it. The imported layer's `layerId` isn't kept, so the catalog can't deduplicate it. Import each layer only once, and don't also register a layer that another registered layer imports. Otherwise its kinds are declared twice and the backend fails at startup. Deduplication by `layerId` only applies to the layers you register directly; registering the same layer twice is safe.
+`import`는 가져온 레이어의 선언을 가져오는 레이어에 복사한다. 가져온 레이어의 `layerId`는 남지 않으므로 카탈로그가 중복을 제거할 수 없다. 각 레이어는 한 번만 가져오고, 등록된 다른 레이어가 가져온 레이어를 따로 등록하지 않는다. 그렇지 않으면 그 `kind`가 두 번 선언되어 백엔드가 시작할 때 실패한다. `layerId`에 따른 중복 제거는 직접 등록한 레이어에만 적용된다. 같은 레이어를 두 번 등록하는 것은 안전하다.
 
 ```ts
 export const myOrganizationModel = createCatalogModelLayer({
@@ -277,19 +279,19 @@ export const myOrganizationModel = createCatalogModelLayer({
 });
 ```
 
-## Customizing existing kinds
+## 기존 kind 사용자 정의
 
-The builder can also update and remove parts of the model, including the built-in kinds. During compilation, all declarations are applied before any updates or removals, so a layer can update a kind that another layer declares regardless of registration order.
+빌더로 내장 `kind`를 포함한 모델의 일부를 갱신하거나 제거할 수도 있다. 컴파일할 때는 모든 선언이 갱신이나 제거보다 먼저 적용되므로, 등록 순서와 관계없이 레이어가 다른 레이어에서 선언한 `kind`를 갱신할 수 있다.
 
-| Method                                         | Purpose                                                |
+| 메서드                                         | 용도                                                   |
 | ---------------------------------------------- | ------------------------------------------------------ |
-| `updateKind`                                   | Change a kind's description, names, or version schemas |
-| `removeKind`                                   | Remove a kind from the model                           |
-| `updateRelationPair`                           | Change the titles or description of a relation pair    |
-| `updateAnnotation`, `updateLabel`, `updateTag` | Change the description, title, or schema of metadata   |
-| `removeAnnotation`, `removeLabel`, `removeTag` | Remove metadata from the model                         |
+| `updateKind`                                   | `kind`의 설명, 이름, 버전 스키마를 바꾼다              |
+| `removeKind`                                   | 모델에서 `kind`를 제거한다                             |
+| `updateRelationPair`                           | 관계 쌍의 제목이나 설명을 바꾼다                       |
+| `updateAnnotation`, `updateLabel`, `updateTag` | 메타데이터의 설명, 제목, 스키마를 바꾼다               |
+| `removeAnnotation`, `removeLabel`, `removeTag` | 모델에서 메타데이터를 제거한다                         |
 
-`updateKind` deep-merges the schema you pass into the existing one. Objects are merged key by key, but arrays such as `required` replace the inherited array. For example, to require that every `Component` of the `v1alpha1` version has a `spec.system`, repeat the fields that are already required:
+`updateKind`는 넘긴 스키마를 기존 스키마에 깊은 병합(deep merge)한다. 객체는 키별로 병합되지만 `required` 같은 배열은 상속된 배열을 대체한다. 예를 들어 `v1alpha1` 버전의 모든 `Component`에 `spec.system`을 필수로 하려면 이미 필수인 필드도 다시 적는다.
 
 ```ts
 createCatalogModelLayer({
@@ -304,7 +306,7 @@ createCatalogModelLayer({
             jsonSchema: {
               properties: {
                 spec: {
-                  // Arrays replace the inherited value, so list every required field
+                  // 배열은 상속된 값을 대체하므로 필수 필드를 모두 나열한다
                   required: ['type', 'lifecycle', 'owner', 'system'],
                   properties: {
                     system: { type: 'string', minLength: 1 },
@@ -320,11 +322,13 @@ createCatalogModelLayer({
 });
 ```
 
-Compilation fails with an error at startup if a layer makes an invalid change, such as declaring the same kind twice, declaring the same version and spec type twice, or updating a kind that doesn't exist.
+같은 `kind`를 두 번 선언하거나, 같은 버전과 spec type을 두 번 선언하거나, 존재하지 않는 `kind`를 갱신하는 등 레이어가 잘못된 변경을 하면 시작할 때 오류와 함께 컴파일이 실패한다.
 
-## Relations to custom kinds
+<a id="relations-to-custom-kinds"></a>
 
-The model emits an inverse relation only when a relation pair covers the source kind, target kind, and relation type. The default model covers relations between built-in kinds, but not your own kinds. For example, if a `Component` has `spec.dependsOn: ['technology:react']`, the catalog won't emit the inverse `dependencyOf` relation on the `Technology` entity until you declare it:
+## 사용자 정의 kind로의 관계
+
+모델은 관계 쌍이 원본 `kind`, 대상 `kind`, 관계 유형을 다룰 때만 역관계를 내보낸다. 기본 모델은 내장 `kind` 사이의 관계는 다루지만 직접 만든 `kind`는 다루지 않는다. 예를 들어 `Component`에 `spec.dependsOn: ['technology:react']`가 있어도, 관계 쌍을 선언하기 전까지 카탈로그는 `Technology` 엔티티에 역관계 `dependencyOf`를 내보내지 않는다.
 
 ```ts
 createCatalogModelLayer({
@@ -341,11 +345,11 @@ createCatalogModelLayer({
 });
 ```
 
-Relation pairs don't override a relation field's `allowedKinds`. The [Extending the model](extending-the-model.md#relations-to-custom-kinds-with-catalog-model-layers) page covers this case in more detail.
+관계 쌍은 관계 필드의 `allowedKinds`를 오버라이드하지 않는다. 이 경우는 [모델 확장하기](extending-the-model.md#relations-to-custom-kinds-with-catalog-model-layers) 페이지에서 더 자세히 다룬다.
 
-## Writing a custom model source
+## 사용자 정의 모델 소스 작성하기
 
-If `provideStaticCatalogModel` isn't enough, write your own backend module that uses the extension point:
+`provideStaticCatalogModel`로 충분하지 않다면 익스텐션 포인트를 쓰는 백엔드 모듈을 직접 작성한다.
 
 ```ts
 import { createBackendModule } from '@backstage/backend-plugin-api';
@@ -367,29 +371,29 @@ export const catalogModuleWidgetModel = createBackendModule({
 });
 ```
 
-Plugins that ship a kind should use this pattern, so adopters can install support with one `backend.add(...)` call. Several modules can each add a model source, and the catalog combines them.
+`kind`를 제공하는 플러그인은 이 패턴을 쓰는 것이 좋다. 그러면 도입 조직이 `backend.add(...)` 호출 한 번으로 지원을 설치할 수 있다. 여러 모듈이 각자 모델 소스를 추가할 수 있으며, 카탈로그가 이를 합친다.
 
-A model source is an object with a `read` method that returns an async generator. Each value it yields is an object with a `data` array of `{ layer }` entries, for example `{ data: [{ layer: widgetModelLayer }] }`. The catalog reads only the first value from each source, at startup. `CatalogModelSources.static` creates a source in this shape for you.
+모델 소스는 비동기 제너레이터를 반환하는 `read` 메서드가 있는 객체다. 제너레이터가 내보내는 각 값은 `{ layer }` 항목으로 이루어진 `data` 배열을 가진 객체다. 예: `{ data: [{ layer: widgetModelLayer }] }`. 카탈로그는 시작할 때 각 소스에서 첫 번째 값만 읽는다. `CatalogModelSources.static`은 이 형태의 소스를 대신 만들어 준다.
 
-## Where model layers are used
+## 모델 레이어를 쓰는 곳
 
-The following parts of Backstage use model layers:
+Backstage에서 다음 부분이 모델 레이어를 쓴다.
 
-- **Built-in kinds.** `defaultCatalogEntityModel` in `@backstage/catalog-model/alpha` declares `Component`, `API`, `Resource`, `System`, `Domain`, `Group`, `User`, and `Location`, together with the well-known relations and annotations.
-- **AI resources.** The [`@backstage/plugin-catalog-backend-module-ai-model`](https://github.com/backstage/backstage/tree/master/plugins/catalog-backend-module-ai-model) module adds the `AiResource` kind, with the `skill`, `rule`, `plugin`, and `marketplace` spec types. It also adds the `mcp-server` type to the `API` kind. Install it with:
+- **내장 kind.** `@backstage/catalog-model/alpha`의 `defaultCatalogEntityModel`은 `Component`, `API`, `Resource`, `System`, `Domain`, `Group`, `User`, `Location`을 잘 알려진 관계, 어노테이션과 함께 선언한다.
+- **AI 리소스.** [`@backstage/plugin-catalog-backend-module-ai-model`](https://github.com/backstage/backstage/tree/master/plugins/catalog-backend-module-ai-model) 모듈은 `skill`, `rule`, `plugin`, `marketplace` spec type이 있는 `AiResource` `kind`를 추가한다. 또 `API` `kind`에 `mcp-server` 유형을 추가한다. 다음과 같이 설치한다.
 
   ```ts title="packages/backend/src/index.ts"
   backend.add(import('@backstage/plugin-catalog-backend-module-ai-model'));
   ```
 
-- **Software Templates.** `scaffolderCatalogModelLayer` in `@backstage/plugin-scaffolder-common/alpha` declares the `Template` kind. It isn't registered automatically; add it with `provideStaticCatalogModel` as shown in [Enabling model layers](#enabling-model-layers).
-- **Catalog model description action.** The catalog backend registers a `get-catalog-model-description` action with the actions registry. It returns a Markdown description of all kinds, relations, annotations, labels, and tags in the compiled model. AI agents connected through the Model Context Protocol (MCP) actions backend can call it to learn the shape of your catalog. Without a model source, it describes the default model.
+- **소프트웨어 템플릿.** `@backstage/plugin-scaffolder-common/alpha`의 `scaffolderCatalogModelLayer`는 `Template` `kind`를 선언한다. 자동으로 등록되지 않으므로 [모델 레이어 켜기](#enabling-model-layers)에 나온 대로 `provideStaticCatalogModel`로 추가한다.
+- **카탈로그 모델 설명 액션.** 카탈로그 백엔드는 액션 레지스트리에 `get-catalog-model-description` 액션을 등록한다. 이 액션은 컴파일된 모델에 있는 모든 `kind`, 관계, 어노테이션, 레이블, 태그를 Markdown으로 설명해 반환한다. Model Context Protocol(MCP) 액션 백엔드로 연결된 AI 에이전트는 이 액션을 호출해 카탈로그의 형태를 파악할 수 있다. 모델 소스가 없으면 기본 모델을 설명한다.
 
-## Limitations
+## 제약 사항
 
-The feature is in alpha and has these limitations:
+이 기능은 알파 단계이며 다음 제약이 있다.
 
-- APIs may change between releases. Pin your Backstage version and check the changelog for `@backstage/catalog-model` and `@backstage/plugin-catalog-node` when upgrading.
-- The catalog reads model sources once, at startup. To pick up changes, restart the backend.
-- The frontend doesn't use the compiled model. For example, entity pages and the catalog table don't read kind descriptions or relation titles from it.
-- You still need a custom processor to validate kinds that the model doesn't declare, as described in [Extending the model](extending-the-model.md#adding-a-new-kind).
+- API는 릴리스 사이에 바뀔 수 있다. Backstage 버전을 고정하고, 업그레이드할 때 `@backstage/catalog-model`과 `@backstage/plugin-catalog-node`의 변경 로그를 확인한다.
+- 카탈로그는 시작할 때 모델 소스를 한 번만 읽는다. 변경 사항을 반영하려면 백엔드를 다시 시작한다.
+- 프론트엔드는 컴파일된 모델을 쓰지 않는다. 예를 들어 엔티티 페이지와 카탈로그 표는 여기서 `kind` 설명이나 관계 제목을 읽지 않는다.
+- [모델 확장하기](extending-the-model.md#adding-a-new-kind)에 설명된 것처럼, 모델이 선언하지 않은 `kind`를 검증하려면 여전히 사용자 정의 프로세서가 필요하다.

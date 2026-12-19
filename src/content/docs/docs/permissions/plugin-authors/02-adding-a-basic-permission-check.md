@@ -1,17 +1,17 @@
 ---
-title: 2. Adding a basic permission check
-description: Explains how to add a basic permission check to a Backstage plugin
+title: 2. 기본 권한 확인 추가
+description: Backstage 플러그인에 기본 권한 확인을 추가하는 방법을 설명한다
 ---
 
-If the outcome of a permission check doesn't need to change for different [resources](../../references/glossary.md#resource-permission-plugin), you can use a _basic permission check_. For this kind of check, we simply need to define a permission, and call `authorize` with it.
+권한 확인 결과가 [리소스](../../references/glossary.md#resource-permission-plugin)마다 달라질 필요가 없다면 _기본 권한 확인_을 쓸 수 있다. 이 방식에서는 권한을 정의하고, 그 권한으로 `authorize`를 호출하면 된다.
 
-For this tutorial, we'll use a basic permission check to authorize the `create` endpoint in our todo-backend. This will allow Backstage integrators to control whether each of their users is authorized to create todos by adjusting their [permission policy](../../references/glossary.md#policy-permission-plugin).
+이 튜토리얼에서는 기본 권한 확인으로 todo-backend의 `create` 엔드포인트를 인가한다. 그러면 Backstage 통합 담당자가 [권한 정책](../../references/glossary.md#policy-permission-plugin)을 조정해, 사용자마다 todo를 만들 수 있는지 제어할 수 있다.
 
-We'll start by creating a new permission, and then we'll use the permission api to call `authorize` with it during todo creation.
+먼저 새 권한을 만들고, todo를 만들 때 권한 API로 그 권한을 넣어 `authorize`를 호출한다.
 
-## Creating a new permission
+## 새 권한 만들기
 
-Let's navigate to the file `plugins/todo-list-common/src/permissions.ts` and add our first permission:
+`plugins/todo-list-common/src/permissions.ts` 파일을 열어 첫 번째 권한을 추가한다.
 
 ```ts title="plugins/todo-list-common/src/permissions.ts"
 import { createPermission } from '@backstage/plugin-permission-common';
@@ -34,24 +34,24 @@ export const todoListPermissions = [tempExamplePermission];
 export const todoListPermissions = [todoListCreatePermission];
 ```
 
-For this tutorial, we've automatically exported all permissions from this file (see `plugins/todo-list-common/src/index.ts`).
+이 튜토리얼에서는 이 파일의 모든 권한을 자동으로 내보내도록 해 두었다(`plugins/todo-list-common/src/index.ts` 참고).
 
 :::note
 
-We use a separate `todo-list-common` package since all permissions authorized by your plugin should be exported from a ["common-library" package](https://backstage.io/docs/tooling/cli/build-system#package-roles). This allows Backstage integrators to reference them in frontend components as well as permission policies.
+플러그인이 인가하는 모든 권한은 ["common-library" 패키지](https://backstage.io/docs/tooling/cli/build-system#package-roles)에서 내보내야 하므로 별도의 `todo-list-common` 패키지를 쓴다. 그러면 Backstage 통합 담당자가 프론트엔드 컴포넌트와 권한 정책에서 이 권한을 참조할 수 있다.
 
 :::
 
-## Authorizing using the new permission
+## 새 권한으로 인가하기
 
-Install the following module:
+다음 모듈을 설치한다.
 
 ```shell
 $ yarn workspace @internal/plugin-todo-list-backend \
   add @backstage/plugin-permission-common @backstage/plugin-permission-node @internal/plugin-todo-list-common
 ```
 
-Edit `plugins/todo-list-backend/src/service/router.ts`:
+`plugins/todo-list-backend/src/service/router.ts`를 수정한다.
 
 ```ts title="plugins/todo-list-backend/src/service/router.ts"
 /* highlight-remove-start */
@@ -121,7 +121,7 @@ export async function createRouter(
   // ...
 ```
 
-Pass the `permissions` service and register the new permission to the plugin in `plugins/todo-list-backend/src/plugin.ts`:
+`plugins/todo-list-backend/src/plugin.ts`에서 `permissions` 서비스를 전달하고 새 권한을 플러그인에 등록한다.
 
 ```ts title="plugins/todo-list-backend/src/plugin.ts"
 import { coreServices, createBackendPlugin } from '@backstage/backend-plugin-api';
@@ -167,11 +167,11 @@ export const exampleTodoListPlugin = createBackendPlugin({
 });
 ```
 
-That's it! Now your plugin is fully configured. Let's try to test the logic by denying the permission.
+이것으로 플러그인 설정이 모두 끝났다. 권한을 거부해 이 로직을 테스트해 보자.
 
-## Test the authorized create endpoint
+## 인가된 create 엔드포인트 테스트
 
-To test the logic above, the integrators of your Backstage instance need to change their permission policy to return `DENY` for the newly-created permission. Update the `CustomPolicy` class in the permission policy module created during the [Getting Started](../getting-started.md) steps:
+위 로직을 테스트하려면 Backstage 인스턴스의 통합 담당자가 권한 정책을 바꿔, 새로 만든 권한에 `DENY`를 반환하게 해야 한다. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
 ```ts
 import {
@@ -208,9 +208,9 @@ export class CustomPolicy implements PermissionPolicy {
 }
 ```
 
-Now the frontend should show an error whenever you try to create a new Todo item.
+이제 새 Todo 항목을 만들려고 하면 프론트엔드에 오류가 표시되어야 한다.
 
-Let's flip the result back to `ALLOW` before moving on.
+넘어가기 전에 결과를 다시 `ALLOW`로 되돌리자.
 
 ```ts
 if (isPermission(request.permission, todoListCreatePermission)) {
@@ -223,9 +223,9 @@ if (isPermission(request.permission, todoListCreatePermission)) {
 }
 ```
 
-At this point everything is working but if you run `yarn tsc` you'll get an error, let's fix this up.
+여기까지 모두 동작하지만 `yarn tsc`를 실행하면 오류가 난다. 이를 고치자.
 
-Clean up the `plugins/todo-list-backend/src/service/router.test.ts`:
+`plugins/todo-list-backend/src/service/router.test.ts`를 정리한다.
 
 ```ts title="plugins/todo-list-backend/src/service/router.test.ts"
 import express from 'express';
@@ -262,4 +262,4 @@ describe('createRouter', () => {
 });
 ```
 
-Now when you run `yarn tsc` you should have no more errors.
+이제 `yarn tsc`를 실행하면 오류가 더 이상 나지 않아야 한다.

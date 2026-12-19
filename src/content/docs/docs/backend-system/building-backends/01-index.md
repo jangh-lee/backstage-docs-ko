@@ -1,28 +1,28 @@
 ---
-title: Building Backends
+title: 백엔드 만들기
 slug: docs/backend-system/building-backends
-description: Building backends using the backend system
+description: 백엔드 시스템으로 백엔드 만들기
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
 :::note
 
-If you have an existing backend that is not yet using the new backend
-system, see [migrating](./08-migrating.md).
+아직 새 백엔드 시스템을 사용하지 않는 기존 백엔드가 있다면
+[마이그레이션](./08-migrating.md)을 참고한다.
 
 :::
 
-This section covers how to set up and customize your own Backstage backend. It covers some aspects of how backend instances fit into the larger system, but for a more in-depth explanation of the role of backends in the backend system, see [the architecture section](../architecture/02-backends.md).
+이 절에서는 Backstage 백엔드를 직접 설정하고 사용자 정의하는 방법을 다룬다. 백엔드 인스턴스가 더 큰 시스템 안에서 어떤 위치에 있는지도 일부 다루지만, 백엔드 시스템에서 백엔드가 맡는 역할을 더 깊이 알고 싶다면 [아키텍처 절](../architecture/02-backends.md)을 참고한다.
 
-## Overview
+## 개요
 
-A minimal Backstage backend is very lightweight. It is a single package with a `package.json` file and a `src/index.ts` file, not counting surrounding tooling and documentation. The package is typically placed within the `packages/backend` folder of a Backstage monorepo, but that is up to you. The backend package is part of any project created with `@backstage/create-app`, so you typically do not need to create it yourself.
+최소 구성의 Backstage 백엔드는 매우 가볍다. 주변 도구와 문서를 빼면 `package.json` 파일과 `src/index.ts` 파일만 있는 패키지 하나다. 이 패키지는 보통 Backstage 모노레포의 `packages/backend` 폴더에 두지만, 위치는 자유롭게 정해도 된다. 백엔드 패키지는 `@backstage/create-app`으로 만든 모든 프로젝트에 포함되므로 보통은 직접 만들 필요가 없다.
 
-When you create a new project with `@backstage/create-app`, you'll get a backend package with a `src/index.ts` that looks something like this:
+`@backstage/create-app`으로 새 프로젝트를 만들면 다음과 비슷한 `src/index.ts`가 있는 백엔드 패키지가 생긴다.
 
 ```ts
-import { createBackend } from '@backstage/backend-defaults'; // Omitted in the examples below
+import { createBackend } from '@backstage/backend-defaults'; // 아래 예제에서는 생략한다
 
 const backend = createBackend();
 
@@ -36,27 +36,27 @@ backend.add(
 backend.start();
 ```
 
-There will be a couple more plugins and modules in the initial setup, but the overall layout is the same.
+초기 설정에는 플러그인과 모듈이 몇 개 더 있지만, 전체 구조는 같다.
 
-What we're doing in this file is creating a new backend using `createBackend`, and then installing a collection of different plugins, modules, and services that we want to be part of that backend. Plugins are standalone features, modules augment existing plugins or modules, while services can be used to override behavior for deeper customizations. Each module can only target a single plugin, and that plugin must also be present in the same backend. Finally, we start up the backend by calling the `start` method.
+이 파일에서는 `createBackend`로 새 백엔드를 만든 뒤, 그 백엔드에 포함할 여러 플러그인, 모듈, 서비스를 설치한다. 플러그인은 독립적인 기능이고, 모듈은 기존 플러그인이나 모듈을 보강하며, 서비스는 더 깊은 사용자 정의를 위해 동작을 오버라이드하는 데 쓸 수 있다. 각 모듈은 플러그인 하나만 대상으로 삼을 수 있고, 그 플러그인도 같은 백엔드에 있어야 한다. 마지막으로 `start` 메서드를 호출해 백엔드를 시작한다.
 
-## Customization
+## 사용자 정의
 
-Apart from installing existing plugins and modules in the backend, there are a couple of different ways in which you can customize your backend installation.
+기존 플러그인과 모듈을 백엔드에 설치하는 것 말고도, 백엔드 설치를 사용자 정의하는 방법이 몇 가지 있다.
 
-### Configuration
+### 설정
 
-Perhaps the most accessible way is through static configuration, which you can read more about in the documentation for how to [write configuration](../../conf/writing.md). Many different aspects of the backend can be configured, including both the behavior of the backend itself, as well as many plugins or modules. You'll need to refer to the documentation of each plugin or module to see what configuration is available. Also be sure to check out the documentation of the [core services](../core-services/01-index.md), as that also covers how to configure those.
+가장 손쉬운 방법은 정적 설정일 것이다. 자세한 내용은 [설정 작성](../../conf/writing.md) 문서를 참고한다. 백엔드 자체의 동작은 물론 여러 플러그인과 모듈의 동작까지 다양한 측면을 설정할 수 있다. 어떤 설정이 있는지는 각 플러그인이나 모듈의 문서를 참고해야 한다. [코어 서비스](../core-services/01-index.md) 문서에서도 코어 서비스 설정 방법을 다루니 함께 확인하자.
 
-### Services
+### 서비스
 
-Speaking of services, they are another important point of customization. Services allow you to make deeper and broader customizations of the backend. They are similar to [Utility APIs](../../api/utility-apis.md) in the frontend system, using dependency injection to make common functionality available to plugins and modules. You can read more about services in the [architecture section](../architecture/03-services.md).
+서비스도 중요한 사용자 정의 지점이다. 서비스를 쓰면 백엔드를 더 깊고 폭넓게 사용자 정의할 수 있다. 서비스는 프론트엔드 시스템의 [유틸리티 API](../../api/utility-apis.md)와 비슷하게, 의존성 주입으로 공통 기능을 플러그인과 모듈에 제공한다. 서비스에 관한 자세한 내용은 [아키텍처 절](../architecture/03-services.md)에서 볼 수 있다.
 
-There is a core set of services that must be installed in all backends, for things like logging, database access, serving HTTP, and so on. Luckily, all of these services are installed by default when you use `createBackend` from the `@backstage/backend-defaults` package, which is what you have in a standard setup.
+로깅, 데이터베이스 접근, HTTP 제공 등을 위해 모든 백엔드에 반드시 설치해야 하는 코어 서비스 묶음이 있다. 다행히 `@backstage/backend-defaults` 패키지의 `createBackend`를 쓰면 이 서비스가 모두 기본으로 설치된다. 표준 설정이라면 이미 이 방식을 쓰고 있다.
 
-All of these services can be replaced with your own implementations if you need to customize them. The simplest way to do this is to use the existing service implementations but with additional options. Many of the core services can be customized this way, but not all, as they don't all have meaningful options.
+사용자 정의가 필요하면 이 서비스는 모두 직접 만든 구현으로 바꿀 수 있다. 가장 간단한 방법은 기존 서비스 구현에 옵션을 더해 쓰는 것이다. 코어 서비스 상당수는 이렇게 사용자 정의할 수 있지만, 의미 있는 옵션이 없는 서비스도 있어서 전부 되지는 않는다.
 
-For example, let's say we want to customize the core configuration service to enable remote configuration loading. That would look something like this:
+예를 들어 원격 설정 로딩을 켜도록 코어 설정 서비스를 사용자 정의하고 싶다고 하자. 다음과 같이 하면 된다.
 
 ```ts
 import { rootConfigServiceFactory } from '@backstage/backend-app-api';
@@ -70,15 +70,17 @@ backend.add(
 );
 ```
 
-This will make it possible to pass URLs as configuration targets, and those URLs will be polled every 60 seconds for changes.
+이렇게 하면 URL을 설정 대상으로 넘길 수 있고, 그 URL에서 60초마다 변경 사항을 폴링한다.
 
-There is one exception to the above, which is the built-in `PluginMetadataService` that is provided by the framework and is not possible to override.
+위 내용에는 예외가 하나 있다. 프레임워크가 제공하는 내장 `PluginMetadataService`는 오버라이드할 수 없다.
 
-### Custom Service Implementations
+<a id="custom-service-implementations"></a>
 
-When overriding services you are not limited to the existing implementations, you can also provide your own custom service factories. This will let you globally override services with completely custom implementations, or build on existing implementations to add additional logic.
+### 사용자 정의 서비스 구현
 
-To override a service, you provide it in the `services` option just like above, but this time we need to use `createServiceFactory` to create our factory. For example, if you want to replace the default `LoggerService` with your own, it might look like this:
+서비스를 오버라이드할 때 기존 구현만 쓸 수 있는 것은 아니다. 사용자 정의 서비스 팩토리를 직접 제공할 수도 있다. 이렇게 하면 서비스를 완전히 새로운 구현으로 전역 오버라이드하거나, 기존 구현 위에 로직을 덧붙일 수 있다.
+
+서비스를 오버라이드하려면 위와 마찬가지로 `services` 옵션에 제공하되, 이번에는 `createServiceFactory`로 팩토리를 만들어야 한다. 예를 들어 기본 `LoggerService`를 직접 만든 것으로 바꾸려면 다음과 같이 한다.
 
 ```ts
 const backend = createBackend();
@@ -92,22 +94,24 @@ backend.add(
       config: coreServices.rootConfig,
     },
     factory({ rootLogger, plugin, config }) {
-      const labels = readCustomLogLabelsForPlugin(config, plugin); // custom logic
+      const labels = readCustomLogLabelsForPlugin(config, plugin); // 사용자 정의 로직
       return rootLogger.child(labels);
     },
   }),
 );
 ```
 
-The `LoggerService` is responsible for creating a specialized logger instance for each plugin, while the `RootLoggerService` is the actual logging implementation. The default implementation of `LoggerService` will decorate the logger with a `plugin` label that contains the plugin ID. Here in our custom implementation we read out additional labels from the configuration and add those as well.
+`LoggerService`는 플러그인마다 전용 로거 인스턴스를 만드는 역할을 하고, `RootLoggerService`가 실제 로깅 구현이다. `LoggerService`의 기본 구현은 플러그인 ID를 담은 `plugin` 레이블을 로거에 붙인다. 위의 사용자 정의 구현에서는 설정에서 추가 레이블을 읽어 함께 붙인다.
 
-This example touches on the fact that services can have different scopes, being either scoped to individual plugins or the root backend instance. To read more about this, see the [architecture section](../architecture/03-services.md).
+이 예제에서 보듯 서비스에는 서로 다른 스코프가 있어서, 개별 플러그인 스코프이거나 루트 백엔드 인스턴스 스코프일 수 있다. 자세한 내용은 [아키텍처 절](../architecture/03-services.md)을 참고한다.
 
-## Split Into Multiple Backends
+<a id="split-into-multiple-backends"></a>
 
-A more advanced way to deploy Backstage is to split the backend plugins into multiple different backend deployments. Both the [deployment documentation](../../deployment/scaling.md) and [Threat Model](../../overview/threat-model.md#trust-model) explain the benefits of this, so here we'll focus on how to do it.
+## 여러 백엔드로 분리하기
 
-To create a separate backend we need to create an additional backend package. This package will be built and deployed separately from your existing backend. There is currently no template to create a backend via `yarn new`, so the quickest way is to copy the new package and modify. The naming is up to you and it depends on how you are splitting things up. For this example we'll just use a simple suffix. You might end up with a directory structure like this:
+Backstage를 배포하는 더 고급 방법으로, 백엔드 플러그인을 여러 백엔드 배포로 나눌 수 있다. 그 장점은 [배포 문서](../../deployment/scaling.md)와 [위협 모델](../../overview/threat-model.md#trust-model)에서 설명하므로, 여기서는 방법에 집중한다.
+
+별도 백엔드를 만들려면 백엔드 패키지를 하나 더 만들어야 한다. 이 패키지는 기존 백엔드와 별도로 빌드하고 배포한다. 현재 `yarn new`로 백엔드를 만드는 템플릿은 없으므로, 기존 패키지를 복사해 고치는 방법이 가장 빠르다. 이름은 자유롭게 정하면 되고, 어떻게 나누느냐에 따라 달라진다. 이 예제에서는 간단한 접미사만 붙인다. 디렉터리 구조는 다음과 같은 모습이 될 것이다.
 
 ```text
 packages/
@@ -121,7 +125,7 @@ packages/
     package.json <- "name": "backend-b"
 ```
 
-You can now trim down the `src/index.ts` files to only include the plugins and modules that you want to be part of that backend. For example, if you want to split out the scaffolder plugin, you might end up with something like this:
+이제 각 `src/index.ts` 파일에서 해당 백엔드에 포함할 플러그인과 모듈만 남기고 정리하면 된다. 예를 들어 스캐폴더(Scaffolder) 플러그인을 분리하려면 다음과 같은 모습이 된다.
 
 ```ts
 const backend = createBackend();
@@ -134,7 +138,7 @@ backend.add(
 backend.start();
 ```
 
-And `backend-b`, don't forget to clean up dependencies in `package.json` as well:
+`backend-b`는 다음과 같다. `package.json`의 의존성도 잊지 말고 정리하자.
 
 ```ts
 const backend = createBackend();
@@ -143,25 +147,25 @@ backend.add(import('@backstage/plugin-scaffolder-backend'));
 backend.start();
 ```
 
-We've now split the backend into two separate deployments, but we still need to make sure that they can communicate with each other. This is the hard and somewhat tedious part, as Backstage currently doesn't provide an out of the box solution that solves this. You'll need to manually configure the two backends with custom implementations of the `DiscoveryService` and have them return the correct URLs for each other. Likewise, you'll also need to provide a custom implementation of the `DiscoveryApi` in the frontend, unless you surface the two backends via a proxy that handles the routing instead.
+이제 백엔드를 별도 배포 두 개로 나눴지만, 둘이 서로 통신할 수 있게 해야 한다. 이 부분이 어렵고 다소 번거로운데, 현재 Backstage는 이를 해결하는 기본 제공 방법이 없기 때문이다. 두 백엔드에 `DiscoveryService`의 사용자 정의 구현을 직접 설정해, 서로 올바른 URL을 반환하게 해야 한다. 마찬가지로 두 백엔드를 라우팅을 처리하는 프록시 뒤에 두지 않는 한, 프론트엔드에도 `DiscoveryApi`의 사용자 정의 구현을 제공해야 한다.
 
-### Split backend deployments architecture example
+### 분리된 백엔드 배포 아키텍처 예시
 
-Below is an example of a more elaborate setup where we have three different backend deployments, each with their own set of plugins and modules. Between our frontend app and the backend instances we have a reverse proxy that routes the traffic to the appropriate instance. As an option for securing the Backstage deployment the proxy can be set up as an authenticating reverse proxy as well, denying unauthenticated users access to the backend instances.
+아래는 더 정교한 구성의 예로, 백엔드 배포 세 개가 각자 플러그인과 모듈 묶음을 가진다. 프론트엔드 앱과 백엔드 인스턴스 사이에는 트래픽을 알맞은 인스턴스로 라우팅하는 리버스 프록시가 있다. Backstage 배포를 보호하는 방법의 하나로, 이 프록시를 인증 리버스 프록시로 설정해 인증되지 않은 사용자의 백엔드 인스턴스 접근을 막을 수도 있다.
 
-![diagram of a backstage deployment with three separate horizontally scaled backend systems](../../assets/backend-system/scaled-deployments.drawio.svg)
+![수평 확장된 백엔드 시스템 세 개로 분리한 Backstage 배포 다이어그램](../../assets/backend-system/scaled-deployments.drawio.svg)
 
-In this example we have split out the Catalog and Search plugins into one backend deployment. The proxy routes all traffic for `/api/catalog/` and `/api/search/` to this instance. With this separation we're able to scale and deploy these two plugins independently, and they are also isolated from both a performance and security perspective. Likewise the TechDocs and Scaffolder plugins are split out as well, and then we route the rest of the traffic to our instance that contains the App, Auth, and Proxy plugins.
+이 예제에서는 카탈로그와 검색 플러그인을 한 백엔드 배포로 분리했다. 프록시는 `/api/catalog/`와 `/api/search/`로 가는 트래픽을 모두 이 인스턴스로 라우팅한다. 이렇게 나누면 두 플러그인을 독립적으로 스케일하고 배포할 수 있고, 성능과 보안 측면에서도 격리된다. 마찬가지로 TechDocs와 스캐폴더 플러그인도 분리하고, 나머지 트래픽은 App, Auth, Proxy 플러그인이 있는 인스턴스로 라우팅한다.
 
-We also see how each of the plugins have their own logical database, but are often set up to share the actual Database Management System (DBMS) instance. This is of course not a requirement, and you can choose to further divide or consolidate the databases as you see fit.
+또한 각 플러그인은 자체 논리 데이터베이스를 가지지만, 실제 데이터베이스 관리 시스템(DBMS) 인스턴스는 공유하도록 설정하는 경우가 많다는 것도 볼 수 있다. 물론 필수는 아니며, 필요에 따라 데이터베이스를 더 나누거나 합쳐도 된다.
 
-## Startup Configuration
+## 시작 설정
 
-The `backend.startup` configuration block lets you control how the backend behaves when plugins or plugin modules fail to boot during startup. By default, any plugin or module boot failure is fatal and causes the backend to abort. This configuration lets you make specific plugins or modules optional, or flip the default so that all are optional unless explicitly required.
+`backend.startup` 설정 블록으로 시작 중에 플러그인이나 플러그인 모듈이 부팅에 실패했을 때 백엔드가 어떻게 동작할지 제어할 수 있다. 기본적으로 플러그인이나 모듈의 부팅 실패는 치명적이어서 백엔드가 중단된다. 이 설정을 쓰면 특정 플러그인이나 모듈을 선택 사항으로 만들거나, 기본값을 뒤집어 명시적으로 필수로 지정한 것만 빼고 모두 선택 사항으로 만들 수 있다.
 
-### Plugin Boot Failure Handling
+### 플러그인 부팅 실패 처리
 
-If a plugin fails to boot, the backend aborts startup by default. You can change this per-plugin using `onPluginBootFailure: continue`:
+플러그인이 부팅에 실패하면 기본적으로 백엔드는 시작을 중단한다. 플러그인마다 `onPluginBootFailure: continue`로 이 동작을 바꿀 수 있다.
 
 ```yaml
 backend:
@@ -171,11 +175,11 @@ backend:
         onPluginBootFailure: continue
 ```
 
-With this configuration, if the `catalog` plugin crashes during startup, the backend will log the error and continue starting up the remaining plugins. This is useful when troubleshooting data-dependent issues, as it allows you to leave a crashing plugin installed while still allowing the rest of the backend to serve requests.
+이렇게 설정하면 `catalog` 플러그인이 시작 중에 충돌해도 백엔드는 오류를 로그로 남기고 나머지 플러그인을 계속 시작한다. 데이터에 따라 생기는 문제를 해결할 때 유용하다. 충돌하는 플러그인을 설치한 채로 두면서도 나머지 백엔드는 요청을 처리하게 할 수 있기 때문이다.
 
-### Plugin Module Boot Failure Handling
+### 플러그인 모듈 부팅 실패 처리
 
-You can apply the same control to individual plugin modules using `onPluginModuleBootFailure`:
+`onPluginModuleBootFailure`로 개별 플러그인 모듈에도 같은 제어를 적용할 수 있다.
 
 ```yaml
 backend:
@@ -183,15 +187,15 @@ backend:
     plugins:
       catalog:
         modules:
-          github: # moduleId as declared in createBackendModule({ moduleId: '...' })
+          github: # createBackendModule({ moduleId: '...' })에 선언한 moduleId
             onPluginModuleBootFailure: continue
 ```
 
-This allows the `github` catalog module to fail without bringing down the `catalog` plugin or the rest of the backend. Note that the key under `modules` is the `moduleId` declared in `createBackendModule`, not the plugin or entity provider name.
+이렇게 하면 `github` 카탈로그 모듈이 실패해도 `catalog` 플러그인이나 나머지 백엔드는 멈추지 않는다. `modules` 아래의 키는 플러그인이나 엔티티 프로바이더 이름이 아니라 `createBackendModule`에 선언한 `moduleId`라는 점에 유의한다.
 
-### Setting a Global Default
+### 전역 기본값 설정
 
-Instead of opting each plugin into `continue` mode individually, you can flip the global default so that all plugins continue on failure, and only specific ones are required to succeed:
+플러그인마다 `continue` 모드를 하나씩 지정하는 대신, 전역 기본값을 뒤집어 모든 플러그인이 실패해도 계속 진행하고 특정 플러그인만 반드시 성공하도록 할 수 있다.
 
 ```yaml
 backend:
@@ -203,9 +207,9 @@ backend:
         onPluginBootFailure: abort
 ```
 
-In this example, all plugins are optional except `auth`, which is explicitly set to `abort` and is therefore required to start successfully.
+이 예제에서는 `auth`를 빼고 모든 플러그인이 선택 사항이다. `auth`는 명시적으로 `abort`로 설정했으므로 반드시 성공적으로 시작해야 한다.
 
-The same `default` mechanism works for modules via `onPluginModuleBootFailure`:
+같은 `default` 메커니즘을 `onPluginModuleBootFailure`로 모듈에도 쓸 수 있다.
 
 ```yaml
 backend:
@@ -219,25 +223,25 @@ backend:
             onPluginModuleBootFailure: abort
 ```
 
-### Full Configuration Reference
+### 전체 설정 참조
 
 ```yaml
 backend:
   startup:
-    # Global defaults applied when not specified per-plugin or per-module
+    # 플러그인별이나 모듈별로 지정하지 않았을 때 적용되는 전역 기본값
     default:
-      # Defaults to 'abort'. Set to 'continue' to make all plugins optional by default.
+      # 기본값은 'abort'. 'continue'로 설정하면 모든 플러그인이 기본적으로 선택 사항이 된다.
       onPluginBootFailure: abort # or continue
-      # Defaults to 'abort'. Set to 'continue' to make all plugin modules optional by default.
+      # 기본값은 'abort'. 'continue'로 설정하면 모든 플러그인 모듈이 기본적으로 선택 사항이 된다.
       onPluginModuleBootFailure: abort # or continue
 
-    # Per-plugin and per-module overrides
+    # 플러그인별, 모듈별 오버라이드
     plugins:
       <pluginId>:
-        # Override the default boot failure behavior for this specific plugin.
+        # 이 플러그인의 기본 부팅 실패 동작을 오버라이드한다.
         onPluginBootFailure: abort # or continue
         modules:
           <moduleId>:
-            # Override the default boot failure behavior for this specific plugin module.
+            # 이 플러그인 모듈의 기본 부팅 실패 동작을 오버라이드한다.
             onPluginModuleBootFailure: abort # or continue
 ```

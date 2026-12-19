@@ -1,15 +1,16 @@
 ---
-title: Builtin actions
-description: Documentation describing the built-in template actions.
+title: 내장 액션
+description: 내장 템플릿 액션을 설명하는 문서
 ---
 
-The scaffolder comes with several built-in actions for fetching content,
-registering in the catalog and of course actions for creating and publishing a
-git repository.
+스캐폴더(Scaffolder)에는 콘텐츠를 가져오고, 카탈로그에 등록하고, 물론 git 리포지터리를
+만들고 퍼블리시하는 내장 액션이 여럿 들어 있다.
 
-## Action Modules
+<a id="action-modules"></a>
 
-There are several action modules that are available to be added:
+## 액션 모듈
+
+추가할 수 있는 액션 모듈은 다음과 같다.
 
 - [Azure DevOps](https://github.com/backstage/backstage/tree/master/plugins/scaffolder-backend-module-azure): `@backstage/plugin-scaffolder-backend-module-azure`
 - [Bitbucket Cloud](https://github.com/backstage/backstage/tree/master/plugins/scaffolder-backend-module-bitbucket-cloud): `@backstage/plugin-scaffolder-backend-module-bitbucket-cloud`
@@ -23,15 +24,17 @@ There are several action modules that are available to be added:
 - [Sentry](https://github.com/backstage/backstage/tree/master/plugins/scaffolder-backend-module-sentry): `@backstage/plugin-scaffolder-backend-module-sentry`
 - [Cookiecutter](https://github.com/backstage/backstage/tree/master/plugins/scaffolder-backend-module-cookiecutter): `@backstage/plugin-scaffolder-backend-module-cookiecutter`
 
-## Installing Action Modules
+<a id="installing-action-modules"></a>
 
-Here's how to add an action module, first you need to run this command:
+## 액션 모듈 설치하기
+
+액션 모듈을 추가하는 방법은 다음과 같다. 먼저 이 명령을 실행한다.
 
 ```sh title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-scaffolder-backend-module-github
 ```
 
-Then you need to add it to your backend, this is a simplified backend system for example purposes:
+그런 다음 백엔드에 추가한다. 다음은 예시용으로 단순화한 백엔드 시스템이다.
 
 ```ts title="/packages/backend/src/index.ts"
 import { createBackend } from '@backstage/backend-defaults';
@@ -45,7 +48,7 @@ backend.add(
   import('@backstage/plugin-catalog-backend-module-scaffolder-entity-model'),
 );
 
-// scaffolder plugin
+// 스캐폴더 플러그인
 backend.add(import('@backstage/plugin-scaffolder-backend'));
 /* highlight-add-next-line */
 backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
@@ -53,8 +56,9 @@ backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
 backend.start();
 ```
 
-## Listing Actions
+<a id="listing-actions"></a>
 
-A list of all registered actions can be found under `/create/actions`. For local
-development you should be able to reach them at
-`http://localhost:3000/create/actions`.
+## 액션 목록 보기
+
+등록된 모든 액션 목록은 `/create/actions`에서 볼 수 있다. 로컬 개발 환경에서는
+`http://localhost:3000/create/actions`로 접근할 수 있다.

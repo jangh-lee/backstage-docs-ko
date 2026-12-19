@@ -1,57 +1,60 @@
 ---
-title: Backstage Search
+title: Backstage 검색
 slug: docs/features/search
-description: Backstage Search lets you find the right information you are looking for in the Backstage ecosystem.
+description: Backstage 검색으로 Backstage 생태계에서 찾고 있는 정보를 정확히 찾을 수 있다.
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
-## What is it?
+## 무엇인가?
 
-Backstage Search lets you find the right information you are looking for in the Backstage ecosystem.
+Backstage 검색으로 Backstage 생태계에서 찾고 있는 정보를 정확히 찾을 수 있다.
 
-## Features
+## 기능
 
-- A search that lets you bring your own search engine.
-- A search that lets you extend it by creating collators for easily indexing content from plugins and other sources.
-- A search that lets you create composable search page experiences.
-- A search that lets you customize the look and feel of each search result.
+- 원하는 검색 엔진을 직접 가져와 쓸 수 있는 검색.
+- 콜레이터(collator)를 만들어 플러그인과 다른 소스의 콘텐츠를 쉽게 인덱싱하도록 확장할 수 있는 검색.
+- 조합 가능한 검색 페이지 경험을 만들 수 있는 검색.
+- 검색 결과마다 모양과 느낌을 바꿀 수 있는 검색.
 
-See the more detailed [architecture](./architecture.md) and [tech stack](./architecture.md#tech-stack).
+더 자세한 [아키텍처](./architecture.md)와 [기술 스택](./architecture.md#tech-stack)을 참고한다.
 
-## Project roadmap
+## 프로젝트 로드맵
 
-No current plans. Check [Backstage issues labeled `search`](https://github.com/backstage/backstage/issues?q=is%3Aopen+is%3Aissue+label%3Asearch)
-for community-led ideas and initiatives.
+현재 계획은 없다. 커뮤니티가 주도하는 아이디어와 이니셔티브는 [`search` 레이블이 붙은 Backstage 이슈](https://github.com/backstage/backstage/issues?q=is%3Aopen+is%3Aissue+label%3Asearch)에서
+확인한다.
 
-## Supported
+## 지원 현황
 
-The following sections show the plugins and search engines currently supported by Backstage Search.
+다음 절에서는 현재 Backstage 검색이 지원하는 플러그인과 검색 엔진을 보여 준다.
 
-### Plugins integrated with Backstage Search
+<a id="plugins-integrated-with-backstage-search"></a>
 
-| Plugin                                                                                                                                                                        | Support Status |
+### Backstage 검색과 통합된 플러그인
+
+| 플러그인                                                                                                                                                                        | 지원 상태 |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Software Catalog                                                                                                                                                              | ✅             |
+| 소프트웨어 카탈로그                                                                                                                                                              | ✅             |
 | [TechDocs](./how-to-guides.md#how-to-customize-fields-in-the-software-catalog-or-techdocs-index)                                                                              | ✅             |
 | [Stack Overflow](https://github.com/backstage/backstage/blob/master/plugins/search-backend-module-stack-overflow-collator/README.md#index-stack-overflow-questions-to-search) | ✅             |
 
-### Search engines
+### 검색 엔진
 
-See [Backstage Search Architecture](architecture.md) to get an overview of how
-the search engines are used.
+검색 엔진을 어떻게 사용하는지 개요는 [Backstage 검색 아키텍처](architecture.md)를
+참고한다.
 
-| Search Engines                                                               | Support Status |
+| 검색 엔진                                                               | 지원 상태 |
 | ---------------------------------------------------------------------------- | -------------- |
 | [Elasticsearch/OpenSearch](./search-engines.md#elasticsearch-and-opensearch) | ✅             |
 | [Lunr](./search-engines.md#lunr)                                             | ✅             |
-| [Postgres](./search-engines.md#postgres)                                     | Community ✅   |
+| [Postgres](./search-engines.md#postgres)                                     | 커뮤니티 ✅   |
 
-[Reach out to us](#get-involved) if you want to chat about support for more plugin integrations and
-search engines.
+더 많은 플러그인 통합과 검색 엔진 지원을 이야기하고 싶다면 [연락한다](#get-involved).
 
-## Get involved
+<a id="get-involved"></a>
 
-For any questions, feedback, or to help move search forward, reach out to us in
-the **#search** channel of our
-[Discord chatroom](https://github.com/backstage/backstage#community).
+## 참여하기
+
+질문이나 피드백이 있거나 검색 기능 발전을 돕고 싶다면
+[Discord 채팅방](https://github.com/backstage/backstage#community)의 **#search** 채널로
+연락한다.

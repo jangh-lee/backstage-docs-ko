@@ -1,13 +1,13 @@
 ---
-title: 3. Adding a resource permission check
-description: Explains how to add a resource permission check to a Backstage plugin
+title: 3. 리소스 권한 확인 추가
+description: Backstage 플러그인에 리소스 권한 확인을 추가하는 방법을 설명한다
 ---
 
-When performing updates (or other operations) on specific [resources](../../references/glossary.md#resource-permission-plugin), the permissions framework allows for the decision to be based on characteristics of the resource itself. This means that it's possible to write policies that (for example) allow the operation for users that own a resource, and deny the operation otherwise.
+특정 [리소스](../../references/glossary.md#resource-permission-plugin)를 수정(또는 다른 작업)할 때, 권한 프레임워크는 리소스 자체의 특성을 근거로 결정할 수 있게 한다. 예를 들어 리소스를 소유한 사용자에게는 작업을 허용하고 그렇지 않은 사용자에게는 거부하는 정책을 작성할 수 있다.
 
-## Creating the update permission
+## 수정 권한 만들기
 
-Let's add a new permission to the file `plugins/todo-list-common/src/permissions.ts` from [the previous section](./02-adding-a-basic-permission-check.md).
+[이전 절](./02-adding-a-basic-permission-check.md)의 `plugins/todo-list-common/src/permissions.ts` 파일에 새 권한을 추가한다.
 
 ```ts title="plugins/todo-list-common/src/permissions.ts"
 import { createPermission } from '@backstage/plugin-permission-common';
@@ -38,11 +38,11 @@ export const todoListPermissions = [
 /* highlight-add-end */
 ```
 
-Notice that unlike `todoListCreatePermission`, the `todoListUpdatePermission` permission contains a `resourceType` field. This field indicates to the permission framework that this permission is intended to be authorized in the context of a resource with type `'todo-item'`. You can use whatever string you like as the resource type, as long as you use the same value consistently for each type of resource.
+`todoListCreatePermission`과 달리 `todoListUpdatePermission` 권한에는 `resourceType` 필드가 있다. 이 필드는 이 권한이 `'todo-item'` 유형의 리소스 맥락에서 인가되도록 만들어졌음을 권한 프레임워크에 알린다. 리소스 유형에는 원하는 문자열을 쓸 수 있고, 리소스 유형마다 같은 값을 일관되게 쓰기만 하면 된다.
 
-## Setting up authorization for the update permission
+## 수정 권한의 인가 설정
 
-To start, let's edit `plugins/todo-list-backend/src/plugin.ts` to add the new permission to our plugin:
+먼저 `plugins/todo-list-backend/src/plugin.ts`를 수정해 새 권한을 플러그인에 추가한다.
 
 ```ts title="plugins/todo-list-backend/src/plugin.ts"
 /* highlight-remove-next-line */
@@ -68,7 +68,7 @@ permissionsRegistry.addPermissions([
 // ...
 ```
 
-Then let's edit `plugins/todo-list-backend/src/service/router.ts` in the same manner as we did in the previous section:
+다음으로 이전 절과 같은 방식으로 `plugins/todo-list-backend/src/service/router.ts`를 수정한다.
 
 ```ts title="plugins/todo-list-backend/src/service/router.ts"
 /* highlight-remove-next-line */
@@ -105,19 +105,21 @@ router.put('/todos', async (req, res) => {
 });
 ```
 
-**Important:** Notice that we are passing an extra `resourceRef` field, with the `id` of the todo item as the value.
+**중요:** `resourceRef` 필드를 추가로 전달하고, 값으로 todo 항목의 `id`를 쓴다는 점에 주목한다.
 
-This enables decisions based on characteristics of the resource, but it's important to note that policy authors will not have access to the resource ref inside of their permission policies. Instead, the policies will return conditional decisions, which we need to now support in our plugin.
+이렇게 하면 리소스의 특성을 근거로 결정할 수 있다. 다만 정책 작성자는 권한 정책 안에서 리소스 참조에 접근할 수 없다는 점이 중요하다. 대신 정책이 조건부 결정을 반환하므로, 이제 플러그인에서 이를 지원해야 한다.
 
-## Adding support for conditional decisions
+<a id="adding-support-for-conditional-decisions"></a>
 
-Install the missing module:
+## 조건부 결정 지원 추가
+
+빠진 모듈을 설치한다.
 
 ```bash
 $ yarn workspace @internal/plugin-todo-list-backend add zod@4
 ```
 
-Create a new `plugins/todo-list-backend/src/service/rules.ts` file and append the following code:
+`plugins/todo-list-backend/src/service/rules.ts` 파일을 새로 만들고 다음 코드를 추가한다.
 
 ```typescript title="plugins/todo-list-backend/src/service/rules.ts"
 import {
@@ -157,26 +159,25 @@ export const isOwner = createPermissionRule({
 export const rules = { isOwner };
 ```
 
-The `todoListPermissionResourceRef` is a utility that encapsulates the types and constants related to the resource type. It ensures that the resource and query types are consistent across all rules created for this resource.
+`todoListPermissionResourceRef`는 리소스 유형과 관련된 타입과 상수를 캡슐화하는 유틸리티이다. 이 리소스를 위해 만드는 모든 규칙에서 리소스 타입과 쿼리 타입이 일관되도록 보장한다.
 
 :::note
 
-To support custom rules defined by Backstage integrators, you must export `todoListPermissionResourceRef` from the backend package, or a `*-node` package if you want to enable the creation of third-party modules.
+Backstage 통합 담당자가 정의한 사용자 정의 규칙을 지원하려면 `todoListPermissionResourceRef`를 백엔드 패키지에서 내보내야 한다. 서드파티 모듈을 만들 수 있게 하려면 `*-node` 패키지에서 내보내야 한다.
 
 :::
 
-We have created a new `isOwner` rule, which is going to be automatically used by the permission framework whenever a conditional response is returned in response to an authorized request with an attached `resourceRef`.
-Specifically, the `apply` function is used to understand whether the passed resource should be authorized or not.
+새 `isOwner` 규칙을 만들었다. `resourceRef`가 붙은 인가 요청에 조건부 응답이 반환될 때마다 권한 프레임워크가 이 규칙을 자동으로 사용한다.
+구체적으로 `apply` 함수는 전달된 리소스를 인가해야 하는지 판단하는 데 쓴다.
 
-Let's skip the `toQuery` function for now, we'll come back to that in the next section.
+`toQuery` 함수는 일단 건너뛴다. 다음 절에서 다시 다룬다.
 
-Now, let's add the new resource type to the permissions system via the
-`PermissionsRegistryService`. You'll need to supply:
+이제 `PermissionsRegistryService`로 새 리소스 유형을 권한 시스템에 추가한다. 다음을 제공해야 한다.
 
-- `getResources`: a function that accepts an array of `resourceRefs` in the same format you expect to be passed to `authorize`, and returns an array of the corresponding resources.
-- `resourceType`: the same value used in the permission rule above.
-- `permissions`: the list of permissions that your plugin accepts.
-- `rules`: an array of all the permission rules you want to support in conditional decisions.
+- `getResources`: `authorize`에 전달될 것으로 예상하는 형식 그대로 `resourceRefs` 배열을 받아, 이에 해당하는 리소스 배열을 반환하는 함수.
+- `resourceType`: 위 권한 규칙에서 쓴 것과 같은 값.
+- `permissions`: 플러그인이 받아들이는 권한의 목록.
+- `rules`: 조건부 결정에서 지원하려는 모든 권한 규칙의 배열.
 
 ```ts title="plugins/todo-list-backend/src/plugin.ts"
 // ...
@@ -214,11 +215,11 @@ permissionsRegistry.addResourceType({
 /* highlight-add-end */
 ```
 
-## Provide utilities for policy authors
+## 정책 작성자용 유틸리티 제공
 
-Now that we have a new resource type and a corresponding rule, we need to export some utilities for policy authors to reference them.
+새 리소스 유형과 이에 대응하는 규칙을 만들었으니, 정책 작성자가 이를 참조할 수 있도록 유틸리티를 내보내야 한다.
 
-Create a new `plugins/todo-list-backend/src/conditionExports.ts` file and add the following code:
+`plugins/todo-list-backend/src/conditionExports.ts` 파일을 새로 만들고 다음 코드를 추가한다.
 
 ```typescript title="plugins/todo-list-backend/src/conditionExports.ts"
 import { TODO_LIST_RESOURCE_TYPE } from '@internal/plugin-todo-list-common';
@@ -235,7 +236,7 @@ export const todoListConditions = conditions;
 export const createTodoListConditionalDecision = createConditionalDecision;
 ```
 
-Make sure `todoListConditions` and `createTodoListConditionalDecision` are exported from the `todo-list-backend` package by editing `plugins/todo-list-backend/src/index.ts`:
+`plugins/todo-list-backend/src/index.ts`를 수정해 `todoListConditions`와 `createTodoListConditionalDecision`이 `todo-list-backend` 패키지에서 내보내지는지 확인한다.
 
 ```ts title="plugins/todo-list-backend/src/index.ts"
 export * from './service/router';
@@ -244,9 +245,9 @@ export * from './conditionExports';
 export { exampleTodoListPlugin } from './plugin';
 ```
 
-## Test the authorized update endpoint
+## 인가된 update 엔드포인트 테스트
 
-Let's go back to the permission policy's handle function and try to authorize our new permission with an `isOwner` condition. Update the `CustomPolicy` class in the permission policy module created during the [Getting Started](../getting-started.md) steps:
+권한 정책의 handle 함수로 돌아가, 새 권한을 `isOwner` 조건으로 인가해 보자. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
 ```ts
 import {
@@ -309,8 +310,8 @@ export class CustomPolicy implements PermissionPolicy {
 }
 ```
 
-For any incoming update requests, we now return a _Conditional Decision_. We are saying:
+이제 들어오는 모든 update 요청에 _조건부 결정_을 반환한다. 이는 다음과 같은 뜻이다.
 
-> Hey permission framework, I can't make a decision alone. Please go to the plugin with id `todolist` and ask it to apply these conditions.
+> 권한 프레임워크야, 나 혼자서는 결정을 내릴 수 없어. ID가 `todolist`인 플러그인에 가서 이 조건들을 적용해 달라고 요청해 줘.
 
-To check that everything works as expected, you should now see an error in the UI whenever you try to edit an item that wasn’t created by you. Success!
+모든 것이 기대대로 동작하는지 확인하려면, 본인이 만들지 않은 항목을 수정하려 할 때마다 UI에 오류가 보여야 한다. 성공이다!

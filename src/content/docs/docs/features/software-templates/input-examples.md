@@ -1,17 +1,17 @@
 ---
-title: Input Examples
-description: Some examples to use in your template
+title: 입력 예제
+description: 템플릿에서 쓸 수 있는 몇 가지 예제
 ---
 
-All the examples on this page you can test using _create/edit_ from your Backstage installation.
+이 페이지의 예제는 모두 설치한 Backstage의 _create/edit_에서 시험해 볼 수 있다.
 
-It is important to remember that all examples are based on [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/).
+모든 예제는 [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/)을 기반으로 한다는 점을 기억해야 한다.
 
-## Simple text input
+## 간단한 텍스트 입력
 
-### Simple input with basic validations
+### 기본 검증이 있는 간단한 입력
 
-We can use a `pattern` to validate the input. The `pattern` is a regular expression that the input must match.
+`pattern`으로 입력을 검증할 수 있다. `pattern`은 입력이 일치해야 하는 정규 표현식이다.
 
 ```yaml
 parameters:
@@ -27,9 +27,9 @@ parameters:
         ui:help: 'Hint: additional description...'
 ```
 
-#### Custom validation error message
+#### 사용자 정의 검증 오류 메시지
 
-This example shows how to customize the error message shown when the `pattern` validation fails.
+이 예제는 `pattern` 검증이 실패할 때 보이는 오류 메시지를 사용자 정의하는 방법을 보여 준다.
 
 ```yaml
 parameters:
@@ -48,9 +48,9 @@ parameters:
         name: '1-8 alphanumeric tokens (first starts with letter) delimited by -'
 ```
 
-### Multi line text input
+### 여러 줄 텍스트 입력
 
-If you need to insert a multi-line string, you can use the `ui:widget: textarea` option. This will create a text area input instead of a single line input.
+여러 줄 문자열을 넣어야 한다면 `ui:widget: textarea` 옵션을 쓸 수 있다. 한 줄 입력 대신 텍스트 영역 입력이 만들어진다.
 
 ```yaml
 parameters:
@@ -75,11 +75,11 @@ parameters:
               lifecycle: experimental
 ```
 
-## Arrays options
+## 배열 옵션
 
-### Array with custom titles
+### 사용자 정의 제목이 있는 배열
 
-In the example below the user will see the `enumNames` instead of the `enum` values, making it easier to read.
+아래 예제에서 사용자는 `enum` 값 대신 `enumNames`를 보게 되므로 읽기가 더 쉽다.
 
 ```yaml
 parameters:
@@ -108,9 +108,9 @@ parameters:
           - 'Magnetic (standard)'
 ```
 
-### A multiple choices list
+### 다중 선택 목록
 
-This is a simple multiple choice list.
+간단한 다중 선택 목록이다.
 
 ```yaml
 parameters:
@@ -129,9 +129,9 @@ parameters:
         ui:widget: checkboxes
 ```
 
-### Array with another types
+### 다른 타입을 담는 배열
 
-In the example below, it will create an array of custom objects. Once you add one, you will see an object where each one contains 3 fields, "How are you?", "Is it sunny?" and "Anything else?".
+아래 예제는 사용자 정의 객체의 배열을 만든다. 항목을 하나 추가하면 "How are you?", "Is it sunny?", "Anything else?" 세 필드가 담긴 객체가 보인다.
 
 ```yaml
 parameters:
@@ -165,11 +165,11 @@ parameters:
               type: string
 ```
 
-## Boolean options
+## 불리언 옵션
 
-### Boolean
+### 불리언
 
-This adds a simple checkbox to the form. The value will be `true` or `false`.
+폼에 간단한 체크박스를 추가한다. 값은 `true` 또는 `false`이다.
 
 ```yaml
 parameters:
@@ -180,9 +180,9 @@ parameters:
         type: boolean
 ```
 
-### Boolean Yes or No options
+### 불리언 예/아니요 옵션
 
-This example shows how to use a radio button instead of a checkbox with `Yes` or `No` options.
+이 예제는 체크박스 대신 `Yes` 또는 `No` 옵션이 있는 라디오 버튼을 쓰는 방법을 보여 준다.
 
 ```yaml
 parameters:
@@ -194,9 +194,9 @@ parameters:
         ui:widget: radio
 ```
 
-### Boolean multiple options
+### 불리언 다중 옵션
 
-You can create multiple checkboxes with different options. The example below shows how to create a list of features that can be enabled or disabled for example.
+옵션이 서로 다른 체크박스를 여러 개 만들 수 있다. 아래 예제는 켜거나 끌 수 있는 기능 목록을 만드는 방법을 보여 준다.
 
 ```yaml
 parameters:
@@ -215,16 +215,16 @@ parameters:
         ui:widget: checkboxes
 ```
 
-## Markdown text blocks
+## 마크다운 텍스트 블록
 
-It's possible to render markdown text blocks in the form. This is useful to add some help text or instructions for the user.
+폼 안에 마크다운 텍스트 블록을 렌더링할 수 있다. 사용자에게 도움말이나 안내를 덧붙일 때 유용하다.
 
 ```yaml
 parameters:
   - title: Fill in some steps
     properties:
       markdown:
-        type: 'null' # Needs to be quoted
+        type: 'null' # 따옴표로 감싸야 한다
         description: |
           ## Markdown Text Block
 
@@ -234,9 +234,9 @@ parameters:
           * bullet 2
 ```
 
-## Use parameters as condition in steps
+## 파라미터를 단계의 조건으로 쓰기
 
-It's possible to conditionally run steps based on the value of a parameter. In the example below, we trigger the steps depending on the value of the `environment` parameter.
+파라미터 값에 따라 단계를 조건부로 실행할 수 있다. 아래 예제는 `environment` 파라미터 값에 따라 단계를 실행한다.
 
 ```yaml
 - name: Only development environments
@@ -258,9 +258,9 @@ It's possible to conditionally run steps based on the value of a parameter. In t
     message: 'non-production step'
 ```
 
-## Use parameters as conditional for fields
+## 파라미터를 필드의 조건으로 쓰기
 
-Its also possible to conditionally show fields based on the value of a parameter. In the example below, we show the `lastName` field only if the `includeName` parameter is set to `true`.
+파라미터 값에 따라 필드를 조건부로 보여 줄 수도 있다. 아래 예제는 `includeName` 파라미터가 `true`일 때만 `lastName` 필드를 보여 준다.
 
 ```yaml
 parameters:
@@ -283,15 +283,15 @@ parameters:
                 lastName:
                   title: Last Name
                   type: string
-              # You can use additional fields of parameters within conditional parameters such as required.
+              # 조건부 파라미터 안에서도 required 같은 파라미터의 추가 필드를 쓸 수 있다.
               required:
                 - lastName
 ```
 
-### Multiple conditional fields with custom ordering
+### 순서를 지정한 여러 조건부 필드
 
-In this example, we show how to conditionally show multiple fields based on the value of a parameter. The `ui:order` property is used to control the order of the fields in the form.
-In this case, we show the `lastName` and `address` fields only if the `includeName` and `includeAddress` parameters are set to `true`.
+이 예제는 파라미터 값에 따라 여러 필드를 조건부로 보여 주는 방법을 보여 준다. 폼에서 필드 순서는 `ui:order` 속성으로 제어한다.
+여기서는 `includeName`과 `includeAddress` 파라미터가 `true`일 때만 각각 `lastName`과 `address` 필드를 보여 준다.
 
 ```yaml
 parameters:
@@ -339,11 +339,11 @@ parameters:
                 - address
 ```
 
-## Conditionally set parameters
+## 파라미터를 조건부로 설정하기
 
-The inline `if` expression uses
-[Nunjitsu's supported Nunjucks-compatible syntax](https://github.com/Rugvip/nunjitsu/blob/main/docs/compatibility.md#supported-model).
-The `not` keyword is unavailable; instead, use JavaScript equality.
+인라인 `if` 표현식은
+[Nunjitsu가 지원하는 Nunjucks 호환 문법](https://github.com/Rugvip/nunjitsu/blob/main/docs/compatibility.md#supported-model)을 쓴다.
+`not` 키워드는 쓸 수 없으므로 대신 JavaScript 동등 비교를 쓴다.
 
 ```yaml
 spec:
@@ -367,24 +367,24 @@ spec:
         url: ${{ '/root' if parameters.path !== true else parameters.path }}
 ```
 
-## Use placeholders to reference remote files
+## 플레이스홀더로 원격 파일 참조하기
 
 :::note
 
-Testing of this functionality is not yet supported using _create/edit_. In addition, this functionality only works for remote files and not local files. You also cannot nest files.
+이 기능은 아직 _create/edit_에서 시험할 수 없다. 또한 이 기능은 로컬 파일이 아닌 원격 파일에서만 동작한다. 파일을 중첩할 수도 없다.
 
 :::
 
-It's possible to use placeholders to reference remote files. This is useful when you have some standard parameters or actions that you want to reuse across multiple templates.
+플레이스홀더로 원격 파일을 참조할 수 있다. 여러 템플릿에서 재사용하고 싶은 표준 파라미터나 액션이 있을 때 유용하다.
 
 ### template.yaml
 
-In our template, we use the `$yaml` placeholder to reference the `parameters.yaml` and `action.yaml` files. The `parameters.yaml` file contains some parameters that we want to use in our template, and the `action.yaml` file contains the action that we want to run.
+이 템플릿은 `$yaml` 플레이스홀더로 `parameters.yaml`과 `action.yaml` 파일을 참조한다. `parameters.yaml` 파일에는 템플릿에서 쓸 파라미터가, `action.yaml` 파일에는 실행할 액션이 들어 있다.
 
 ```yaml
 spec:
   parameters:
-    - $yaml: https://github.com/example/path/to/parameters.yaml # This would become the parameters as referenced in the parameters.yaml file
+    - $yaml: https://github.com/example/path/to/parameters.yaml # parameters.yaml 파일에 적은 파라미터가 된다
     - title: Fill in some steps
       properties:
         path:
@@ -392,7 +392,7 @@ spec:
           type: string
 
   steps:
-    - $yaml: https://github.com/example/path/to/action.yaml # This would become the publish action as referenced in the action.yaml file
+    - $yaml: https://github.com/example/path/to/action.yaml # action.yaml 파일에 적은 publish 액션이 된다
 
     - id: fetch
       name: Fetch template
@@ -403,7 +403,7 @@ spec:
 
 ### parameters.yaml
 
-The `url` parameter will be added to the template.
+`url` 파라미터가 템플릿에 추가된다.
 
 ```yaml
 title: Provide simple information
@@ -417,7 +417,7 @@ properties:
 
 ### action.yaml
 
-The `publish:github` action will be included in our template.
+`publish:github` 액션이 템플릿에 포함된다.
 
 ```yaml
 id: publish

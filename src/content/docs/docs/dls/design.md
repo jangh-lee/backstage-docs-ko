@@ -1,144 +1,131 @@
 ---
-title: Design
-description: Documentation on Design
+title: 디자인
+description: 디자인에 관한 문서
 ---
 
-![header](../assets/dls/designheader-updated.png)
+![헤더](../assets/dls/designheader-updated.png)
 
-Much like Backstage Open Source, this is a _living_ document! We'll keep this
-updated as we evolve our practices!
+Backstage 오픈 소스와 마찬가지로 이 문서도 _계속 살아 움직이는_ 문서다! 우리의 방식이
+발전하는 대로 계속 갱신할 것이다!
 
-## 📚 Our Philosophy
+## 📚 우리의 철학
 
-### Iterative
+### 반복적
 
-Backstage Open Source is a newly launched endeavor, and we’re excited to scale
-up our design practices! With that said, we’ll be working closely with you, the
-community, and iterating and experimenting as we go to see what works best. As a
-continual work in progress, we aspire to release early and often. Not only that,
-we are committed to working with developers to create a seamless and easy
-handoff. If you’re curious to see how we grow and would like to play a role in
-that growth, check out the issues in this GitHub repo!
+Backstage 오픈 소스는 새로 시작한 프로젝트이며, 우리는 디자인 방식을 키워 나가는 일이
+무척 기대된다! 그래서 커뮤니티 여러분과 긴밀히 협력하고, 무엇이 가장 잘 통하는지
+반복하고 실험하며 나아갈 것이다. 늘 진행 중인 작업인 만큼 일찍, 자주 릴리스하는 것을
+목표로 한다. 그뿐 아니라 개발자와 협력해 매끄럽고 쉬운 핸드오프를 만드는 데 힘쓰고
+있다. 우리가 어떻게 성장하는지 궁금하고 그 성장에 한몫하고 싶다면 이 GitHub 리포지터리의
+이슈를 살펴보자!
 
-### Collaborative
+### 협업적
 
-The Backstage Design Team is small but mighty, and we truly cherish the amazing
-opportunity we have to work with the Backstage Open Source community! Have an
-idea? A component request? Feel free to communicate with us via
-[Discord](https://discord.gg/backstage-687207715902193673) (_#design_ channel). Collaboration trumps
-individual speed, and we want to work with you to make Backstage work for all of
-our users.
+Backstage 디자인 팀은 작지만 강하며, Backstage 오픈 소스 커뮤니티와 함께 일할 수 있는
+멋진 기회를 진심으로 소중히 여긴다! 아이디어가 있나? 원하는 컴포넌트가 있나?
+[Discord](https://discord.gg/backstage-687207715902193673)(_#design_ 채널)로 언제든 연락하자.
+협업은 개인의 속도보다 중요하며, 우리는 여러분과 함께 Backstage가 모든 사용자에게 잘
+맞도록 만들고 싶다.
 
-### Transparent
+### 투명성
 
-There are a lot of exciting things coming up and we want to keep you in the
-loop! Keep an eye on our
-[Milestones in GitHub](https://github.com/backstage/backstage/milestones) to see
-where we're headed and review the
-[open design issues](https://github.com/backstage/backstage/issues?q=is%3Aopen+is%3Aissue+label%3Adesign),
-to see if you can help. We'll also be posting updates in the _#design_ channel
-on [Discord](https://discord.gg/backstage-687207715902193673). Not only that, we want to keep you
-informed on the decisions we've made and why we've made them.
+앞으로 흥미로운 일이 많이 있을 예정이고, 여러분에게 계속 소식을 전하고 싶다!
+[GitHub 마일스톤](https://github.com/backstage/backstage/milestones)을 지켜보면 우리가
+어디로 향하는지 알 수 있고,
+[열린 디자인 이슈](https://github.com/backstage/backstage/issues?q=is%3Aopen+is%3Aissue+label%3Adesign)를
+살펴보면 도울 수 있는 일이 있는지 확인할 수 있다.
+[Discord](https://discord.gg/backstage-687207715902193673)의 _#design_ 채널에도 소식을
+올릴 것이다. 그뿐 아니라 우리가 어떤 결정을 내렸고 왜 그렇게 결정했는지도 계속 알리고
+싶다.
 
-## 🛠 Our Practice
+## 🛠 우리의 작업 방식
 
-The chart below details how we work. We have a
-[Figma UI kit](./figma.md), and we are
-referencing Figma documents to share specs and prototypes with the community.
+아래 차트는 우리가 일하는 방식을 자세히 보여 준다. 우리에게는
+[Figma UI 키트](./figma.md)가 있으며, Figma 문서를 참조해 커뮤니티와 스펙과
+프로토타입을 공유한다.
 
-### Creating a New Design Component
+### 새 디자인 컴포넌트 만들기
 
-| Step 1                                                                                              | Step 2                                                                             | Step 3                                                                                        | Step 4                                                                     | Step 5                                                                       | Step 6                                                                                 |
+| 1단계                                                                                              | 2단계                                                                             | 3단계                                                                                        | 4단계                                                                     | 5단계                                                                       | 6단계                                                                                 |
 | :-------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
-| Platform design team submits an issue to **backstage/backstage GitHub** with a potential component. | Backstage community offers feedback or approval on **backstage/backstage GitHub**. | Platform design team adjusts accordingly (as they see fit) and update the Figma DLS document. | Designed component is added to **backstage/backstage GitHub** as an issue. | External or internal Backstage open source contributors build the component. | External or internal contributors add the component to the **Backstage Storybook**. 🎉 |
+| 플랫폼 디자인 팀이 후보 컴포넌트로 **backstage/backstage GitHub**에 이슈를 올린다. | Backstage 커뮤니티가 **backstage/backstage GitHub**에서 피드백을 주거나 승인한다. | 플랫폼 디자인 팀이 (적절하다고 판단하는 대로) 조정하고 Figma DLS 문서를 갱신한다. | 디자인된 컴포넌트를 **backstage/backstage GitHub**에 이슈로 추가한다. | 외부 또는 내부 Backstage 오픈 소스 기여자가 컴포넌트를 만든다. | 외부 또는 내부 기여자가 컴포넌트를 **Backstage Storybook**에 추가한다. 🎉 |
 
-### Building for Backstage
+### Backstage용으로 만들기
 
-| Step 1                                                                                                        | Step 2                                                                                                                      | Step 3                                                                                             | Step 4                                                          |
+| 1단계                                                                                                        | 2단계                                                                                                                      | 3단계                                                                                             | 4단계                                                          |
 | :------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- |
-| External or internal contributors use Backstage and come up with an idea of an entity to build for Backstage. | External or internal contributors refer to the Backstage Open Source design system documentation in the Figma DLS document. | External or internal contributors leverage the components and tokens from the Backstage Storybook. | External or internal contributors build their Backstage entity. |
+| 외부 또는 내부 기여자가 Backstage를 사용하다가 Backstage용으로 만들 엔티티 아이디어를 떠올린다. | 외부 또는 내부 기여자가 Figma DLS 문서에 있는 Backstage 오픈 소스 디자인 시스템 문서를 참고한다. | 외부 또는 내부 기여자가 Backstage Storybook의 컴포넌트와 토큰을 활용한다. | 외부 또는 내부 기여자가 Backstage 엔티티를 만든다. |
 
-| Step 5                                                                                                           | Step 6                                                                                                       | Step 7                                                                                                                            | Step 8                                                                                            |
+| 5단계                                                                                                           | 6단계                                                                                                       | 7단계                                                                                                                            | 8단계                                                                                            |
 | :--------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| External or internal contributors make a pull request for their entity on backstage/backstage GitHub for review. | Platform designers and devs review the entity and submit feedback or approval on backstage/backstage GitHub. | External or internal contributors make the changes, pull request is approved and the entity is merged. It’s live on Backstage! 🎉 | If the entity happens to be or include a UX component, it’s added to Backstage Storybook as well. |
+| 외부 또는 내부 기여자가 리뷰를 받기 위해 backstage/backstage GitHub에 엔티티 풀 리퀘스트를 올린다. | 플랫폼 디자이너와 개발자가 엔티티를 리뷰하고 backstage/backstage GitHub에 피드백이나 승인을 남긴다. | 외부 또는 내부 기여자가 변경 사항을 반영하고, 풀 리퀘스트가 승인되어 엔티티가 머지된다. Backstage에 반영된다! 🎉 | 엔티티가 UX 컴포넌트이거나 UX 컴포넌트를 포함하면 Backstage Storybook에도 추가한다. |
 
-The following diagram shows the relationship between the Backstage Design System
-and our foundation, which comprises of [Material UI](https://material-ui.com/)
-that is shaped by user experience and user interface decisions made by our
-Backstage Design Team. Also note, we encourage you to take the core experience
-we’ve crafted and add custom theming to better represent your organization!
+다음 다이어그램은 Backstage 디자인 시스템과 그 기반의 관계를 보여 준다. 기반은
+[Material UI](https://material-ui.com/)로 이루어지며, Backstage 디자인 팀이 내린 사용자
+경험과 사용자 인터페이스 결정에 따라 다듬어진다. 또한 우리가 만든 핵심 경험을 가져가
+사용자 정의 테마를 더해 조직을 더 잘 드러내는 것도 권장한다!
 
-![dls](../assets/dls/DLS.png)
+![DLS](../assets/dls/DLS.png)
 
-## ✅ Our Priorities
+## ✅ 우리의 우선순위
 
-### Backstage Design System
+### Backstage 디자인 시스템
 
-This is the set of building blocks for Backstage contributors to leverage as
-they create rad plugins for Backstage! Why reinvent the wheel when you can use
-components that have already been vetted by our team and the Backstage
-community? In the spirit of crafting a cohesive and consistent user experience
-across all of Backstage, we strongly urge all plugin developers to utilize our
-Storybook as a reference. Our design system is new and evolving, and we’ll be
-building it up with your help!
+Backstage 기여자가 멋진 Backstage 플러그인을 만들 때 활용할 수 있는 구성 요소 모음이다!
+우리 팀과 Backstage 커뮤니티가 이미 검증한 컴포넌트를 쓸 수 있는데 굳이 바퀴를 다시
+발명할 필요가 있을까? Backstage 전체에서 응집력 있고 일관된 사용자 경험을 만들기 위해,
+모든 플러그인 개발자가 Storybook을 참고 자료로 활용하기를 강력히 권한다. 우리의 디자인
+시스템은 새롭고 계속 발전하고 있으며, 여러분의 도움으로 키워 나갈 것이다!
 
-### Core Backstage User Experience
+### 핵심 Backstage 사용자 경험
 
-This is the universal user experience that is shared amongst all Backstage
-users. From more concrete aspects like the plugins directory to more abstract
-ones like end-to-end workflows on Backstage, we’ll be working with the community
-to create a core user experience that best serves you and your organization.
+모든 Backstage 사용자가 공유하는 보편적인 사용자 경험이다. 플러그인 디렉터리 같은
+구체적인 측면부터 Backstage의 엔드투엔드 워크플로 같은 추상적인 측면까지, 커뮤니티와
+함께 여러분과 조직에 가장 잘 맞는 핵심 사용자 경험을 만들어 갈 것이다.
 
-## ⭐️ How to Contribute
+## ⭐️ 기여하는 방법
 
-### Pick up an issue!
+### 이슈를 맡아 보자!
 
-In the beginning, most of our issues will be centered around creating universal
-components for our Backstage Design System and adding them to our Storybook so
-plugin developers can reference them. We’ll also be creating issues that are
-focused on building up our core Backstage user experience. We’ll be labeling our
-issues in GitHub with ‘design’ and/or ‘storybook’ - so feel free to browse and
-tackle the tasks that interest you. If you have any questions regarding an
-issue, you can ask them in the comments section of the issue or on
-[Discord](https://discord.gg/backstage-687207715902193673). We absolutely adore our external
-contributors and will send you virtual
-[semlas](https://en.wikipedia.org/wiki/Semla) for your contributions!
+처음에는 대부분의 이슈가 Backstage 디자인 시스템용 범용 컴포넌트를 만들고 이를
+Storybook에 추가해 플러그인 개발자가 참고할 수 있게 하는 일에 집중될 것이다. 핵심
+Backstage 사용자 경험을 키우는 데 초점을 맞춘 이슈도 만들 것이다. GitHub 이슈에는
+'design'이나 'storybook' 레이블을 붙일 예정이니, 자유롭게 둘러보고 관심 있는 작업을
+맡아 보자. 이슈에 관해 질문이 있다면 해당 이슈의 댓글란이나
+[Discord](https://discord.gg/backstage-687207715902193673)에서 물어보면 된다. 우리는 외부
+기여자를 정말 아끼며, 기여해 주면 가상의 [셈라(semla)](https://en.wikipedia.org/wiki/Semla)를
+보내 줄 것이다!
 
-### Request a component
+### 컴포넌트 요청하기
 
-Create an issue (label it design and assign it to katz95) or send us a message
-on [Discord](https://discord.gg/backstage-687207715902193673) (_#design_ channel) with details of
-what the component is and its relevant use cases. Your request will be reviewed
-by our design team and you should hear back from us within 1-2 business days.
-We’ll get back to you and let you know whether your requested component will get
-picked up by our team as something to be added to our design system.
+이슈를 만들거나(design 레이블을 붙이고 katz95에게 할당한다)
+[Discord](https://discord.gg/backstage-687207715902193673)(_#design_ 채널)로 메시지를 보내
+어떤 컴포넌트인지와 관련 유스케이스를 자세히 알려 주자. 요청은 디자인 팀이 검토하며,
+영업일 기준 1~2일 안에 답변을 받을 수 있다. 요청한 컴포넌트를 우리 팀이 맡아 디자인
+시스템에 추가할지 여부를 알려 줄 것이다.
 
-## ✏️ Resources
+## ✏️ 자료
 
-**[Storybook](http://backstage.io/storybook)** - where you can view our
-components. If you’d like to help build up our design system, you can also add
-components we’ve designed to the Storybook as well.
+**[Storybook](http://backstage.io/storybook)** - 우리 컴포넌트를 볼 수 있는 곳이다.
+디자인 시스템을 키우는 데 도움을 주고 싶다면, 우리가 디자인한 컴포넌트를 Storybook에
+추가할 수도 있다.
 
-**[Figma](./figma.md)** - we're excited to be using Figma
-Community to share our design assets. You can duplicate our UI kit and design
-your own plugin for Backstage.
+**[Figma](./figma.md)** - 디자인 자산을 공유하는 데 Figma 커뮤니티를 사용한다. UI 키트를
+복제해 Backstage용 플러그인을 직접 디자인할 수 있다.
 
-**[Discord](https://discord.gg/backstage-687207715902193673)** - all design questions should be
-directed to the _#design_ channel.
+**[Discord](https://discord.gg/backstage-687207715902193673)** - 디자인 관련 질문은 모두
+_#design_ 채널로 하면 된다.
 
-**[Customizing Your App's UI](https://backstage.io/docs/conf/user-interface)** -
-How to customize the look and feel of your Backstage instance by extending the
-theme.
+**[앱 UI 사용자 정의하기](https://backstage.io/docs/conf/user-interface)** -
+테마를 확장해 Backstage 인스턴스의 모양과 느낌을 사용자 정의하는 방법.
 
-## 🔮 Future
+## 🔮 앞으로
 
-### Contributions from designers
+### 디자이너의 기여
 
-Are you a designer at an organisation that’s implementing Backstage? A designer
-who’s fascinated by the developer productivity problem space? A designer who’s
-curious about open source design? We’d love for you to contribute. Behind the
-scenes, we’re setting up a few foundational elements to make sure that
-contributing to Backstage as a designer is easy. From styling guidelines to UX
-principles to Figma documents, we’ll make sure you’re equipped to chip in on
-this project. We’re excited to work with you! In the meantime, we’d love to hear
-from you on [Discord](https://discord.gg/backstage-687207715902193673).
+Backstage를 도입하는 조직의 디자이너인가? 개발자 생산성 문제 영역에 매료된 디자이너인가?
+오픈 소스 디자인이 궁금한 디자이너인가? 여러분의 기여를 환영한다. 디자이너로서
+Backstage에 쉽게 기여할 수 있도록 뒤에서 몇 가지 기초 요소를 마련하고 있다. 스타일링
+가이드라인부터 UX 원칙, Figma 문서까지, 이 프로젝트에 힘을 보탤 수 있도록 준비해 둘
+것이다. 함께 일하게 되기를 기대한다! 그동안
+[Discord](https://discord.gg/backstage-687207715902193673)에서 여러분의 이야기를 듣고 싶다.

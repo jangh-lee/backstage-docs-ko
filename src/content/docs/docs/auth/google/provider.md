@@ -1,38 +1,37 @@
 ---
-title: Google Authentication Provider
-description: Adding Google OAuth as an authentication provider in Backstage
+title: Google 인증 프로바이더
+description: Backstage에 Google OAuth를 인증 프로바이더로 추가하기
 sidebar:
   label: Google
 ---
 
-The Backstage `core-plugin-api` package comes with a Google authentication
-provider that can authenticate users using Google OAuth.
+Backstage `core-plugin-api` 패키지에는 Google OAuth로 사용자를 인증하는 Google
+인증 프로바이더가 들어 있다.
 
-## Create OAuth Credentials
+## OAuth 자격 증명 만들기
 
-To support Google authentication, you must create OAuth credentials:
+Google 인증을 지원하려면 OAuth 자격 증명을 만들어야 한다.
 
-1. Log in to the [Google Console](https://console.cloud.google.com)
-2. Select or create a new project from the dropdown menu on the top bar
-3. Navigate to
+1. [Google 콘솔](https://console.cloud.google.com)에 로그인한다.
+2. 상단 바의 드롭다운 메뉴에서 프로젝트를 선택하거나 새로 만든다.
+3. 다음 메뉴로 이동한다.
    [APIs & Services > Credentials](https://console.cloud.google.com/apis/credentials)
-4. Click **Create Credentials** and choose `OAuth client ID`
-5. Configure an OAuth consent screen, if required
-   - For local development, you do not need to enter any Authorized domain
-   - For scopes, select `openid`, `auth/userinfo.email` and
-     `auth/userinfo.profile`
-   - Add yourself as a test user, if using External user type
-6. Set **Application Type** to `Web Application` with these settings:
-   - `Name`: Backstage (or your custom app name)
+4. **Create Credentials**를 클릭하고 `OAuth client ID`를 선택한다.
+5. 필요하다면 OAuth 동의 화면을 설정한다.
+   - 로컬 개발 환경에서는 승인된 도메인(Authorized domain)을 입력하지 않아도 된다.
+   - 스코프로는 `openid`, `auth/userinfo.email`,
+     `auth/userinfo.profile`을 선택한다.
+   - External 사용자 유형을 사용한다면 자신을 테스트 사용자로 추가한다.
+6. **Application Type**을 `Web Application`으로 하고 다음과 같이 설정한다.
+   - `Name`: Backstage(또는 사용자 정의 앱 이름)
    - `Authorized JavaScript origins`: <http://localhost:3000>
    - `Authorized Redirect URIs`:
      <http://localhost:7007/api/auth/google/handler/frame>
-7. Click Create
+7. Create를 클릭한다.
 
-## Configuration
+## 설정
 
-The provider configuration can then be added to your `app-config.yaml` under the
-root `auth` configuration:
+그런 다음 `app-config.yaml`의 최상위 `auth` 설정 아래에 프로바이더 설정을 추가한다.
 
 ```yaml
 auth:
@@ -42,49 +41,51 @@ auth:
       development:
         clientId: ${AUTH_GOOGLE_CLIENT_ID}
         clientSecret: ${AUTH_GOOGLE_CLIENT_SECRET}
-        ## uncomment to set lifespan of user session
-        # sessionDuration: { hours: 24 } # supports `ms` library format (e.g. '24h', '2 days'), ISO duration, "human duration" as used in code
+        ## 사용자 세션 수명을 설정하려면 주석을 해제한다
+        # sessionDuration: { hours: 24 } # `ms` 라이브러리 형식(예: '24h', '2 days'), ISO 기간, 코드에서 쓰는 "사람이 읽는 기간"을 지원한다
         signIn:
           resolvers:
-            # See https://backstage.io/docs/auth/google/provider#resolvers for more resolvers
+            # 다른 리졸버는 https://backstage.io/docs/auth/google/provider#resolvers 참고
             - resolver: emailMatchingUserEntityAnnotation
 ```
 
-The Google provider is a structure with two configuration keys:
+Google 프로바이더는 설정 키 두 개로 이루어진 구조다.
 
-- `clientId`: The client ID that you generated, e.g.
+- `clientId`: 생성한 클라이언트 ID. 예:
   `10023341500512-beui241gjwwkrdkr2eh7dprewj2pp1q.apps.googleusercontent.com`
-- `clientSecret`: The client secret tied to the generated client ID.
+- `clientSecret`: 생성한 클라이언트 ID에 연결된 클라이언트 시크릿.
 
-### Optional
+### 선택 항목
 
-- `sessionDuration`: Lifespan of the user session.
+- `sessionDuration`: 사용자 세션의 수명.
 
-### Resolvers
+<a id="resolvers"></a>
 
-This provider includes several resolvers out of the box that you can use:
+### 리졸버
 
-- `emailMatchingUserEntityProfileEmail`: Matches the email address from the auth provider with the User entity that has a matching `spec.profile.email`. If no match is found it will throw a `NotFoundError`.
-- `emailLocalPartMatchingUserEntityName`: Matches the [local part](https://en.wikipedia.org/wiki/Email_address#Local-part) of the email address from the auth provider with the User entity that has a matching `name`. If no match is found it will throw a `NotFoundError`.
-- `emailMatchingUserEntityAnnotation`: Matches the email address from the auth provider with the User entity where the value of the `google.com/email` annotation matches. If no match is found it will throw a `NotFoundError`.
+이 프로바이더에는 바로 쓸 수 있는 리졸버가 몇 가지 내장되어 있다.
+
+- `emailMatchingUserEntityProfileEmail`: 인증 프로바이더에서 받은 이메일 주소를 `spec.profile.email` 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
+- `emailLocalPartMatchingUserEntityName`: 인증 프로바이더에서 받은 이메일 주소의 [로컬 파트](https://en.wikipedia.org/wiki/Email_address#Local-part)를 `name` 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
+- `emailMatchingUserEntityAnnotation`: 인증 프로바이더에서 받은 이메일 주소를 `google.com/email` 어노테이션 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
 
 :::note
 
-The resolvers will be tried in order, but will only be skipped if they throw a `NotFoundError`.
+리졸버는 순서대로 시도하며, `NotFoundError`를 던질 때만 건너뛴다.
 
 :::
 
-If these resolvers do not fit your needs you can build a custom resolver, this is covered in the [Building Custom Resolvers](../identity-resolver.md#building-custom-resolvers) section of the Sign-in Identities and Resolvers documentation.
+이 리졸버들이 요구에 맞지 않으면 사용자 정의 리졸버를 만들 수 있다. 방법은 로그인 아이덴티티와 리졸버 문서의 [사용자 정의 리졸버 만들기](../identity-resolver.md#building-custom-resolvers) 절에서 다룬다.
 
-## Backend Installation
+## 백엔드 설치
 
-To add the provider to the backend we will first need to install the package by running this command:
+백엔드에 프로바이더를 추가하려면 먼저 다음 명령을 실행해 패키지를 설치한다.
 
 ```bash title="from your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-google-provider
 ```
 
-Then we will need to add this line:
+그런 다음 다음 줄을 추가한다.
 
 ```ts title="in packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));
@@ -93,8 +94,7 @@ backend.add(import('@backstage/plugin-auth-backend-module-google-provider'));
 /* highlight-add-end */
 ```
 
-## Adding the provider to the Backstage frontend
+## Backstage 프론트엔드에 프로바이더 추가하기
 
-To add the provider to the frontend, add the `googleAuthApiRef` reference and
-`SignInPage` component as shown in
-[Adding the provider to the sign-in page](../index.md#sign-in-configuration).
+프론트엔드에 프로바이더를 추가하려면 [로그인 페이지에 프로바이더 추가하기](../index.md#sign-in-configuration)에 나온 대로
+`googleAuthApiRef` 참조와 `SignInPage` 컴포넌트를 추가한다.

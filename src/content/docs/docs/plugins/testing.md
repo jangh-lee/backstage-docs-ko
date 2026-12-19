@@ -1,43 +1,39 @@
 ---
-title: Testing with Jest
-description: Documentation on How to do unit testing with Jest
+title: Jest로 테스트하기
+description: Jest로 단위 테스트를 하는 방법
 ---
 
-:::caution[Legacy Documentation]
+:::caution[레거시 문서]
 
-This section is part of the legacy plugins documentation. The general testing principles described here still apply, but for system-specific testing guides, see [Testing Frontend Plugins](../frontend-system/building-plugins/02-testing.md) and [Testing Backend Plugins and Modules](../backend-system/building-plugins-and-modules/02-testing.md).
+이 절은 레거시 플러그인 문서에 속한다. 여기서 설명하는 일반적인 테스트 원칙은 지금도 유효하다. 시스템별 테스트 가이드는 [프론트엔드 플러그인 테스트하기](../frontend-system/building-plugins/02-testing.md)와 [백엔드 플러그인과 모듈 테스트하기](../backend-system/building-plugins-and-modules/02-testing.md)를 참고한다.
 
 :::
 
 :::note
 
-You may want to consider migrating to Jest 30, to do this, you can follow this guide: [Migrating to Jest 30](../tutorials/jest30-migration.md)
+Jest 30으로 마이그레이션하는 것을 고려해 볼 수 있다. [Jest 30으로 마이그레이션하기](../tutorials/jest30-migration.md) 가이드를 따르면 된다.
 
 :::
 
-Backstage uses [Jest](https://jestjs.io/) for all our unit testing
-needs.
+Backstage는 모든 단위 테스트에 [Jest](https://jestjs.io/)를 쓴다.
 
-Jest is a Facebook-built unit testing framework specifically built for React. It
-follows in the footsteps of other classic Node.js unit testing-related
-frameworks and libraries like [Mocha](https://mochajs.org/),
-[Jasmine](https://jasmine.github.io/), and [Chai](http://www.chaijs.com/).
+Jest는 Facebook이 만든 단위 테스트 프레임워크로, 특히 React용으로 만들어졌다. [Mocha](https://mochajs.org/), [Jasmine](https://jasmine.github.io/), [Chai](http://www.chaijs.com/) 같은 기존 Node.js 단위 테스트 프레임워크와 라이브러리의 뒤를 잇는다.
 
-## Running Tests
+## 테스트 실행하기
 
-Running all tests:
+전체 테스트를 실행한다.
 
 ```shell
 yarn test
 ```
 
-Running an individual test (e.g. `MyComponent.test.tsx`):
+개별 테스트(예: `MyComponent.test.tsx`)를 실행한다.
 
 ```shell
 yarn test MyComponent
 ```
 
-To run both `MyComponent.test.tsx` and `MyControl.test.tsx` suite of tests:
+`MyComponent.test.tsx`와 `MyControl.test.tsx` 테스트 모음을 둘 다 실행한다.
 
 ```shell
 yarn test MyComponent MyControl
@@ -45,192 +41,130 @@ yarn test MyComponent MyControl
 
 :::note
 
-if `console.log`s are not appearing, run only the individual test you are
-working on.
-[This is a bug in Jest](https://github.com/facebook/jest/issues/2441).
+`console.log`가 나타나지 않으면 작업 중인 개별 테스트만 실행한다. [Jest의 버그](https://github.com/facebook/jest/issues/2441)다.
 
 :::
 
-## Naming Test Files
+## 테스트 파일 이름 짓기
 
-Tests should be named `[filename].test.ts`, or `[filename].test.tsx` if it contains JSX (as is the case for a lot of React tests, e.g. components).
+테스트 파일은 `[filename].test.ts`로 이름을 짓고, JSX가 들어 있으면(많은 React 테스트, 예를 들어 컴포넌트 테스트가 그렇다) `[filename].test.tsx`로 짓는다.
 
-For example, the tests for **`Link.tsx`** exist in the file **`Link.test.tsx`**.
+예를 들어 **`Link.tsx`**의 테스트는 **`Link.test.tsx`** 파일에 있다.
 
-## Third-Party Dependencies
+## 서드파티 의존성
 
-Jest has its own built-in assertion library with `expect`, so there is no need
-to `import` a third-party library like some of the older frameworks required.
-However since assertion libraries simply throw errors, it would be feasible to
-import a third-party library if you needed (like Chai or
-[Sinon](http://sinonjs.org/)).
+Jest에는 `expect`라는 내장 단언 라이브러리가 있어서, 일부 오래된 프레임워크처럼 서드파티 라이브러리를 `import`할 필요가 없다. 다만 단언 라이브러리는 단순히 오류를 던질 뿐이므로, 필요하면 서드파티 라이브러리(Chai나 [Sinon](http://sinonjs.org/) 등)를 가져와 써도 된다.
 
-We use the light-weight
-[react-testing-library](https://github.com/kentcdodds/react-testing-library) to
-render React components.
+React 컴포넌트를 렌더링할 때는 가벼운 [react-testing-library](https://github.com/kentcdodds/react-testing-library)를 쓴다.
 
-## Writing Unit Tests
+## 단위 테스트 작성하기
 
-The following principles are good guides for determining if you are writing high
-quality frontend unit tests.
+다음 원칙은 고품질 프론트엔드 단위 테스트를 작성하고 있는지 판단하는 데 좋은 지침이다.
 
-### Bad Unit Test Principle
+### 나쁜 단위 테스트 원칙
 
-> No unit test is better than a bad one.
+> 나쁜 단위 테스트보다는 단위 테스트가 없는 편이 낫다.
 
-Writing a poor unit test:
+부실한 단위 테스트를 작성하면 다음과 같은 문제가 생긴다.
 
-- Gives the illusion your code is more secure or reliable than it actually is.
-- Functions equivalent to a bad comment, in that it leads the next developer
-  into erroneous assumptions.
-- Adds to future work by requiring updates to the unit test for irrelevant code
-  changes.
+- 코드가 실제보다 더 안전하거나 신뢰할 만하다는 착각을 준다.
+- 나쁜 주석과 똑같이 작동해 다음 개발자가 잘못된 가정을 하게 만든다.
+- 관련 없는 코드 변경에도 단위 테스트를 고쳐야 해서 앞으로의 작업이 늘어난다.
 
-### Input/Output Principle
+### 입력/출력 원칙
 
-> A unit test verifies an output matches an expected input.
+> 단위 테스트는 예상한 입력에 대해 출력이 일치하는지 검증한다.
 
-For backend, this would be that when you provide configuration X, then the
-object responds with Y. For frontend, this would be that when you provide
-properties X to a component, then the visual functionality responds with Y.
+백엔드에서는 설정 X를 주면 객체가 Y로 응답하는지 검증하는 것이다. 프론트엔드에서는 컴포넌트에 속성 X를 주면 시각적 기능이 Y로 반응하는지 검증하는 것이다.
 
-### Blackbox Principle
+### 블랙박스 원칙
 
-> A good unit test does not tell the object how it should do its job but should
-> only compare inputs to outputs.
+> 좋은 단위 테스트는 객체에게 어떻게 일해야 하는지 알려 주지 않고, 입력과 출력만 비교한다.
 
-Consider a unit test for a form. A good unit test would not test the order of
-the form fields. Instead, it would verify that the inputs to the form fields
-lead to a certain backend call when submit is clicked.
+폼의 단위 테스트를 생각해 보자. 좋은 단위 테스트는 폼 필드의 순서를 테스트하지 않는다. 대신 폼 필드에 입력한 값이 제출을 눌렀을 때 특정 백엔드 호출로 이어지는지 검증한다.
 
-### Scalability Principle
+### 확장성 원칙
 
-> Unit test quality is directly proportionate to how much code can change
-> without having to touch the unit test.
+> 단위 테스트의 품질은 단위 테스트를 건드리지 않고 코드를 얼마나 바꿀 수 있는지에 정비례한다.
 
-This is often overlooked! A unit test is not a test to verify the code never
-changes. Poor unit tests are written so that every time you make a tiny change
-to the code, you have to update the unit test. A good unit test suite allows a
-lot of flexibility in _how_ the code is written so that future refactoring can
-occur without having to touch the original unit tests.
+이 점은 자주 간과된다. 단위 테스트는 코드가 절대 바뀌지 않는다는 것을 검증하는 테스트가 아니다. 부실한 단위 테스트는 코드를 조금만 바꿔도 단위 테스트를 고쳐야 하게 작성되어 있다. 좋은 단위 테스트 모음은 코드를 _어떻게_ 작성하는지에 큰 유연성을 허용해, 이후 리팩터링을 할 때 기존 단위 테스트를 건드릴 필요가 없다.
 
-### Increasing Complexity Principle
+### 복잡도 증가 원칙
 
-> The ordering of unit tests in a suite should proceed from least specific to
-> most specific.
+> 테스트 모음 안의 단위 테스트 순서는 덜 구체적인 것에서 더 구체적인 것으로 진행해야 한다.
 
-Jest runs all tests in the order in which they are provided, regardless of the
-depth of `describe()` blocks you provide. We can use this to help us write tests
-that will help the next developer debug what they broke.
+Jest는 `describe()` 블록의 깊이와 상관없이 모든 테스트를 제공된 순서대로 실행한다. 이를 활용해 다음 개발자가 자신이 무엇을 망가뜨렸는지 디버깅하는 데 도움이 되는 테스트를 작성할 수 있다.
 
-The idea here is that if they were to break a unit test, the next developer
-should be able to tell from the order in which the tests broke what they should
-do to fix things.
+단위 테스트가 깨졌을 때 다음 개발자가 테스트가 깨진 순서를 보고 무엇을 고쳐야 하는지 알 수 있어야 한다는 생각이다.
 
-For example, good unit tests will verify the arguments to a function in a test
-prior to a test that validates the output. If you do not test this, then simply
-throwing an error saying that output was incorrect will lead the next developer
-into thinking they may have broken the entire functionality of the object rather
-than simply letting them know they had an invalid input.
+예를 들어 좋은 단위 테스트는 출력을 검증하는 테스트보다 앞서 함수의 인자를 검증하는 테스트를 둔다. 인자를 테스트하지 않고 출력이 잘못됐다는 오류만 던지면, 다음 개발자는 입력이 잘못됐다는 것을 알지 못하고 객체의 기능 전체를 망가뜨렸다고 생각하게 된다.
 
-### Broken Functionality Principle
+### 기능 파손 원칙
 
-> Generally, a unit test should not test exactly how the output appears, it
-> should test that the functionality has an expected _general_ response to an
-> input change.
+> 일반적으로 단위 테스트는 출력이 정확히 어떻게 보이는지를 테스트하지 않고, 입력 변화에 기능이 기대한 _일반적인_ 응답을 보이는지를 테스트해야 한다.
 
-This piggybacks the Scalability Principle and applies primarily to frontend
-development. As a general guideline, frontends should be flexible enough so
-that the UX or design can change while touching the least amount of code
-possible. So for example, a poor unit test would verify the color of a button
-when it is hovered. This would be a poor unit test, because if you decide to
-test a slightly different color on the button the unit test will break. A better
-unit test would verify that the button's CSS classname is assigned properly on
-hover or test for something completely different.
+이 원칙은 확장성 원칙에 이어지며 주로 프론트엔드 개발에 적용된다. 일반적인 지침으로, 프론트엔드는 UX나 디자인이 바뀌어도 건드리는 코드가 최소가 되도록 충분히 유연해야 한다. 예를 들어 마우스를 올렸을 때 버튼의 색을 검증하는 단위 테스트는 부실하다. 버튼에 약간 다른 색을 시험하기로 하면 이 단위 테스트가 깨지기 때문이다. 더 나은 단위 테스트는 마우스를 올렸을 때 버튼의 CSS 클래스 이름이 제대로 지정되는지 검증하거나 전혀 다른 것을 테스트한다.
 
-### Example: Loading Indicator
+### 예시: 로딩 표시기
 
-A classic unit test on frontends is verifying a loading indicator displays when
-a backend request is being made.
+프론트엔드의 전형적인 단위 테스트는 백엔드 요청을 보내는 동안 로딩 표시기가 보이는지 검증하는 것이다.
 
-**Here are some things we could test for _when data is loading_:**
+**_데이터를 불러오는 동안_ 테스트할 수 있는 몇 가지는 다음과 같다.**
 
-> Did the internal `loading` state of the component change? (poor)
+> 컴포넌트의 내부 `loading` 상태가 바뀌었는가? (부실)
 
-This is not a great test because it does not actually test that the
-functionality (displaying a message to the user) actually happens. It also
-breaks the Blackbox Principle by expecting the internals of the component must
-work a certain way. This could be a good test on its own right, but it does not
-actually achieve the goal of verifying that if our input (loading data) occurs,
-then the output (displaying a message to the user) has happened.
+이 테스트는 기능(사용자에게 메시지 표시)이 실제로 일어나는지는 테스트하지 않으므로 좋지 않다. 컴포넌트 내부가 특정 방식으로 동작해야 한다고 기대하기 때문에 블랙박스 원칙도 어긴다. 그 자체로는 좋은 테스트일 수 있지만, 입력(데이터 로딩)이 발생하면 출력(사용자에게 메시지 표시)이 일어났는지 검증한다는 목표를 실제로는 달성하지 못한다.
 
-> Did the text `"Loading!"` appear in the DOM? (better)
+> `"Loading!"` 텍스트가 DOM에 나타났는가? (더 나음)
 
-This is a better test because it validates functionality, but it breaks the
-Scalability principle. By testing for `'Loading...'` we are linking our test
-code to the component's message. If we want to add internationalization or
-simply change the message to something more specific we will break our test and
-have to update code in two places.
+기능을 검증하므로 더 나은 테스트이지만 확장성 원칙을 어긴다. `'Loading...'`을 테스트하면 테스트 코드가 컴포넌트의 메시지에 묶인다. 국제화를 추가하거나 메시지를 더 구체적으로 바꾸고 싶으면 테스트가 깨져서 두 곳의 코드를 고쳐야 한다.
 
-> Did `<Loading />` get mounted? (best)
+> `<Loading />`이 마운트되었는가? (최선)
 
-This is the best test of these examples (there could be more depending on your
-implementation).
+이 예시 중에서는 이것이 최선의 테스트다(구현에 따라 더 있을 수 있다).
 
-Verifying that `<Loading />` is mounted when data is loading is the best test
-because it fulfills all the principles above:
+데이터를 불러오는 동안 `<Loading />`이 마운트되는지 검증하는 것은 위의 모든 원칙을 충족하므로 최선의 테스트다.
 
-✓ **Fulfills Input/Output Principle**: Verifies the output changes when the
-input changes
+✓ **입력/출력 원칙 충족**: 입력이 바뀌면 출력이 바뀌는지 검증한다.
 
-✓ **Fulfills Blackbox Principle**: Does not verify _how_ the `<Loading />`
-component is mounted, just that it is mounted in response to the input.
+✓ **블랙박스 원칙 충족**: `<Loading />` 컴포넌트가 _어떻게_ 마운트되는지는 검증하지 않고, 입력에 반응해 마운트되는지만 검증한다.
 
-✓ **Fulfills Scalability Principle**: If we decide to refactor the entire way
-the loading indicator has displayed the test still works without touching it.
+✓ **확장성 원칙 충족**: 로딩 표시기가 표시되는 방식 전체를 리팩터링하더라도 테스트를 건드리지 않고 그대로 동작한다.
 
-✓ **Fulfills Broken Functionality Principle**: this test verifies the
-functionality (displaying an indicator) is working, rather than how it is
-working.
+✓ **기능 파손 원칙 충족**: 이 테스트는 기능(표시기 표시)이 어떻게 동작하는지가 아니라 동작하는지를 검증한다.
 
-The increasing complexity principle does not really apply to this example, so it
-was excluded. However if you were to place this test in a suite of other tests,
-it would be best to test first that when the component is instructed to load
-data then it actually does it. this way both tests fail if the data loading part
-breaks and the next developer immediately know the problem is that the data
-loading is broken, not that the loading indicator is broken.
+복잡도 증가 원칙은 이 예시에 실제로 적용되지 않아 제외했다. 하지만 이 테스트를 다른 테스트와 같은 모음에 둔다면, 컴포넌트에 데이터를 불러오라고 지시했을 때 실제로 불러오는지를 먼저 테스트하는 것이 가장 좋다. 그러면 데이터 로딩 부분이 깨졌을 때 두 테스트가 모두 실패하고, 다음 개발자는 로딩 표시기가 아니라 데이터 로딩이 문제라는 것을 바로 알 수 있다.
 
-## Examples
+## 예시
 
-For more specific examples of how to test your Backstage **backend plugins** and **modules** or **frontend plugins** you can check out the following guides:
+Backstage **백엔드 플러그인**, **모듈**, **프론트엔드 플러그인**을 테스트하는 구체적인 예시는 다음 가이드를 참고한다.
 
-- [Testing Backend Plugins and Modules](../backend-system/building-plugins-and-modules/02-testing.md)
-- [Testing Frontend Plugins](../frontend-system/building-plugins/02-testing.md)
+- [백엔드 플러그인과 모듈 테스트하기](../backend-system/building-plugins-and-modules/02-testing.md)
+- [프론트엔드 플러그인 테스트하기](../frontend-system/building-plugins/02-testing.md)
 
-### Utility Functions
+### 유틸리티 함수
 
-A utility function is a function with no side effects. It takes in arguments and
-returns a result or displays an error or console message, like so:
+유틸리티 함수는 부수 효과가 없는 함수다. 인자를 받아 결과를 반환하거나 오류나 콘솔 메시지를 표시한다. 예는 다음과 같다.
 
 **`StringUtil ellipsis`**
 
 ```ts
 export function ellipsis(text, maxLength, midCharIx = 0, ellipsis = '...') {
-  // Do something blackbox. We should not care about the internals,
-  // only inputs and outputs.
+  // 블랙박스로 처리한다. 내부는 신경 쓰지 않고
+  // 입력과 출력만 본다.
   ...
   return someFinalValue;
 }
 ```
 
-There are four things to test for in a utility function:
+유틸리티 함수에서 테스트할 것은 네 가지다.
 
-1. Handle Invalid Input
-2. Verify default input arguments
-3. Verify output for expected input arguments
-4. Handle thrown errors
+1. 잘못된 입력 처리
+2. 기본 입력 인자 검증
+3. 예상한 입력 인자에 대한 출력 검증
+4. 던져진 오류 처리
 
-> Handle Invalid Input (handle thrown errors):
+> 잘못된 입력 처리(던져진 오류 처리):
 
 ```ts
 it('Throws an error on improper arguments', () => {
@@ -240,7 +174,7 @@ it('Throws an error on improper arguments', () => {
 });
 ```
 
-> Verify default input arguments:
+> 기본 입력 인자 검증:
 
 ```ts
 it('Works with defaults', () => {
@@ -251,9 +185,9 @@ it('Works with defaults', () => {
 });
 ```
 
-> Verify output for expected input arguments:
+> 예상한 입력 인자에 대한 출력 검증:
 
-This is especially true for edge cases!
+특히 엣지 케이스에서 중요하다.
 
 ```ts
 it('Works with midCharIx', () => {
@@ -263,33 +197,30 @@ it('Works with midCharIx', () => {
 });
 ```
 
-### Non-React Classes
+### React가 아닌 클래스
 
-Testing a JavaScript object which is _not_ a React component follows a lot of
-the same principles as testing objects in other languages.
+React 컴포넌트가 _아닌_ JavaScript 객체를 테스트하는 일은 다른 언어의 객체를 테스트하는 원칙과 대부분 같다.
 
-#### API Testing Principles
+#### API 테스트 원칙
 
-Testing an API involves verifying four things:
+API를 테스트할 때는 네 가지를 검증한다.
 
-1. Invalid inputs are caught before being sent to the server.
-2. Valid inputs translate into a valid browser request.
-3. Server response is translated into an expected JavaScript object.
-4. Server errors are handled gracefully.
+1. 잘못된 입력은 서버로 보내기 전에 걸러진다.
+2. 올바른 입력은 올바른 브라우저 요청으로 변환된다.
+3. 서버 응답은 예상한 JavaScript 객체로 변환된다.
+4. 서버 오류는 무리 없이 처리된다.
 
-#### Mocking API Calls
+#### API 호출 모킹하기
 
-[Mocking in Jest](https://jestjs.io/docs/mock-functions)
-involves wrapping existing functions (like an API call function) with an
-alternative.
+[Jest의 모킹](https://jestjs.io/docs/mock-functions)은 기존 함수(예: API 호출 함수)를 다른 함수로 감싸는 것이다.
 
-For example:
+예를 들면 다음과 같다.
 
 **`./MyApi.ts`**
 
 ```ts
 export async function fetchSomethingFromServer() {
-  // Live production call to a URI. Must be avoided during testing!
+  // URI에 대한 실제 프로덕션 호출이다. 테스트 중에는 피해야 한다!
   return fetch('blah');
 }
 ```
@@ -298,7 +229,7 @@ export async function fetchSomethingFromServer() {
 
 ```ts
 export async function fetchSomethingFromServer() {
-  // Simulate a production call response
+  // 프로덕션 호출 응답을 흉내 낸다
   return 'some result object simulating server data here';
 }
 ```
@@ -306,13 +237,13 @@ export async function fetchSomethingFromServer() {
 **`./MyApi.test.ts`**
 
 ```ts
-// This import will actually return the contents of the file in the
-// __mocks__ folder now, due to the jest.mock line below
+// 아래 jest.mock 줄 때문에, 이 import는 이제 실제로
+// __mocks__ 폴더의 파일 내용을 반환한다
 import { fetchSomethingFromServer } from './MyApi';
 
-// This instructs Jest to swap all imports of './MyApi.ts' to
-// './__mocks__/MyApi.ts' - this gets automatically hoisted to the top
-// of the file
+// './MyApi.ts'를 가져오는 모든 import를
+// './__mocks__/MyApi.ts'로 바꾸도록 Jest에 지시한다.
+// 이 줄은 자동으로 파일 맨 위로 끌어올려진다
 jest.mock('./MyApi');
 
 it('loads data', async () => {
@@ -322,16 +253,13 @@ it('loads data', async () => {
 });
 ```
 
-### React Components
+### React 컴포넌트
 
-#### Working with the React Lifecycle
+#### React 라이프사이클 다루기
 
-The [React lifecycle](https://reactjs.org/docs/state-and-lifecycle.html) is
-asynchronous.
+[React 라이프사이클](https://reactjs.org/docs/state-and-lifecycle.html)은 비동기다.
 
-When you call `setState` or update the `props` of a component, there are several
-asynchronous stages that must occur before a rerender. Note the following
-example:
+`setState`를 호출하거나 컴포넌트의 `props`를 갱신하면, 다시 렌더링하기 전에 여러 비동기 단계를 거쳐야 한다. 다음 예시를 보자.
 
 ```tsx
 class MyComponent extends Component {
@@ -357,20 +285,18 @@ it('Test loading', () => {
 it('Test loading', () => {
   const wrapper = mount(<MyComponent />);
   wrapper.load();
-  wrapper.update(); // This tells the components to run through a render cycle
+  wrapper.update(); // 컴포넌트가 렌더링 주기를 한 번 거치게 한다
   expect(wrapper.find('Loading').length).toEqual(1);
 });
 ```
 
-For more information:
+더 자세한 내용은 다음을 참고한다.
 
-- [React lifecycle](https://reactjs.org/docs/state-and-lifecycle.html)
+- [React 라이프사이클](https://reactjs.org/docs/state-and-lifecycle.html)
 
-#### Accessing `store`, `theme`, routing, browser history, etc
+#### `store`, `theme`, 라우팅, 브라우저 히스토리 등에 접근하기
 
-The Backstage application has several core providers at its root. To run your
-test wrapped in a "sample" Backstage application, you can use our utility
-functions:
+Backstage 애플리케이션은 루트에 여러 코어 프로바이더가 있다. 테스트를 "샘플" Backstage 애플리케이션으로 감싸서 실행하려면 다음 유틸리티 함수를 쓸 수 있다.
 
 **`wrapInTestApp`**
 
@@ -384,9 +310,8 @@ it('Definitely is not a coconut', () => {
 });
 ```
 
-Note: wrapping in the test application **requires** you to do a `find()` or
-`dive()` since the wrapped component is now the application.
+참고: 테스트 애플리케이션으로 감싸면 감싼 컴포넌트가 이제 애플리케이션이므로 `find()`나 `dive()`를 **반드시** 해야 한다.
 
-## Debugging Jest Tests
+## Jest 테스트 디버깅
 
-You can find it [here](https://backstage.io/docs/tooling/cli/build-system#debugging-jest-tests)
+[여기](https://backstage.io/docs/tooling/cli/build-system#debugging-jest-tests)에서 볼 수 있다.

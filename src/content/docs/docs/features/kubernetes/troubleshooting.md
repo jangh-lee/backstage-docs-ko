@@ -1,14 +1,14 @@
 ---
-title: Troubleshooting Kubernetes
-description: Troubleshooting for Kubernetes
+title: Kubernetes 문제 해결
+description: Kubernetes 문제 해결
 sidebar:
-  label: Troubleshooting
+  label: 문제 해결
 ---
 
-## Kubernetes is not showing up on Service Entities
+## 서비스 엔티티에 Kubernetes가 나타나지 않는다
 
-This can be debugged by checking whether your Kubernetes cluster are connected
-to Backstage as follows:
+쿠버네티스 클러스터가 Backstage에 연결되어 있는지 다음과 같이 확인해 디버깅할 수
+있다.
 
 ```bash
 curl --location --request POST '{{backstage-backend-url}}:{{backstage-backend-port}}/api/kubernetes/services/:service-entity-name' \
@@ -23,10 +23,10 @@ curl --location --request POST '{{backstage-backend-url}}:{{backstage-backend-po
 '
 ```
 
-The curl response should have resources from Kubernetes:
+curl 응답에는 쿠버네티스 리소스가 들어 있어야 한다.
 
 ```json
-# curl response
+# curl 응답
 {
   "items": [
     {
@@ -67,16 +67,16 @@ The curl response should have resources from Kubernetes:
 
 ```
 
-The Kubernetes tab will not show anything when the catalog info annotation does
-not match the related Kubernetes resource. We recommend you add the following
-labels to your resources and use the label selector annotation as follows:
+카탈로그 정보의 어노테이션이 관련 쿠버네티스 리소스와 일치하지 않으면 Kubernetes
+탭에는 아무것도 나오지 않는다. 리소스에 다음 레이블을 추가하고 레이블 셀렉터
+어노테이션을 다음과 같이 사용하기를 권장한다.
 
-`backstage.io/kubernetes-id: <entity-service-name>`for get k8s service-related
-objects.
-[See the plugin code](https://github.com/backstage/backstage/blob/a1f587c/plugins/kubernetes-backend/src/service/KubernetesFetcher.ts#L119)
+`backstage.io/kubernetes-id: <entity-service-name>`는 k8s 서비스 관련
+오브젝트를 가져오는 데 쓴다.
+[플러그인 코드 보기](https://github.com/backstage/backstage/blob/a1f587c/plugins/kubernetes-backend/src/service/KubernetesFetcher.ts#L119)
 
 ```yaml
-# k8s related yaml (service.yaml, deployment.yaml, ingress.yaml)
+# k8s 관련 yaml (service.yaml, deployment.yaml, ingress.yaml)
 metadata:
   creationTimestamp: '2022-03-13T13:52:46.000Z'
   labels:
@@ -87,10 +87,10 @@ metadata:
   namespace: <namespace>
 ```
 
-k8s-app-name and service-entity-name could be different, but if you would like
-to have consistent names between k8s and backstage, we recommend use same name.
+k8s-app-name과 service-entity-name은 달라도 되지만, k8s와 Backstage에서 이름을
+일관되게 맞추고 싶다면 같은 이름을 쓰기를 권장한다.
 
-and the catalog info annotations would use label selector:
+그리고 카탈로그 정보 어노테이션에서는 레이블 셀렉터를 사용한다.
 
 ```yaml
 # catalog-info.yaml (backstage)

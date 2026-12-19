@@ -1,72 +1,74 @@
 ---
-title: Catalog FAQ
-description: This page answers frequently asked questions about the catalog
+title: 카탈로그 FAQ
+description: 카탈로그에 관해 자주 묻는 질문에 답한다
 sidebar:
   label: FAQ
 ---
 
-This page answers frequently asked questions about the catalog.
+이 페이지는 카탈로그에 관해 자주 묻는 질문에 답한다.
 
-## Is it all that important to have users and groups in the catalog at all?
+## 카탈로그에 사용자와 그룹이 꼭 있어야 하는가?
 
-Yes. One of the most important concepts in the catalog is that it exposes your org structure and ownership properly, allowing your users to effectively understand and communicate around your systems. Having catalog entries for users and groups enables end users to navigate around Backstage and click on those owners and being presented with rich information pages around them, instead of getting 404 Not Found pages.
+그렇다. 카탈로그의 가장 중요한 개념 하나는 조직 구조와 소유권을 제대로 드러내서 사용자가 시스템을 효과적으로 이해하고 그 시스템을 중심으로 소통하게 하는 것이다. 사용자와 그룹에 대한 카탈로그 항목이 있으면 최종 사용자가 Backstage를 돌아다니며 소유자를 클릭했을 때 404 Not Found 페이지 대신 그 소유자에 관한 풍부한 정보 페이지를 볼 수 있다.
 
-## Can I create users in the catalog on-demand as they sign in?
+## 사용자가 로그인할 때 카탈로그에 사용자를 그때그때 만들 수 있는가?
 
-When standing up a new Backstage instance, adopters are faced with the realization that the catalog tends to have interactions with sign-in. Therefore the question often comes up, whether it's doable to have users pop up in the catalog on-demand only as they sign in.
+새 Backstage 인스턴스를 세우다 보면 도입 조직은 카탈로그가 로그인과 얽히는 경우가 많다는 사실을 깨닫는다. 그래서 사용자가 로그인할 때만 카탈로그에 사용자가 그때그때 나타나게 할 수 있는지 묻는 일이 잦다.
 
-This should really be avoided. Our general guidance is to set up a proper integration upfront with your authority for organizational data ([LDAP](../../integrations/ldap/org.md), [Azure](../../integrations/azure/org.md), bespoke HR systems, etc) and batch ingest _all_ users and groups from there into the catalog, whether they sign in or not. This tends to give the superior experience for users, with the smallest amount possible of complexity and frustration.
+이 방식은 꼭 피해야 한다. 일반적으로 권장하는 방법은 조직 데이터의 원천([LDAP](../../integrations/ldap/org.md), [Azure](../../integrations/azure/org.md), 자체 HR 시스템 등)과 처음부터 제대로 통합해 두고, 로그인 여부와 관계없이 _모든_ 사용자와 그룹을 그곳에서 카탈로그로 일괄 수집하는 것이다. 이렇게 하면 복잡도와 불편을 최소로 줄이면서 사용자에게 더 나은 경험을 줄 수 있다.
 
-To give some background, [signing in](../../auth/index.md) technically only requires the `auth` backend which supports the flows that establish who the current user is. At the end of that process, a so called [sign-in resolver](../../auth/identity-resolver.md) is tasked with translating the third party established identity (for example the attributes returned for your AD entry) into a Backstage identity. This important step is made much simpler if the catalog is populated with users and groups from that same third party, because identities line up trivially and you can use the out-of-the-box provided sign-in resolvers for it. As a side note, you can also write your own resolver that does not interact with the catalog at all if you so desire, but let's assume that you do not chose this advanced option.
+배경을 조금 설명하면, [로그인](../../auth/index.md)에 기술적으로 필요한 것은 현재 사용자가 누구인지 확인하는 흐름을 지원하는 `auth` 백엔드뿐이다. 이 과정의 끝에서 [로그인 리졸버](../../auth/identity-resolver.md)가 서드 파티가 확인한 아이덴티티(예: AD 항목에서 반환된 속성)를 Backstage 아이덴티티로 바꾼다. 같은 서드 파티에서 가져온 사용자와 그룹으로 카탈로그가 채워져 있으면 아이덴티티가 그대로 맞아떨어지고 기본 제공 로그인 리졸버를 쓸 수 있어서 이 중요한 단계가 훨씬 단순해진다. 덧붙이면, 원한다면 카탈로그와 전혀 상호작용하지 않는 리졸버를 직접 작성할 수도 있다. 여기서는 이 고급 방식을 고르지 않았다고 가정한다.
 
-Doing on-demand user creation _is_ technically possible by writing custom [entity providers](./external-integrations/index.md). But it comes with significant problems both for technical and end user quality of life reasons.
+사용자 정의 [엔티티 프로바이더](./external-integrations/index.md)를 작성하면 사용자를 그때그때 만드는 것이 기술적으로 _가능하기는_ 하다. 하지만 기술 측면에서도, 최종 사용자의 편의 측면에서도 심각한 문제가 따른다.
 
-On the technical side, this is unwanted complexity. You need to implement and maintain a custom provider, instead of what usually amounts to a very easily set-up batch ingestion schedule with providers that come out of the box. Also even if you do this, the catalog is an eventually consistent engine. The user that the provider feeds into the system is not guaranteed to appear immediately. Your experience will likely be only partially functional at bootstrapping time which may have unwanted side effects.
+기술 측면에서는 원치 않는 복잡도가 생긴다. 기본 제공 프로바이더로 아주 쉽게 설정할 수 있는 일괄 수집 일정 대신, 사용자 정의 프로바이더를 직접 구현하고 유지해야 한다. 또 그렇게 하더라도 카탈로그는 최종 일관성(eventually consistent) 엔진이다. 프로바이더가 시스템에 넣은 사용자가 바로 나타난다는 보장이 없다. 초기 구동 시점에는 일부 기능만 동작할 가능성이 크고, 이는 원치 않는 부작용으로 이어질 수 있다.
 
-On the user experience side, a Backstage experience without complete organizational data is a serious hindrance to getting the full power out of the tool. Your users won't be able to click on owners and seeing who they are and what teams they belong to. They won't be able to find out what the communications paths are when they need to reach you or your managers when something goes wrong or they have a feature request. They can't get an overview of what teams own and how they relate to each other. It will be a much more barren experience. Organizational data is highly valuable to have centrally available, complete and correct.
+사용자 경험 측면에서는 조직 데이터가 완전하지 않은 Backstage는 도구의 힘을 온전히 끌어내는 데 큰 걸림돌이 된다. 사용자는 소유자를 클릭해서 그 사람이 누구이고 어느 팀에 속하는지 볼 수 없다. 문제가 생기거나 기능 요청이 있을 때 여러분이나 관리자에게 연락하려면 어떤 경로로 소통해야 하는지 알아낼 수 없다. 팀이 무엇을 소유하고 팀끼리 어떻게 연결되는지도 한눈에 볼 수 없다. 훨씬 빈약한 경험이 된다. 조직 데이터는 한곳에서 완전하고 정확하게 볼 수 있을 때 가치가 크다.
 
 <a id="can-i-call-the-catalog-itself-from-inside-a-processor--provider"></a>
 
-## Can I call the catalog itself from inside a processor / provider?
+## 프로세서나 프로바이더 안에서 카탈로그 자체를 호출할 수 있는가?
 
-While it's possible to get hold of a catalog client via the `catalogServiceRef` from `@backstage/plugin-catalog-node`, it's almost never the right thing to do, and we strongly discourage from doing so.
+`@backstage/plugin-catalog-node`의 `catalogServiceRef`로 카탈로그 클라이언트를 얻을 수는 있지만, 그렇게 하는 것이 옳은 경우는 거의 없으므로 강력히 말린다.
 
-The catalog processing loop is a very high-speed system where your entire catalog cluster collaborates to race through all entities at the highest possible rate. The ideal processor does an absolute minimum of work, and immediately relinquishes control back. Performing asynchronous requests to external systems - including the catalog - from processors, can quickly become overwhelming for that external system and starve their resources if they aren't prepared to deal with very high rates of small requests. It also significantly slows down the processing loop, when each step needs to wait for responses. This can lead to work "piling up" in the catalog and delays in seeing entities get updated. The [life of an entity](./life-of-an-entity.md) article shows the sequence of events that happen when an entity goes from original ingestion, through processing, and to becoming final entities.
+카탈로그 처리 루프는 매우 빠른 시스템으로, 카탈로그 클러스터 전체가 협력해 모든 엔티티를 가능한 최고 속도로 훑는다. 이상적인 프로세서는 최소한의 일만 하고 바로 제어권을 돌려준다. 프로세서에서 카탈로그를 포함한 외부 시스템에 비동기 요청을 보내면, 작은 요청이 매우 빠른 속도로 몰려드는 상황에 대비하지 않은 외부 시스템은 금방 감당하지 못하고 자원이 고갈될 수 있다. 또 단계마다 응답을 기다려야 하므로 처리 루프가 크게 느려진다. 그러면 카탈로그에 작업이 "쌓이고" 엔티티 갱신이 반영되기까지 지연이 생길 수 있다. [엔티티의 일생](./life-of-an-entity.md) 문서는 엔티티가 처음 수집되어 처리를 거쳐 최종 엔티티가 되기까지 일어나는 일을 순서대로 보여 준다.
 
-See also [the related validation topic](#can-i-validate-relations-in-processors).
+[관련된 검증 주제](#can-i-validate-relations-in-processors)도 참고한다.
 
-## Can I validate relations in processors?
+<a id="can-i-validate-relations-in-processors"></a>
 
-Processors are responsible for generating relations from the entity body - see the [life of an entity](./life-of-an-entity.md) article for more details. It's tempting to put rules in your processors that mark entities as invalid if they have a relation to some other entity that does not exist. For example, a `Component` entity that declares a `spec.owner` to a team that has been disbanded. We strongly discourage from doing this type of "hard" validation in processors, for two reasons.
+## 프로세서에서 관계를 검증할 수 있는가?
 
-First, performance. As is described [here](#can-i-call-the-catalog-itself-from-inside-a-processor--provider), you should avoid calling out to the catalog for any reason in processors, including for checking whether a target entity exists. Besides the performance issues, it can also lead to data races where hidden dependencies between entities lead to them never properly settling, or flickering back and forth between states for hard-to-debug reasons.
+프로세서는 엔티티 본문에서 관계를 생성하는 역할을 맡는다. 자세한 내용은 [엔티티의 일생](./life-of-an-entity.md) 문서를 참고한다. 존재하지 않는 다른 엔티티와 관계가 있으면 엔티티를 유효하지 않다고 표시하는 규칙을 프로세서에 넣고 싶어지기 쉽다. 예를 들어 해체된 팀을 `spec.owner`로 선언한 `Component` 엔티티가 그렇다. 이런 "엄격한" 검증을 프로세서에서 하는 것은 두 가지 이유로 강력히 말린다.
 
-Second, user experience. The catalog is an eventually consistent system that constantly tries to mirror external realities. Users make changes in catalog-info files, or things update in external systems, and those changes get streamed in and settle over time inside the catalog. But throwing an error in a processor, instantly aborts processing of that entity and stops its ingestion. Now imagine being a large organization where these changes happen maybe hundreds of times per day. Owners of catalog-info files will constantly be surprised by their files "breaking" in ingestion, maybe a very long time after they were initially created - they were valid at their time of creation and haven't been touched since! This is very frustrating and slows down your users because things break silently for reasons out of your control.
+첫째는 성능이다. [여기](#can-i-call-the-catalog-itself-from-inside-a-processor--provider)에서 설명했듯이 프로세서에서는 대상 엔티티가 있는지 확인하는 일을 포함해 어떤 이유로든 카탈로그를 호출하지 않아야 한다. 성능 문제 말고도 데이터 경합이 생길 수 있다. 엔티티 사이의 숨은 의존성 때문에 엔티티가 끝내 안정되지 않거나, 디버깅하기 어려운 이유로 상태가 왔다 갔다 할 수 있다.
 
-There are cases where it's fine to throw hard validation errors in processors. Notably, when it doesn't pass a schema test at all and readers of the catalog data will break if the data was let through. Setting the owner to be a number instead of a string could be such an example.
+둘째는 사용자 경험이다. 카탈로그는 외부 현실을 계속 반영하려는 최종 일관성 시스템이다. 사용자가 catalog-info 파일을 고치거나 외부 시스템에서 무언가가 갱신되면, 그 변경이 카탈로그로 흘러 들어와 시간이 지나며 자리를 잡는다. 그런데 프로세서에서 오류를 던지면 그 엔티티의 처리가 즉시 중단되고 수집도 멈춘다. 이런 변경이 하루에 수백 번씩 일어나는 큰 조직을 생각해 보자. catalog-info 파일의 소유자는 파일이 수집 과정에서 "깨지는" 것을 보고 계속 놀랄 것이다. 처음 만든 지 아주 오래 지나서 깨질 수도 있다. 만들 당시에는 유효했고 그 뒤로 손대지도 않았는데 말이다! 통제할 수 없는 이유로 소리 없이 깨지므로 사용자는 무척 답답하고 작업 속도도 떨어진다.
 
-## Can I throw errors when validating entities?
+프로세서에서 엄격한 검증 오류를 던져도 괜찮은 경우도 있다. 특히 데이터가 스키마 검사를 전혀 통과하지 못해서, 그대로 들여보내면 카탈로그 데이터를 읽는 쪽이 깨지는 경우다. 소유자를 문자열이 아니라 숫자로 설정한 것이 그런 예일 수 있다.
 
-In short: Sometimes. Only if the shape is so wrong that it would not even parse, or violates TypeScript and similar contracts.
+## 엔티티를 검증할 때 오류를 던져도 되는가?
 
-Never throw errors due to "soft" errors, in particular relations not matching an existing target ([see above](#can-i-validate-relations-in-processors)). For soft errors, we recommend instead letting them through into the catalog, and then implementing the checks externally and nudging people gently toward fixing their own metadata. A dynamic info bar at the top of an entity page that informs the owners as they visit the page that a certain relation seems wrong and should be fixed, can go a very long way.
+짧게 답하면, 경우에 따라 된다. 형태가 너무 잘못되어 파싱조차 안 되거나 TypeScript 같은 계약을 어길 때만 그렇다.
 
-To a large degree, this boils down to user experience. The catalog is an eventually consistent system that constantly tries to mirror external realities. Users make changes in catalog-info files, or things update in external systems, and those changes get streamed in and settle over time inside the catalog. But throwing an error in a processor, instantly aborts processing of that entity and stops its ingestion. Now imagine being a large organization where these changes happen maybe hundreds of times per day. Owners of catalog-info files will constantly be surprised by their files "breaking" in ingestion, maybe a very long time after they were initially created - they were valid at their time of creation and haven't been touched since! This is very frustrating and slows down your users because things break silently for reasons out of your control.
+"가벼운" 오류, 특히 관계가 존재하는 대상과 맞지 않는 경우([위 내용 참고](#can-i-validate-relations-in-processors))에는 절대 오류를 던지지 않는다. 가벼운 오류는 카탈로그에 그대로 들여보낸 다음, 외부에서 검사를 구현해 사람들이 자기 메타데이터를 고치도록 부드럽게 유도하는 방법을 권장한다. 소유자가 엔티티 페이지를 방문할 때 페이지 위쪽에 특정 관계가 잘못된 것 같으니 고쳐야 한다고 알려 주는 동적 정보 표시줄만 있어도 큰 효과를 볼 수 있다.
 
-You can throw for "hard" errors such as when the basic expectations of the entity shape are broken, for example, if a [`metadata.annotations` value](./descriptor-format.md#annotations-optional) was an array instead of a string. That does not match the TypeScript contract, and if you accepted such an entity into the catalog, readers of those entities are likely to explode when trying to perform string operations on that value.
+이는 대체로 사용자 경험 문제로 귀결된다. 카탈로그는 외부 현실을 계속 반영하려는 최종 일관성 시스템이다. 사용자가 catalog-info 파일을 고치거나 외부 시스템에서 무언가가 갱신되면, 그 변경이 카탈로그로 흘러 들어와 시간이 지나며 자리를 잡는다. 그런데 프로세서에서 오류를 던지면 그 엔티티의 처리가 즉시 중단되고 수집도 멈춘다. 이런 변경이 하루에 수백 번씩 일어나는 큰 조직을 생각해 보자. catalog-info 파일의 소유자는 파일이 수집 과정에서 "깨지는" 것을 보고 계속 놀랄 것이다. 처음 만든 지 아주 오래 지나서 깨질 수도 있다. 만들 당시에는 유효했고 그 뒤로 손대지도 않았는데 말이다! 통제할 수 없는 이유로 소리 없이 깨지므로 사용자는 무척 답답하고 작업 속도도 떨어진다.
 
-## Can I represent versions (of APIs, services etc) in the catalog?
+엔티티 형태에 대한 기본 기대가 깨진 "심각한" 오류에는 오류를 던져도 된다. 예를 들어 [`metadata.annotations` 값](./descriptor-format.md#annotations-optional)이 문자열이 아니라 배열인 경우다. 이는 TypeScript 계약과 맞지 않으며, 이런 엔티티를 카탈로그에 받아들이면 그 엔티티를 읽는 쪽이 그 값에 문자열 연산을 하려다 망가지기 쉽다.
 
-We do not recommend trying to represent fine grained versions in the catalog. It does not have builtin facilities for that (by design), and the alternatives that exist for trying to do so anyway, end up being awkward and have significant drawbacks. You can sometimes represent major, breaking versions as separate entities (more on that below).
+## 카탈로그에서 (API, 서비스 등의) 버전을 표현할 수 있는가?
 
-This response can seem surprising, but there's a clear intent behind it. Catalog entities generally represent the "human concept" of a thing, rather than the exact technical implementation of it. The name and granularity of entries in the catalog often match the way that you think and speak of that thing when talking to others. Then, you attach plugins to that high level concept, that are responsible for showing all of the finer details about it that your users need.
+카탈로그에서 세밀한 버전을 표현하는 것은 권장하지 않는다. 카탈로그에는 (의도적으로) 그런 기능이 내장되어 있지 않고, 그래도 표현해 보려고 쓸 수 있는 대안은 어색하고 단점이 크다. 호환성이 깨지는 메이저 버전은 별도의 엔티티로 표현할 수 있을 때도 있다(아래에서 더 설명한다).
 
-The catalog should contain _rarely changing_, _human curated_ data that is easily overseen and _managed by the owners_ of those entities.
+의외의 답으로 보일 수 있지만, 여기에는 분명한 의도가 있다. 카탈로그 엔티티는 보통 어떤 대상의 정확한 기술적 구현이 아니라 그 대상에 대한 "사람의 개념"을 나타낸다. 카탈로그 항목의 이름과 단위는 다른 사람과 이야기할 때 그 대상을 생각하고 부르는 방식과 맞는 경우가 많다. 그런 다음 그 상위 개념에 플러그인을 붙이고, 플러그인이 사용자에게 필요한 세부 정보를 모두 보여 주게 한다.
 
-One example is backend services. In a fast moving world, there may be several versions of a service deployed in several environments at the same time, and those can change rapidly. Despite that, when you talk about the service with your colleagues, you probably call it e.g. "the scaffolder". So you catalog it for example as `kind: Component`, `name: scaffolder`, `type: service`. But in your frontend, you can still have rich plugins that directly query your CI/CD systems, log collectors, and similar, to show precise, real-time information about exactly what's going on in your infrastructure in terms of that service. And notably, this happened without putting the burden on your end users to maintain a complex, fast moving set of yaml data just in order to appease those views.
+카탈로그에는 _드물게 바뀌고_, _사람이 관리하며_, 쉽게 파악할 수 있고, 엔티티의 _소유자가 관리하는_ 데이터가 들어가야 한다.
 
-Another example is software libraries. It's tempting to catalog every dependency of every software component, but it's ultimately not a good fit for the catalog. If you develop inner-source libraries that are widely used in your org, then by all means make a single component for them! That lets people search for it, find the owners, and gain similar insights. But if you want to track individual versions and their usages within the ecosystem, then that's a use case better served by a separate solution. Which then, in turn, absolutely could have a nice plugin view in Backstage so that you can see its output right in the view of the library itself!
+백엔드 서비스를 예로 들어 보자. 빠르게 움직이는 환경에서는 한 서비스의 여러 버전이 동시에 여러 환경에 배포되어 있을 수 있고, 이는 빠르게 바뀔 수 있다. 그렇더라도 동료와 그 서비스를 이야기할 때는 아마 "스캐폴더" 같은 식으로 부를 것이다. 그러니 예를 들어 `kind: Component`, `name: scaffolder`, `type: service`로 카탈로그에 등록한다. 그래도 프론트엔드에는 CI/CD 시스템, 로그 수집기 등을 직접 조회하는 풍부한 플러그인을 둘 수 있다. 이런 플러그인은 인프라에서 그 서비스와 관련해 정확히 무슨 일이 일어나고 있는지 실시간으로 정밀하게 보여 준다. 특히 이 모든 것은 그런 화면을 위해 최종 사용자가 복잡하고 빠르게 바뀌는 yaml 데이터를 관리하는 부담을 지지 않고도 가능했다.
 
-And finally the example of APIs. This topic can sometimes be the most contentious. It would be unfortunate to have to create entities for every iteration of your API, and it would clobber search and ultimately be confusing.
+다른 예는 소프트웨어 라이브러리다. 모든 소프트웨어 컴포넌트의 의존성을 하나하나 카탈로그에 등록하고 싶어지기 쉽지만, 결국 카탈로그와 잘 맞지 않는다. 조직에서 널리 쓰는 이너 소스 라이브러리를 개발한다면 당연히 그 라이브러리마다 컴포넌트를 하나씩 만들자! 그러면 사람들이 그 라이브러리를 검색하고, 소유자를 찾고, 비슷한 정보를 얻을 수 있다. 하지만 개별 버전과 생태계 안에서의 사용처를 추적하려면 별도의 솔루션이 더 알맞은 유스케이스다. 물론 그 솔루션도 Backstage에 보기 좋은 플러그인 화면을 둘 수 있으므로, 라이브러리 화면에서 바로 그 결과를 볼 수 있다!
 
-Especially for APIs, but also the other kinds, you can still end up wanting to make a new catalog entity when a new major version of that thing is released. At that point, in some cases, the new major version is almost like a completely new component, deployed in isolation from the old one, with completely updated contracts, maybe with different documentation etc. If so then sure, make a `kind: API`, `name: customerinfo2` for example. Then you make the choice that there will be two entities popping up in search results when looking for that string, and maybe that is a good thing in this instance.
+마지막으로 API를 예로 들어 보자. 이 주제는 가장 논란이 많을 때도 있다. API가 바뀔 때마다 엔티티를 만들어야 한다면 곤란하고, 검색 결과를 어지럽히며 결국 혼란을 준다.
+
+특히 API에서, 그리고 다른 `kind`에서도, 대상의 새 메이저 버전이 릴리스되면 새 카탈로그 엔티티를 만들고 싶어질 수 있다. 그때는 경우에 따라 새 메이저 버전이 거의 완전히 새로운 컴포넌트처럼 보이기도 한다. 이전 버전과 따로 배포되고, 계약이 완전히 바뀌고, 문서도 다를 수 있다. 그렇다면 예를 들어 `kind: API`, `name: customerinfo2`를 만들어도 좋다. 그러면 그 문자열로 검색할 때 검색 결과에 엔티티 두 개가 나온다는 선택을 하게 되는데, 이 경우에는 그게 좋은 일일 수도 있다.

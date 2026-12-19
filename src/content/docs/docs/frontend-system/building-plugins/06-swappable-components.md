@@ -1,15 +1,15 @@
 ---
-title: Swappable components
+title: 교체 가능 컴포넌트
 slug: docs/frontend-system/building-plugins/swappable-components
-description: Configuring or overriding Swappable Components
+description: 교체 가능 컴포넌트를 설정하거나 오버라이드하는 방법
 ---
 
-Swappable components are a feature of the frontend system that allow you to replace the implementations of components that are used in your Backstage app.
-These Swappable Components are defined using `createSwappableComponent` and then can be exported from a plugin's `-react` package in order to be used in both other plugins, and to be rebound to a new implementation by the Backstage Integrator.
+교체 가능 컴포넌트(swappable component)는 Backstage 앱에서 쓰는 컴포넌트의 구현을 대체할 수 있게 해 주는 프론트엔드 시스템 기능이다.
+교체 가능 컴포넌트는 `createSwappableComponent`로 정의하며, 플러그인의 `-react` 패키지에서 익스포트할 수 있다. 이렇게 하면 다른 플러그인에서 사용할 수 있고, Backstage 통합 담당자가 새 구현으로 다시 바인딩할 수도 있다.
 
-## Creating a Swappable Component
+## 교체 가능 컴포넌트 만들기
 
-In order to create a Swappable Component, you need to use the `createSwappableComponent` function from the `@backstage/frontend-plugin-api` package. You can supply a default implementation for the component, as well as a way to separate the props of the external component from the props used by the implementation of the component.
+교체 가능 컴포넌트를 만들려면 `@backstage/frontend-plugin-api` 패키지의 `createSwappableComponent` 함수를 사용해야 한다. 컴포넌트의 기본 구현을 제공할 수 있고, 외부 컴포넌트의 props와 컴포넌트 구현이 사용하는 props를 분리하는 방법도 제공할 수 있다.
 
 ```tsx title="in @internal/plugin-example-react"
 import { createSwappableComponent } from '@backstage/frontend-plugin-api';
@@ -17,25 +17,25 @@ import { createSwappableComponent } from '@backstage/frontend-plugin-api';
 export const ExampleSwappableComponent = createSwappableComponent({
   name: 'example',
 
-  // This is a loader for loading the default implementation of the component when there's no overriding
-  // implementation created with `SwappableComponentBlueprint`.
-  // It can be sync like below, but it can also be async like `loader: () => import('./DefaultImplementation').then(m => m.DefaultImplementation)`.
+  // `SwappableComponentBlueprint`로 만든 오버라이드 구현이 없을 때
+  // 컴포넌트의 기본 구현을 로드하는 로더다.
+  // 아래처럼 동기여도 되고, `loader: () => import('./DefaultImplementation').then(m => m.DefaultImplementation)`처럼 비동기여도 된다.
   loader: () => (props: { name: string }) =>
     <div>Your name is {props.name}</div>,
 
-  // This is an optional function that can be used to transform the props of the external component.
-  // If it's not provided, the props of the external component will be passed through unchanged.
-  // Typically this wouldn't be used and you don't need to define this initially,
-  // this is a nice API to evolve the Swappable Component internal API without breaking usages of it in existing plugins.
+  // 외부 컴포넌트의 props를 변환하는 데 쓸 수 있는 선택적 함수다.
+  // 제공하지 않으면 외부 컴포넌트의 props가 바뀌지 않고 그대로 전달된다.
+  // 보통은 쓰지 않으며 처음부터 정의할 필요도 없다.
+  // 기존 플러그인의 사용처를 깨뜨리지 않고 교체 가능 컴포넌트의 내부 API를 발전시킬 수 있는 유용한 API다.
   transformProps: (props: { lastName: string; firstName: string }) => ({
     name: `${props.firstName} ${props.lastName}`,
   }),
 });
 ```
 
-## Using a Swappable Component
+## 교체 가능 컴포넌트 사용하기
 
-Using a Swappable Component is just like using any other React Component. The return of `createSwappableComponent` can be rendered directly in your plugin, or any plugins that will be consuming your `-react` package.
+교체 가능 컴포넌트는 다른 React 컴포넌트와 똑같이 사용한다. `createSwappableComponent`의 반환값은 자신의 플러그인에서, 또는 `-react` 패키지를 사용하는 어느 플러그인에서든 바로 렌더링할 수 있다.
 
 ```tsx title="in @internal/plugin-example"
 import { ExampleSwappableComponent } from '@internal/plugin-example-react';
@@ -43,10 +43,10 @@ import { ExampleSwappableComponent } from '@internal/plugin-example-react';
 <ExampleSwappableComponent firstName="John" lastName="Doe" />;
 ```
 
-## Overriding a Swappable Component
+## 교체 가능 컴포넌트 오버라이드
 
-In order to override a Swappable Component, you need to create a `SwappableComponentBlueprint` and install it with the `app` plugin.
-There are two different ways to add extensions to the `app` plugin, both are documented below in an example of overriding the `Progress` Swappable Component.
+교체 가능 컴포넌트를 오버라이드하려면 `SwappableComponentBlueprint`를 만들어 `app` 플러그인과 함께 설치해야 한다.
+`app` 플러그인에 익스텐션을 추가하는 방법은 두 가지이며, 아래에서 `Progress` 교체 가능 컴포넌트를 오버라이드하는 예로 둘 다 보여 준다.
 
 ```tsx title="in packages/app/src/App.tsx"
 import { Progress, createFrontendModule } from '@backstage/frontend-plugin-api';
@@ -57,7 +57,7 @@ import appPlugin from '@backstage/plugin-app';
 
 const app = createApp({
   features: [
-    // Using a module to provide the extension to the app
+    // 모듈을 사용해 앱에 익스텐션 제공
     createFrontendModule({
       pluginId: 'app',
       extensions: [
@@ -71,7 +71,7 @@ const app = createApp({
         }),
       ],
     }),
-    // Core components that already ship with the app plugin can be overridden using getExtension()
+    // app 플러그인에 이미 포함된 코어 컴포넌트는 getExtension()으로 오버라이드할 수 있다
     appPlugin.withOverrides({
       extensions: [
         appPlugin.getExtension('component:app/core-progress').override({
@@ -87,22 +87,22 @@ const app = createApp({
 });
 ```
 
-## Default Swappable Components
+## 기본 교체 가능 컴포넌트
 
-Currently there are only three different built-in Swappable Components that you can replace the implementations of, and these live in `@backstage/frontend-plugin-api`. They are as follows:
+현재 구현을 교체할 수 있는 내장 교체 가능 컴포넌트는 세 가지뿐이며, 모두 `@backstage/frontend-plugin-api`에 있다. 목록은 다음과 같다.
 
-- `<Progress />`: accepts no component-specific props. Custom implementations can use `{}` as their props type.
+- `<Progress />`: 컴포넌트 고유 props를 받지 않는다. 사용자 정의 구현은 props 타입으로 `{}`를 쓸 수 있다.
 - `<ErrorDisplay />`
 - `<NotFoundErrorPage />`
 
-You can see more about these components at their [definition](https://github.com/backstage/backstage/blob/master/packages/frontend-plugin-api/src/components/DefaultSwappableComponents.tsx), and their default implementations are shipped inside the [`app-plugin`](https://github.com/backstage/backstage/blob/master/plugins/app/src/extensions/components.tsx).
+이 컴포넌트는 [정의](https://github.com/backstage/backstage/blob/master/packages/frontend-plugin-api/src/components/DefaultSwappableComponents.tsx)에서 자세히 볼 수 있으며, 기본 구현은 [`app-plugin`](https://github.com/backstage/backstage/blob/master/plugins/app/src/extensions/components.tsx) 안에 포함되어 있다.
 
-## Implementations in tests
+## 테스트에서의 구현
 
-By default, if no `loader` is passed through to `createSwappableComponent` then there's a default fallback component which will be rendered, which is mainly helpful in tests. The default implementation for a Swappable Component without a `loader` is as follows:
+기본적으로 `createSwappableComponent`에 `loader`를 넘기지 않으면 기본 폴백 컴포넌트가 렌더링된다. 이는 주로 테스트에서 유용하다. `loader`가 없는 교체 가능 컴포넌트의 기본 구현은 다음과 같다.
 
 ```tsx
 props => <div data-testid={swappableComponentRef.id} {...props} />;
 ```
 
-Which means that you can use the `getByTestId` in tests to assert that these components have been rendered on the page.
+따라서 테스트에서 `getByTestId`를 사용해 이 컴포넌트가 페이지에 렌더링되었는지 검증할 수 있다.

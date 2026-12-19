@@ -1,57 +1,42 @@
 ---
-title: Backstage homepage - Setup and Customization
-description: Documentation on setting up and customizing Backstage homepage
+title: Backstage 홈페이지 설정과 사용자 정의
+description: Backstage 홈페이지를 설정하고 사용자 정의하는 방법을 설명한다
 ---
 
 ::::note
-This documentation is written for the new frontend system, which is the default
-in new Backstage apps. If your Backstage app still uses the old frontend system,
-read the [old frontend system version of this guide](./homepage--old.md)
-instead.
+이 문서는 새 Backstage 앱의 기본값인 새 프론트엔드 시스템을 기준으로 쓰였다. Backstage 앱이 아직 기존 프론트엔드 시스템을 쓴다면 [기존 프론트엔드 시스템용 가이드](./homepage--old.md)를 읽는다.
 ::::
 
-## Homepage
+## 홈페이지
 
-The [Home plugin](https://github.com/backstage/backstage/tree/master/plugins/home)
-gives your Backstage app a homepage where users can find what they need without
-memorizing URLs. It ships with a drag-and-drop grid layout and a set of built-in
-widgets. Users can add, remove, rearrange, and resize widgets, and their layout
-is saved per user.
+[Home 플러그인](https://github.com/backstage/backstage/tree/master/plugins/home)은 Backstage 앱에 홈페이지를 제공해, 사용자가 URL을 외우지 않고도 필요한 것을 찾을 수 있게 한다. 드래그 앤 드롭 그리드 레이아웃과 내장 위젯 모음이 함께 제공된다. 사용자는 위젯을 추가, 제거, 재배치하고 크기를 바꿀 수 있으며, 레이아웃은 사용자별로 저장된다.
 
-This guide covers:
+이 가이드에서 다루는 내용은 다음과 같다.
 
-- Installing the home plugin and making it your landing page.
-- What widgets are available and how to configure them.
-- How to create your own widgets and layouts.
+- home 플러그인을 설치해 시작 페이지로 만들기.
+- 쓸 수 있는 위젯과 설정 방법.
+- 직접 위젯과 레이아웃을 만드는 방법.
 
-### Prerequisites
+### 사전 요구 사항
 
-Before you begin, make sure:
+시작하기 전에 다음을 확인한다.
 
-- You have created your own standalone Backstage app using
-  [`@backstage/create-app`](./index.md#creating-and-running-a-backstage-application)
-  and not using a fork of the
-  [backstage](https://github.com/backstage/backstage) repository.
-- You do not have an existing homepage, and by default you are redirected to the
-  Software Catalog when you open Backstage.
+- [`@backstage/create-app`](./index.md#creating-and-running-a-backstage-application)으로 독립 실행형 Backstage 앱을 직접 만들었고, [backstage](https://github.com/backstage/backstage) 리포지터리의 포크를 쓰고 있지 않다.
+- 기존 홈페이지가 없고, Backstage를 열면 기본적으로 소프트웨어 카탈로그로 리디렉션된다.
 
-## Setup
+## 설정
 
-### 1. Install the plugin
+### 1. 플러그인 설치
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/app add @backstage/plugin-home
 ```
 
-Once installed, the plugin is available in your app through default feature
-discovery. See
-[installing plugins](../frontend-system/building-apps/05-installing-plugins.md)
-for alternative installation methods.
+설치하면 플러그인은 기본 기능 디스커버리를 통해 앱에서 사용할 수 있다. 다른 설치 방법은 [플러그인 설치](../frontend-system/building-apps/05-installing-plugins.md)를 참고한다.
 
-### 2. Configure the homepage as your root route
+### 2. 홈페이지를 루트 라우트로 설정하기
 
-The homepage lives at `/home` by default. To make it your landing page at `/`,
-add this to your `app-config.yaml`:
+홈페이지는 기본적으로 `/home`에 있다. `/`의 시작 페이지로 만들려면 `app-config.yaml`에 다음을 추가한다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -61,20 +46,18 @@ app:
           path: /
 ```
 
-The plugin adds a "Home" navigation item to your sidebar automatically.
+플러그인이 사이드바에 "Home" 내비게이션 항목을 자동으로 추가한다.
 
-### 3. Enable visit tracking (optional)
+### 3. 방문 추적 활성화하기(선택)
 
-Visit tracking records which pages users navigate to. The Most Visited and
-Recently Visited widgets use this data. It is **disabled by default**.
+방문 추적은 사용자가 이동한 페이지를 기록한다. Most Visited와 Recently Visited 위젯이 이 데이터를 사용한다. **기본적으로 비활성화**되어 있다.
 
-When enabled, visit data is stored in one of two places:
+활성화하면 방문 데이터는 다음 두 곳 중 한 곳에 저장된다.
 
-- UserSettings storage (recommended) if you have the UserSettings plugin with
-  persistent storage. Data syncs across devices.
-- Browser local storage as a fallback if no persistent storage is available.
+- 영구 저장소를 갖춘 UserSettings 플러그인이 있다면 UserSettings 저장소(권장). 데이터가 기기 간에 동기화된다.
+- 영구 저장소를 쓸 수 없으면 대체 수단으로 브라우저 로컬 스토리지.
 
-To enable it, add these extensions to your `app-config.yaml`:
+활성화하려면 `app-config.yaml`에 다음 익스텐션을 추가한다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -83,64 +66,58 @@ app:
     - app-root-element:home/visit-listener: true
 ```
 
-## Available widgets
+## 사용할 수 있는 위젯
 
-The following widgets are available out of the box and appear in the
-**Add Widget** dialog when editing the homepage.
+다음 위젯은 기본으로 제공되며, 홈페이지를 편집할 때 **Add Widget** 대화상자에 나타난다.
 
-### Home plugin widgets
+### Home 플러그인 위젯
 
-These widgets come from `@backstage/plugin-home`:
+이 위젯은 `@backstage/plugin-home`에서 제공한다.
 
-| Widget           | Extension ID                             | Description                                                        |
-| :--------------- | :--------------------------------------- | :----------------------------------------------------------------- |
-| Starred Entities | `home-page-widget:home/starred-entities` | Shows entities you have starred in the catalog.                    |
-| Toolkit          | `home-page-widget:home/toolkit`          | A collection of configurable links and tools.                      |
-| World Clocks     | `home-page-widget:home/world-clock`      | Displays clocks for configured time zones.                         |
-| Most Visited     | `home-page-widget:home/most-visited`     | Shows your most frequently visited pages. Requires visit tracking. |
-| Recently Visited | `home-page-widget:home/recently-visited` | Shows pages you have recently visited. Requires visit tracking.    |
-| Random Joke      | `home-page-widget:home/random-joke`      | Shows a random programming joke.                                   |
+| 위젯             | 익스텐션 ID                              | 설명                                                                |
+| :--------------- | :--------------------------------------- | :------------------------------------------------------------------ |
+| Starred Entities | `home-page-widget:home/starred-entities` | 카탈로그에서 즐겨찾기한 엔티티를 보여 준다.                         |
+| Toolkit          | `home-page-widget:home/toolkit`          | 설정할 수 있는 링크와 도구 모음.                                    |
+| World Clocks     | `home-page-widget:home/world-clock`      | 설정한 시간대의 시계를 표시한다.                                    |
+| Most Visited     | `home-page-widget:home/most-visited`     | 가장 자주 방문한 페이지를 보여 준다. 방문 추적이 필요하다.          |
+| Recently Visited | `home-page-widget:home/recently-visited` | 최근 방문한 페이지를 보여 준다. 방문 추적이 필요하다.               |
+| Random Joke      | `home-page-widget:home/random-joke`      | 무작위 프로그래밍 농담을 보여 준다.                                 |
 
-### Search plugin widget
+### 검색 플러그인 위젯
 
-This widget comes from `@backstage/plugin-search`:
+이 위젯은 `@backstage/plugin-search`에서 제공한다.
 
-| Widget     | Extension ID                         | Description                                               |
-| :--------- | :----------------------------------- | :-------------------------------------------------------- |
-| Search Bar | `home-page-widget:search/search-bar` | A search bar that navigates to the search page on submit. |
-
-:::note
-The search bar widget requires `@backstage/plugin-search` to be installed.
-:::
-
-### Scaffolder plugin widget
-
-This widget comes from `@backstage/plugin-scaffolder`:
-
-| Widget             | Extension ID                                     | Description                                                                                |
-| :----------------- | :----------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| Featured Templates | `home-page-widget:scaffolder/featured-templates` | Shows software templates tagged with a configurable catalog tag, defaulting to `featured`. |
+| 위젯       | 익스텐션 ID                          | 설명                                                |
+| :--------- | :----------------------------------- | :-------------------------------------------------- |
+| Search Bar | `home-page-widget:search/search-bar` | 제출하면 검색 페이지로 이동하는 검색창.             |
 
 :::note
-The featured templates widget requires `@backstage/plugin-scaffolder` to be installed.
+검색창 위젯을 쓰려면 `@backstage/plugin-search`를 설치해야 한다.
 :::
 
-### Community widgets
+### 스캐폴더 플러그인 위젯
 
-The [Backstage community-plugins repository](https://github.com/backstage/community-plugins)
-hosts additional plugins, some of which provide homepage widgets. Any plugin can
-contribute widgets to the homepage by using the `HomePageWidgetBlueprint` from
-`@backstage/plugin-home-react/alpha`.
+이 위젯은 `@backstage/plugin-scaffolder`에서 제공한다.
 
-## Configuring widgets
+| 위젯               | 익스텐션 ID                                      | 설명                                                                                                 |
+| :----------------- | :----------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| Featured Templates | `home-page-widget:scaffolder/featured-templates` | 설정할 수 있는 카탈로그 태그(기본값 `featured`)가 붙은 소프트웨어 템플릿을 보여 준다.                |
 
-Some widgets accept configuration through `app-config.yaml`. Target a widget
-using its extension ID.
+:::note
+Featured Templates 위젯을 쓰려면 `@backstage/plugin-scaffolder`를 설치해야 한다.
+:::
+
+### 커뮤니티 위젯
+
+[Backstage community-plugins 리포지터리](https://github.com/backstage/community-plugins)에는 추가 플러그인이 있으며, 그중 일부는 홈페이지 위젯을 제공한다. 어떤 플러그인이든 `@backstage/plugin-home-react/alpha`의 `HomePageWidgetBlueprint`를 사용해 홈페이지에 위젯을 기여할 수 있다.
+
+## 위젯 설정하기
+
+일부 위젯은 `app-config.yaml`로 설정할 수 있다. 익스텐션 ID로 위젯을 지정한다.
 
 ### Toolkit
 
-The Toolkit widget shows a grid of links. You can configure the links and their
-icons:
+Toolkit 위젯은 링크를 격자로 보여 준다. 링크와 아이콘을 설정할 수 있다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -159,12 +136,11 @@ app:
               icon: kind:component
 ```
 
-The `icon` field resolves through the app's icon API. You can use any registered
-icon, including `kind:` prefixed icons for catalog entity kinds.
+`icon` 필드는 앱의 아이콘 API로 해석된다. 등록된 모든 아이콘을 쓸 수 있으며, 카탈로그 엔티티 `kind`용 `kind:` 접두사 아이콘도 쓸 수 있다.
 
 ### World Clocks
 
-Configure which time zones to display and the time format:
+표시할 시간대와 시간 형식을 설정한다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -186,11 +162,7 @@ app:
 
 ### Featured Templates
 
-The featured templates widget shows every template in the catalog whose
-`metadata.tags` contains a configurable tag, in the order the catalog returns
-them. Selecting a card opens the template form, and the empty state links to the
-templates page. By default the widget is titled `Featured Templates` and looks
-for the `featured` tag:
+Featured Templates 위젯은 `metadata.tags`에 설정 가능한 태그가 들어 있는 카탈로그의 모든 템플릿을 카탈로그가 반환하는 순서대로 보여 준다. 카드를 선택하면 템플릿 폼이 열리고, 비어 있을 때는 템플릿 페이지로 가는 링크가 나타난다. 기본적으로 위젯 제목은 `Featured Templates`이고 `featured` 태그를 찾는다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -202,7 +174,7 @@ metadata:
     - featured
 ```
 
-Both the title and the tag can be changed:
+제목과 태그는 모두 바꿀 수 있다.
 
 ```yaml
 app:
@@ -213,9 +185,9 @@ app:
           tag: golden-path
 ```
 
-### Disabling a widget
+### 위젯 비활성화하기
 
-To hide a widget from the **Add Widget** dialog, set it to `false`:
+**Add Widget** 대화상자에서 위젯을 숨기려면 `false`로 설정한다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -223,11 +195,9 @@ app:
     - home-page-widget:home/random-joke: false
 ```
 
-## Configuring the default layout
+## 기본 레이아웃 설정하기
 
-The `defaultConfig` option on `page:home` defines the grid layout that users see
-before they have customized anything. Each entry places a widget at a specific
-position and size in the grid:
+`page:home`의 `defaultConfig` 옵션은 사용자가 아무것도 사용자 정의하지 않았을 때 보게 되는 그리드 레이아웃을 정의한다. 각 항목은 위젯을 그리드의 특정 위치와 크기에 배치한다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -259,31 +229,28 @@ app:
               height: 3
 ```
 
-Each item in `defaultConfig` accepts these properties:
+`defaultConfig`의 각 항목은 다음 속성을 받는다.
 
-| Property    | Type    | Description                                                            |
-| :---------- | :------ | :--------------------------------------------------------------------- |
-| `component` | string  | The widget's component name (the `name` parameter from the blueprint). |
-| `column`    | number  | The column position in the grid (0-based).                             |
-| `row`       | number  | The row position in the grid (0-based).                                |
-| `width`     | number  | The width in grid columns. The default grid has 12 columns.            |
-| `height`    | number  | The height in grid rows.                                               |
-| `movable`   | boolean | Whether the user can move the widget. Defaults to `true`.              |
-| `deletable` | boolean | Whether the user can remove the widget. Defaults to `true`.            |
-| `resizable` | boolean | Whether the user can resize the widget. Defaults to `true`.            |
+| 속성        | 타입    | 설명                                                                  |
+| :---------- | :------ | :-------------------------------------------------------------------- |
+| `component` | string  | 위젯의 컴포넌트 이름(블루프린트의 `name` 파라미터).                   |
+| `column`    | number  | 그리드에서의 열 위치(0부터 시작).                                     |
+| `row`       | number  | 그리드에서의 행 위치(0부터 시작).                                     |
+| `width`     | number  | 그리드 열 단위의 너비. 기본 그리드는 12열이다.                        |
+| `height`    | number  | 그리드 행 단위의 높이.                                                |
+| `movable`   | boolean | 사용자가 위젯을 옮길 수 있는지 여부. 기본값은 `true`.                 |
+| `deletable` | boolean | 사용자가 위젯을 제거할 수 있는지 여부. 기본값은 `true`.               |
+| `resizable` | boolean | 사용자가 위젯 크기를 바꿀 수 있는지 여부. 기본값은 `true`.            |
 
 :::tip
-In edit mode, each widget displays its column, row, width, and height values.
-Use these to figure out the right numbers for your `defaultConfig`.
+편집 모드에서는 각 위젯이 열, 행, 너비, 높이 값을 표시한다. 이 값을 보고 `defaultConfig`에 넣을 알맞은 숫자를 정한다.
 :::
 
-## Creating custom widgets
+## 사용자 정의 위젯 만들기
 
-You can add your own widgets using the `HomePageWidgetBlueprint` from
-`@backstage/plugin-home-react/alpha`. Define the widget, wrap it in a frontend
-module, and register it in your app.
+`@backstage/plugin-home-react/alpha`의 `HomePageWidgetBlueprint`로 직접 위젯을 추가할 수 있다. 위젯을 정의하고 프론트엔드 모듈로 감싼 뒤 앱에 등록한다.
 
-### A basic widget
+### 기본 위젯
 
 ```ts title="packages/app/src/modules/home/homeModule.tsx"
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
@@ -308,7 +275,7 @@ export const homeModule = createFrontendModule({
 });
 ```
 
-Then register the module in your app:
+그런 다음 앱에 모듈을 등록한다.
 
 ```ts title="packages/app/src/App.tsx"
 import { homeModule } from './modules/home';
@@ -318,10 +285,9 @@ export default createApp({
 });
 ```
 
-### Widget with layout constraints
+### 레이아웃 제약이 있는 위젯
 
-Set minimum and maximum dimensions so the widget does not get too small or too
-large:
+위젯이 너무 작거나 너무 커지지 않도록 최소·최대 크기를 설정한다.
 
 ```ts
 const myWidget = HomePageWidgetBlueprint.make({
@@ -342,11 +308,9 @@ const myWidget = HomePageWidgetBlueprint.make({
 });
 ```
 
-### Widget with user settings
+### 사용자 설정이 있는 위젯
 
-Widgets can expose per-user settings. The settings schema follows
-[react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/)
-conventions:
+위젯은 사용자별 설정을 노출할 수 있다. 설정 스키마는 [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/docs/) 규칙을 따른다.
 
 ```ts
 const myWidget = HomePageWidgetBlueprint.make({
@@ -378,12 +342,9 @@ const myWidget = HomePageWidgetBlueprint.make({
 });
 ```
 
-## Custom homepage layouts
+## 사용자 정의 홈페이지 레이아웃
 
-If the default grid does not fit your needs, you can replace it entirely. Use
-the `HomePageLayoutBlueprint` from `@backstage/plugin-home-react/alpha` to
-create a layout component that receives the installed widgets and renders them
-however you want.
+기본 그리드가 요구에 맞지 않으면 통째로 바꿀 수 있다. `@backstage/plugin-home-react/alpha`의 `HomePageLayoutBlueprint`로, 설치된 위젯을 받아 원하는 방식으로 렌더링하는 레이아웃 컴포넌트를 만든다.
 
 ```ts title="packages/app/src/modules/home/homeModule.tsx"
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
@@ -423,15 +384,11 @@ export const homeModule = createFrontendModule({
 });
 ```
 
-When no custom layout is installed, the plugin falls back to a built-in default
-that renders widgets inside `CustomHomepageGrid`.
+사용자 정의 레이아웃이 설치되어 있지 않으면 플러그인은 위젯을 `CustomHomepageGrid` 안에 렌더링하는 내장 기본 레이아웃으로 대체한다.
 
-### Preventing duplicate widgets
+### 중복 위젯 막기
 
-By default, users can add multiple instances of the same widget. If you are
-using a custom layout with `CustomHomepageGrid`, you can restrict each widget
-to a single instance by passing the `preventDuplicateWidgets` prop. This option
-requires a custom layout. It is not exposed as an app-config setting.
+기본적으로 사용자는 같은 위젯의 인스턴스를 여러 개 추가할 수 있다. `CustomHomepageGrid`로 사용자 정의 레이아웃을 쓴다면 `preventDuplicateWidgets` prop을 넘겨 각 위젯을 인스턴스 하나로 제한할 수 있다. 이 옵션은 사용자 정의 레이아웃이 있어야 하며 app-config 설정으로는 노출되지 않는다.
 
 ```tsx
 <CustomHomepageGrid preventDuplicateWidgets>

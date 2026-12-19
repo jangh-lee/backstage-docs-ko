@@ -1,77 +1,77 @@
 ---
-title: Migrating Apps
+title: 앱 마이그레이션
 slug: docs/frontend-system/building-apps/migrating
-description: How to migrate existing apps to the new frontend system
+description: 기존 앱을 새 프론트엔드 시스템으로 마이그레이션하는 방법
 sidebar:
-  label: Migration Guide
+  label: 마이그레이션 가이드
 ---
 
-## Overview
+## 개요
 
-This section describes how to migrate an existing Backstage app package to use the new frontend system. The app package is typically found at `packages/app` in your project and is responsible for wiring together the Backstage frontend application.
+이 섹션은 기존 Backstage 앱 패키지가 새 프론트엔드 시스템을 쓰도록 마이그레이션하는 방법을 설명한다. 앱 패키지는 보통 프로젝트의 `packages/app`에 있으며, Backstage 프론트엔드 애플리케이션을 하나로 엮는 역할을 한다.
 
-> **Who is this for?**
-> This guide is intended for maintainers of Backstage app packages (`packages/app`) who want to upgrade from the legacy frontend system to the new extension-based architecture.
+> **대상 독자**
+> 이 가이드는 레거시 프론트엔드 시스템에서 익스텐션 기반의 새 아키텍처로 업그레이드하려는 Backstage 앱 패키지(`packages/app`) 메인테이너를 위한 것이다.
 
-> **Prerequisites:**
+> **사전 요구 사항:**
 >
-> - Familiarity with your app’s current structure and configuration
-> - Yarn workspaces and monorepo setup
-> - Access to run `yarn` commands and update dependencies
+> - 앱의 현재 구조와 설정을 잘 알고 있다
+> - Yarn 워크스페이스와 모노레포 설정
+> - `yarn` 명령을 실행하고 의존성을 업데이트할 수 있는 권한
 
 :::tip
 
-To have an AI coding assistant do this migration, install the `new-frontend-system-migration` skill. It also migrates the app's plugins, in the right order. See [Published skills](../../ai/skills.md).
+AI 코딩 어시스턴트에게 이 마이그레이션을 맡기려면 `new-frontend-system-migration` 스킬을 설치한다. 이 스킬은 앱의 플러그인도 올바른 순서로 마이그레이션한다. [공개된 스킬](../../ai/skills.md)을 참고한다.
 
 :::
 
-## Migration
+## 마이그레이션
 
-We recommend a **two-phase migration process** to ensure a smooth and manageable transition:
+순조롭고 관리하기 쉬운 전환을 위해 **2단계 마이그레이션 절차**를 권장한다.
 
-- **Phase 1: Minimal Changes for Hybrid Configuration**
-  In this phase, you make the smallest set of changes necessary to enable your app to run in a hybrid mode. This allows you to start using the new frontend system while still relying on compatibility helpers and legacy code. The goal is to unblock your migration quickly, so you can benefit from the new system without a full rewrite.
+- **1단계: 하이브리드 설정을 위한 최소 변경**
+  이 단계에서는 앱이 하이브리드 모드로 실행되도록 필요한 최소한의 변경만 한다. 그러면 호환성 헬퍼와 레거시 코드에 계속 기대면서도 새 프론트엔드 시스템을 쓰기 시작할 수 있다. 목표는 마이그레이션을 빨리 시작하는 것이다. 전체를 다시 작성하지 않고도 새 시스템의 이점을 누릴 수 있다.
 
-- **Phase 2: Complete Transition to the New Frontend System**
-  After your app is running in hybrid mode, you can gradually refactor your codebase to remove legacy code and compatibility helpers. This phase focuses on fully adopting the new frontend architecture, ensuring your codebase is clean, maintainable, and takes full advantage of the new features.
+- **2단계: 새 프론트엔드 시스템으로 완전히 전환**
+  앱이 하이브리드 모드로 실행되면 코드베이스를 점진적으로 리팩터링해 레거시 코드와 호환성 헬퍼를 없앨 수 있다. 이 단계는 새 프론트엔드 아키텍처를 완전히 도입해 코드베이스를 깔끔하고 유지보수하기 쉽게 만들고, 새 기능을 최대한 활용하는 데 집중한다.
 
 :::caution
 
-Staying in hybrid mode for too long is not recommended. Support for the legacy version and compatibility helpers will be dropped in the future, so we recommend planning to fully migrate your codebase as soon as possible.
+하이브리드 모드에 너무 오래 머무르는 것은 권장하지 않는다. 레거시 버전과 호환성 헬퍼 지원은 앞으로 중단될 예정이므로, 코드베이스를 가능한 한 빨리 완전히 마이그레이션하도록 계획하기를 권장한다.
 
 :::
 
-## Checklist
+## 체크리스트
 
-Before you begin, review this checklist to track your progress:
+시작하기 전에 이 체크리스트를 보고 진행 상황을 추적한다.
 
-- [ ] Complete minimal changes for hybrid configuration (Phase 1)
-- [ ] App starts and works in hybrid mode
-- [ ] Gradually migrate and remove legacy code and helpers (Phase 2)
-- [ ] Remove legacy plugin routes and imports after migrating their replacements
-- [ ] App runs fully on the new frontend system
+- [ ] 하이브리드 설정을 위한 최소 변경 완료(1단계)
+- [ ] 앱이 하이브리드 모드에서 시작되고 동작함
+- [ ] 레거시 코드와 헬퍼를 점진적으로 마이그레이션하고 제거(2단계)
+- [ ] 대체 항목을 마이그레이션한 뒤 레거시 플러그인 라우트와 import 제거
+- [ ] 앱이 새 프론트엔드 시스템만으로 실행됨
 
 :::note
 
-If you encounter issues, check [GitHub issues](https://github.com/backstage/backstage/issues) or ask in [Discord](https://discord.gg/backstage-687207715902193673).
+문제가 생기면 [GitHub 이슈](https://github.com/backstage/backstage/issues)를 확인하거나 [Discord](https://discord.gg/backstage-687207715902193673)에 질문한다.
 
 :::
 
-## Phase 1: Minimal Changes for Hybrid Configuration
+## 1단계: 하이브리드 설정을 위한 최소 변경
 
-There are 5 steps to minimally change your app to start experimenting with the new frontend system in a hybrid mode.
+앱을 최소한으로 바꿔 하이브리드 모드에서 새 프론트엔드 시스템을 시험해 보는 데는 다섯 단계가 있다.
 
-After completing these steps you should be able to start up the app and see that it still works.
+이 단계를 마치면 앱을 시작해 여전히 동작하는지 확인할 수 있어야 한다.
 
-### 1) Switching out `createApp`
+### 1) `createApp` 교체
 
-To start we'll need to add the new `@backstage/frontend-defaults` package:
+먼저 새 `@backstage/frontend-defaults` 패키지를 추가해야 한다.
 
 ```bash
 yarn --cwd packages/app add @backstage/frontend-defaults
 ```
 
-The next step is to switch out the `createApp` function for the new one from `@backstage/frontend-defaults`:
+다음으로 `createApp` 함수를 `@backstage/frontend-defaults`의 새 함수로 바꾼다.
 
 ```tsx title="in packages/app/src/App.tsx"
 // highlight-remove-next-line
@@ -80,25 +80,25 @@ import { createApp } from '@backstage/app-defaults';
 import { createApp } from '@backstage/frontend-defaults';
 ```
 
-This immediate switch will lead to a lot of breakages that will be fixed in the upcoming steps.
+이렇게 바로 바꾸면 많은 부분이 깨지는데, 이어지는 단계에서 고친다.
 
-### 2) Converting the `createApp` options
+### 2) `createApp` 옵션 변환
 
-Most of the legacy `createApp` options — with the exception of `bindRoutes` — can be converted into features that are compatible with the new frontend system. This is accomplished using the `convertLegacyAppOptions` helper, which allows you to continue using your existing configuration while gradually migrating to the new architecture.
+레거시 `createApp` 옵션은 `bindRoutes`를 제외하고 대부분 새 프론트엔드 시스템과 호환되는 기능으로 변환할 수 있다. 변환에는 `convertLegacyAppOptions` 헬퍼를 쓴다. 이 헬퍼를 쓰면 기존 설정을 계속 쓰면서 새 아키텍처로 점진적으로 마이그레이션할 수 있다.
 
-To do so, start by adding this dependency to your app package:
+먼저 앱 패키지에 다음 의존성을 추가한다.
 
 ```bash
 yarn --cwd packages/app add @backstage/core-compat-api
 ```
 
-Open the file where your application was created. Currently, you should be doing something like this:
+애플리케이션을 만드는 파일을 연다. 지금은 아마 다음과 같은 코드일 것이다.
 
 ```tsx title="in packages/app/src/App.tsx"
 const app = createApp({
   apis,
   icons: {
-    // Custom icon example
+    // 사용자 정의 아이콘 예시
     alert: AlarmIcon,
   },
   featureFlags: [
@@ -123,17 +123,17 @@ const app = createApp({
 });
 ```
 
-Migrate it to the following:
+다음과 같이 마이그레이션한다.
 
 ```tsx title="in packages/app/src/App.tsx"
 import { createApp } from '@backstage/frontend-defaults';
 import { convertLegacyAppOptions } from '@backstage/core-compat-api';
 
 const convertedOptionsModule = convertLegacyAppOptions({
-  /* legacy options such as apis, icons, plugins, components, themes and featureFlags */
+  /* apis, icons, plugins, components, themes, featureFlags 같은 레거시 옵션 */
   apis,
   icons: {
-    // Custom icon example
+    // 사용자 정의 아이콘 예시
     alert: AlarmIcon,
   },
   featureFlags: [
@@ -165,17 +165,17 @@ const app = createApp({
 });
 ```
 
-### 3) Fixing the `app.createRoot` call
+### 3) `app.createRoot` 호출 수정
 
-The `app.createRoot(...)` no longer accepts any arguments. This represents a fundamental change that the new frontend system introduces. In the old system the app element tree that you passed to `app.createRoot(...)` was the primary way that you installed and configured plugins and features in your app. In the new system this is instead replaced by extensions that are wired together into an extension tree. Much more responsibility has now been shifted to plugins, for example you no longer have to manually provide the route path for each plugin page, but instead only configure it if you want to override the default. For more information on how the new system works, see the [architecture](../architecture/00-index.md) section.
+`app.createRoot(...)`는 이제 인자를 받지 않는다. 새 프론트엔드 시스템이 가져온 근본적인 변화다. 기존 시스템에서는 `app.createRoot(...)`에 넘기는 앱 요소 트리가 앱에 플러그인과 기능을 설치하고 설정하는 주된 방법이었다. 새 시스템에서는 이것을 익스텐션 트리로 엮인 익스텐션이 대신한다. 이제 훨씬 많은 책임이 플러그인으로 넘어갔다. 예를 들어 플러그인 페이지마다 라우트 경로를 직접 지정할 필요가 없고, 기본값을 재정의하고 싶을 때만 설정하면 된다. 새 시스템이 어떻게 동작하는지는 [아키텍처](../architecture/00-index.md) 섹션을 참고한다.
 
-Given that the app element tree is most of what builds up the app, it's likely also going to be the majority of the migration effort. In order to make the migration as smooth as possible we have provided a helper that lets you convert an existing app element tree into plugins that you can install in a new app. This in turn allows for a gradual migration of individual plugins, rather than needing to migrate the entire app structure at once.
+앱 요소 트리가 앱 구성의 대부분을 차지하므로 마이그레이션 작업도 대부분 여기에 들 것이다. 마이그레이션을 최대한 매끄럽게 할 수 있도록, 기존 앱 요소 트리를 새 앱에 설치할 수 있는 플러그인으로 변환하는 헬퍼를 제공한다. 이 헬퍼 덕분에 전체 앱 구조를 한 번에 마이그레이션하지 않고 플러그인 하나씩 점진적으로 마이그레이션할 수 있다.
 
-The helper is called `convertLegacyAppRoot` and is exported from the `@backstage/core-compat-api` package. Once installed, import `convertLegacyAppRoot`. If your app currently looks like this:
+이 헬퍼는 `convertLegacyAppRoot`이며 `@backstage/core-compat-api` 패키지에서 내보낸다. 패키지를 설치했으면 `convertLegacyAppRoot`를 가져온다. 앱이 지금 다음과 같다면
 
 ```tsx title="in packages/app/src/App.tsx"
 const app = createApp({
-  /* All legacy options except route bindings */
+  /* 라우트 바인딩을 제외한 모든 레거시 옵션 */
 });
 
 export default app.createRoot(
@@ -189,7 +189,7 @@ export default app.createRoot(
 );
 ```
 
-Migrate it to the following:
+다음과 같이 마이그레이션한다.
 
 ```tsx title="in packages/app/src/App.tsx"
 import {
@@ -217,11 +217,11 @@ const app = createApp({
 export default app.createRoot();
 ```
 
-We've taken all the elements that were previously passed to `app.createRoot(...)`, and instead passed them to `convertLegacyAppRoot(...)`. We then pass the features returned by `convertLegacyAppRoot` and forward them to the `features` option of the new `createApp`.
+이전에 `app.createRoot(...)`에 넘기던 요소를 모두 `convertLegacyAppRoot(...)`에 넘겼다. 그다음 `convertLegacyAppRoot`가 반환한 기능을 새 `createApp`의 `features` 옵션으로 전달한다.
 
-### 4) Adjusting the app rendering
+### 4) 앱 렌더링 조정
 
-There is one more detail that we need to deal with before moving on. The `app.createRoot()` function now returns a React element rather than a component, so we need to update our app `index.tsx` as follows:
+다음으로 넘어가기 전에 처리할 세부 사항이 하나 더 있다. `app.createRoot()` 함수는 이제 컴포넌트가 아니라 React 요소를 반환하므로, 앱의 `index.tsx`를 다음과 같이 고쳐야 한다.
 
 ```tsx title="in packages/app/src/index.tsx"
 import '@backstage/cli/asset-types';
@@ -237,9 +237,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
 ReactDOM.createRoot(document.getElementById('root')!).render(app);
 ```
 
-### 5) Updating the app test file
+### 5) 앱 테스트 파일 업데이트
 
-You'll also need to make similar changes to your `App.test.tsx` file as well:
+`App.test.tsx` 파일도 비슷하게 고쳐야 한다.
 
 ```tsx
 import { render, waitFor } from '@testing-library/react';
@@ -275,43 +275,45 @@ describe('App', () => {
 });
 ```
 
-## Phase 2: Complete Transition to the New Frontend System
+## 2단계: 새 프론트엔드 시스템으로 완전히 전환
 
-If your app starts and works in hybrid mode, you’re ready to begin Phase 2. If not, review the error messages, check the [GitHub issues](https://github.com/backstage/backstage/issues), or ask for help in our [community Discord](https://discord.gg/backstage-687207715902193673).
+앱이 하이브리드 모드에서 시작되고 동작하면 2단계를 시작할 준비가 된 것이다. 그렇지 않다면 오류 메시지를 검토하고, [GitHub 이슈](https://github.com/backstage/backstage/issues)를 확인하거나 [커뮤니티 Discord](https://discord.gg/backstage-687207715902193673)에서 도움을 요청한다.
 
-At this point, the contents of your app should have moved past the initial migration stage. Let's continue by gradually removing legacy code and helpers to fully adopt the new system.
+이 시점이면 앱 내용은 초기 마이그레이션 단계를 지났을 것이다. 이제 레거시 코드와 헬퍼를 점진적으로 제거해 새 시스템을 완전히 도입해 보자.
 
-### Choose a customization mechanism
+### 사용자 정의 방식 고르기
 
-During Phase 2, prefer the least invasive mechanism that meets your needs.
-This keeps your app closer to the default frontend system and reduces the
-amount of migration code that you need to maintain.
+2단계에서는 필요를 충족하는 방식 중 가장 덜 침투적인 방식을 우선한다.
+그래야 앱이 기본 프론트엔드 시스템에 더 가깝게 유지되고,
+유지보수해야 할 마이그레이션 코드도 줄어든다.
 
-| When you need to...                                                                     | Use...                                                                                        |
+| 이럴 때                                                                                  | 사용할 것                                                                                     |
 | :-------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| Change behavior that an extension already exposes as a setting.                         | The extension's configuration.                                                                |
-| Add a new page, app root element, theme, API, or other independent extension.           | An extension blueprint and a frontend module.                                                 |
-| Change an existing extension in a way that its configuration and inputs do not support. | An extension override. Keep the override focused on the missing customization.                |
-| Preserve existing legacy app code while you migrate it.                                 | The compatibility helpers in Phase 1, then remove them as the corresponding code is migrated. |
+| 익스텐션이 이미 설정으로 노출하는 동작을 바꾼다.                                        | 익스텐션의 설정.                                                                              |
+| 새 페이지, 앱 루트 요소, 테마, API 같은 독립 익스텐션을 추가한다.                       | 익스텐션 블루프린트와 프론트엔드 모듈.                                                        |
+| 기존 익스텐션을 설정과 입력으로 지원하지 않는 방식으로 바꾼다.                          | 익스텐션 오버라이드. 오버라이드는 빠진 사용자 정의 부분에만 집중한다.                         |
+| 마이그레이션하는 동안 기존 레거시 앱 코드를 유지한다.                                   | 1단계의 호환성 헬퍼. 해당 코드를 마이그레이션하면서 제거한다.                                 |
 
-For an overview of available blueprints, look for `*Blueprint` exports in the
-relevant frontend package. Before adding an override, check the extension's
-configuration and inputs. Those mechanisms are intended for common
-customizations and avoid replacing extension behavior.
+사용할 수 있는 블루프린트를 살펴보려면 관련 프론트엔드 패키지에서 `*Blueprint`
+내보내기를 찾는다. 오버라이드를 추가하기 전에 익스텐션의 설정과 입력을
+확인한다. 이 방식들은 흔한 사용자 정의를 위한 것이며
+익스텐션 동작을 대체하지 않는다.
 
-### Migrating `createApp` options
+<a id="migrating-createapp-options"></a>
 
-Many of the `createApp` options have been migrated to use extensions instead. Each will have their own [extension blueprint](../architecture/23-extension-blueprints.md) that you use to create a custom extension. To add these standalone extensions to the app they need to be passed to `createFrontendModule`, which bundles them into a _feature_ that you can install in the app. See the [frontend module](../architecture/25-extension-overrides.md#creating-a-frontend-module) section for more information.
+### `createApp` 옵션 마이그레이션
 
-For example, assuming you have a `lightTheme` extension that you want to add to your app, you can use the following:
+`createApp` 옵션 상당수가 익스텐션을 쓰는 방식으로 바뀌었다. 옵션마다 사용자 정의 익스텐션을 만드는 데 쓰는 [익스텐션 블루프린트](../architecture/23-extension-blueprints.md)가 따로 있다. 이런 독립 익스텐션을 앱에 추가하려면 `createFrontendModule`에 넘겨야 한다. 이 함수가 익스텐션을 앱에 설치할 수 있는 *기능*으로 묶는다. 자세한 내용은 [프론트엔드 모듈](../architecture/25-extension-overrides.md#creating-a-frontend-module) 섹션을 참고한다.
 
-First we add the `@backstage/frontend-plugin-api` package
+예를 들어 앱에 추가하려는 `lightTheme` 익스텐션이 있다고 하면 다음과 같이 한다.
+
+먼저 `@backstage/frontend-plugin-api` 패키지를 추가한다.
 
 ```bash
 yarn --cwd packages/app add @backstage/frontend-plugin-api
 ```
 
-Then we can use it like this:
+그런 다음 이렇게 쓴다.
 
 ```ts
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
@@ -329,13 +331,13 @@ const app = createApp({
 });
 ```
 
-You can then also add any additional extensions that you may need to create as part of this migration to the `extensions` array as well.
+이 마이그레이션 과정에서 만들어야 하는 다른 익스텐션도 `extensions` 배열에 함께 추가하면 된다.
 
 #### `apis`
 
-[Utility API](../utility-apis/01-index.md) factories are now installed as extensions instead. Pass the existing factory to `ApiBlueprint` and install it in the app. For more information, see the section on [configuring Utility APIs](../utility-apis/04-configuring.md).
+[유틸리티 API](../utility-apis/01-index.md) 팩토리는 이제 익스텐션으로 설치한다. 기존 팩토리를 `ApiBlueprint`에 넘겨 앱에 설치한다. 자세한 내용은 [유틸리티 API 설정](../utility-apis/04-configuring.md) 섹션을 참고한다.
 
-For example, the following `apis` configuration:
+예를 들어 다음 `apis` 설정은
 
 ```ts
 const app = createApp({
@@ -349,7 +351,7 @@ const app = createApp({
 });
 ```
 
-Can be converted to the following extension:
+다음 익스텐션으로 변환할 수 있다.
 
 ```ts
 import { ApiBlueprint } from '@backstage/frontend-plugin-api';
@@ -365,13 +367,13 @@ const scmIntegrationsApi = ApiBlueprint.make({
 });
 ```
 
-You would then add `scmIntegrationsApi` as an `extension` like you did with `lightTheme` in the [Migrating `createApp` Options](#migrating-createapp-options) section.
+그런 다음 [`createApp` 옵션 마이그레이션](#migrating-createapp-options) 섹션에서 `lightTheme`을 추가한 것처럼 `scmIntegrationsApi`를 `extension`으로 추가한다.
 
 #### `plugins`
 
-Plugins are now passed through the `features` options instead.
+플러그인은 이제 `features` 옵션으로 넘긴다.
 
-For example, the following `plugins` configuration:
+예를 들어 다음 `plugins` 설정은
 
 ```tsx
 import { homePlugin } from '@backstage/plugin-home';
@@ -383,10 +385,10 @@ createApp({
 });
 ```
 
-Can be converted to the following `features` configuration:
+다음 `features` 설정으로 변환할 수 있다.
 
 ```tsx
-// plugins are now default exported via alpha subpath
+// 이제 플러그인은 alpha 하위 경로에서 기본 내보내기로 제공된다
 import homePlugin from '@backstage/plugin-home/alpha';
 
 createApp({
@@ -396,49 +398,49 @@ createApp({
 });
 ```
 
-Plugins don't even have to be imported manually after installing their package if [features discovery](../architecture/10-app.md#feature-discovery) is enabled.
+[기능 디스커버리](../architecture/10-app.md#feature-discovery)를 켜면 패키지를 설치한 뒤 플러그인을 직접 가져올 필요조차 없다.
 
 ```yaml title="in app-config.yaml"
 app:
-  # Enabling plugin and override features discovery
+  # 플러그인과 오버라이드 기능 디스커버리 켜기
   packages: all # ✨
 ```
 
-#### Auto-discovery and explicit imports
+#### 자동 디스커버리와 명시적 import
 
-When feature discovery is enabled, the app still allows you to import plugins
-explicitly and pass them to `createApp`. If the same plugin is both
-auto-discovered and imported manually, the app deduplicates them by plugin ID
-and the **manual import wins**. In practice, this means an explicit import
-overrides the auto-discovered version of that plugin.
+기능 디스커버리를 켜도 앱에서 플러그인을 명시적으로 가져와 `createApp`에
+넘길 수 있다. 같은 플러그인이 자동으로 발견되면서 동시에 수동으로 import되면,
+앱은 플러그인 ID 기준으로 중복을 제거하며 **수동 import가 우선한다**.
+즉 명시적 import가 자동으로 발견된 버전을
+재정의한다.
 
-This matters during migration because some core plugins still expose the legacy
-plugin as their package's default export, while the new frontend-system plugin
-is only available from an `/alpha` subpath — for example
-`@backstage/plugin-home/alpha`. Feature discovery only picks up the default
-export, so for those plugins you must import the `/alpha` version manually.
-Once you do, the auto-discovered legacy version is ignored.
+이 점은 마이그레이션 중에 중요하다. 일부 코어 플러그인은 여전히 레거시 플러그인을
+패키지의 기본 내보내기로 노출하고, 새 프론트엔드 시스템 플러그인은
+`/alpha` 하위 경로(예: `@backstage/plugin-home/alpha`)에서만 제공하기 때문이다.
+기능 디스커버리는 기본 내보내기만 가져오므로, 이런 플러그인은 `/alpha` 버전을
+직접 import해야 한다.
+그렇게 하면 자동으로 발견된 레거시 버전은 무시된다.
 
-If a plugin already exports its new-system version from the package root,
-also called non-alpha import path,
-auto-discovery will install it without any manual import, and you can safely
-remove the import from your app code.
+플러그인이 이미 패키지 루트(non-alpha import 경로라고도 한다)에서
+새 시스템 버전을 내보낸다면,
+자동 디스커버리가 수동 import 없이 설치하므로
+앱 코드에서 import를 지워도 된다.
 
-### Removing legacy routes
+### 레거시 라우트 제거
 
-After migrating a plugin page to the new frontend system, verify that the
-new extension is installed and working correctly. You can then remove the
-plugin's legacy route, page import, and related route wiring from the app.
+플러그인 페이지를 새 프론트엔드 시스템으로 마이그레이션한 뒤에는 새 익스텐션이
+설치되어 제대로 동작하는지 확인한다. 그런 다음 앱에서 해당 플러그인의 레거시 라우트,
+페이지 import, 관련 라우트 연결을 제거할 수 있다.
 
-Before removing route references or external route bindings, make sure they
-are not still used by another plugin or app component.
+라우트 참조나 외부 라우트 바인딩을 제거하기 전에, 다른 플러그인이나 앱 컴포넌트가
+여전히 쓰고 있지 않은지 확인한다.
 
 #### `featureFlags`
 
-Declare feature flags on plugins or frontend modules instead of passing them
-to `createApp`.
+기능 플래그는 `createApp`에 넘기지 말고 플러그인이나 프론트엔드 모듈에
+선언한다.
 
-For example, the following app feature flags configuration:
+예를 들어 다음 앱 기능 플래그 설정은
 
 ```tsx
 createApp({
@@ -454,7 +456,7 @@ createApp({
 });
 ```
 
-Can be converted to the following plugin configuration:
+다음 플러그인 설정으로 변환할 수 있다.
 
 ```tsx
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
@@ -467,34 +469,34 @@ createFrontendPlugin({
 });
 ```
 
-This would get added to the `features` array as part of your `createApp` options.
+이것을 `createApp` 옵션의 `features` 배열에 추가한다.
 
 #### `components`
 
-Many app components are now installed as extensions instead using `createComponentExtension`. See the section on [configuring app components](./01-index.md#configure-your-app) for more information.
+많은 앱 컴포넌트가 이제 `createComponentExtension`을 써서 익스텐션으로 설치된다. 자세한 내용은 [앱 컴포넌트 설정](./01-index.md#configure-your-app) 섹션을 참고한다.
 
-The `Router` component has no replacement, and `convertLegacyAppOptions` throws
-if you pass one. The app owns browser history itself and exposes it as
-`AppHistoryApi`, so a root component that installs its own router would create a
-second history that the app cannot observe. What to do with your old `Router`
-depends on what it actually did:
+`Router` 컴포넌트는 대체 수단이 없으며, `convertLegacyAppOptions`에 넘기면
+예외가 발생한다. 앱이 브라우저 히스토리를 직접 관리하고 `AppHistoryApi`로
+노출하므로, 자체 라우터를 설치하는 루트 컴포넌트는 앱이 관찰할 수 없는
+두 번째 히스토리를 만들게 된다. 기존 `Router`를 어떻게 할지는
+그 라우터가 실제로 하던 일에 따라 다르다.
 
-- If it only rendered `BrowserRouter`, delete it. The app provides history now.
-- If it wrapped the router in global providers, move those providers to
-  `AppRootWrapperBlueprint` from `@backstage/plugin-app-react`.
-- If it installed a different router library, render that library's page router
-  inside the lazily loaded component of each page that needs it. A page or sub-page that
-  declares no adapter retains implicit React Router v6 matches for compatibility. See
-  [Choose a router for a page](../building-plugins/10-page-routers.md).
+- `BrowserRouter`만 렌더링했다면 지운다. 이제 앱이 히스토리를 제공한다.
+- 라우터를 전역 프로바이더로 감쌌다면 그 프로바이더를
+  `@backstage/plugin-app-react`의 `AppRootWrapperBlueprint`로 옮긴다.
+- 다른 라우터 라이브러리를 설치했다면, 그 라이브러리가 필요한 페이지마다 지연 로딩되는
+  컴포넌트 안에서 해당 라이브러리의 페이지 라우터를 렌더링한다. 어댑터를 선언하지 않은
+  페이지나 하위 페이지는 호환성을 위해 암묵적인 React Router v6 매치를 유지한다.
+  [페이지 라우터 고르기](../building-plugins/10-page-routers.md)를 참고한다.
 
-Pages that `convertLegacyAppRoot` converts for you already have a React Router
-v6 adapter: the converter declares one at each route it collects, so a legacy
-page keeps working without its author changing anything. Pages you migrate
-by hand can declare an explicit adapter to migrate away from implicit compatibility. It belongs on the page. An entity
-content or card extension never declares one, because that content already
-renders inside the adapter its page declared.
+`convertLegacyAppRoot`가 변환한 페이지에는 이미 React Router
+v6 어댑터가 있다. 변환기가 수집한 라우트마다 어댑터를 선언하므로, 레거시
+페이지는 작성자가 아무것도 바꾸지 않아도 계속 동작한다. 직접 마이그레이션하는
+페이지는 명시적 어댑터를 선언해 암묵적 호환성에서 벗어날 수 있다. 어댑터는 페이지에 둔다.
+엔티티 콘텐츠 익스텐션이나 카드 익스텐션은 어댑터를 선언하지 않는다. 그 콘텐츠는
+이미 페이지가 선언한 어댑터 안에서 렌더링되기 때문이다.
 
-Moving a provider to an app root wrapper looks like this:
+프로바이더를 앱 루트 래퍼로 옮기면 다음과 같다.
 
 ```tsx
 import { AppRootWrapperBlueprint } from '@backstage/plugin-app-react';
@@ -509,33 +511,32 @@ const queryClientWrapper = AppRootWrapperBlueprint.make({
 });
 ```
 
-In tests, replace a root `MemoryRouter` with `renderInTestApp` or
-`renderTestApp` from `@backstage/frontend-test-utils` and navigate through
-`apis.get(coreApis.appHistory)` on the render result. The old frontend system still accepts
-`components.Router`, so a plugin that has to run under both systems does not
-need to change its own React Router usage.
+테스트에서는 루트의 `MemoryRouter`를 `@backstage/frontend-test-utils`의
+`renderInTestApp`이나 `renderTestApp`으로 바꾸고, 렌더링 결과의
+`apis.get(coreApis.appHistory)`로 이동한다. 기존 프론트엔드 시스템은 여전히
+`components.Router`를 받으므로, 두 시스템 모두에서 실행되어야 하는 플러그인은
+자체 React Router 사용 방식을 바꿀 필요가 없다.
 
-For hash-based deployments, embedded views or a host application that owns
-navigation, register your own implementation of `AppHistoryApi` for
-`coreApis.appHistory` through an `ApiBlueprint` factory. The app uses that
-implementation instead of creating its default browser history. All adapters
-must observe the same history; do not also mount a router that owns a separate
-browser history.
+해시 기반 배포, 임베디드 뷰, 내비게이션을 직접 관리하는 호스트 애플리케이션의 경우에는
+`ApiBlueprint` 팩토리로 `coreApis.appHistory`에 대한 자체
+`AppHistoryApi` 구현을 등록한다. 그러면 앱은 기본 브라우저 히스토리를 만들지 않고
+그 구현을 쓴다. 모든 어댑터는 같은 히스토리를 관찰해야 한다. 별도의
+브라우저 히스토리를 관리하는 라우터를 함께 마운트하지 않는다.
 
-The history factory must be available during app initialization. Do not put an
-`if` predicate on its extension or on the attachment path leading to it:
-predicate context is evaluated after the app history is selected. Such a
-factory is rejected with an error.
+히스토리 팩토리는 앱 초기화 중에 사용할 수 있어야 한다. 그 익스텐션이나
+그 익스텐션으로 이어지는 연결 경로에 `if` 조건(predicate)을 두지 않는다.
+조건 컨텍스트는 앱 히스토리를 고른 뒤에 평가되기 때문이다. 이런
+팩토리는 오류와 함께 거부된다.
 
-A custom history supplies location, navigation and href resolution. The public
-`AppHistorySnapshot` optionally includes `entry`, `index`, and `length` metadata. Router features
-that depend on those details can have reduced behavior with a custom history;
-see the adapter's documentation. Tests can use the memory history provided by
-`renderInTestApp` and `renderTestApp`.
+사용자 정의 히스토리는 위치, 내비게이션, href 해석을 제공한다. 공개
+`AppHistorySnapshot`에는 선택적으로 `entry`, `index`, `length` 메타데이터가 들어간다. 이 세부 정보에
+의존하는 라우터 기능은 사용자 정의 히스토리에서 일부만 동작할 수 있다.
+어댑터 문서를 참고한다. 테스트에서는 `renderInTestApp`과 `renderTestApp`이
+제공하는 메모리 히스토리를 쓸 수 있다.
 
-The Sign-in page is now installed as an extension, created using the `SignInPageBlueprint` instead.
+로그인 페이지는 이제 `SignInPageBlueprint`로 만든 익스텐션으로 설치한다.
 
-For example, the following sign-in page configuration:
+예를 들어 다음 로그인 페이지 설정은
 
 ```tsx
 const app = createApp({
@@ -555,7 +556,7 @@ const app = createApp({
 });
 ```
 
-Can be converted to the following extension:
+다음 익스텐션으로 변환할 수 있다.
 
 ```tsx
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
@@ -578,13 +579,13 @@ const signInPage = SignInPageBlueprint.make({
 });
 ```
 
-You would then add `signInPage` as an `extension` like you did with `lightTheme` in the [Migrating `createApp` Options](#migrating-createapp-options) section.
+그런 다음 [`createApp` 옵션 마이그레이션](#migrating-createapp-options) 섹션에서 `lightTheme`을 추가한 것처럼 `signInPage`를 `extension`으로 추가한다.
 
 #### `themes`
 
-Themes are now installed as extensions, created using `ThemeBlueprint`.
+테마는 이제 `ThemeBlueprint`로 만든 익스텐션으로 설치한다.
 
-For example, the following theme configuration:
+예를 들어 다음 테마 설정은
 
 ```tsx
 const app = createApp({
@@ -603,7 +604,7 @@ const app = createApp({
 });
 ```
 
-Can be converted to the following extension:
+다음 익스텐션으로 변환할 수 있다.
 
 ```tsx
 import { ThemeBlueprint } from '@backstage/plugin-app-react';
@@ -624,11 +625,11 @@ const customLightThemeExtension = ThemeBlueprint.make({
 });
 ```
 
-You would then add `customLightThemeExtension` as an `extension` like you did with `lightTheme` in the [Migrating `createApp` Options](#migrating-createapp-options) section.
+그런 다음 [`createApp` 옵션 마이그레이션](#migrating-createapp-options) 섹션에서 `lightTheme`을 추가한 것처럼 `customLightThemeExtension`을 `extension`으로 추가한다.
 
 #### `configLoader`
 
-The config loader API has been slightly changed. Rather than returning a promise for an array of `AppConfig` objects, it should now return the `ConfigApi` directly.
+설정 로더 API가 조금 바뀌었다. 이제 `AppConfig` 객체 배열의 프로미스를 반환하는 대신 `ConfigApi`를 직접 반환해야 한다.
 
 ```ts
 import { ConfigReader } from '@backstage/core-app-api';
@@ -646,7 +647,7 @@ const app = createApp({
 
 #### `icons`
 
-Icons are now installed as extensions, using the `IconBundleBlueprint` to make new instances which can be added to the app. Pass icon elements rather than components, and set `fontSize="inherit"` for Material UI icons.
+아이콘은 이제 익스텐션으로 설치한다. `IconBundleBlueprint`로 새 인스턴스를 만들어 앱에 추가한다. 컴포넌트가 아니라 아이콘 요소를 넘기고, Material UI 아이콘에는 `fontSize="inherit"`를 지정한다.
 
 ```tsx
 import { IconBundleBlueprint } from '@backstage/plugin-app-react';
@@ -672,13 +673,13 @@ const app = createApp({
 
 #### `bindRoutes`
 
-Route bindings can still be done using this option, but you now also have the ability to bind routes using static configuration instead. See the section on [binding routes](../architecture/36-routes.md#binding-external-route-references) for more information.
+라우트 바인딩은 여전히 이 옵션으로 할 수 있지만, 이제 정적 설정으로도 라우트를 바인딩할 수 있다. 자세한 내용은 [라우트 바인딩](../architecture/36-routes.md#binding-external-route-references) 섹션을 참고한다.
 
 #### `__experimentalTranslations`
 
-Translations are now installed as extensions, created using `TranslationBlueprint`.
+번역은 이제 `TranslationBlueprint`로 만든 익스텐션으로 설치한다.
 
-For example, the following translations configuration:
+예를 들어 다음 번역 설정은
 
 ```tsx
 import { catalogTranslationRef } from '@backstage/plugin-catalog/alpha';
@@ -696,7 +697,7 @@ createApp({
 });
 ```
 
-Can be converted to the following extension:
+다음 익스텐션으로 변환할 수 있다.
 
 ```tsx
 import { catalogTranslationRef } from '@backstage/plugin-catalog/alpha';
@@ -714,19 +715,21 @@ const catalogTranslations = TranslationBlueprint.make({
 });
 ```
 
-You would then add `catalogTranslations` as an `extension` like you did with `lightTheme` in the [Migrating `createApp` Options](#migrating-createapp-options) section.
+그런 다음 [`createApp` 옵션 마이그레이션](#migrating-createapp-options) 섹션에서 `lightTheme`을 추가한 것처럼 `catalogTranslations`를 `extension`으로 추가한다.
 
-### Migrating `createRoot` components
+### `createRoot` 컴포넌트 마이그레이션
 
-This will remove many extension overrides that `convertLegacyAppRoot` put in place, and switch over the shell of the app to the new system. This includes the root layout of the app along with the elements, router, and sidebar. The app will likely not look the same as before, and you'll need to refer to the [sidebar](#app-root-sidebar), [app root elements](#app-root-elements) and [app root wrappers](#app-root-wrappers) sections below for information on how to migrate those.
+이 작업은 `convertLegacyAppRoot`가 설정해 둔 익스텐션 오버라이드를 상당수 제거하고, 앱의 껍데기를 새 시스템으로 전환한다. 여기에는 앱의 루트 레이아웃과 요소, 라우터, 사이드바가 포함된다. 앱 모양이 전과 달라질 가능성이 높으며, 이를 마이그레이션하는 방법은 아래의 [사이드바](#app-root-sidebar), [앱 루트 요소](#app-root-elements), [앱 루트 래퍼](#app-root-wrappers) 섹션을 참고해야 한다.
 
-Once that step is complete the work that remains is to migrate all of the [routes](#app-root-routes) and [entity pages](#catalog-entity-page) in the app, including any plugins that do not yet support the new system. For information on how to migrate your own internal plugins, refer to the [plugin migration guide](../building-plugins/05-migrating.md). For external plugins you will need to check the migration status of each plugin and potentially contribute to the effort.
+이 단계를 마치면 남은 일은 앱의 모든 [라우트](#app-root-routes)와 [엔티티 페이지](#catalog-entity-page)를 마이그레이션하는 것이다. 새 시스템을 아직 지원하지 않는 플러그인도 포함된다. 자체 내부 플러그인을 마이그레이션하는 방법은 [플러그인 마이그레이션 가이드](../building-plugins/05-migrating.md)를 참고한다. 외부 플러그인은 플러그인마다 마이그레이션 상태를 확인하고, 필요하면 작업에 기여해야 한다.
 
-Once these migrations are complete you should be left with an empty `convertLegacyAppRoot(...)` call that you can now remove, and your app should be fully migrated to the new system! 🎉
+이 마이그레이션을 모두 마치면 비어 있는 `convertLegacyAppRoot(...)` 호출만 남는다. 이 호출을 제거하면 앱이 새 시스템으로 완전히 마이그레이션된다! 🎉
 
-#### App Root Elements
+<a id="app-root-elements"></a>
 
-App root elements are React elements that are rendered adjacent to your current `Root` component. For example, in this snippet `AlertDisplay`, `OAuthRequestDialog` and `VisitListener` are all app root elements:
+#### 앱 루트 요소
+
+앱 루트 요소는 현재 `Root` 컴포넌트와 나란히 렌더링되는 React 요소다. 예를 들어 다음 코드에서 `AlertDisplay`, `OAuthRequestDialog`, `VisitListener`가 모두 앱 루트 요소다.
 
 ```tsx title="in packages/app/src/App.tsx"
 const convertedRootFeatures = convertLegacyAppRoot(
@@ -744,19 +747,21 @@ const convertedRootFeatures = convertLegacyAppRoot(
 );
 ```
 
-The `AlertDisplay` and `OAuthRequestDialog` are already provided as built-in extensions, and so will `VisitListener`, so you can remove all surrounding elements and just keep the `routes`:
+`AlertDisplay`와 `OAuthRequestDialog`는 이미 내장 익스텐션으로 제공되고 `VisitListener`도 그렇게 될 예정이므로, 주변 요소를 모두 지우고 `routes`만 남기면 된다.
 
 ```tsx title="in packages/app/src/App.tsx"
 const convertedRootFeatures = convertLegacyAppRoot(routes);
 ```
 
-But, if you have your own custom root elements you will need to migrate them to be extensions that you install in the app instead. Use `AppRootElementBlueprint` from `@backstage/frontend-plugin-api` (for example `AppRootElementBlueprint.make({ ... })`) to create said extension and then install it in the app.
+하지만 자체 사용자 정의 루트 요소가 있다면 앱에 설치하는 익스텐션으로 마이그레이션해야 한다. `@backstage/frontend-plugin-api`의 `AppRootElementBlueprint`(예: `AppRootElementBlueprint.make({ ... })`)로 익스텐션을 만들어 앱에 설치한다.
 
-Whether the element used to be rendered as a child of the `AppRouter` or not doesn't matter. All new root app elements will be rendered as a child of the app router.
+요소가 전에 `AppRouter`의 자식으로 렌더링되었는지는 상관없다. 새 앱 루트 요소는 모두 앱 라우터의 자식으로 렌더링된다.
 
-#### App Root Wrappers
+<a id="app-root-wrappers"></a>
 
-App root wrappers are React elements that are rendered as a parent of the current `Root` elements. For example, in this snippet the `CustomAppBarrier` is an app root wrapper:
+#### 앱 루트 래퍼
+
+앱 루트 래퍼는 현재 `Root` 요소의 부모로 렌더링되는 React 요소다. 예를 들어 다음 코드에서 `CustomAppBarrier`가 앱 루트 래퍼다.
 
 ```tsx
 const convertedRootFeatures = convertLegacyAppRoot(
@@ -774,9 +779,9 @@ const convertedRootFeatures = convertLegacyAppRoot(
 );
 ```
 
-Any app root wrapper needs to be migrated to be an extension, created using `AppRootWrapperBlueprint` from `@backstage/plugin-app-react`. Note that if you have multiple wrappers they must be completely independent of each other, i.e. the order in which they the appear in the React tree should not matter. If that is not the case then you should group them into a single wrapper.
+앱 루트 래퍼는 모두 `@backstage/plugin-app-react`의 `AppRootWrapperBlueprint`로 만든 익스텐션으로 마이그레이션해야 한다. 래퍼가 여러 개라면 서로 완전히 독립적이어야 한다. 즉 React 트리에 나타나는 순서가 중요하지 않아야 한다. 그렇지 않다면 래퍼 하나로 묶어야 한다.
 
-Here is an example converting the `CustomAppBarrier` into extension:
+다음은 `CustomAppBarrier`를 익스텐션으로 변환하는 예시다.
 
 ```tsx
 createApp({
@@ -798,11 +803,13 @@ createApp({
 });
 ```
 
-#### App Root Sidebar
+<a id="app-root-sidebar"></a>
 
-New apps feature a built-in sidebar extension which is created by using the `NavContentBlueprint` in `src/modules/nav/Sidebar.tsx`. The default implementation of the sidebar in this blueprint will render some items explicitly in different groups, and then render the rest of the items. Nav items are auto-discovered from page extensions registered under `app/routes`, with metadata from page config or plugin defaults.
+#### 앱 루트 사이드바
 
-In order to migrate your existing sidebar, you will want to create an override for the `app/nav` extension. You can do this by copying the standard of having a `src/modules/nav/` folder, which can contain an extension which you can install into the `app` in the form of a `module`.
+새 앱에는 `src/modules/nav/Sidebar.tsx`에서 `NavContentBlueprint`로 만든 내장 사이드바 익스텐션이 있다. 이 블루프린트의 기본 사이드바 구현은 일부 항목을 여러 그룹에 명시적으로 렌더링한 다음 나머지 항목을 렌더링한다. 내비게이션 항목은 `app/routes` 아래에 등록된 페이지 익스텐션에서 자동으로 발견되며, 메타데이터는 페이지 설정이나 플러그인 기본값에서 가져온다.
+
+기존 사이드바를 마이그레이션하려면 `app/nav` 익스텐션의 오버라이드를 만든다. 표준 구성대로 `src/modules/nav/` 폴더를 두고, 그 안에 `module` 형태로 `app`에 설치할 수 있는 익스텐션을 넣으면 된다.
 
 ```tsx title="in packages/app/src/modules/nav/index.ts"
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
@@ -814,9 +821,9 @@ export const navModule = createFrontendModule({
 });
 ```
 
-Then in the actual implementation for the `SidebarContent` extension, you can provide something like the following, where you implement the entire `Sidebar` component.
+그런 다음 `SidebarContent` 익스텐션의 실제 구현에서 다음과 같이 `Sidebar` 컴포넌트 전체를 구현할 수 있다.
 
-The component receives a `navItems` prop with `take(id)` and `rest()` methods for placing specific items in custom positions. The recommended approach is to use `navItems.withComponent(...)` to define a component for rendering each nav item, and then use the returned `take(id)` and `rest()` methods to get pre-rendered elements directly. Items taken from the renderer are also taken from the main list. Keys are automatically assigned when rendering via `rest()`.
+컴포넌트는 특정 항목을 원하는 위치에 배치할 수 있는 `take(id)`, `rest()` 메서드가 있는 `navItems` prop을 받는다. 권장 방식은 `navItems.withComponent(...)`로 내비게이션 항목마다 렌더링할 컴포넌트를 정의한 다음, 반환된 `take(id)`와 `rest()` 메서드로 미리 렌더링된 요소를 바로 받는 것이다. 렌더러에서 가져간 항목은 주 목록에서도 빠진다. `rest()`로 렌더링하면 키가 자동으로 지정된다.
 
 ```tsx title="in packages/app/src/modules/nav/Sidebar.tsx"
 import { NavContentBlueprint } from '@backstage/plugin-app-react';
@@ -850,17 +857,19 @@ export const SidebarContent = NavContentBlueprint.make({
 });
 ```
 
-If your custom sidebar uses the removed flat `items` prop, use `navItems.rest()` to get the remaining items. Replace `item.to` with `item.href` and `item.text` with `item.title`. The `item.icon` value is a React element rather than a component type, so replace `<SidebarItem {...item} />` with `<SidebarItem icon={() => item.icon} to={item.href} text={item.title} />`, as shown above.
+사용자 정의 사이드바가 제거된 평면 `items` prop을 쓴다면 `navItems.rest()`로 남은 항목을 가져온다. `item.to`는 `item.href`로, `item.text`는 `item.title`로 바꾼다. `item.icon` 값은 컴포넌트 타입이 아니라 React 요소이므로, 위 예시처럼 `<SidebarItem {...item} />`를 `<SidebarItem icon={() => item.icon} to={item.href} text={item.title} />`로 바꾼다.
 
-If you don't want to auto-populate the list, remove the rendering of that `SidebarGroup`.
+목록을 자동으로 채우고 싶지 않다면 해당 `SidebarGroup` 렌더링을 지운다.
 
-You might also notice that when you're rendering additional fixed icons for plugins (e.g. Search in a dedicated group) these might become duplicated, since that page is also included in `nav.rest()`. To exclude an item from the remaining list, call `nav.take('page:search')` before calling `nav.rest()` — you can discard the return value. Items that have been taken will not appear in `rest()`.
+플러그인용 고정 아이콘을 추가로 렌더링하면(예: 전용 그룹의 검색) 해당 페이지가 `nav.rest()`에도 들어가므로 항목이 중복될 수 있다. 남은 목록에서 항목을 빼려면 `nav.rest()`를 호출하기 전에 `nav.take('page:search')`를 호출한다. 반환값은 버려도 된다. 가져간 항목은 `rest()`에 나타나지 않는다.
 
-To hide a page from the sidebar without disabling the page itself, use `nav.take('page:...')` in your custom sidebar implementation before calling `nav.rest()`. To disable the page entirely, disable its extension in config with `page:<plugin-id>: false`.
+페이지 자체를 비활성화하지 않고 사이드바에서만 숨기려면 사용자 정의 사이드바 구현에서 `nav.rest()`를 호출하기 전에 `nav.take('page:...')`를 쓴다. 페이지를 완전히 비활성화하려면 설정에서 `page:<plugin-id>: false`로 해당 익스텐션을 비활성화한다.
 
-#### App Root Routes
+<a id="app-root-routes"></a>
 
-Your top-level routes are the routes directly under the `AppRouter` component with the `<FlatRoutes>` element. In a small app they might look something like this:
+#### 앱 루트 라우트
+
+최상위 라우트는 `AppRouter` 컴포넌트 바로 아래 `<FlatRoutes>` 요소 안에 있는 라우트다. 작은 앱이라면 다음과 같을 것이다.
 
 ```tsx title="in packages/app/src/App.tsx"
 const routes = (
@@ -881,9 +890,9 @@ const routes = (
 );
 ```
 
-Each of these routes needs to be migrated to the new system. You can do it as gradually as you want, with the only restriction being that **all routes from a single plugin must be migrated at once**. This is because plugins discovered from these legacy routes will override any plugins that are installed in your app. If you for example only migrate one of the two routes defined by a plugin, the other route will remain and still override any plugin with the same ID, and you're left with a partial and likely broken plugin.
+이 라우트를 모두 새 시스템으로 마이그레이션해야 한다. 원하는 만큼 점진적으로 해도 되지만, 제약이 하나 있다. **한 플러그인의 라우트는 모두 한 번에 마이그레이션해야 한다**. 레거시 라우트에서 발견된 플러그인이 앱에 설치된 플러그인을 재정의하기 때문이다. 예를 들어 플러그인이 정의한 라우트 두 개 중 하나만 마이그레이션하면, 남은 라우트가 같은 ID의 플러그인을 계속 재정의해 플러그인이 일부만 남고 아마 깨진 상태가 된다.
 
-To migrate a route, you need to remove it from your list of routes and instead install the new version of the plugin in your app. Before doing this you should make sure that the plugin supports the new system. Let's remove the scaffolder route as an example:
+라우트를 마이그레이션하려면 라우트 목록에서 지우고 대신 새 버전의 플러그인을 앱에 설치한다. 그 전에 플러그인이 새 시스템을 지원하는지 확인해야 한다. 예시로 스캐폴더 라우트를 지워 보자.
 
 ```tsx title="in packages/app/src/App.tsx"
 const routes = (
@@ -905,13 +914,13 @@ const routes = (
 );
 ```
 
-If you are using [app feature discovery](../architecture/10-app.md#feature-discovery) the installation step is simple, it's already done! The new version of the scaffolder plugin was already discovered and present in the app, it was simply disabled because the plugin created from the legacy route had higher priority. If you do not use feature discovery, you will instead need to manually install the new scaffolder plugin in your app through the `features` option of `createApp`.
+[앱 기능 디스커버리](../architecture/10-app.md#feature-discovery)를 쓰고 있다면 설치 단계는 간단하다. 이미 끝났다! 새 버전의 스캐폴더 플러그인은 이미 발견되어 앱에 있었고, 레거시 라우트에서 만든 플러그인의 우선순위가 더 높아 비활성화되어 있었을 뿐이다. 기능 디스커버리를 쓰지 않는다면 `createApp`의 `features` 옵션으로 새 스캐폴더 플러그인을 직접 설치해야 한다.
 
-Continue this process for each of your legacy routes until you have migrated all of them. For any plugin with additional extensions installed as children of the `Route`, refer to the plugin READMEs for more detailed instructions. For the entity pages, refer to the [separate section](#catalog-entity-page).
+모든 레거시 라우트를 마이그레이션할 때까지 이 과정을 반복한다. `Route`의 자식으로 추가 익스텐션이 설치된 플러그인은 플러그인 README에서 더 자세한 안내를 참고한다. 엔티티 페이지는 [별도 섹션](#catalog-entity-page)을 참고한다.
 
-##### Migrating `<Redirect>` routes
+##### `<Redirect>` 라우트 마이그레이션
 
-If your old routes include `<Redirect>` elements to forward users from one path to another, you can replace them with the built-in redirect configuration on the `app/routes` extension:
+기존 라우트에 사용자를 한 경로에서 다른 경로로 보내는 `<Redirect>` 요소가 있다면, `app/routes` 익스텐션의 내장 리다이렉트 설정으로 바꿀 수 있다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -923,30 +932,32 @@ app:
               to: /new-path
 ```
 
-See the [`app/routes` built-in extension documentation](./03-built-in-extensions.md#configuring-redirects) for more details.
+자세한 내용은 [`app/routes` 내장 익스텐션 문서](./03-built-in-extensions.md#configuring-redirects)를 참고한다.
 
-### Migrating core, internal and third-party plugins
+### 코어, 내부, 서드파티 플러그인 마이그레이션
 
-For certain core plugins — such as the Catalog plugin's entity page — we provide a dedicated step-by-step migration guide, since these plugins often require a more gradual approach due to their complexity.
+카탈로그 플러그인의 엔티티 페이지 같은 일부 코어 플러그인은 복잡해서 더 점진적인 접근이 필요한 경우가 많다. 그래서 이런 플러그인에는 단계별 마이그레이션 가이드를 따로 제공한다.
 
-Refer to the [plugin migration guide](../building-plugins/05-migrating.md) for instructions on migrating internal plugins. For external plugins, check their migration status and contribute if needed.
+내부 플러그인을 마이그레이션하는 방법은 [플러그인 마이그레이션 가이드](../building-plugins/05-migrating.md)를 참고한다. 외부 플러그인은 마이그레이션 상태를 확인하고 필요하면 기여한다.
 
-#### Catalog Entity Page
+<a id="catalog-entity-page"></a>
 
-You can migrate the entity-page shell separately from its content. Start with
-the new frontend system (NFS) catalog page and convert your existing content to
-extensions, then replace those contributions gradually.
+#### 카탈로그 엔티티 페이지
 
-This approach switches directly to the native entity layout. The
-[feature-flagged approach](#feature-flagged-catalog-entity-page-migration)
-adds setup, but keeps the legacy layout available while you migrate plugin
-contributions and validate the new composition.
+엔티티 페이지의 껍데기는 콘텐츠와 따로 마이그레이션할 수 있다. 새 프론트엔드 시스템(NFS)의
+카탈로그 페이지로 시작해 기존 콘텐츠를 익스텐션으로 변환하고,
+그 기여 항목을 점진적으로 교체한다.
 
-##### Convert the existing entity page
+이 방식은 네이티브 엔티티 레이아웃으로 바로 전환한다.
+[기능 플래그 방식](#feature-flagged-catalog-entity-page-migration)은
+설정이 더 필요하지만, 플러그인 기여 항목을 마이그레이션하고 새 구성을 검증하는 동안
+레거시 레이아웃을 계속 쓸 수 있다.
 
-Keep your existing `entityPage` JSX tree, typically defined in
-`packages/app/src/components/catalog/EntityPage.tsx`, and pass it explicitly to
-`convertLegacyAppRoot`:
+##### 기존 엔티티 페이지 변환
+
+보통 `packages/app/src/components/catalog/EntityPage.tsx`에 정의된 기존
+`entityPage` JSX 트리를 그대로 두고,
+`convertLegacyAppRoot`에 명시적으로 넘긴다.
 
 ```tsx
 import { convertLegacyAppRoot } from '@backstage/core-compat-api';
@@ -957,28 +968,27 @@ const legacyFeatures = convertLegacyAppRoot(routes);
 const legacyFeatures = convertLegacyAppRoot(routes, { entityPage });
 ```
 
-The explicit option lets conversion find entity content even after you remove
-the legacy catalog route.
+이 옵션을 명시하면 레거시 카탈로그 라우트를 제거한 뒤에도 변환이 엔티티 콘텐츠를
+찾을 수 있다.
 
-Conversion walks the JSX children, recognizing `EntityLayout.Route` and
-`EntitySwitch` cases. Each overview route (`path="/"`) becomes one
-`EntityCardBlueprint` extension of type `content`, containing the whole route
-body. Other routes become `EntityContentBlueprint` extensions with their paths
-and titles. Synchronous route and switch predicates are preserved, including
-first-match switch behavior; async switch predicates are not supported.
+변환은 JSX 자식을 훑으며 `EntityLayout.Route`와 `EntitySwitch` 케이스를
+인식한다. 개요 라우트(`path="/"`)는 각각 라우트 본문 전체를 담은
+`content` 유형의 `EntityCardBlueprint` 익스텐션 하나가 된다. 다른 라우트는
+경로와 제목을 가진 `EntityContentBlueprint` 익스텐션이 된다. 동기 라우트 조건과
+스위치 조건은 첫 번째 매치 스위치 동작을 포함해 유지된다. 비동기 스위치 조건은 지원하지 않는다.
 
-Keep these structures visible in the supplied JSX. Conversion does not inspect
-the output of arbitrary React components, split nested overview components into
-separate cards, or reproduce every legacy layout customization.
+넘기는 JSX에서 이런 구조가 드러나 있어야 한다. 변환은 임의의 React 컴포넌트가
+출력하는 내용을 살펴보지 않고, 중첩된 개요 컴포넌트를 별도 카드로 나누지 않으며,
+레거시 레이아웃 사용자 정의를 모두 재현하지도 않는다.
 
-The catalog plugin supplies both the page shell and built-in cards such as
-About. Remove its legacy routes to select the native plugin. When enabling its
-native cards, also remove their legacy JSX to avoid duplicates. Keep conversion
-for content that does not yet have a native replacement.
+카탈로그 플러그인은 페이지 껍데기와 About 같은 내장 카드를 모두 제공한다.
+네이티브 플러그인을 선택하려면 레거시 라우트를 제거한다. 네이티브 카드를 켤 때는
+중복을 피하기 위해 해당 레거시 JSX도 제거한다. 아직 네이티브 대체 항목이 없는
+콘텐츠는 변환을 유지한다.
 
-Remove both legacy catalog routes (`/catalog` and
-`/catalog/:namespace/:kind/:name`) from `FlatRoutes`, keeping your other routes.
-Install the native catalog plugin before the converted features:
+레거시 카탈로그 라우트 두 개(`/catalog`와
+`/catalog/:namespace/:kind/:name`)를 `FlatRoutes`에서 모두 제거하고 다른 라우트는 남긴다.
+변환된 기능보다 앞에 네이티브 카탈로그 플러그인을 설치한다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { Route } from 'react-router-dom';
@@ -1002,7 +1012,7 @@ const routes = (
       {entityPage}
     </Route>
     {/* highlight-remove-end */}
-    {/* Keep your other legacy routes here. */}
+    {/* 다른 레거시 라우트는 여기에 둔다. */}
   </FlatRoutes>
 );
 const legacyFeatures = convertLegacyAppRoot(routes, { entityPage });
@@ -1011,29 +1021,29 @@ const app = createApp({
   features: [
     // highlight-add-next-line
     catalogPlugin,
-    // Keep your convertedOptionsModule here, if used.
+    // convertedOptionsModule을 쓴다면 여기에 둔다.
     ...legacyFeatures,
   ],
-  // Keep your existing bindRoutes here, if used.
+  // 기존 bindRoutes를 쓴다면 여기에 둔다.
 });
 
 export default app.createRoot();
 ```
 
-Repeated references to the same plugin instance are removed first. Among the
-remaining plugins with the same ID, the last one wins. Leaving a legacy catalog
-route in place would let the converted `catalog` plugin override the native one.
-With [feature discovery](../architecture/10-app.md#feature-discovery), discovered
-features come before explicit features. Remove any other explicit
-catalog plugin registrations.
+같은 플러그인 인스턴스를 반복해서 참조하면 먼저 그 중복이 제거된다. 남은 플러그인 중
+ID가 같은 것끼리는 마지막 플러그인이 우선한다. 레거시 카탈로그 라우트를 남겨 두면
+변환된 `catalog` 플러그인이 네이티브 플러그인을 재정의하게 된다.
+[기능 디스커버리](../architecture/10-app.md#feature-discovery)를 쓰면 발견된
+기능이 명시적 기능보다 앞에 온다. 그 밖에 카탈로그 플러그인을 명시적으로
+등록한 곳이 있다면 모두 제거한다.
 
-If you have a custom catalog index, use `catalogPlugin.withOverrides(...)` in
-the same position, overriding `page:catalog` to load your index component.
+사용자 정의 카탈로그 인덱스가 있다면 같은 위치에서 `catalogPlugin.withOverrides(...)`를 쓰고,
+`page:catalog`를 재정의해 인덱스 컴포넌트를 불러오게 한다.
 
-Converted contributions attach to NFS extension inputs, separately from the
-native catalog plugin. Prefer native cards and tabs where they are available,
-and remove their legacy JSX. For example, the catalog plugin supplies the
-About card, so remove it from your existing overview:
+변환된 기여 항목은 네이티브 카탈로그 플러그인과 별도로 NFS 익스텐션 입력에
+연결된다. 네이티브 카드와 탭이 있으면 그것을 우선하고,
+해당 레거시 JSX는 제거한다. 예를 들어 카탈로그 플러그인이 About 카드를
+제공하므로 기존 개요에서 About 카드를 제거한다.
 
 ```tsx
 <EntityLayout.Route path="/" title="Overview">
@@ -1045,59 +1055,61 @@ About card, so remove it from your existing overview:
 </EntityLayout.Route>
 ```
 
-Convert the remaining content until native replacements are available. Keep the
-native overview content extension enabled to receive both converted overview
-bodies and native cards. Only disable a native extension if you deliberately
-keep its legacy counterpart, for example to preserve a customization.
+네이티브 대체 항목이 나올 때까지 남은 콘텐츠는 변환해서 쓴다. 변환된 개요 본문과
+네이티브 카드를 모두 받을 수 있도록 네이티브 개요 콘텐츠 익스텐션은 켜 둔다.
+레거시 쪽을 일부러 유지하는 경우(예: 사용자 정의를 보존하려는 경우)에만
+네이티브 익스텐션을 비활성화한다.
 
-##### Replace individual contributions
+##### 기여 항목 하나씩 교체
 
-As more plugins gain NFS support, replace their remaining legacy JSX with the
-native extensions. Install each plugin's native entrypoint or use feature
-discovery, following its migration instructions for extensions and defaults.
+NFS를 지원하는 플러그인이 늘어나면 남은 레거시 JSX를
+네이티브 익스텐션으로 바꾼다. 플러그인마다 네이티브 진입점을 설치하거나 기능
+디스커버리를 쓰고, 익스텐션과 기본값에 관한 플러그인의 마이그레이션 안내를 따른다.
 
-Only one registration of each plugin is selected. Coordinate its remaining
-legacy page routes, converted tabs, and API factories when switching to the
-native registration; see [App Root Routes](#app-root-routes). Retained overview
-components also cause conversion to discover their plugins. To keep components
-from a plugin while enabling its native contributions, exclude its package from
-feature discovery and explicitly register its native plugin after
-`legacyFeatures`, as in the
-[TechDocs example](#replace-contributions-while-keeping-the-fallback).
+플러그인마다 등록은 하나만 선택된다. 네이티브 등록으로 전환할 때는 남은
+레거시 페이지 라우트, 변환된 탭, API 팩토리를 함께 조정한다.
+[앱 루트 라우트](#app-root-routes)를 참고한다. 남겨 둔 개요
+컴포넌트도 변환이 해당 플러그인을 발견하게 만든다. 플러그인의 컴포넌트를
+유지하면서 네이티브 기여 항목을 켜려면, 해당 패키지를 기능 디스커버리에서 제외하고
+`legacyFeatures` 뒤에 네이티브 플러그인을 명시적으로 등록한다.
+[TechDocs 예시](#replace-contributions-while-keeping-the-fallback)를
+참고한다.
 
-Remove replaced JSX and enable native contributions together to avoid missing
-or duplicated content. Preserve applicability predicates and tab paths, and
-configure groups as needed; see
-[Configure groups, titles, and icons](../../features/software-catalog/catalog-customization.md#configure-groups-titles-and-icons).
+내용이 빠지거나 중복되지 않도록 교체한 JSX 제거와 네이티브 기여 항목 활성화를
+함께 한다. 적용 조건과 탭 경로는 유지하고, 필요하면 그룹을
+설정한다.
+[그룹, 제목, 아이콘 설정](../../features/software-catalog/catalog-customization.md#configure-groups-titles-and-icons)을 참고한다.
 
-Adjust the overview layout as cards move out: conversion keeps the inner layout
-of each overview body, while NFS arranges native cards outside it.
+카드가 빠져나가는 대로 개요 레이아웃을 조정한다. 변환은 개요 본문마다 내부 레이아웃을
+유지하고, NFS는 네이티브 카드를 그 바깥에 배치한다.
 
-Once all entity contributions and routing compatibility are replaced, remove
-the `entityPage` option and legacy tree.
+엔티티 기여 항목과 라우팅 호환성을 모두 교체했으면
+`entityPage` 옵션과 레거시 트리를 제거한다.
 
-For more on entity card and tab extensions, see
-[Plugin specific extensions](../building-plugins/01-index.md#plugin-specific-extensions)
-and [Common Extension Blueprints](../building-plugins/03-common-extension-blueprints.md).
+엔티티 카드 익스텐션과 탭 익스텐션은
+[플러그인별 익스텐션](../building-plugins/01-index.md#plugin-specific-extensions)과
+[공통 익스텐션 블루프린트](../building-plugins/03-common-extension-blueprints.md)를 참고한다.
 
-#### Feature-flagged catalog entity-page migration
+<a id="feature-flagged-catalog-entity-page-migration"></a>
 
-A feature flag lets migration owners preview the NFS pages while other users
-stay on the legacy layout. This adds setup, but each user can switch between
-the layouts while the migration is in progress.
+#### 기능 플래그를 이용한 카탈로그 엔티티 페이지 마이그레이션
 
-Keep the shared `entityPage` tree and native plugins from the setup above, but
-conditionally register the legacy catalog routes and retain replaced JSX for
-legacy mode. Apply this variant before removing the legacy routes and
-contributions. Plugin selection still follows the precedence rules above.
+기능 플래그를 쓰면 마이그레이션 담당자는 NFS 페이지를 미리 보고, 다른 사용자는
+레거시 레이아웃을 계속 쓸 수 있다. 설정이 더 필요하지만, 마이그레이션이 진행되는 동안
+사용자마다 레이아웃을 전환할 수 있다.
 
-##### Choose the page experience at app startup
+위 설정의 공유 `entityPage` 트리와 네이티브 플러그인은 그대로 두되, 레거시 카탈로그
+라우트는 조건부로 등록하고 교체한 JSX는 레거시 모드용으로 남겨 둔다. 이 방식은
+레거시 라우트와 기여 항목을 제거하기 전에 적용한다. 플러그인 선택은 여전히
+위의 우선순위 규칙을 따른다.
 
-Register a feature flag to switch between the legacy and NFS entity pages.
-Creating a Utility API outside its factory is an anti-pattern in NFS, but the
-legacy routes and entity-page JSX are constructed before the app's APIs are
-available. This temporary workaround lets them read the flag early. Remove it
-as soon as the migration is complete.
+##### 앱 시작 시 페이지 방식 선택
+
+레거시 엔티티 페이지와 NFS 엔티티 페이지를 전환하는 기능 플래그를 등록한다.
+NFS에서 팩토리 밖에서 유틸리티 API를 만드는 것은 안티패턴이지만, 레거시
+라우트와 엔티티 페이지 JSX는 앱의 API를 쓸 수 있기 전에 만들어진다.
+이 임시 우회책으로 플래그를 일찍 읽을 수 있다. 마이그레이션이 끝나는 대로
+제거한다.
 
 ```ts title="packages/app/src/modules/entityPageMigration.ts"
 import { ReactElement } from 'react';
@@ -1108,7 +1120,7 @@ import {
   featureFlagsApiRef,
 } from '@backstage/frontend-plugin-api';
 
-// Temporary migration workaround; remove when the migration is complete.
+// 마이그레이션용 임시 우회책. 마이그레이션이 끝나면 제거한다.
 const featureFlags = new LocalStorageFeatureFlags();
 
 export const isNfsEntityPageEnabled = featureFlags.isActive('nfs-entity-page');
@@ -1134,13 +1146,13 @@ export const entityPageMigrationModule = createFrontendModule({
 });
 ```
 
-The module registers the flag and overrides `api:app/feature-flags` to return
-the same instance. If your app already customizes this API, share that
-implementation instead of adding a second override. The exported value and
-`notInNfs` helper are app code, not framework APIs.
+이 모듈은 플래그를 등록하고 `api:app/feature-flags`를 재정의해
+같은 인스턴스를 반환하게 한다. 앱에서 이미 이 API를 사용자 정의하고 있다면 두 번째 오버라이드를 추가하지 말고
+그 구현을 공유한다. 내보낸 값과
+`notInNfs` 헬퍼는 프레임워크 API가 아니라 앱 코드다.
 
-Gate both legacy catalog routes together. Keep other legacy routes in the same
-`FlatRoutes`, and retain your existing converted options and route bindings:
+레거시 카탈로그 라우트 두 개는 함께 조건을 건다. 다른 레거시 라우트는 같은
+`FlatRoutes`에 두고, 기존 변환 옵션과 라우트 바인딩도 유지한다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { Route } from 'react-router-dom';
@@ -1181,7 +1193,7 @@ const routes = (
       </Route>
     )}
     {/* highlight-add-end */}
-    {/* Keep your other legacy routes here. */}
+    {/* 다른 레거시 라우트는 여기에 둔다. */}
   </FlatRoutes>
 );
 
@@ -1190,38 +1202,40 @@ const legacyFeatures = convertLegacyAppRoot(routes, { entityPage });
 const app = createApp({
   features: [
     catalogPlugin,
-    // Keep your convertedOptionsModule here, if used.
+    // convertedOptionsModule을 쓴다면 여기에 둔다.
     ...legacyFeatures,
     // highlight-add-next-line
     entityPageMigrationModule,
   ],
-  // Keep your existing bindRoutes here, if used.
+  // 기존 bindRoutes를 쓴다면 여기에 둔다.
 });
 
 export default app.createRoot();
 ```
 
-Keep `catalogPlugin` before `legacyFeatures`, as in the setup above. With
-the flag off, the legacy routes produce a converted `catalog` plugin that takes
-precedence. With the flag on, neither legacy catalog route is registered, so the
-native plugin supplies both pages at the same URLs.
+위 설정과 마찬가지로 `catalogPlugin`을 `legacyFeatures` 앞에 둔다.
+플래그가 꺼져 있으면 레거시 라우트가 변환된 `catalog` 플러그인을 만들고, 그 플러그인이
+우선한다. 플래그가 켜져 있으면 레거시 카탈로그 라우트가 하나도 등록되지 않으므로
+네이티브 플러그인이 같은 URL에서 두 페이지를 모두 제공한다.
 
-This ordering also works with feature discovery. Conditionally adding
-`catalogPlugin` alone would not disable a discovered copy.
+이 순서는 기능 디스커버리와도 잘 동작한다. `catalogPlugin`만 조건부로 추가해서는
+발견된 사본이 비활성화되지 않는다.
 
-Keep passing `entityPage` to conversion in **both flag states**. In legacy mode,
-`CatalogEntityPage` renders the original JSX and does not consume the generated
-NFS card and content inputs. Other converted features, such as pages, API
-factories, route references, and routing compatibility, may still be needed.
+**플래그 상태와 관계없이** `entityPage`를 계속 변환에 넘긴다. 레거시 모드에서는
+`CatalogEntityPage`가 원래 JSX를 렌더링하며, 생성된
+NFS 카드 입력과 콘텐츠 입력을 쓰지 않는다. 페이지, API
+팩토리, 라우트 참조, 라우팅 호환성 같은 다른 변환된 기능은 여전히 필요할 수 있다.
 
-##### Replace contributions while keeping the fallback
+<a id="replace-contributions-while-keeping-the-fallback"></a>
 
-Keep legacy content for users who have not enabled the flag. Use the module's
-`notInNfs` helper to omit it from conversion once its native replacement is
-enabled.
+##### 대체 경로를 유지하면서 기여 항목 교체
 
-Wrap the plugin's legacy contribution in your existing overview. For example,
-to use the catalog plugin's native About card only in the new layout:
+플래그를 켜지 않은 사용자를 위해 레거시 콘텐츠를 남겨 둔다. 네이티브 대체 항목을
+켜면 모듈의 `notInNfs` 헬퍼로 해당 콘텐츠를 변환에서
+뺀다.
+
+기존 개요에서 플러그인의 레거시 기여 항목을 감싼다. 예를 들어
+카탈로그 플러그인의 네이티브 About 카드를 새 레이아웃에서만 쓰려면 다음과 같이 한다.
 
 ```tsx
 // highlight-add-next-line
@@ -1238,23 +1252,22 @@ import { notInNfs } from '../../modules/entityPageMigration';
 </EntityLayout.Route>;
 ```
 
-Keep the native About card enabled. In NFS mode, the native catalog plugin
-supplies it and `notInNfs` omits its legacy counterpart. In legacy mode, the
-original JSX renders the card.
+네이티브 About 카드는 켜 둔다. NFS 모드에서는 네이티브 카탈로그 플러그인이
+About 카드를 제공하고 `notInNfs`가 레거시 쪽을 뺀다. 레거시 모드에서는
+원래 JSX가 카드를 렌더링한다.
 
-Use the same pattern for other plugins' contributions. Ensure their native
-plugin is selected in NFS mode, and keep the original JSX for the legacy
-layout. Native contributions attach to NFS inputs and are not rendered by the
-legacy page. Check each plugin's remaining routes and API factories before
-changing its registration.
+다른 플러그인의 기여 항목에도 같은 패턴을 쓴다. NFS 모드에서 네이티브
+플러그인이 선택되게 하고, 레거시 레이아웃용 원래 JSX는 남겨 둔다. 네이티브 기여 항목은
+NFS 입력에 연결되며 레거시 페이지에서는 렌더링되지 않는다. 플러그인 등록을
+바꾸기 전에 플러그인마다 남은 라우트와 API 팩토리를 확인한다.
 
-| Contribution                                       | Legacy-page mode                   | NFS-page mode                                 |
+| 기여 항목                                          | 레거시 페이지 모드                 | NFS 페이지 모드                               |
 | -------------------------------------------------- | ---------------------------------- | --------------------------------------------- |
-| Not yet migrated                                   | Original JSX                       | Converted overview body or tab                |
-| Migrated with `notInNfs` and a native registration | Original JSX retained for rollback | Native extension; omitted from converted body |
+| 아직 마이그레이션하지 않음                         | 원래 JSX                           | 변환된 개요 본문이나 탭                       |
+| `notInNfs`와 네이티브 등록으로 마이그레이션함      | 롤백용으로 남긴 원래 JSX           | 네이티브 익스텐션. 변환된 본문에서는 빠짐     |
 
-For tabs, combine the exported `isNfsEntityPageEnabled` value with the existing
-applicability predicate:
+탭에는 내보낸 `isNfsEntityPageEnabled` 값을 기존
+적용 조건과 결합한다.
 
 ```tsx
 // highlight-add-next-line
@@ -1272,13 +1285,13 @@ import { isNfsEntityPageEnabled } from '../../modules/entityPageMigration';
 </EntityLayout.Route>;
 ```
 
-Enable the plugin's native `EntityContentBlueprint` extension for NFS mode,
-keeping its applicability rule and tab path. A false legacy `if` predicate hides
-the tab but still lets conversion discover its plugin.
+NFS 모드에서는 플러그인의 네이티브 `EntityContentBlueprint` 익스텐션을 켜고,
+적용 규칙과 탭 경로는 그대로 둔다. 레거시 `if` 조건이 false이면
+탭은 숨겨지지만 변환은 여전히 해당 플러그인을 발견한다.
 
-To select the native plugin while retaining that JSX, exclude its package from
-feature discovery and explicitly register it after `legacyFeatures` in NFS
-mode. For example, for TechDocs:
+그 JSX를 유지하면서 네이티브 플러그인을 선택하려면, 해당 패키지를 기능 디스커버리에서
+제외하고 NFS 모드에서 `legacyFeatures` 뒤에 명시적으로 등록한다.
+예를 들어 TechDocs는 다음과 같다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -1303,90 +1316,91 @@ const app = createApp({
 });
 ```
 
-Without the exclusion, discovery can retain the native instance at its earlier
-position, letting the converted plugin win. Check the plugin's page routes and
-API factories before changing precedence.
+제외하지 않으면 디스커버리가 네이티브 인스턴스를 앞쪽 위치에 남겨 둘 수 있고,
+그러면 변환된 플러그인이 우선하게 된다. 우선순위를 바꾸기 전에 플러그인의 페이지 라우트와
+API 팩토리를 확인한다.
 
-Configure the replacement's group as needed; see
-[Configure groups, titles, and icons](../../features/software-catalog/catalog-customization.md#configure-groups-titles-and-icons).
+필요하면 대체 항목의 그룹을 설정한다.
+[그룹, 제목, 아이콘 설정](../../features/software-catalog/catalog-customization.md#configure-groups-titles-and-icons)을 참고한다.
 
-Use the same flag value for layout changes as cards move into native
-composition. For example, a remaining column could use
-`isNfsEntityPageEnabled ? 12 : 6` for its width. Check the layout in both states.
+카드가 네이티브 구성으로 옮겨 가면서 생기는 레이아웃 변경에도 같은 플래그 값을 쓴다.
+예를 들어 남은 열의 너비를
+`isNfsEntityPageEnabled ? 12 : 6`으로 지정할 수 있다. 두 상태 모두에서 레이아웃을 확인한다.
 
-##### Roll out and retire the fallback
+##### 롤아웃과 대체 경로 정리
 
-1. During migration, owners enable the flag in their own settings to preview
-   and validate the NFS pages. Other users stay on the legacy pages by default.
-   Test both states with representative entities, checking content, layout,
-   tabs, deep links, and actions that use plugin APIs or route bindings.
-1. Optionally roll out NFS as the default before final cleanup, with a temporary
-   opt-out. Invert the check in the shared module: register `legacy-entity-page`
-   and set `isNfsEntityPageEnabled = !featureFlags.isActive('legacy-entity-page')`.
-   The route checks and `notInNfs` helper follow the new default. You can skip
-   this step and switch everyone directly when the migration is complete.
-1. Once all entity content is native and the new layout is ready, remove the
-   legacy catalog routes, entity-page JSX, and `entityPage` conversion option.
-   Remove the rollout flag, helpers, and migration-only API override together.
-   Keep any pre-existing custom API wiring, and retire any remaining conversion
-   helpers as described below.
+1. 마이그레이션하는 동안 담당자는 자기 설정에서 플래그를 켜고 NFS 페이지를 미리 보며
+   검증한다. 다른 사용자는 기본적으로 레거시 페이지에 머문다.
+   대표적인 엔티티로 두 상태를 모두 테스트하며 콘텐츠, 레이아웃,
+   탭, 딥 링크, 플러그인 API나 라우트 바인딩을 쓰는 액션을 확인한다.
+1. 원한다면 최종 정리 전에 임시 옵트아웃을 두고 NFS를 기본값으로 롤아웃한다.
+   공유 모듈에서 검사를 뒤집는다. `legacy-entity-page`를 등록하고
+   `isNfsEntityPageEnabled = !featureFlags.isActive('legacy-entity-page')`로 설정한다.
+   라우트 검사와 `notInNfs` 헬퍼는 새 기본값을 따른다. 이 단계를 건너뛰고
+   마이그레이션이 끝났을 때 모두를 바로 전환해도 된다.
+1. 엔티티 콘텐츠가 모두 네이티브로 바뀌고 새 레이아웃이 준비되면
+   레거시 카탈로그 라우트, 엔티티 페이지 JSX, `entityPage` 변환 옵션을 제거한다.
+   롤아웃 플래그, 헬퍼, 마이그레이션 전용 API 오버라이드도 함께 제거한다.
+   전부터 있던 사용자 정의 API 연결은 유지하고, 남은 변환
+   헬퍼는 아래 설명대로 정리한다.
 
-### Retire `convertLegacyAppRoot`
+### `convertLegacyAppRoot` 정리
 
-Treat the removal of `convertLegacyAppRoot` as a Phase 2 milestone. You can
-remove it when the call no longer receives legacy root elements, routes, or the
-`entityPage` option. Remove the call, its import, and the converted features
-from the `features` array. Then start your app to verify that the new frontend
-system provides the expected routes, navigation, and page content without the
-compatibility helper.
+`convertLegacyAppRoot` 제거를 2단계의 이정표로 삼는다. 호출에 레거시 루트 요소,
+라우트, `entityPage` 옵션을 더 이상 넘기지 않게 되면 제거할 수 있다.
+호출과 import, 그리고 `features` 배열의 변환된 기능을 제거한다.
+그런 다음 앱을 시작해, 호환성 헬퍼 없이도 새 프론트엔드
+시스템이 기대한 라우트, 내비게이션, 페이지 콘텐츠를 제공하는지
+확인한다.
 
-## Enable the new templates for `yarn new`
+## `yarn new`에서 새 템플릿 사용
 
-It's encouraged that once you switch over to using the new frontend system, that new plugins that you create are using the new frontend system. This means that you're not instantly creating legacy plugins that will eventually need migration.
+새 프론트엔드 시스템으로 전환한 뒤에는 새로 만드는 플러그인도 새 프론트엔드 시스템을 쓰기를 권장한다. 그래야 결국 마이그레이션해야 할 레거시 플러그인을 새로 만들지 않는다.
 
-This practice is also pretty important early on, as it's going to help you get familiar with the practices of the new frontend system.
+이 습관은 초기에 특히 중요하다. 새 프론트엔드 시스템의 방식에 익숙해지는 데 도움이 되기 때문이다.
 
-The `yarn new` command now defaults to the new frontend system templates for frontend plugins. If you have an older app that was created before this change, you can simply update the `@backstage/cli-module-new` package to get access to the new templates.
+`yarn new` 명령은 이제 프론트엔드 플러그인에 새 프론트엔드 시스템 템플릿을 기본으로 쓴다. 이 변경 전에 만든 오래된 앱이라면 `@backstage/cli-module-new` 패키지를 업데이트하기만 하면 새 템플릿을 쓸 수 있다.
 
-## Troubleshooting
+## 문제 해결
 
-### Using the App Visualizer Plugin
+### App Visualizer 플러그인 사용
 
-We'd recommend that you install the `app-visualizer` plugin to help your troubleshooting.
+문제 해결에 도움이 되도록 `app-visualizer` 플러그인을 설치하기를 권장한다.
 
-For installation instructions, please read [App Visualizer](./09-app-visualizer.md).
+설치 방법은 [앱 시각화 도구](./09-app-visualizer.md)를 참고한다.
 
-#### Using the App Visualizer During Migration
+#### 마이그레이션 중 App Visualizer 사용
 
-During migration, the tree view is particularly helpful for:
+마이그레이션 중에는 Tree 화면이 특히 다음 작업에 유용하다.
 
-- **Verifying plugin detection** — After converting your app with `convertLegacyAppOptions` and `convertLegacyAppRoot`, open the tree view to confirm that all expected plugins appear. Legacy plugins that were converted will show up alongside native new-system plugins.
+- **플러그인 감지 확인** — `convertLegacyAppOptions`와 `convertLegacyAppRoot`로 앱을 변환한 뒤 Tree 화면을 열어 기대한 플러그인이 모두 나타나는지 확인한다. 변환된 레거시 플러그인은 새 시스템의 네이티브 플러그인과 나란히 표시된다.
 
-- **Spotting duplicate extensions** — If you see duplicate entries for the same plugin or page, it likely means the plugin is being loaded both through the legacy conversion helpers and the new system. See the [duplicate cards troubleshooting section](#im-seeing-duplicate-cards-for-entity-pages) below.
+- **중복 익스텐션 찾기** — 같은 플러그인이나 페이지가 중복으로 보인다면, 그 플러그인을 레거시 변환 헬퍼와 새 시스템 양쪽에서 불러오고 있을 가능성이 높다. 아래의 [중복 카드 문제 해결 섹션](#im-seeing-duplicate-cards-for-entity-pages)을 참고한다.
 
-- **Sharing debug output** — When raising issues, use the text view to copy your extension tree and include it in your bug report. This gives maintainers immediate visibility into your app's structure.
+- **디버그 출력 공유** — 이슈를 올릴 때 Text 화면으로 익스텐션 트리를 복사해 버그 리포트에 넣는다. 그러면 메인테이너가 앱 구조를 바로 파악할 수 있다.
 
-You can also use the **Copy tree as JSON** button in the page header to export the full extension tree as a JSON structure, which can be attached to issue reports for deeper analysis.
+페이지 헤더의 **Copy tree as JSON** 버튼으로 전체 익스텐션 트리를 JSON 구조로 내보낼 수도 있다. 더 깊이 분석할 수 있도록 이슈 리포트에 첨부하면 된다.
 
-### I'm seeing duplicate cards for Entity Pages
+<a id="im-seeing-duplicate-cards-for-entity-pages"></a>
 
-Conversion contributes each legacy overview body to the new entity page alongside
-native cards from installed plugins. If both supply the same content, suppress
-one registration. During a feature-flagged rollout, keep the legacy JSX for
-rollback using the [incremental replacement pattern](#replace-contributions-while-keeping-the-fallback),
-and enable its native replacement at the same time. After retiring the fallback,
-you can remove the replaced JSX entirely. Also check which plugin is selected:
-converted plugins can take precedence over native plugins with the same ID.
+### 엔티티 페이지에 카드가 중복으로 보인다
+
+변환은 레거시 개요 본문마다 설치된 플러그인의 네이티브 카드와 함께 새 엔티티 페이지에
+기여한다. 둘이 같은 콘텐츠를 제공하면 한쪽 등록을 막는다. 기능 플래그로 롤아웃하는 중에는
+[점진적 교체 패턴](#replace-contributions-while-keeping-the-fallback)으로 롤백용 레거시 JSX를 남기고,
+동시에 네이티브 대체 항목을 켠다. 대체 경로를 정리한 뒤에는
+교체한 JSX를 완전히 제거해도 된다. 어떤 플러그인이 선택되는지도 확인한다.
+변환된 플러그인은 ID가 같은 네이티브 플러그인보다 우선할 수 있다.
 
 ### `Error: Invalid element inside FlatRoutes, expected Route but found element of type ...`
 
-This means that the `Routes` inside `FlatRoutes` contains something other than a `Route` element. This could be for example a `FeatureFlag` or `RequirePermissions` element. These are not currently supported by the new frontend system. Workarounds include pushing this logic down from the `App.tsx` routes into the plugins themselves as these elements no longer need to live in the `App.tsx` for the system to be able to walk and collect the plugins and routes that are available in the App.
+이 오류는 `FlatRoutes` 안의 `Routes`에 `Route` 요소가 아닌 것이 들어 있다는 뜻이다. 예를 들어 `FeatureFlag`나 `RequirePermissions` 요소일 수 있다. 이런 요소는 현재 새 프론트엔드 시스템에서 지원하지 않는다. 우회 방법으로는 이 로직을 `App.tsx` 라우트에서 플러그인 안으로 옮기는 방법이 있다. 시스템이 앱에서 사용할 수 있는 플러그인과 라우트를 훑어 수집하는 데 더 이상 이런 요소가 `App.tsx`에 있을 필요가 없기 때문이다.
 
-If you have a use case where these are required, please reach out to us either through a [bug report](https://github.com/backstage/backstage/issues/new/choose) or the [community Discord](https://discord.gg/backstage-687207715902193673).
+이런 요소가 꼭 필요한 유스케이스가 있다면 [버그 리포트](https://github.com/backstage/backstage/issues/new/choose)나 [커뮤니티 Discord](https://discord.gg/backstage-687207715902193673)로 알려 주기 바란다.
 
-## Next Steps
+## 다음 단계
 
-- Explore the [Backstage demo repository](https://github.com/backstage/demo),
-  which uses the new frontend system, for a complete app reference.
-- See [architecture docs](../architecture/00-index.md) for more on the new system.
-- If you encounter issues, check [GitHub issues](https://github.com/backstage/backstage/issues) or ask in [Discord](https://discord.gg/backstage-687207715902193673).
+- 새 프론트엔드 시스템을 쓰는 완전한 앱 예시는
+  [Backstage 데모 리포지터리](https://github.com/backstage/demo)에서 볼 수 있다.
+- 새 시스템에 관한 더 자세한 내용은 [아키텍처 문서](../architecture/00-index.md)를 참고한다.
+- 문제가 생기면 [GitHub 이슈](https://github.com/backstage/backstage/issues)를 확인하거나 [Discord](https://discord.gg/backstage-687207715902193673)에 질문한다.

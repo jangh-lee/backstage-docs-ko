@@ -1,25 +1,22 @@
 ---
-title: Azure Blob Storage Discovery
+title: Azure Blob Storage 디스커버리
 slug: docs/integrations/azure-blobStorage/discovery
-description: Automatically discovering catalog entities from an Azure Blob Storage account
+description: Azure Blob Storage 계정에서 카탈로그 엔티티 자동 탐색
 sidebar:
-  label: Discovery
+  label: 디스커버리
 ---
 
-The Azure Blob Storage account integration has a special entity provider for discovering catalog
-entities located in a storage account container. If you have a container that contains multiple
-catalog files, and you want to automatically discover them, you can use this
-provider. The provider will crawl your Blob Storage account container and register entities
-matching the configured path. This can be useful as an alternative to static
-locations or manually adding things to the catalog.
+Azure Blob Storage 계정 통합에는 스토리지 계정 컨테이너에 있는 카탈로그 엔티티를 찾아내는 전용 엔티티 프로바이더가 있다.
+카탈로그 파일이 여러 개 들어 있는 컨테이너가 있고 이를 자동으로 찾으려면 이 프로바이더를 쓸 수 있다.
+프로바이더는 Blob Storage 계정 컨테이너를 크롤링해 설정한 경로와 일치하는 엔티티를 등록한다.
+정적 로케이션이나 카탈로그에 직접 추가하는 방식의 대안으로 쓸 만하다.
 
-To use the entity provider, you'll need an Azure Blob Storage account integration
-[set up](locations.md) with `accountName` and either `aadCredential`, `sasToken`, or `accountKey`
+엔티티 프로바이더를 사용하려면 `accountName`과 함께 `aadCredential`, `sasToken`, `accountKey` 중 하나를 지정해
+Azure Blob Storage 계정 통합을 [설정](locations.md)해야 한다.
 
-At production deployments, you likely manage these with the permissions attached
-to your instance.
+프로덕션 배포에서는 보통 인스턴스에 연결된 권한으로 이를 관리한다.
 
-In your configuration, you add a provider config per bucket:
+설정에서 버킷마다 프로바이더 설정을 추가한다.
 
 ```yaml
 # app-config.yaml
@@ -30,15 +27,15 @@ catalog:
       providerId:
         accountName: ${ACCOUNT_NAME}
         containerName: ${CONTAINER_NAME}
-        schedule: # same options as in TaskScheduleDefinition
-          # supports cron, ISO duration, "human duration" as used in code
+        schedule: # TaskScheduleDefinition과 같은 옵션
+          # cron, ISO duration, 코드에서 쓰는 "human duration"을 지원한다
           frequency: { minutes: 30 }
-          # supports ISO duration, "human duration" as used in code
+          # ISO duration, 코드에서 쓰는 "human duration"을 지원한다
           timeout: { minutes: 3 }
 ```
 
-For simple setups, you can omit the provider ID at the config
-which has the same effect as using `default` for it.
+간단한 설정에서는 설정에서 프로바이더 ID를 생략할 수 있다.
+`default`를 쓴 것과 같은 효과다.
 
 ```yaml
 # app-config.yaml
@@ -48,21 +45,20 @@ catalog:
     azureBlob:
       accountName: ${ACCOUNT_NAME}
       containerName: ${CONTAINER_NAME}
-      schedule: # same options as in TaskScheduleDefinition
-        # supports cron, ISO duration, "human duration" as used in code
+      schedule: # TaskScheduleDefinition과 같은 옵션
+        # cron, ISO duration, 코드에서 쓰는 "human duration"을 지원한다
         frequency: { minutes: 30 }
-        # supports ISO duration, "human duration" as used in code
+        # ISO duration, 코드에서 쓰는 "human duration"을 지원한다
         timeout: { minutes: 3 }
 ```
 
-As this provider is not one of the default providers, you will first need to install
-the Azure catalog plugin:
+이 프로바이더는 기본 프로바이더가 아니므로 먼저 Azure 카탈로그 플러그인을 설치해야 한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-azure
 ```
 
-Then update your backend by adding the following line:
+그런 다음 백엔드에 다음 줄을 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));

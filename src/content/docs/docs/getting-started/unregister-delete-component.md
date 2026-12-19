@@ -1,65 +1,65 @@
 ---
-title: Unregistering and deleting a component
-description: Unregistering and deleting a component from the catalog
+title: 컴포넌트 등록 해제와 삭제
+description: 카탈로그에서 컴포넌트의 등록을 해제하거나 삭제한다
 ---
 
-Audience: Developers
+대상: 개발자
 
-## Overview
+## 개요
 
-URLs to YAML files that you registered either using the `Create` button or by adding to your app-config file are both handled by entity providers.
+`Create` 버튼으로 등록했든 app-config 파일에 추가했든, YAML 파일의 URL은 모두 엔티티 프로바이더가 처리한다.
 
-[Implicit deletion](../features/software-catalog/life-of-an-entity.md#implicit-deletion) occurs when an entity provider issues a deletion of an entity. That entity, as well as the entire tree of entities processed out of it are considered for immediate deletion.
+엔티티 프로바이더가 엔티티 삭제를 요청하면 [암묵적 삭제](../features/software-catalog/life-of-an-entity.md#implicit-deletion)가 일어난다. 해당 엔티티와 그 엔티티에서 처리되어 나온 엔티티 트리 전체가 즉시 삭제 대상이 된다.
 
-However, you are also able to manually unregister an entity from the Catalog or perform a direct, [explicit deletion](../features/software-catalog/life-of-an-entity.md#explicit-deletion) of individual entities.
+그 밖에 카탈로그에서 엔티티를 수동으로 등록 해제하거나, 개별 엔티티를 직접 [명시적으로 삭제](../features/software-catalog/life-of-an-entity.md#explicit-deletion)할 수도 있다.
 
-## Unregistering an entity
+## 엔티티 등록 해제하기
 
-You can unregister an entity so it will not be displayed in the Catalog but still keep its `catalog-info.yaml` file in the repository. This provides the ability to register the entity with the Catalog again in the future.
+엔티티를 등록 해제하면 카탈로그에는 표시되지 않지만 `catalog-info.yaml` 파일은 리포지터리에 그대로 남는다. 나중에 그 엔티티를 카탈로그에 다시 등록할 수 있다.
 
-To unregister an entity:
+엔티티를 등록 해제하는 방법은 다음과 같다.
 
-1. In the Catalog, select the entity you want to unregister. In this example, `mytutorial` is being unregistered.
+1. 카탈로그에서 등록 해제할 엔티티를 선택한다. 이 예시에서는 `mytutorial`의 등록을 해제한다.
 
-2. Select the three dots.
+2. 점 세 개를 선택한다.
 
-3. Select `Unregister entity` in the dropdown menu.
+3. 드롭다운 메뉴에서 `Unregister entity`를 선택한다.
 
-   ![Screenshot of selecting unregister entity.](../assets/uiguide/select-unregister-entity-from-three-dots.png)
+   ![Unregister entity 선택 스크린샷](../assets/uiguide/select-unregister-entity-from-three-dots.png)
 
-4. Select `UNREGISTER LOCATION`. The entity is removed from the Catalog.
+4. `UNREGISTER LOCATION`을 선택한다. 엔티티가 카탈로그에서 제거된다.
 
-   ![Screenshot of confirming unregister entity.](../assets/uiguide/confirm-unregister-entity.png)
+   ![엔티티 등록 해제 확인 스크린샷](../assets/uiguide/confirm-unregister-entity.png)
 
-## Deleting an entity
+## 엔티티 삭제하기
 
-You can also delete an entity from the Catalog. However, this requires that you also delete the `catalog-info.yaml` entity definition file associated with the entity.
+카탈로그에서 엔티티를 삭제할 수도 있다. 다만 이때는 엔티티와 연결된 `catalog-info.yaml` 엔티티 정의 파일도 함께 삭제해야 한다.
 
-To delete an entity:
+엔티티를 삭제하는 방법은 다음과 같다.
 
-1. Delete the following entity definition files for the entity in the repository:
+1. 리포지터리에서 해당 엔티티의 다음 정의 파일을 삭제한다.
 
    - catalog-info.yaml
    - index.js
    - package.json
 
-2. In the Backstage App Catalog view, select the entity being deleted. In this example, `mytutorial` is being deleted.
+2. Backstage 앱 카탈로그 화면에서 삭제할 엔티티를 선택한다. 이 예시에서는 `mytutorial`을 삭제한다.
 
-   Since you have deleted the entity definition files, an error is displayed that states the `catalog-info.yaml` file cannot be found.
+   엔티티 정의 파일을 삭제했으므로 `catalog-info.yaml` 파일을 찾을 수 없다는 오류가 표시된다.
 
-   ![Screenshot of error finding catalog info yaml file.](../assets/uiguide/error-message-catalog-info-file-deleted.png)
+   ![catalog-info yaml 파일을 찾지 못한 오류 스크린샷](../assets/uiguide/error-message-catalog-info-file-deleted.png)
 
-3. Select the three dots.
-4. Select `Unregister entity` in the dropdown menu.
+3. 점 세 개를 선택한다.
+4. 드롭다운 메뉴에서 `Unregister entity`를 선택한다.
 
-   ![Screenshot of selecting unregister entity.](../assets/uiguide/select-unregister-entity-from-three-dots.png)
+   ![Unregister entity 선택 스크린샷](../assets/uiguide/select-unregister-entity-from-three-dots.png)
 
-5. Select `ADVANCED OPTIONS`.
+5. `ADVANCED OPTIONS`를 선택한다.
 
-   ![Screenshot of selecting advanced options.](../assets/uiguide/select-advanced-options.png)
+   ![Advanced options 선택 스크린샷](../assets/uiguide/select-advanced-options.png)
 
-6. Select `DELETE ENTITY`.
+6. `DELETE ENTITY`를 선택한다.
 
-   ![Screenshot of selecting delete entity.](../assets/uiguide/select-delete-entity.png)
+   ![Delete entity 선택 스크린샷](../assets/uiguide/select-delete-entity.png)
 
-A confirmation message that the entity has been successfully deleted is briefly displayed. The entity is no longer displayed in the Catalog.
+엔티티를 성공적으로 삭제했다는 확인 메시지가 잠시 표시된다. 엔티티는 더 이상 카탈로그에 표시되지 않는다.

@@ -1,99 +1,96 @@
 ---
-title: Evolve the PoC into a shared pilot
+title: PoC를 공유 파일럿으로 발전시키기
 slug: docs/golden-path/adoption/customize-your-instance
-description: Turn a focused Backstage PoC into a shared experience for realistic evaluation
+description: 범위를 좁힌 Backstage PoC를 현실적으로 평가할 수 있는 공유 경험으로 바꾼다
 sidebar:
-  label: Evolve to a shared pilot
+  label: 공유 파일럿으로 발전시키기
 ---
 
-The shared pilot extends the validated PoC rather than starting over. Keep the
-original problem and useful workflow, then add enough realism to learn how the
-experience behaves in regular work.
+공유 파일럿은 처음부터 다시 시작하지 않고 검증된 PoC를 확장한다. 원래 문제와
+쓸모 있는 워크플로는 유지하고, 평소 업무에서 경험이 어떻게 작동하는지 알 수
+있을 만큼 현실성을 더한다.
 
-**Decision prompt:** What must improve before a wider rollout?
+**판단 질문:** 더 넓게 롤아웃하기 전에 무엇을 개선해야 하는가?
 
-## Plan the pilot
+## 파일럿 계획하기
 
-Define a limited evaluation period and a representative audience. The pilot
-should answer questions that a local or guided PoC could not, such as:
+평가 기간을 한정하고 대표성 있는 대상을 정한다. 파일럿은 로컬 PoC나 안내
+세션 PoC로는 답할 수 없던 질문에 답해야 한다. 예를 들면 다음과 같다.
 
-- Will developers return without being prompted?
-- Can people sign in and access the right information?
-- Do source-system integrations remain accurate?
-- Can the product and technical teams support the experience?
-- Does the workflow still improve the original outcome under regular use?
+- 개발자가 따로 권하지 않아도 다시 찾아오는가?
+- 사람들이 로그인해서 맞는 정보에 접근할 수 있는가?
+- 원본 시스템 통합이 계속 정확한가?
+- 제품 팀과 기술 팀이 이 경험을 지원할 수 있는가?
+- 평소처럼 사용해도 워크플로가 여전히 원래 성과를 개선하는가?
 
-The adoption lead owns the audience, research, measures, and review. The
-technical partner owns the shared environment, integrations, and technical
-readiness. The executive sponsor removes organizational blockers, while the
-product team owns the resulting experience and decisions.
+도입 리더는 대상, 조사, 지표, 검토를 맡는다. 기술 파트너는 공유 환경, 통합,
+기술적 준비 상태를 맡는다. 경영진 후원자는 조직의 걸림돌을 없애고, 제품 팀은
+그 결과로 나온 경험과 결정을 책임진다.
 
-## Prioritize the experience
+## 경험의 우선순위 정하기
 
-For each proposed addition, ask:
+추가를 제안받을 때마다 다음을 묻는다.
 
-- Which user and problem does this serve?
-- What evidence shows that it matters to the pilot?
-- Could an existing plugin or integration solve enough of the problem?
-- Who will own and maintain it?
-- How will the pilot show whether it helped?
+- 어떤 사용자의 어떤 문제를 해결하는가?
+- 그것이 파일럿에 중요하다는 근거는 무엇인가?
+- 기존 플러그인이나 통합으로 문제를 충분히 해결할 수 있는가?
+- 누가 소유하고 유지보수할 것인가?
+- 도움이 됐는지 파일럿에서 어떻게 확인할 것인가?
 
-Favor a small number of coherent workflows over a collection of disconnected
-features. Branding can help users recognize the portal, but it should not delay
-the integrations, access, support, and data quality needed by the pilot.
+서로 연결되지 않은 기능을 모으기보다 일관된 워크플로 몇 개에 집중한다.
+브랜딩은 사용자가 포털을 알아보는 데 도움이 되지만, 파일럿에 필요한 통합,
+접근, 지원, 데이터 품질을 늦춰서는 안 된다.
 
-## Adopt or build
+<a id="adopt-or-build"></a>
 
-Start with the [Backstage plugin directory](https://backstage.io/plugins).
-Existing plugins can shorten delivery time and provide community maintenance.
-Evaluate whether a plugin fits the user journey, security model, experience
-standards, and ownership expectations.
+## 도입할 것인가, 만들 것인가
 
-Build a custom plugin when the workflow is important, specific to the
-organization, and not served well enough by an existing option. Account for
-product discovery, design, operation, upgrades, support, and long-term ownership,
-not only implementation. If ownership is unclear, record that as a pilot risk
-and adjust the scope accordingly.
+[Backstage 플러그인 디렉터리](https://backstage.io/plugins)에서 시작한다. 기존
+플러그인을 쓰면 전달 기간을 줄이고 커뮤니티의 유지보수를 받을 수 있다.
+플러그인이 사용자 여정, 보안 모델, 경험 기준, 소유권 기대치에 맞는지 평가한다.
 
-## Worked example
+워크플로가 중요하고 조직에 특화돼 있으며 기존 선택지로는 충분히 해결되지 않을
+때 사용자 정의 플러그인을 만든다. 구현만이 아니라 제품 탐색, 디자인, 운영,
+업그레이드, 지원, 장기 소유권까지 고려한다. 소유권이 분명하지 않으면 이를
+파일럿 위험으로 기록하고 범위를 그에 맞게 조정한다.
 
-The product team deploys the ownership-discovery PoC to a shared environment
-with company sign-in. It expands the catalog from 20 to 100 production services
-and automates ownership data from the source-control system. Fifty on-call
-engineers can use it for six weeks, with a visible support channel.
+## 예시
 
-The team tracks successful owner-and-runbook searches, completion time, missing
-or stale data, support requests, and direct feedback. It deliberately postpones
-a custom theme and additional plugins because they do not help answer the pilot
-questions.
+제품 팀은 소유권 파악 PoC를 회사 로그인이 적용된 공유 환경에 배포한다.
+카탈로그를 프로덕션 서비스 20개에서 100개로 늘리고, 소스 관리 시스템에서
+소유권 데이터를 자동으로 가져온다. 온콜 엔지니어 50명이 6주 동안 쓸 수 있고,
+지원 채널도 눈에 띄게 마련돼 있다.
 
-## Before you continue
+팀은 소유자와 런북 검색 성공 건수, 완료 시간, 누락되거나 오래된 데이터, 지원
+요청, 직접 피드백을 추적한다. 사용자 정의 테마와 추가 플러그인은 파일럿 질문에
+답하는 데 도움이 되지 않으므로 일부러 미룬다.
 
-You should now have a shared pilot with a realistic audience, environment, data,
-integrations, and a visible support path. The product team and technical partner
-should agree on what they will measure, which risks remain, what is out of scope,
-and when they will review the evidence.
+## 다음으로 넘어가기 전에
 
-At the review, record what improved, what remains uncertain, and which risks the
-organization is willing to accept or address before launch. When the experience
-is ready for a wider audience, [prepare for GA](./006-preparing-for-ga.md).
+이제 현실적인 대상, 환경, 데이터, 통합, 눈에 띄는 지원 경로를 갖춘 공유
+파일럿이 있어야 한다. 제품 팀과 기술 파트너는 무엇을 측정할지, 어떤 위험이
+남아 있는지, 무엇이 범위 밖인지, 언제 근거를 검토할지 합의해야 한다.
 
-## Learn from adopters
+검토할 때는 무엇이 개선됐는지, 무엇이 아직 불확실한지, 출시 전에 조직이
+감수하거나 해결하려는 위험이 무엇인지 기록한다. 경험을 더 넓은 대상에게 내놓을
+준비가 되면 [GA를 준비한다](./006-preparing-for-ga.md).
+
+## 도입 조직의 사례
 
 ### [The Lego approach: Leveraging reusability for a seamless user experience](https://www.youtube.com/watch?v=QV40Yz2i3jQ)
 
-_BackstageCon North America, 2024 · 24:30 video_
+_BackstageCon North America, 2024 · 24:30 영상_
 
-- Customize through reusable patterns so separate plugins do not become a
-  fragmented user experience.
-- Treat branding and component contribution as governed system decisions, not
-  isolated page-level work.
+- 재사용 가능한 패턴으로 사용자 정의해서, 따로 만든 플러그인들이 조각난 사용자
+  경험이 되지 않게 한다.
+- 브랜딩과 컴포넌트 기여를 개별 페이지 작업이 아니라 관리되는 시스템 차원의
+  결정으로 다룬다.
 
 ### [Insights from internal developer portal rollouts in large enterprises](https://www.youtube.com/watch?v=DAjhjS2Xg4Q)
 
-_BackstageCon North America, 2024 · 47:19 video_
+_BackstageCon North America, 2024 · 47:19 영상_
 
-- Decide whether to build or adopt from organizational scale, legacy
-  constraints, and valuable custom workflows, not from plugin count alone.
-- Establish central experience and quality boundaries before inviting
-  distributed templates or plugins.
+- 만들지 도입할지는 플러그인 수만이 아니라 조직 규모, 레거시 제약, 가치 있는
+  고유 워크플로를 보고 정한다.
+- 분산된 템플릿이나 플러그인을 받기 전에 중앙의 경험 기준과 품질 경계를 먼저
+  세운다.

@@ -1,15 +1,15 @@
 ---
-title: Root Health Service
-description: Documentation for the Health service
+title: 루트 헬스 서비스
+description: 헬스(Health) 서비스 문서
 sidebar:
-  label: Root Health
+  label: 루트 헬스
 ---
 
-The Root Health service provides some health check endpoints for the backend. By default, the `rootHttpRouter` exposes a `/.backstage/health/v1/readiness` and `/.backstage/health/v1/liveness` endpoints, which return a JSON object with the status of the backend services according the implementation of the Root Health Service.
+루트 헬스 서비스는 백엔드에 헬스 체크 엔드포인트를 제공한다. 기본적으로 `rootHttpRouter`는 `/.backstage/health/v1/readiness`와 `/.backstage/health/v1/liveness` 엔드포인트를 노출한다. 이 엔드포인트는 루트 헬스 서비스 구현에 따라 백엔드 서비스의 상태를 담은 JSON 오브젝트를 반환한다.
 
-## Configuring the service
+## 서비스 설정하기
 
-The following example shows how you can override the root health service implementation.
+다음 예시는 루트 헬스 서비스 구현을 재정의하는 방법을 보여 준다.
 
 ```ts
 import {
@@ -22,12 +22,12 @@ const backend = createBackend();
 
 class MyRootHealthService implements RootHealthService {
   async getLiveness() {
-    // provide your own implementation
+    // 자체 구현을 제공한다
     return { status: 200, payload: { status: 'ok' } };
   }
 
   async getReadiness() {
-    // provide your own implementation
+    // 자체 구현을 제공한다
     return { status: 200, payload: { status: 'ok' } };
   }
 }
@@ -43,9 +43,9 @@ backend.add(
 );
 ```
 
-### Custom headers in health check responses
+### 헬스 체크 응답의 사용자 정의 헤더
 
-While not implemented directly in the root health service, the default implementation of the [RootHttpRouter](./root-http-router.md) service includes a configuration option to set additional headers to include in health check responses. For example, you can add a `service-name` header using the following configuration:
+루트 헬스 서비스에 직접 구현되어 있지는 않지만, [RootHttpRouter](./root-http-router.md) 서비스의 기본 구현에는 헬스 체크 응답에 넣을 추가 헤더를 지정하는 설정 옵션이 있다. 예를 들어 다음 설정으로 `service-name` 헤더를 추가할 수 있다.
 
 ```yaml
 backend:
@@ -54,13 +54,12 @@ backend:
       service-name: my-service
 ```
 
-It can be a good idea to set a header for your health check responses that
-uniquely identifies your service in a multi-service environment. This ensures
-that the health check that is configured for your service is actually hitting
-your service and not another.
+여러 서비스가 함께 도는 환경에서는 헬스 체크 응답에 서비스를 고유하게 식별하는
+헤더를 지정해 두는 것이 좋다. 그러면 서비스에 설정한 헬스 체크가 다른 서비스가
+아니라 실제로 그 서비스에 닿는지 확인할 수 있다.
 
-For example, if using Envoy you can use the [`service_name_matcher`](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/health_checking#health-check-identity) configuration and
-set the `x-envoy-upstream-healthchecked-cluster` header to a matching value. For example:
+예를 들어 Envoy를 쓴다면 [`service_name_matcher`](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/health_checking#health-check-identity) 설정을 쓰고
+`x-envoy-upstream-healthchecked-cluster` 헤더를 일치하는 값으로 지정할 수 있다. 예를 들면 다음과 같다.
 
 ```yaml
 backend:

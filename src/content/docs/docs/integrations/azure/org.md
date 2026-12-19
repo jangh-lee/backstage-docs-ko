@@ -1,23 +1,22 @@
 ---
-title: Microsoft Entra Tenant Data
-description: Importing users and groups from Microsoft Entra ID into Backstage
+title: Microsoft Entra 테넌트 데이터
+description: Microsoft Entra ID의 사용자와 그룹을 Backstage로 가져오기
 sidebar:
-  label: Org Data
+  label: 조직 데이터
 ---
 
-The Backstage catalog can be set up to ingest organizational data - users and
-teams - directly from a tenant in Microsoft Entra ID via the
-Microsoft Graph API.
+Backstage 카탈로그는 Microsoft Graph API를 통해 Microsoft Entra ID 테넌트에서
+조직 데이터(사용자와 팀)를 직접 수집하도록 설정할 수 있다.
 
-## Installation
+## 설치
 
-The package is not installed by default, therefore you have to add `@backstage/plugin-catalog-backend-module-msgraph` to your backend package.
+이 패키지는 기본으로 설치돼 있지 않으므로 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-msgraph`를 추가해야 한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-msgraph
 ```
 
-Next add the basic configuration to `app-config.yaml`
+다음으로 `app-config.yaml`에 기본 설정을 추가한다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -38,10 +37,10 @@ catalog:
 ```
 
 :::note
-For large organizations, this plugin can take a long time, so be careful setting low frequency / timeouts and importing a large amount of users / groups for the first try.
+규모가 큰 조직에서는 이 플러그인이 오래 걸릴 수 있다. 처음 시도할 때 주기와 타임아웃을 낮게 설정하거나 사용자와 그룹을 대량으로 가져오지 않도록 주의한다.
 :::
 
-Finally, update your backend by adding the following line:
+마지막으로 백엔드에 다음 줄을 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -50,9 +49,9 @@ backend.add(import('@backstage/plugin-catalog-backend-module-msgraph'));
 /* highlight-add-end */
 ```
 
-## Incremental Ingestion for Large Tenants
+## 대규모 테넌트의 증분 수집
 
-For very large Azure AD tenants where loading the full dataset into memory at once is not feasible, the `@backstage/plugin-catalog-backend-module-msgraph-incremental` package provides a memory-efficient alternative. It processes users and groups one page at a time and persists the `@odata.nextLink` cursor so ingestion resumes from the last completed page after a pod restart.
+전체 데이터셋을 한 번에 메모리에 올리기 어려운 매우 큰 Azure AD 테넌트에는 `@backstage/plugin-catalog-backend-module-msgraph-incremental` 패키지가 메모리 효율이 좋은 대안이다. 사용자와 그룹을 한 번에 한 페이지씩 처리하고 `@odata.nextLink` 커서를 저장하므로, 파드가 재시작돼도 마지막으로 끝낸 페이지부터 수집을 이어 간다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-incremental-ingestion
@@ -71,41 +70,41 @@ backend.add(
 /* highlight-add-end */
 ```
 
-It uses the same `catalog.providers.microsoftGraphOrg` configuration as the standard module. The following options are **not** supported by the incremental provider: `userGroupMember*` and `groupIncludeSubGroups`. Use `MicrosoftGraphOrgEntityProvider` if you require those.
+표준 모듈과 같은 `catalog.providers.microsoftGraphOrg` 설정을 쓴다. 증분 프로바이더는 `userGroupMember*`와 `groupIncludeSubGroups` 옵션을 지원하지 **않는다**. 이 옵션이 필요하면 `MicrosoftGraphOrgEntityProvider`를 사용한다.
 
 |                            | `MicrosoftGraphOrgEntityProvider` | Incremental provider |
 | -------------------------- | --------------------------------- | -------------------- |
-| Memory usage               | Full dataset in RAM               | One page at a time   |
-| Resume on restart          | Starts from scratch               | Resumes from cursor  |
-| `userGroupMember*` options | Supported                         | Not supported        |
-| `groupIncludeSubGroups`    | Supported                         | Not supported        |
-| Suitable for large tenants | No                                | Yes                  |
+| 메모리 사용량              | 전체 데이터셋을 RAM에 올림        | 한 번에 한 페이지     |
+| 재시작 후 재개             | 처음부터 다시 시작                | 커서에서 재개        |
+| `userGroupMember*` 옵션    | 지원                              | 지원 안 함           |
+| `groupIncludeSubGroups`    | 지원                              | 지원 안 함           |
+| 대규모 테넌트에 적합       | 아니요                            | 예                   |
 
-## Authenticating with Microsoft Graph
+## Microsoft Graph 인증
 
-### Local Development
+### 로컬 개발
 
-For a local dev environment, it's recommended you have the Azure CLI or Azure PowerShell installed, and are logged in to those.
-Alternatively you can use VSCode with the Azure extension if you install `@azure/identity-vscode`.
-When these are set up, the plugin will authenticate with the Microsoft Graph API without you needing to configure any credentials, or granting any special permissions.
-If you can't do this, you'll have to create an App Registration.
+로컬 개발 환경에서는 Azure CLI나 Azure PowerShell을 설치하고 로그인해 두기를 권장한다.
+`@azure/identity-vscode`를 설치하면 Azure 익스텐션이 있는 VSCode를 쓸 수도 있다.
+이렇게 설정하면 자격 증명을 따로 설정하거나 특별한 권한을 부여하지 않아도 플러그인이 Microsoft Graph API에 인증한다.
+이 방법을 쓸 수 없다면 앱 등록(App Registration)을 만들어야 한다.
 
-### App Registration
+### 앱 등록
 
-If none of the other authentication methods work, you can create an app registration in the azure portal.
-By default the graph plugin requires the following Application permissions (not Delegated) for Microsoft Graph:
+다른 인증 방법이 모두 동작하지 않으면 Azure 포털에서 앱 등록을 만들 수 있다.
+기본적으로 Graph 플러그인에는 Microsoft Graph의 다음 애플리케이션 권한(위임된 권한이 아님)이 필요하다.
 
 - `GroupMember.Read.All`
 - `User.Read.All`
 - `Organization.Read.All`
 
 :::note
-`Organization.Read.All` is required because the provider reads the tenant's Microsoft Graph Organization resource (`/organization/{tenantId}`) to transform it into the root Backstage Group entity. This is needed even when using a custom organization transformer.
+`Organization.Read.All`이 필요한 이유는 프로바이더가 테넌트의 Microsoft Graph Organization 리소스(`/organization/{tenantId}`)를 읽어 루트 Backstage Group 엔티티로 변환하기 때문이다. 사용자 정의 조직 트랜스포머를 쓸 때도 필요하다.
 :::
 
-If your organization required Admin Consent for these permissions, that will need to be granted.
+조직에서 이 권한에 관리자 동의를 요구한다면 동의를 받아야 한다.
 
-When authenticating with a ClientId/ClientSecret, you can either set the `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` environment variables, or specify the values in configuration
+ClientId/ClientSecret으로 인증할 때는 `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` 환경 변수를 설정하거나 설정 파일에 값을 지정한다.
 
 ```yaml
 microsoftGraphOrg:
@@ -115,25 +114,25 @@ microsoftGraphOrg:
     clientSecret: REDACTED
 ```
 
-To authenticate with a certificate rather than a client secret, you can set the `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_CERTIFICATE_PATH` environments
+클라이언트 시크릿 대신 인증서로 인증하려면 `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_CERTIFICATE_PATH` 환경 변수를 설정한다.
 
-### Managed Identity
+### 관리 ID
 
-If deploying to resources that supports Managed Identity, and has identities configured (e.g. Azure App Services, Azure Container Apps), Managed Identity should be picked up without any additional configuration.
-If your app has multiple managed identities, you may need to set the `AZURE_CLIENT_ID` environment variable to tell Azure Identity which identity to use.
+관리 ID(Managed Identity)를 지원하고 ID가 설정된 리소스(예: Azure App Services, Azure Container Apps)에 배포하면 별도 설정 없이 관리 ID를 인식한다.
+앱에 관리 ID가 여러 개면 `AZURE_CLIENT_ID` 환경 변수를 설정해 Azure Identity가 사용할 ID를 알려 줘야 할 수 있다.
 
-To grant the managed identity the same permissions as mentioned in _App Registration_ above, [please follow this guide](https://docs.microsoft.com/en-us/azure/app-service/tutorial-connect-app-access-microsoft-graph-as-app-javascript?tabs=azure-powershell)
+관리 ID에 위 _앱 등록_에서 설명한 것과 같은 권한을 부여하려면 [이 가이드](https://docs.microsoft.com/en-us/azure/app-service/tutorial-connect-app-access-microsoft-graph-as-app-javascript?tabs=azure-powershell)를 따른다.
 
-## Filtering imported Users and Groups
+## 가져올 사용자와 그룹 필터링
 
-By default, the plugin will import all **enabled** users and all groups from your directory.
-Disabled user accounts (`accountEnabled eq false`) are automatically excluded.
-This can be further customized through [filters](https://learn.microsoft.com/en-us/graph/filter-query-parameter) and [search](https://learn.microsoft.com/en-us/graph/search-query-parameter) queries. Any custom `user.filter` is combined with the base `accountEnabled eq true` filter using `and`.
+기본적으로 플러그인은 디렉터리의 **활성화된** 사용자와 모든 그룹을 가져온다.
+비활성화된 사용자 계정(`accountEnabled eq false`)은 자동으로 제외된다.
+[필터](https://learn.microsoft.com/en-us/graph/filter-query-parameter)와 [검색](https://learn.microsoft.com/en-us/graph/search-query-parameter) 쿼리로 더 세밀하게 조정할 수 있다. 사용자 정의 `user.filter`는 기본 `accountEnabled eq true` 필터와 `and`로 결합된다.
 
-### Groups
+### 그룹
 
-A smaller set of groups can be obtained by configuring a search query or a filter.
-If both `filter` and `search` are provided, then groups must match both to be ingested.
+검색 쿼리나 필터를 설정하면 더 적은 수의 그룹을 가져올 수 있다.
+`filter`와 `search`를 모두 지정하면 두 조건을 모두 만족하는 그룹만 수집한다.
 
 ```yaml
 microsoftGraphOrg:
@@ -143,7 +142,7 @@ microsoftGraphOrg:
       search: '"description:One" AND ("displayName:Video" OR "displayName:Drive")'
 ```
 
-If you don't want to only ingest groups matching the `search` and/or `filter` query, but also the groups which are members of the matched groups, you can use the `includeSubGroups` configuration:
+`search`나 `filter` 쿼리에 일치하는 그룹만이 아니라 일치한 그룹의 구성원인 그룹까지 수집하려면 `includeSubGroups` 설정을 쓴다.
 
 ```yaml
 microsoftGraphOrg:
@@ -154,15 +153,15 @@ microsoftGraphOrg:
       includeSubGroups: true
 ```
 
-In addition to these groups, one additional group will be created for your organization.
-All imported groups will be a child of this group.
+이 그룹 외에 조직을 나타내는 그룹이 하나 더 만들어진다.
+가져온 모든 그룹은 이 그룹의 하위 그룹이 된다.
 
-By default the provider will get groups using the msgraph `/group` endpoint, but it is possible to use different endpoints by setting the `path` configuration. All the endpoint containing `/microsoft.graph.group` will return the right type of group object. [See usage](#using-path-parameter) for more details.
+기본적으로 프로바이더는 msgraph `/group` 엔드포인트로 그룹을 가져오지만, `path` 설정으로 다른 엔드포인트를 쓸 수 있다. `/microsoft.graph.group`이 포함된 엔드포인트는 모두 올바른 유형의 그룹 오브젝트를 반환한다. 자세한 내용은 [사용법](#using-path-parameter)을 참고한다.
 
-### Users
+### 사용자
 
-There are two modes for importing users - You can import all user objects matching a `filter`.
-The `accountEnabled eq true` base filter is applied automatically and combined with any custom filter you provide.
+사용자를 가져오는 방식은 두 가지다. 첫 번째는 `filter`에 일치하는 사용자 오브젝트를 모두 가져오는 방식이다.
+`accountEnabled eq true` 기본 필터는 자동으로 적용되며, 직접 지정한 필터와 결합된다.
 
 ```yaml
 microsoftGraphOrg:
@@ -171,9 +170,9 @@ microsoftGraphOrg:
       filter: userType eq 'member'
 ```
 
-Alternatively you can import users that are members of specific groups.
-For each group matching the `search` and `filter` query, each group member will be imported.
-Only direct group members will be imported, not transient users.
+두 번째는 특정 그룹의 구성원인 사용자를 가져오는 방식이다.
+`search`와 `filter` 쿼리에 일치하는 그룹마다 그룹 구성원을 각각 가져온다.
+직접 구성원만 가져오며, 간접(transitive) 구성원은 가져오지 않는다.
 
 ```yaml
 microsoftGraphOrg:
@@ -183,24 +182,26 @@ microsoftGraphOrg:
       search: '"description:One" AND ("displayName:Video" OR "displayName:Drive")'
 ```
 
-By default the provider will get user using the msgraph `/user` endpoint, but it is possible to use different endpoints by setting the `path` configuration. All the endpoint containing `/microsoft.graph.user` will return the right type of user object. [See usage](#using-path-parameter) for more details.
+기본적으로 프로바이더는 msgraph `/user` 엔드포인트로 사용자를 가져오지만, `path` 설정으로 다른 엔드포인트를 쓸 수 있다. `/microsoft.graph.user`가 포함된 엔드포인트는 모두 올바른 유형의 사용자 오브젝트를 반환한다. 자세한 내용은 [사용법](#using-path-parameter)을 참고한다.
 
-### Using `path` parameter
+<a id="using-path-parameter"></a>
 
-By default the provider will get groups and users using the msgraph `/group` and `/user` endpoints, but it is possible to use different endpoints by setting the `path` configuration.
-All the endpoint containing `/microsoft.graph.user` will return the right type of user object and all the endpoint containing `/microsoft.graph.group` will return the right type of group object.
+### `path` 파라미터 사용하기
 
-#### Example
+기본적으로 프로바이더는 msgraph `/group`과 `/user` 엔드포인트로 그룹과 사용자를 가져오지만, `path` 설정으로 다른 엔드포인트를 쓸 수 있다.
+`/microsoft.graph.user`가 포함된 엔드포인트는 모두 올바른 유형의 사용자 오브젝트를, `/microsoft.graph.group`이 포함된 엔드포인트는 모두 올바른 유형의 그룹 오브젝트를 반환한다.
 
-Given the following org structure it is possible to use the `path` parameter to get all the users and groups that are members of the group `someRootGroup` on all levels.
+#### 예시
+
+다음과 같은 조직 구조가 있을 때 `path` 파라미터를 쓰면 `someRootGroup` 그룹의 모든 하위 단계 구성원인 사용자와 그룹을 모두 가져올 수 있다.
 
 <div align="center">
 
-![email](../../assets/integrations/azure/org.svg)
+![조직 구조](../../assets/integrations/azure/org.svg)
 
 </div>
 
-The configuration would look like this:
+설정은 다음과 같다.
 
 ```yaml
 microsoftGraphOrg:
@@ -211,11 +212,11 @@ microsoftGraphOrg:
       path: /groups/{someRootGroup id}/transitiveMembers/microsoft.graph.user
 ```
 
-Using the transitive members endpoint will return all the users and groups that are members of the group `someRootGroup` on all levels.
+transitive members 엔드포인트를 쓰면 `someRootGroup` 그룹의 모든 하위 단계 구성원인 사용자와 그룹이 모두 반환된다.
 
-### User photos
+### 사용자 사진
 
-By default, the photos of users will be fetched and added to each user entity. For huge organizations this may be unfeasible, as it will take a _very_ long time, and can be disabled by setting `loadPhotos` to `false`:
+기본적으로 사용자 사진을 가져와 각 사용자 엔티티에 추가한다. 규모가 매우 큰 조직에서는 시간이 _아주_ 오래 걸려 현실적이지 않을 수 있다. 이때는 `loadPhotos`를 `false`로 설정해 끌 수 있다.
 
 ```yaml
 microsoftGraphOrg:
@@ -225,7 +226,7 @@ microsoftGraphOrg:
       loadPhotos: false
 ```
 
-If you are using `userGroupMember`, the configuration for `loadPhotos` should still be managed under `users:` while omitting `search` and `filters`.
+`userGroupMember`를 쓰는 경우에도 `loadPhotos` 설정은 `search`와 `filters` 없이 `users:` 아래에서 관리해야 한다.
 
 ```yaml
 microsoftGraphOrg:
@@ -237,14 +238,14 @@ microsoftGraphOrg:
       search: '"description:One" AND ("displayName:Video" OR "displayName:Drive")'
 ```
 
-## Customizing Transformation
+## 변환 사용자 정의하기
 
-Ingested entities can be customized by providing custom transformers.
-These can be used to completely replace the built in logic, or used to tweak it by using the default transformers (`defaultGroupTransformer`, `defaultUserTransformer` and `defaultOrganizationTransformer`
-Entities can also be excluded from backstage by returning `undefined`.
+사용자 정의 트랜스포머를 제공하면 수집한 엔티티를 바꿀 수 있다.
+내장 로직을 완전히 대체할 수도 있고, 기본 트랜스포머(`defaultGroupTransformer`, `defaultUserTransformer`, `defaultOrganizationTransformer`)를 활용해 일부만 조정할 수도 있다.
+`undefined`를 반환하면 엔티티를 Backstage에서 제외할 수도 있다.
 
-When using custom transformers, you may want to customize the data returned.
-Several configuration options can be provided to tweak the Microsoft Graph query to get the data you need
+사용자 정의 트랜스포머를 쓸 때는 반환되는 데이터를 바꾸고 싶을 수 있다.
+필요한 데이터를 얻도록 Microsoft Graph 쿼리를 조정하는 설정 옵션이 여러 가지 있다.
 
 ```yaml
 microsoftGraphOrg:
@@ -256,26 +257,26 @@ microsoftGraphOrg:
       select: ['id', 'displayName', 'description']
 ```
 
-### Using Provider Config Transformer
+### 프로바이더 설정 트랜스포머 사용하기
 
-Dynamic configuration scaling allows the `msgraph` catalog plugin to adjust its settings at runtime without requiring a redeploy. This feature is useful for scenarios where configuration needs to be updated based on real-time events or changing conditions. For example, you can dynamically adjust synchronization schedules, filters, and search parameters to optimize performance and responsiveness.
+동적 설정 스케일링을 쓰면 `msgraph` 카탈로그 플러그인이 다시 배포하지 않고도 실행 중에 설정을 조정할 수 있다. 실시간 이벤트나 바뀌는 조건에 따라 설정을 갱신해야 할 때 유용하다. 예를 들어 동기화 스케줄, 필터, 검색 파라미터를 동적으로 조정해 성능과 응답성을 최적화할 수 있다.
 
 :::note
-Adjusting fields that are not used on each scheduled ingestion (e.g., `id`, `schedule`) will have no effect.
+예약된 수집 때마다 쓰이지 않는 필드(예: `id`, `schedule`)를 조정해도 효과가 없다.
 :::
 
 :::caution
-Dynamically changing configuration on the fly can introduce unintended consequences, such as system instability and configuration errors. Please review your transformer carefully to ensure that it is working as anticipated!
+실행 중에 설정을 동적으로 바꾸면 시스템 불안정이나 설정 오류 같은 의도하지 않은 결과가 생길 수 있다. 트랜스포머가 기대한 대로 동작하는지 꼼꼼히 검토한다.
 :::
 
-#### Example Use Cases:
+#### 활용 예시
 
-- **Filter Scaling**: Adjust filters like `userGroupMember` and `groupFilter` dynamically.
-- **Search Parameter Adjustment**: Change search parameters such as `groupSearch` and `userSelect` on-the-fly.
+- **필터 스케일링**: `userGroupMember`, `groupFilter` 같은 필터를 동적으로 조정한다.
+- **검색 파라미터 조정**: `groupSearch`, `userSelect` 같은 검색 파라미터를 실행 중에 바꾼다.
 
-### Using Custom Transformers
+### 사용자 정의 트랜스포머 사용하기
 
-Transformers can be configured by extending `microsoftGraphOrgEntityProviderTransformExtensionPoint`. Here is an example:
+`microsoftGraphOrgEntityProviderTransformExtensionPoint`를 확장해 트랜스포머를 설정할 수 있다. 예시는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackendModule } from '@backstage/backend-plugin-api';
@@ -317,13 +318,13 @@ backend.add(
 );
 ```
 
-The `myUserTransformer`, `myGroupTransformer`, `myOrganizationTransformer`, and `myProviderConfigTransformer` transformer functions are from the examples in the section below.
+`myUserTransformer`, `myGroupTransformer`, `myOrganizationTransformer`, `myProviderConfigTransformer` 트랜스포머 함수는 아래 절의 예시에서 가져온 것이다.
 
-### Transformer Examples
+### 트랜스포머 예시
 
-The following provides an example of each kind of transformer. We recommend creating a `transformers.ts` file in your `packages/backend/src` folder for these.
+다음은 트랜스포머 종류별 예시다. 이 트랜스포머들은 `packages/backend/src` 폴더에 `transformers.ts` 파일을 만들어 두기를 권장한다.
 
-First, lets set up the basic structure of the file, with functions for each kind of transformer that simply passes through the default transformer unchanged.
+먼저 파일의 기본 구조를 만든다. 트랜스포머 종류마다 기본 트랜스포머를 그대로 통과시키는 함수를 둔다.
 
 ```ts title="packages/backend/src/extensions/transformers.ts"
 import * as MicrosoftGraph from '@microsoft/microsoft-graph-types';
@@ -337,7 +338,7 @@ import {
 import { GroupEntity, UserEntity } from '@backstage/catalog-model';
 import { createBackendModule } from '@backstage/backend-plugin-api';
 
-// The Group transformer transforms Groups that are ingested from MS Graph
+// Group 트랜스포머는 MS Graph에서 수집한 그룹을 변환한다
 export async function myGroupTransformer(
   group: MicrosoftGraph.Group,
   groupPhoto?: string,
@@ -346,7 +347,7 @@ export async function myGroupTransformer(
   return backstageGroup;
 }
 
-// The User transformer transforms Users that are ingested from MS Graph
+// User 트랜스포머는 MS Graph에서 수집한 사용자를 변환한다
 export async function myUserTransformer(
   graphUser: MicrosoftGraph.User,
   userPhoto?: string,
@@ -355,7 +356,7 @@ export async function myUserTransformer(
   return backstageUser;
 }
 
-// The Organization transformer transforms the root MS Graph Organization into a Group
+// Organization 트랜스포머는 루트 MS Graph Organization을 Group으로 변환한다
 export async function myOrganizationTransformer(
   graphOrganization: MicrosoftGraph.Organization,
 ): Promise<GroupEntity | undefined> {
@@ -363,14 +364,14 @@ export async function myOrganizationTransformer(
   return backstageOrg;
 }
 
-// The Provider Config transformer enables modification of the plugin config
+// Provider Config 트랜스포머는 플러그인 설정을 수정할 수 있게 한다
 export async function myProviderConfigTransformer(
   provider: MicrosoftGraphProviderConfig,
 ): Promise<MicrosoftGraphProviderConfig> {
   return provider;
 }
 
-// Wrapping these functions in a Module allows us to inject them into the Catalog plugin easily
+// 이 함수들을 모듈로 감싸면 카탈로그 플러그인에 쉽게 주입할 수 있다
 export default createBackendModule({
   pluginId: 'catalog',
   moduleId: 'msgraph-org',
@@ -381,7 +382,7 @@ export default createBackendModule({
           microsoftGraphOrgEntityProviderTransformExtensionPoint,
       },
       async init({ microsoftGraphTransformers }) {
-        // Set the transformers to our custom functions
+        // 트랜스포머를 사용자 정의 함수로 지정한다
         microsoftGraphTransformers.setUserTransformer(myUserTransformer);
         microsoftGraphTransformers.setGroupTransformer(myGroupTransformer);
         microsoftGraphTransformers.setOrganizationTransformer(
@@ -396,9 +397,9 @@ export default createBackendModule({
 });
 ```
 
-Now lets customize each of the providers to suit our needs.
+이제 필요에 맞게 각 트랜스포머를 사용자 정의한다.
 
-This Group Transformer example will have the default logic completely removed and replaced with our custom logic:
+다음 Group 트랜스포머 예시는 기본 로직을 완전히 없애고 사용자 정의 로직으로 대체한다.
 
 ```ts
 export async function myGroupTransformer(
@@ -410,11 +411,11 @@ export async function myGroupTransformer(
   return backstageGroup;
   // highlight-remove-end
   // highlight-add-start
-  // All of our groups are prefixed with the organisational unit: 'Engineering - Team A'
-  // We want to drop the org unit from the group name and use it for the namespace instead
+  // 모든 그룹 이름 앞에 조직 단위가 붙어 있다: 'Engineering - Team A'
+  // 그룹 이름에서 조직 단위를 떼어 네임스페이스로 쓰려 한다
   const groupNameArr = group.displayName.split(' - ');
   const displayName = groupNameArr[1];
-  // Standardise name and namespace by replacing spaces with hyphens and converting to lowercase
+  // 공백을 하이픈으로 바꾸고 소문자로 변환해 이름과 네임스페이스를 표준화한다
   const namespace = groupNameArr[0].replace(' ', '-').toLowerCase();
   const groupName = groupNameArr[1].replace(' ', '-').toLowerCase();
 
@@ -437,7 +438,7 @@ export async function myGroupTransformer(
 }
 ```
 
-This User Transformer example makes use of the built-in logic, but also modifies the username and sets a description
+다음 User 트랜스포머 예시는 내장 로직을 활용하면서 사용자 이름을 바꾸고 설명을 설정한다.
 
 ```ts
 export async function myUserTransformer(
@@ -446,14 +447,14 @@ export async function myUserTransformer(
 ): Promise<UserEntity | undefined> {
   const backstageUser = await defaultUserTransformer(graphUser, userPhoto);
   // highlight-add-start
-  // Make sure the default transformer returned an entity
+  // 기본 트랜스포머가 엔티티를 반환했는지 확인한다
   if (backstageUser) {
-    // Update the description to make it obvious where this entity came from
+    // 이 엔티티가 어디서 왔는지 알 수 있게 설명을 갱신한다
     backstageUser.metadata.description =
       'Loaded from Microsoft Entra ID via MyCustomUserTransformer';
 
-    // The default transformer sets the username to the email address with invalid characters subbed out: 'user_domain.com'
-    // Set the username to the local part of the email address in lowercase without the domain
+    // 기본 트랜스포머는 사용자 이름을 유효하지 않은 문자를 치환한 이메일 주소로 설정한다: 'user_domain.com'
+    // 사용자 이름을 도메인을 뺀 이메일 주소의 로컬 부분(소문자)으로 설정한다
     const newName = backstageUser.metadata.name.split('_')[0].toLowerCase();
     backstageUser.metadata.name = newName;
 
@@ -467,7 +468,7 @@ export async function myUserTransformer(
 }
 ```
 
-This Organization Transformer example removes the organization group completely by returning undefined
+다음 Organization 트랜스포머 예시는 `undefined`를 반환해 조직 그룹을 완전히 제거한다.
 
 ```ts
 export async function myOrganizationTransformer(
@@ -478,22 +479,22 @@ export async function myOrganizationTransformer(
   return backstageOrg;
   // highlight-remove-end
   // highlight-add-start
-  // The org transformer creates a group to be used as the base of the relationship tree for groups
-  // We don't need this to be created, so return undefined instead of an entity
+  // 조직 트랜스포머는 그룹 관계 트리의 기준이 되는 그룹을 만든다
+  // 이 그룹이 필요 없으므로 엔티티 대신 undefined를 반환한다
   return undefined;
   // highlight-add-end
 }
 ```
 
-This Config Transformer example expands the group filter to also include 'azure-group-a'
+다음 Config 트랜스포머 예시는 그룹 필터를 확장해 'azure-group-a'도 포함한다.
 
 ```ts
 export async function myProviderConfigTransformer(
   provider: MicrosoftGraphProviderConfig,
 ): Promise<MicrosoftGraphProviderConfig> {
   // highlight-add-start
-  // The filter in our config file relies on a property that has been intermittantly causing this important group to fail ingestion
-  // Ensure the group is always discovered by the filter
+  // 설정 파일의 필터가 의존하는 속성 때문에 이 중요한 그룹의 수집이 간헐적으로 실패했다
+  // 필터가 이 그룹을 항상 찾도록 한다
   if (!provider.groupFilter?.includes('azure-group-a')) {
     provider.groupFilter = `${provider.groupFilter} or displayName eq 'azure-group-a'`;
   }
@@ -502,10 +503,10 @@ export async function myProviderConfigTransformer(
 }
 ```
 
-Now we just need to add our new module to the Backend.
+이제 새 모듈을 백엔드에 추가하면 된다.
 
 ```ts title="packages/backend/src/index.ts"
-// Your file will have more than this in it
+// 실제 파일에는 이보다 많은 내용이 있다
 
 const backend = createBackend();
 
@@ -520,27 +521,27 @@ backend.add(import('./extensions/transformers'));
 backend.start();
 ```
 
-## Troubleshooting
+## 문제 해결
 
-### No data
+### 데이터가 없음
 
-First check your logs for the message `Reading msgraph users and groups`.
-If you don't see this, check you've registered the provider, and that the schedule is valid
+먼저 로그에서 `Reading msgraph users and groups` 메시지를 확인한다.
+이 메시지가 보이지 않으면 프로바이더를 등록했는지, 스케줄이 올바른지 확인한다.
 
-If you see a log entry `Read 0 msgraph users and 0 msgraph groups`, check your search and filter arguments.
+`Read 0 msgraph users and 0 msgraph groups` 로그가 보이면 검색과 필터 인자를 확인한다.
 
-If you see the start message (`Reading msgraph users and groups`) but no end message (`Read X msgraph users and Y msgraph groups`), then it is likely the job is taking a long time due to a large volume of data.
-The default behavior is to import all users and groups, which is often more data than needed.
-Try importing a smaller set of data (e.g. `filter: displayName eq 'John Smith'`).
+시작 메시지(`Reading msgraph users and groups`)는 보이는데 종료 메시지(`Read X msgraph users and Y msgraph groups`)가 보이지 않으면 데이터 양이 많아 작업이 오래 걸리는 것일 가능성이 높다.
+기본 동작은 모든 사용자와 그룹을 가져오는 것인데, 필요한 양보다 많은 경우가 흔하다.
+더 작은 데이터 집합을 가져와 본다(예: `filter: displayName eq 'John Smith'`).
 
-### Authentication / Token Errors
+### 인증 / 토큰 오류
 
-See [Troubleshooting Azure Identity Authentication Issues](https://aka.ms/azsdk/js/identity/troubleshoot)
+[Azure Identity 인증 문제 해결](https://aka.ms/azsdk/js/identity/troubleshoot)을 참고한다.
 
 ### Error while reading users or organization from Microsoft Graph: Authorization_RequestDenied - Insufficient privileges to complete the operation
 
-- Make sure you've granted all the required permissions to your application registration or managed identity (`GroupMember.Read.All`, `User.Read.All`, and `Organization.Read.All`)
-- Make sure the permissions are `Application` permissions rather than `Delegated`
-- If your organization has configured "Admin consent" to be required, make sure this has been granted for your application permissions
-- If your group queries are returning Microsoft Teams groups, you may need to grant addition permissions (e.g. `Team.ReadBasic.All`, `TeamMember.Read.All`)
-- If you've added additional `select` or `expand` fields, those may need additional permissions granted
+- 앱 등록이나 관리 ID에 필요한 권한(`GroupMember.Read.All`, `User.Read.All`, `Organization.Read.All`)을 모두 부여했는지 확인한다.
+- 권한이 `Delegated`가 아니라 `Application` 권한인지 확인한다.
+- 조직에서 "관리자 동의(Admin consent)"를 요구하도록 설정했다면 애플리케이션 권한에 동의가 이루어졌는지 확인한다.
+- 그룹 쿼리가 Microsoft Teams 그룹을 반환한다면 추가 권한(예: `Team.ReadBasic.All`, `TeamMember.Read.All`)을 부여해야 할 수 있다.
+- `select`나 `expand` 필드를 추가했다면 그 필드에도 추가 권한이 필요할 수 있다.

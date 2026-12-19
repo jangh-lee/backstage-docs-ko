@@ -1,32 +1,31 @@
 ---
-title: "ADR006: Avoid React.FC and React.SFC"
+title: "ADR006: React.FC와 React.SFC를 피한다"
 slug: docs/architecture-decisions/adrs-adr006
-description: Architecture Decision Record (ADR) log on Avoid React.FC and React.SFC
+description: React.FC와 React.SFC를 피하는 것에 관한 아키텍처 결정 기록(ADR) 로그
 ---
 
-## Context
+## 맥락
 
-Facebook has removed `React.FC` from their base template for a TypeScript
-project. The reason for this was that it was found to be an unnecessary feature
-with next to no benefits in combination with a few downsides.
+Facebook은 TypeScript 프로젝트용 기본 템플릿에서 `React.FC`를 제거했다. 이점은
+거의 없고 몇 가지 단점이 있는 불필요한 기능이라고 판단했기 때문이다.
 
-The main reasons were:
+주된 이유는 다음과 같다.
 
-- **children props** were implicitly added
-- **Generic Type** was not supported on children
+- **children props**가 암묵적으로 추가되었다
+- children에 **제네릭 타입**을 지원하지 않았다
 
-Read more about the removal in
-[this PR](https://github.com/facebook/create-react-app/pull/8177).
+제거에 관한 자세한 내용은
+[이 PR](https://github.com/facebook/create-react-app/pull/8177)을 참고한다.
 
-## Decision
+## 결정
 
-To keep our codebase up to date, we have decided that `React.FC` and `React.SFC`
-should be avoided in our codebase when adding new code.
+코드베이스를 최신 상태로 유지하기 위해, 새 코드를 추가할 때는 `React.FC`와
+`React.SFC`를 피하기로 결정했다.
 
-Here is an example:
+예시는 다음과 같다.
 
 ```typescript
-/* Avoid this: */
+/* 이렇게 하지 않는다: */
 type BadProps = { text: string };
 const BadComponent: FC<BadProps> = ({ text, children }) => (
   <div>
@@ -35,7 +34,7 @@ const BadComponent: FC<BadProps> = ({ text, children }) => (
   </div>
 );
 
-/* Do this instead: */
+/* 대신 이렇게 한다: */
 type GoodProps = { text: string; children?: React.ReactNode };
 const GoodComponent = ({ text, children }: GoodProps) => (
   <div>
@@ -44,7 +43,7 @@ const GoodComponent = ({ text, children }: GoodProps) => (
   </div>
 );
 
-/* Or as a shorthand, if no specific child type is required */
+/* 특정 자식 타입이 필요 없다면 축약형으로 쓸 수도 있다 */
 type GoodProps = PropsWithChildren<{ text: string }>;
 const GoodComponent = ({ text, children }: GoodProps) => (
   <div>
@@ -54,7 +53,6 @@ const GoodComponent = ({ text, children }: GoodProps) => (
 );
 ```
 
-## Consequences
+## 결과
 
-We will gradually remove the current usage of `React.FC` and `React.SFC` from
-our codebase.
+코드베이스에서 현재 쓰이는 `React.FC`와 `React.SFC`를 점차 제거한다.

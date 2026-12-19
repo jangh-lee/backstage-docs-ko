@@ -1,0 +1,2 @@
+src/content/docs/docs/references/glossary.md	## Cloud Native Computing Foundation(CNCF)
+src/content/docs/docs/integrations/azure/org.md	### Error while reading users or organization from Microsoft Graph

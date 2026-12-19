@@ -1,110 +1,101 @@
 ---
-title: Sign-in Identities and Resolvers
-description: An introduction to Backstage user identities and sign-in resolvers
+title: 로그인 아이덴티티와 리졸버
+description: Backstage 사용자 아이덴티티와 로그인 리졸버 소개
 ---
 
-By default, every Backstage auth provider is configured only for the use-case of
-access delegation. This enables Backstage to request resources and actions from
-external systems on behalf of the user, for example re-triggering a build in CI.
+기본적으로 Backstage의 모든 인증 프로바이더는 접근 위임(access delegation) 용도로만
+설정된다. 이를 통해 Backstage는 사용자를 대신해 외부 시스템에 리소스와 액션을
+요청할 수 있다. 예를 들어 CI에서 빌드를 다시 실행할 수 있다.
 
-If you want to use an auth provider to sign in users, you need to explicitly
-configure it have sign-in enabled and also tell it how the external identities
-should be mapped to user identities within Backstage. You do this by either
-choosing a built-in sign in resolver, or supplying your own. Both methods are
-listed below.
+인증 프로바이더로 사용자를 로그인시키려면 프로바이더에 로그인을 명시적으로
+활성화하고, 외부 아이덴티티를 Backstage 안의 사용자 아이덴티티로 어떻게 매핑할지도
+알려 줘야 한다. 이는 내장 로그인 리졸버를 고르거나 직접 리졸버를 제공해서 한다.
+두 방법 모두 아래에서 설명한다.
 
-## Quick Start
+## 빠른 시작
 
-Backstage projects created with `npx @backstage/create-app` come configured with
-a [guest auth provider](./guest/provider.md). This
-provider makes all users share a single "guest" identity. This is useful for
-testing purposes and quickly getting started locally, but is not safe for use in
-production and that particular provider will refuse to work there.
+`npx @backstage/create-app`으로 만든 Backstage 프로젝트에는
+[게스트 인증 프로바이더](./guest/provider.md)가 설정되어 있다. 이
+프로바이더는 모든 사용자가 하나의 "guest" 아이덴티티를 공유하게 한다. 테스트나
+로컬에서 빠르게 시작할 때는 유용하지만 프로덕션에서 쓰기에는 안전하지 않으며,
+이 프로바이더는 프로덕션에서 동작하지 않는다.
 
-Because of this, one of the early things you want to do when standing up your
-Backstage instance is to choose a production ready auth provider. See [the auth overview page](./index.md) for a full list of providers and how to install and
-configure them.
+그래서 Backstage 인스턴스를 세울 때 초기에 할 일 중 하나는 프로덕션에 쓸 수 있는
+인증 프로바이더를 고르는 것이다. 전체 프로바이더 목록과 설치·설정 방법은
+[인증 개요 페이지](./index.md)를 참고한다.
 
-## Backstage User Identity
+<a id="backstage-user-identity"></a>
 
-A user identity within Backstage is built up from two main pieces of
-information: a user [entity reference](../features/software-catalog/references.md), and a set of ownership
-references. When a user signs in, a Backstage token is generated which is then
-used to identify the user within the Backstage ecosystem.
+## Backstage 사용자 아이덴티티
 
-The user entity reference should uniquely identify the logged in user in Backstage.
-It is encouraged that a matching user entity also exists within the Software Catalog,
-but it is not required. If the user entity exists in the catalog it can be used to
-store additional data about the user. There may even be some plugins that require
-this for them to be able to function.
+Backstage의 사용자 아이덴티티는 크게 두 가지 정보로 이루어진다. 사용자
+[엔티티 참조](../features/software-catalog/references.md)와 소유권 참조 집합이다.
+사용자가 로그인하면 Backstage 토큰이 생성되고, 이 토큰으로 Backstage 생태계 안에서
+사용자를 식별한다.
 
-The ownership references are also entity references, and it is likewise
-encouraged that these entities exist within the catalog, but it is not a requirement.
-The ownership references are used to determine what the user owns, as a set
-of references that the user claims ownership though. For example, a user
-Jane (`user:default/jane`) might have the ownership references `user:default/jane`,
-`group:default/team-a`, and `group:default/admins`. Given these ownership claims,
-any entity that is marked as owned by either of `user:jane`, `team-a`, or `admins` would
-be considered owned by Jane.
+사용자 엔티티 참조는 Backstage에 로그인한 사용자를 고유하게 식별해야 한다.
+소프트웨어 카탈로그에도 일치하는 사용자 엔티티가 있는 편이 좋지만 필수는 아니다.
+카탈로그에 사용자 엔티티가 있으면 사용자에 관한 추가 데이터를 저장하는 데 쓸 수 있다.
+이것이 있어야 동작하는 플러그인도 있을 수 있다.
 
-The ownership claims often contain the user entity reference itself, but it is not
-required. It is also worth noting that the ownership claims can also be used to
-resolve other relations similar to ownership, such as a claim for a `maintainer` or
-`operator` status.
+소유권 참조도 엔티티 참조이며, 마찬가지로 이 엔티티들이 카탈로그에 있는 편이
+좋지만 필수는 아니다. 소유권 참조는 사용자가 소유권을 주장하는 참조 집합으로,
+사용자가 무엇을 소유하는지 판단하는 데 쓰인다. 예를 들어 사용자
+Jane(`user:default/jane`)은 소유권 참조로 `user:default/jane`,
+`group:default/team-a`, `group:default/admins`를 가질 수 있다. 이 소유권 클레임에 따르면
+`user:jane`, `team-a`, `admins` 중 하나가 소유자로 표시된 엔티티는 모두
+Jane이 소유한 것으로 간주된다.
 
-The Backstage token that encapsulates the user identity is a JWT. The user
-entity reference is stored in the `sub` claim of the payload, while the
-ownership references are stored in a custom `ent` claim in the old backend
-system but instead is made available through a user info API endpoint on the
-auth backend in the new system. Both the user and ownership references should
-always be full entity references, as opposed to shorthands like just `jane` or
-`user:jane`.
+소유권 클레임에는 사용자 엔티티 참조 자체가 들어 있는 경우가 많지만 필수는 아니다.
+소유권 클레임은 `maintainer`나 `operator` 상태 클레임처럼 소유권과 비슷한 다른
+관계를 판단하는 데도 쓸 수 있다는 점도 알아 두자.
 
-When a sign-in resolver calls `ctx.issueToken`, the entity references in the
-`sub` and `ent` claims are converted to their canonical form, for example
-`User:default/Jane` becomes `user:default/jane`. Duplicate references in `ent`
-are removed. If you leave out the `ent` claim, it defaults to a list containing
-only the canonical `sub`.
+사용자 아이덴티티를 담는 Backstage 토큰은 JWT다. 사용자 엔티티 참조는 페이로드의
+`sub` 클레임에 저장된다. 소유권 참조는 기존 백엔드 시스템에서는 사용자 정의 `ent`
+클레임에 저장되지만, 새 시스템에서는 인증 백엔드의 사용자 정보 API 엔드포인트로
+제공된다. 사용자 참조와 소유권 참조는 항상 전체 엔티티 참조여야 하며, `jane`이나
+`user:jane` 같은 줄임 표기를 쓰면 안 된다.
 
-## Sign-in Resolvers
+로그인 리졸버가 `ctx.issueToken`을 호출하면 `sub`와 `ent` 클레임의 엔티티 참조는
+정규 형식으로 변환된다. 예를 들어 `User:default/Jane`은 `user:default/jane`이 된다.
+`ent`의 중복 참조는 제거된다. `ent` 클레임을 생략하면 정규화된 `sub` 하나만 담은
+목록이 기본값이 된다.
+
+<a id="sign-in-resolvers"></a>
+
+## 로그인 리졸버
 
 :::caution
-Be careful when configuring Sign-in resolvers, as they are part of determining who
-has access to your Backstage instance, and with what identity. Always only configure
-**a single sign-in resolver for one of your auth providers**. The only reason to have
-more sign-in resolvers is if you want to allow your users to sign in to Backstage in
-multiple ways, but it increases the risk of account hijacking.
+로그인 리졸버는 누가 어떤 아이덴티티로 Backstage 인스턴스에 접근하는지를 정하는
+요소이므로 설정할 때 주의해야 한다. 항상 **인증 프로바이더 하나에 로그인 리졸버
+하나만** 설정한다. 로그인 리졸버를 더 둘 이유는 사용자가 여러 방법으로 Backstage에
+로그인하게 하려는 경우뿐인데, 이렇게 하면 계정 탈취 위험이 커진다.
 :::
 
-Signing in a user into Backstage requires a mapping of the user identity from the
-third-party auth provider to a Backstage user identity. This mapping can vary quite
-a lot between different organizations and auth providers, and because of that there's
-no default way to resolve user identities. The auth provider that one wants to use
-for sign-in must instead be configured with a sign-in resolver, which is a function
-that is responsible for creating this user identity mapping.
+사용자를 Backstage에 로그인시키려면 서드파티 인증 프로바이더의 사용자 아이덴티티를
+Backstage 사용자 아이덴티티로 매핑해야 한다. 이 매핑은 조직과 인증 프로바이더에 따라
+크게 다를 수 있어서 사용자 아이덴티티를 판단하는 기본 방법은 없다. 대신 로그인에 쓸
+인증 프로바이더에는 로그인 리졸버를 설정해야 한다. 로그인 리졸버는 이 사용자
+아이덴티티 매핑을 만드는 함수다.
 
-The input to the sign-in resolver function is the result of a successful log in with
-the given auth provider, as well as a context object that contains various helpers
-for looking up users and issuing tokens. There are also a number of built-in sign-in
-resolvers that can be used, which are covered a bit further down.
+로그인 리졸버 함수의 입력은 해당 인증 프로바이더로 로그인에 성공한 결과와, 사용자를
+조회하고 토큰을 발급하는 여러 헬퍼가 담긴 컨텍스트 오브젝트다. 바로 쓸 수 있는 내장
+로그인 리졸버도 여럿 있으며, 조금 뒤에서 다룬다.
 
-Note that while it possible to configure multiple auth providers to be used for
-sign-in, you should take care when doing so. It is best to make sure that the
-different auth providers either do not have any user overlap, or that any users
-that are able to log in with multiple providers always end up with the same
-Backstage identity. For most organizations, it makes the most sense to provide
-only one sign-in method.
+여러 인증 프로바이더를 로그인에 쓰도록 설정할 수는 있지만 이때는 주의해야 한다.
+여러 인증 프로바이더 사이에 겹치는 사용자가 없게 하거나, 여러 프로바이더로 로그인할
+수 있는 사용자는 항상 같은 Backstage 아이덴티티를 얻게 하는 것이 가장 좋다.
+대부분의 조직에서는 로그인 방법을 하나만 제공하는 것이 가장 합리적이다.
 
-### Using Builtin Resolvers
+### 내장 리졸버 사용하기
 
-Most auth providers come with a set of builtin sign in providers that you can
-choose from. They target the most common use cases, and if they fit your needs,
-you can pick one or more of them without having to write any code at all. You
-still have to make a choice - as mentioned above, even if there are a set of
-builtins, none of them are selected by default.
+대부분의 인증 프로바이더에는 고를 수 있는 내장 로그인 리졸버가 있다. 가장 흔한
+유스케이스를 대상으로 하므로, 필요에 맞으면 코드를 전혀 쓰지 않고 하나 이상을
+고르면 된다. 그래도 선택은 해야 한다. 위에서 말했듯 내장 리졸버가 있어도 기본으로
+선택된 것은 없다.
 
-You set up builtin sign in resolvers using [your app-config](../conf/index.md),
-next to the respective provider's configuration. Here's an example for GitHub:
+내장 로그인 리졸버는 [앱 설정](../conf/index.md)에서 해당 프로바이더 설정 옆에
+지정한다. 다음은 GitHub 예시다.
 
 ```yaml title="in e.g. app-config.yaml"
 auth:
@@ -120,32 +111,29 @@ auth:
             - resolver: userIdMatchingUserEntityAnnotation
 ```
 
-The list of available resolvers is different for each provider, since they often
-depend on the information model returned from the upstream provider service.
-Consult the documentation of the respective provider to find the list.
+쓸 수 있는 리졸버 목록은 프로바이더마다 다르다. 업스트림 프로바이더 서비스가
+반환하는 정보 모델에 따라 달라지는 경우가 많기 때문이다. 목록은 각 프로바이더의
+문서를 참고한다.
 
-In the example above, `userIdMatchingUserEntityAnnotation` is specific to the
-GitHub provider, but you could also choose to use the
-`emailMatchingUserEntityProfileEmail` or `emailLocalPartMatchingUserEntityName`
-resolvers, which are common to all auth providers.
+위 예시의 `userIdMatchingUserEntityAnnotation`은 GitHub 프로바이더 전용이다.
+모든 인증 프로바이더에 공통인 `emailMatchingUserEntityProfileEmail`이나
+`emailLocalPartMatchingUserEntityName` 리졸버를 골라도 된다.
 
 :::caution
-When using an email-based sign-in resolver, ensure that the configured auth
-provider only permits the intended users to sign in and supplies an
-authoritative email address for each identity. The address should either be
-verified by the provider or be immutable and provisioned from a trusted
-organizational source. A matching catalog user does not by itself establish
-that the user signing in controls the supplied address.
+이메일 기반 로그인 리졸버를 쓸 때는 설정한 인증 프로바이더가 의도한 사용자만
+로그인하게 하고, 아이덴티티마다 신뢰할 수 있는 이메일 주소를 제공하는지 확인한다.
+이 주소는 프로바이더가 검증했거나, 변경할 수 없고 신뢰할 수 있는 조직 소스에서
+프로비저닝된 것이어야 한다. 일치하는 카탈로그 사용자가 있다는 것만으로는
+로그인하는 사용자가 그 주소를 실제로 소유한다고 확인되지 않는다.
 :::
 
 :::caution
-When using the `emailLocalPartMatchingUserEntityName` resolver it is strongly
-recommended to set the `allowedDomains` option to ensure that only authorized users
-are able to sign-in.
+`emailLocalPartMatchingUserEntityName` 리졸버를 쓸 때는 권한이 있는 사용자만
+로그인할 수 있도록 `allowedDomains` 옵션을 설정할 것을 강력히 권장한다.
 :::
 
-If you are using the `emailLocalPartMatchingUserEntityName` resolver, it is
-recommended to also set the `allowedDomains` option, for example:
+`emailLocalPartMatchingUserEntityName` 리졸버를 쓴다면 다음과 같이
+`allowedDomains` 옵션도 설정하는 것이 좋다.
 
 ```yaml title="Within the provider configuration"
 auth:
@@ -160,26 +148,26 @@ auth:
                 - acme.org
 ```
 
-### Building Custom Resolvers
+<a id="building-custom-resolvers"></a>
 
-If the builtins don't work for you, you can also provide a completely custom
-sign-in resolver, through code. If you follow the installation instructions of
-[one of the available providers](./index.md), you will likely have added a
-dependency to your backend along with a line of code and some configuration.
+### 사용자 정의 리졸버 만들기
 
-Using GitHub as an example, this is the relevant parts of the backend code:
+내장 리졸버가 맞지 않으면 코드로 완전히 사용자 정의한 로그인 리졸버를 제공할 수도
+있다. [사용 가능한 프로바이더 중 하나](./index.md)의 설치 안내를 따랐다면 아마
+백엔드에 의존성 하나와 코드 한 줄, 그리고 약간의 설정을 추가했을 것이다.
+
+GitHub를 예로 들면 백엔드 코드에서 관련된 부분은 다음과 같다.
 
 ```ts title="in packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 ```
 
-When you want to supply a custom sign-in resolver, as a general pattern you
-remove that last import and instead construct your own provider using the
-facilities from the same package.
+사용자 정의 로그인 리졸버를 제공하려면 일반적으로 마지막 import를 지우고, 같은
+패키지의 기능을 써서 프로바이더를 직접 만든다.
 
-Make sure that your `auth` config in your `app-config.yaml` does not contain
-any `resolvers` field - otherwise, they take priority.
+`app-config.yaml`의 `auth` 설정에 `resolvers` 필드가 없는지 확인한다. 있으면
+그쪽이 우선한다.
 
 ```yaml title="in e.g. app-config.yaml"
 auth:
@@ -207,27 +195,27 @@ import {
 } from '@backstage/plugin-auth-node';
 
 const customAuth = createBackendModule({
-  // This ID must be exactly "auth" because that's the plugin it targets
+  // 대상 플러그인이 auth이므로 이 ID는 정확히 "auth"여야 한다
   pluginId: 'auth',
-  // This ID must be unique, but can be anything
+  // 이 ID는 고유해야 하지만 무엇이든 될 수 있다
   moduleId: 'custom-auth-provider',
   register(reg) {
     reg.registerInit({
       deps: { providers: authProvidersExtensionPoint },
       async init({ providers }) {
         providers.registerProvider({
-          // This ID must match the actual provider config, e.g. addressing
-          // auth.providers.github means that this must be "github".
+          // 이 ID는 실제 프로바이더 설정과 일치해야 한다. 예를 들어
+          // auth.providers.github를 가리킨다면 "github"여야 한다.
           providerId: 'github',
-          // Use createProxyAuthProviderFactory instead if it's one of the proxy
-          // based providers rather than an OAuth based one
+          // OAuth 기반이 아니라 프록시 기반 프로바이더라면
+          // createProxyAuthProviderFactory를 대신 쓴다
           factory: createOAuthProviderFactory({
             authenticator: githubAuthenticator,
             async signInResolver(info, ctx) {
               /*********************************************************************
-               * Custom resolver code goes here, see farther down in this article! *
-               * "info" is the sign in result from the upstream (github here), and *
-               * "ctx" contains useful utilities for token issuance etc.           *
+               * 사용자 정의 리졸버 코드는 여기에 둔다. 이 글 아래쪽을 참고한다!     *
+               * "info"는 업스트림(여기서는 github)의 로그인 결과이고,              *
+               * "ctx"에는 토큰 발급 등에 유용한 유틸리티가 들어 있다.              *
                *********************************************************************/
             },
           }),
@@ -245,63 +233,59 @@ backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 backend.add(customAuth);
 ```
 
-Check out [the naming patterns article](../backend-system/architecture/08-naming-patterns.md) for what rules
-apply regarding how to form valid IDs. In this example we also put the module
-declaration directly in `packages/backend/src/index.ts` but that's just for
-simplicity. You can place it anywhere you like, including in other packages, and
-import from there if you prefer.
+올바른 ID를 만드는 규칙은 [이름 짓기 패턴 문서](../backend-system/architecture/08-naming-patterns.md)를
+참고한다. 이 예시에서는 모듈 선언을 `packages/backend/src/index.ts`에 바로 넣었지만
+단순하게 보여 주기 위해서일 뿐이다. 다른 패키지를 포함해 원하는 곳 어디에 두고
+그곳에서 import해도 된다.
 
-The `createOAuthProviderFactory` / `createProxyAuthProviderFactory` functions
-have additional options for profile and state transforms - not covered here, but
-good to know about if you need them.
+`createOAuthProviderFactory` / `createProxyAuthProviderFactory` 함수에는 프로필과
+상태 변환을 위한 옵션이 더 있다. 여기서는 다루지 않지만 필요할 때를 위해 알아 두면 좋다.
 
-So what would the body of a typical sign in resolver callback look like? Here's
-an example:
+그렇다면 일반적인 로그인 리졸버 콜백 본문은 어떤 모습일까? 다음은 예시다.
 
 ```ts
 // ...
 async signInResolver(info, ctx) {
   const { profile: { email } } = info;
 
-  // Profiles are not always guaranteed to have an email address.
-  // You can also find more provider-specific information in `info.result`.
-  // It typically contains a `fullProfile` object as well as ID and/or access
-  // tokens that you can use for additional lookups.
+  // 프로필에 이메일 주소가 항상 있다는 보장은 없다.
+  // `info.result`에서 프로바이더별 정보를 더 찾을 수도 있다.
+  // 보통 `fullProfile` 오브젝트와, 추가 조회에 쓸 수 있는 ID 토큰이나
+  // 액세스 토큰이 들어 있다.
   if (!email) {
     throw new Error('User profile contained no email');
   }
 
-  // You can add your own custom validation logic here.
-  // Logins can be prevented by throwing an error like the one above.
+  // 여기에 직접 만든 검증 로직을 넣을 수 있다.
+  // 위와 같이 오류를 던지면 로그인을 막을 수 있다.
   myEmailValidator(email);
 
-  // This example resolver simply uses the local part of the email as the name.
+  // 이 예시 리졸버는 이메일의 로컬 부분을 이름으로 그대로 쓴다.
   const [name] = email.split('@');
 
-  // This helper function handles sign-in by looking up a user in the catalog.
-  // The lookup can be done either by reference, annotations, or custom filters.
+  // 이 헬퍼 함수는 카탈로그에서 사용자를 조회해 로그인을 처리한다.
+  // 조회는 참조, 어노테이션, 사용자 정의 필터 중 하나로 할 수 있다.
   //
-  // The helper also issues a token for the user, using the standard group
-  // membership logic to determine the ownership references of the user.
+  // 이 헬퍼는 사용자 토큰도 발급하며, 표준 그룹 멤버십 로직으로
+  // 사용자의 소유권 참조를 정한다.
   //
-  // There are a number of other methods on the ctx, feel free to explore them!
+  // ctx에는 다른 메서드도 많으니 자유롭게 살펴보자!
   return ctx.signInWithCatalogUser({
     entityRef: { name },
   });
 }
 ```
 
-If you throw an error in the sign in resolver function, the sign in attempt is
-immediately rejected, and the error details are presented in the user interface.
+로그인 리졸버 함수에서 오류를 던지면 로그인 시도는 즉시 거부되고, 오류 내용이
+사용자 인터페이스에 표시된다.
 
-The `ctx` context [has several useful functions](https://backstage.io/api/stable/types/_backstage_plugin-auth-node.AuthResolverContext.html)
-for issuing tokens in various ways.
+`ctx` 컨텍스트에는 여러 방식으로 토큰을 발급하는
+[유용한 함수가 여럿 있다](https://backstage.io/api/stable/types/_backstage_plugin-auth-node.AuthResolverContext.html).
 
-### Custom Ownership Resolution
+### 사용자 정의 소유권 판단
 
-If you want to have more control over the membership resolution and token generation
-that happens during sign-in you can replace `ctx.signInWithCatalogUser` with a set
-of lower-level calls:
+로그인 중에 일어나는 멤버십 판단과 토큰 생성을 더 세밀하게 제어하려면
+`ctx.signInWithCatalogUser`를 저수준 호출 여러 개로 바꿀 수 있다.
 
 ```ts
 // File: packages/backend/src/plugins/auth.ts
@@ -312,32 +296,30 @@ async signInResolver({ profile: { email } }, ctx) {
     throw new Error('User profile contained no email');
   }
 
-  // This step calls the catalog to look up a user entity. You could for example
-  // replace it with a call to a different external system.
+  // 이 단계는 카탈로그를 호출해 사용자 엔티티를 조회한다. 예를 들어
+  // 다른 외부 시스템 호출로 바꿀 수도 있다.
   const { entity } = await ctx.findCatalogUser({
     annotations: {
       'acme.org/email': email,
     },
   });
 
-  // In this step we extract the ownership references from the user entity using
-  // the standard logic. It uses a reference to the entity itself, as well as the
-  // target of each `memberOf` relation where the target is of the kind `Group`.
+  // 이 단계에서는 표준 로직으로 사용자 엔티티에서 소유권 참조를 추출한다.
+  // 엔티티 자신에 대한 참조와, 대상 `kind`가 `Group`인
+  // 각 `memberOf` 관계의 대상을 사용한다.
   //
-  // If you replace the catalog lookup with something that does not return
-  // an entity you will need to replace this step as well.
+  // 카탈로그 조회를 엔티티를 반환하지 않는 다른 방식으로 바꿨다면
+  // 이 단계도 바꿔야 한다.
   //
-  // You might also replace it if you for example want to filter out certain groups.
+  // 예를 들어 특정 그룹을 걸러 내고 싶을 때도 바꿀 수 있다.
   //
-  // Note that `ctx.resolveOwnershipEntityRefs(...)` by default only includes groups
-  // to which the user has a direct MEMBER_OF relationship.
-  // It's perfectly fine to include groups that the user is transitively part of
-  // in the claims array, but the catalog doesn't currently provide a direct
-  // way of accessing this list of groups.
+  // `ctx.resolveOwnershipEntityRefs(...)`는 기본적으로 사용자가 직접
+  // MEMBER_OF 관계를 맺은 그룹만 포함한다.
+  // 사용자가 간접적으로 속한 그룹을 클레임 배열에 넣어도 전혀 문제없지만,
+  // 지금은 카탈로그가 이 그룹 목록에 직접 접근하는 방법을 제공하지 않는다.
   const { ownershipEntityRefs } = await ctx.resolveOwnershipEntityRefs(entity);
 
-  // The last step is to issue the token, where we might provide more options in the
-  // future.
+  // 마지막 단계는 토큰 발급이다. 앞으로 옵션이 더 생길 수 있다.
   return ctx.issueToken({
     claims: {
       sub: stringifyEntityRef(entity),
@@ -347,35 +329,34 @@ async signInResolver({ profile: { email } }, ctx) {
 }
 ```
 
-### Sign-In without Users in the Catalog
+<a id="sign-in-without-users-in-the-catalog"></a>
+
+### 카탈로그에 사용자 없이 로그인하기
 
 :::caution
-Signing in users without verifying that they exist in the catalog can be
-dangerous. Take care to ensure that your custom resolvers only allow expected
-users to sign in, for example by checking email domains.
+사용자가 카탈로그에 있는지 확인하지 않고 로그인시키는 것은 위험할 수 있다.
+예를 들어 이메일 도메인을 확인하는 식으로, 사용자 정의 리졸버가 예상한 사용자만
+로그인하게 하는지 꼼꼼히 확인한다.
 :::
 
-While populating the catalog with organizational data unlocks more powerful ways
-to browse your software ecosystem, it might not always be a viable or prioritized
-option. However, even if you do not have user entities populated in your catalog, you
-can still sign in users.
+카탈로그를 조직 데이터로 채우면 소프트웨어 생태계를 더 강력한 방식으로 탐색할 수
+있지만, 늘 가능하거나 우선순위가 높은 선택지는 아닐 수 있다. 카탈로그에 사용자
+엔티티가 채워져 있지 않아도 사용자를 로그인시킬 수는 있다.
 
-##### Custom Sign-in Resolver to bypass user in catalog requirement
+##### 카탈로그 사용자 요구 사항을 우회하는 사용자 정의 로그인 리졸버
 
-As there are currently no built-in sign-in resolvers for
-this scenario you may want to implement your own.
+지금은 이 시나리오를 위한 내장 로그인 리졸버가 없으므로 직접 구현해야 할 수 있다.
 
-Signing in a user that doesn't exist in the catalog is as simple as skipping the
-catalog lookup step from the above example. Rather than looking up the user, we
-instead immediately issue a token using whatever information is available. One caveat
-is that it can be tricky to determine the ownership references, although it can
-be achieved for example through a lookup to an external service. You typically
-want to at least use the user itself as a lone ownership reference.
+카탈로그에 없는 사용자를 로그인시키려면 위 예시에서 카탈로그 조회 단계만 건너뛰면
+된다. 사용자를 조회하는 대신, 확보한 정보로 바로 토큰을 발급한다. 한 가지
+주의할 점은 소유권 참조를 정하기가 까다로울 수 있다는 것이다. 다만 외부 서비스를
+조회하는 등의 방법으로 해결할 수 있다. 보통은 최소한 사용자 자신을 유일한 소유권
+참조로 쓰는 것이 좋다.
 
-Because we no longer use the catalog as an allow-list of users, it is often important
-that you limit what users are allowed to sign in. This could be a simple email domain
-check like in the example below, or you might for example look up the GitHub organizations
-that the user belongs to using the user access token in the provided result object.
+카탈로그를 사용자 허용 목록으로 쓰지 않게 되므로, 로그인할 수 있는 사용자를
+제한하는 것이 중요한 경우가 많다. 아래 예시처럼 이메일 도메인을 간단히 확인할 수도
+있고, 전달받은 결과 오브젝트의 사용자 액세스 토큰으로 사용자가 속한 GitHub 조직을
+조회할 수도 있다.
 
 ```ts
 import { stringifyEntityRef, DEFAULT_NAMESPACE } from '@backstage/catalog-model';
@@ -387,18 +368,18 @@ async signInResolver({ profile }, ctx) {
       'Login failed, user profile does not contain an email',
     );
   }
-  // Split the email into the local part and the domain.
+  // 이메일을 로컬 부분과 도메인으로 나눈다.
   const [localPart, domain] = profile.email.split('@');
 
-  // Next we verify the email domain. It is recommended to include this
-  // kind of check if you don't look up the user in an external service.
+  // 다음으로 이메일 도메인을 확인한다. 외부 서비스에서 사용자를
+  // 조회하지 않는다면 이런 확인을 넣는 것을 권장한다.
   if (domain !== 'acme.org') {
     throw new Error(
       `Login failed, '${profile.email}' does not belong to the expected domain`,
     );
   }
 
-  // By using `stringifyEntityRef` we ensure that the reference is formatted correctly
+  // `stringifyEntityRef`를 쓰면 참조 형식이 올바르게 맞춰진다
   const userEntity = stringifyEntityRef({
     kind: 'User',
     name: localPart,
@@ -413,13 +394,13 @@ async signInResolver({ profile }, ctx) {
 }
 ```
 
-##### Using the `dangerouslyAllowSignInWithoutUserInCatalog` Option
+##### `dangerouslyAllowSignInWithoutUserInCatalog` 옵션 사용하기
 
-Another way to bypass this requirement is to enable the `dangerouslyAllowSignInWithoutUserInCatalog` option for resolvers.
-Users will still be authenticated as usual but this config will bypass the check that ensures the user is present in the catalog.
-If the user entity is not found in the catalog, a Backstage user token will still be issued based on the identifying information available at the resolver level.
+이 요구 사항을 우회하는 또 다른 방법은 리졸버에 `dangerouslyAllowSignInWithoutUserInCatalog` 옵션을 켜는 것이다.
+사용자 인증은 평소처럼 이루어지지만, 이 설정은 사용자가 카탈로그에 있는지 확인하는 검사를 건너뛴다.
+카탈로그에서 사용자 엔티티를 찾지 못해도 리졸버 수준에서 얻을 수 있는 식별 정보로 Backstage 사용자 토큰이 발급된다.
 
-For example:
+예시는 다음과 같다.
 
 ```yaml title="Within the provider configuration"
 auth:
@@ -434,20 +415,19 @@ auth:
 ```
 
 :::caution
-Enabling this option in production poses security risks.
+프로덕션에서 이 옵션을 켜면 보안 위험이 생긴다.
 :::
 
-This option may grant access to unexpected users who haven’t been onboarded into
-Backstage. Since there is no user entity to associate with the signed-in user, permissions
-may not apply as expected and they will have the same permissions as a guest user.
-Careful consideration should be given to the permissions assigned to such users,
-particularly when using the permission system.
+이 옵션을 켜면 Backstage에 온보딩되지 않은 예상치 못한 사용자에게 접근이 허용될 수
+있다. 로그인한 사용자와 연결할 사용자 엔티티가 없으므로 권한이 예상대로 적용되지
+않을 수 있으며, 이런 사용자는 게스트 사용자와 같은 권한을 갖게 된다. 특히 권한
+시스템을 쓸 때는 이런 사용자에게 부여되는 권한을 신중하게 검토해야 한다.
 
-## Custom User Token Claims
+## 사용자 정의 사용자 토큰 클레임
 
-You can add your own claims to user tokens by installing user token claims providers in the auth backend. Each provider is called whenever a user token is issued, and returns the claims to add to it.
+인증 백엔드에 사용자 토큰 클레임 프로바이더를 설치하면 사용자 토큰에 직접 정한 클레임을 추가할 수 있다. 각 프로바이더는 사용자 토큰이 발급될 때마다 호출되며, 토큰에 추가할 클레임을 반환한다.
 
-This is an experimental feature, so the extension point is only available from the `alpha` entry point and may change in future releases.
+실험적 기능이므로 이 익스텐션 포인트는 `alpha` 진입점에서만 제공되며 이후 릴리스에서 바뀔 수 있다.
 
 ```ts
 import { createBackendModule } from '@backstage/backend-plugin-api';
@@ -475,47 +455,46 @@ export const authModuleDepartmentClaims = createBackendModule({
 });
 ```
 
-You can install any number of providers. Token issuing fails if a provider sets a standard claim such as `sub` or `ent`, or if more than one provider, or a provider and the sign-in resolver, set the same claim.
+프로바이더는 몇 개든 설치할 수 있다. 프로바이더가 `sub`나 `ent` 같은 표준 클레임을 설정하거나, 둘 이상의 프로바이더 또는 프로바이더와 로그인 리졸버가 같은 클레임을 설정하면 토큰 발급이 실패한다.
 
-The claims are also included in the limited user tokens that backends send along with on-behalf-of requests. Backends running versions older than Backstage 1.58 can't create these limited user tokens, so only install providers once every backend in your deployment is running Backstage 1.58 or later. Otherwise, on-behalf-of requests from backends running older versions will fail.
+이 클레임은 백엔드가 대리(on-behalf-of) 요청에 함께 보내는 제한된 사용자 토큰에도 들어간다. Backstage 1.58보다 오래된 버전을 실행하는 백엔드는 이 제한된 사용자 토큰을 만들 수 없다. 그러므로 배포의 모든 백엔드가 Backstage 1.58 이상을 실행할 때만 프로바이더를 설치한다. 그렇지 않으면 오래된 버전을 실행하는 백엔드의 대리 요청이 실패한다.
 
-Providers are called every time a user token is issued, including when a session is refreshed, so keep them fast, for example by caching any lookups.
+프로바이더는 세션이 갱신될 때를 포함해 사용자 토큰이 발급될 때마다 호출된다. 그러므로 조회 결과를 캐시하는 식으로 빠르게 동작하게 한다.
 
-To add claims to plugin-to-plugin tokens instead, see [PluginTokenHandler decoration](./service-to-service-auth.md#plugintokenhandler-decoration).
+플러그인 간 토큰에 클레임을 추가하려면 [PluginTokenHandler 데코레이션](./service-to-service-auth.md#plugintokenhandler-decoration)을 참고한다.
 
-## Profile Transforms
+## 프로필 변환
 
-Similar to a custom sign-in resolver, you can also write a custom profile transform
-function which is used to verify and convert the auth response into the profile
-that will be presented to the user. This is where you can customize things like
-display name and profile picture.
+사용자 정의 로그인 리졸버처럼 사용자 정의 프로필 변환 함수도 작성할 수 있다. 이 함수는
+인증 응답을 검증하고 사용자에게 보여 줄 프로필로 변환한다. 표시 이름이나 프로필 사진
+같은 것을 여기서 바꿀 수 있다.
 
-This is also the place where you can do authorization and validation of the user
-and throw errors if the user should not be allowed access in Backstage.
+사용자를 인가하고 검증하는 곳도 여기다. 사용자가 Backstage에 접근하면 안 되는 경우
+오류를 던지면 된다.
 
 ```ts
 const customAuth = createBackendModule({
-  // This ID must be exactly "auth" because that's the plugin it targets
+  // 대상 플러그인이 auth이므로 이 ID는 정확히 "auth"여야 한다
   pluginId: 'auth',
-  // This ID must be unique, but can be anything
+  // 이 ID는 고유해야 하지만 무엇이든 될 수 있다
   moduleId: 'custom-auth-provider',
   register(reg) {
     reg.registerInit({
       deps: { providers: authProvidersExtensionPoint },
       async init({ providers }) {
         providers.registerProvider({
-          // This ID must match the actual provider config, e.g. addressing
-          // auth.providers.github means that this must be "github".
+          // 이 ID는 실제 프로바이더 설정과 일치해야 한다. 예를 들어
+          // auth.providers.github를 가리킨다면 "github"여야 한다.
           providerId: 'github',
-          // Use createProxyAuthProviderFactory instead if it's one of the proxy
-          // based providers rather than an OAuth based one
+          // OAuth 기반이 아니라 프록시 기반 프로바이더라면
+          // createProxyAuthProviderFactory를 대신 쓴다
           factory: createOAuthProviderFactory({
             authenticator: githubAuthenticator,
             async profileTransform(result, ctx) {
               /**********************************************************************
-               * Custom transform code goes here!                                   *
-               * "info" is the sign in result from the upstream (github here), and  *
-               * "ctx" contains useful utilities.                                   *
+               * 사용자 정의 변환 코드는 여기에 둔다!                                *
+               * "info"는 업스트림(여기서는 github)의 로그인 결과이고,               *
+               * "ctx"에는 유용한 유틸리티가 들어 있다.                              *
                **********************************************************************/
               return {
                 profile: {
@@ -533,23 +512,23 @@ const customAuth = createBackendModule({
 });
 ```
 
-Remember to `backend.add` the created module just like above.
+만든 모듈은 위에서처럼 `backend.add`로 추가하는 것을 잊지 말자.
 
-## Common Sign-In Resolver Errors
+## 흔한 로그인 리졸버 오류
 
-There are two common Sign-In Resolver errors you might run into.
+로그인 리졸버에서 흔히 만나는 오류는 두 가지다.
 
-First is: "The 'Auth Provider Name' provider is not configured to support sign-in". Here is what this looks like for the GitHub Auth provider:
+첫 번째는 "The 'Auth Provider Name' provider is not configured to support sign-in"이다. GitHub 인증 프로바이더에서는 다음과 같이 나타난다.
 
-![The GitHub provider is not configured to support sign-in](../assets/auth/github-provider-not-configured-to-support-sign-in.png)
+![GitHub 프로바이더가 로그인을 지원하도록 설정되지 않음](../assets/auth/github-provider-not-configured-to-support-sign-in.png)
 
-This error can be caused by the following:
+이 오류의 원인은 다음과 같다.
 
-- The `signIn.resolvers` have not be added to your Auth Provider configuration. Adding this will resolve the error.
-- There is a syntax error in your Auth Provider configuration. Running `yarn backstage-cli config:check --strict` will help identify the syntax error.
+- 인증 프로바이더 설정에 `signIn.resolvers`가 추가되지 않았다. 추가하면 오류가 해결된다.
+- 인증 프로바이더 설정에 문법 오류가 있다. `yarn backstage-cli config:check --strict`를 실행하면 문법 오류를 찾는 데 도움이 된다.
 
-The second common error is: "Failed to sign-in, unable to resolve user identity". Here is what this looks like for the GitHub Auth provider:
+두 번째로 흔한 오류는 "Failed to sign-in, unable to resolve user identity"다. GitHub 인증 프로바이더에서는 다음과 같이 나타난다.
 
-![Failed to sign-in, unable to resolve user identity](../assets/auth/github-unable-to-resolve-identity.png)
+![로그인 실패, 사용자 아이덴티티를 확인할 수 없음](../assets/auth/github-unable-to-resolve-identity.png)
 
-This error is caused by the Sign-In Resolver you configured being unable to find a matching User in the Catalog. To fix this you need to import User, and Group, data from some source of truth for this data at your Organization. To do this you can use one of the existing Org Data providers like the ones for [Entra ID (Azure AD/MS Graph)](../integrations/azure/org.md), [GitHub](../integrations/github/org.md), [GitLab](../integrations/gitlab/org.md), etc. or if none of those fit your needs you can create a [Custom Entity Provider](../features/software-catalog/external-integrations/entity-providers.md).
+이 오류는 설정한 로그인 리졸버가 카탈로그에서 일치하는 사용자를 찾지 못해서 생긴다. 해결하려면 조직에서 이 데이터의 기준이 되는 소스에서 사용자(User)와 그룹(Group) 데이터를 가져와야 한다. [Entra ID(Azure AD/MS Graph)](../integrations/azure/org.md), [GitHub](../integrations/github/org.md), [GitLab](../integrations/gitlab/org.md) 등의 기존 조직 데이터 프로바이더를 쓰거나, 맞는 것이 없으면 [사용자 정의 엔티티 프로바이더](../features/software-catalog/external-integrations/entity-providers.md)를 만들 수 있다.

@@ -1,45 +1,44 @@
 ---
-title: Authentication
-description: How to setup authentication for your Backstage app
+title: 인증
+description: Backstage 앱에 인증을 설정하는 방법
 ---
 
 :::note
-This documentation is written for the old frontend system. If you are on the [new frontend system](../../frontend-system/index.md) you may want to read [its own article](./authentication.md) instead.
+이 문서는 기존 프론트엔드 시스템을 기준으로 쓰였다. [새 프론트엔드 시스템](../../frontend-system/index.md)을 쓴다면 [해당 문서](./authentication.md)를 읽는 것이 좋다.
 :::
 
-Audience: Admins or Developers
+대상: 관리자 또는 개발자
 
-## Summary
+## 요약
 
-We'll be walking you through how to setup authentication for your Backstage app using GitHub. After finishing this guide, you'll have both working authentication and users in your Backstage app to match to the users logging in!
+GitHub로 Backstage 앱에 인증을 설정하는 방법을 안내한다. 이 가이드를 마치면 Backstage 앱에서 인증이 동작하고, 로그인하는 사용자에 대응하는 사용자도 갖추게 된다.
 
-There are multiple authentication providers available for you to use with Backstage, feel free to follow [their instructions for adding authentication](../../auth/index--old.md).
+Backstage에서 쓸 수 있는 인증 프로바이더는 여러 가지다. [인증 추가 방법](../../auth/index--old.md)을 자유롭게 따라 해도 된다.
 
 :::note
 
-The default Backstage app comes with a guest Sign In Resolver. This resolver makes all users share a single "guest" identity and is only intended as a minimum requirement to quickly get up and running. You can read more about how [Sign In Resolvers](../../auth/identity-resolver.md#sign-in-resolvers) play a role in creating a [Backstage User Identity](../../auth/identity-resolver.md#backstage-user-identity) for logged in users.
+기본 Backstage 앱에는 게스트 로그인 리졸버가 들어 있다. 이 리졸버는 모든 사용자가 하나의 "guest" 아이덴티티를 공유하게 하며, 빠르게 시작하기 위한 최소 요건일 뿐이다. [로그인 리졸버](../../auth/identity-resolver.md#sign-in-resolvers)가 로그인한 사용자의 [Backstage 사용자 아이덴티티](../../auth/identity-resolver.md#backstage-user-identity)를 만드는 데 어떤 역할을 하는지는 해당 문서에서 더 읽을 수 있다.
 
 :::
 
-## Setting up authentication
+## 인증 설정하기
 
-For this tutorial we choose to use GitHub, a free service most of you might be familiar with, and we'll be using an OAuth app. For detailed options, see
-[the GitHub auth provider documentation](../../auth/github/provider.md#create-an-oauth-app-on-github).
+이 튜토리얼에서는 많은 사람에게 익숙한 무료 서비스인 GitHub와 OAuth 앱을 사용한다. 자세한 옵션은 [GitHub 인증 프로바이더 문서](../../auth/github/provider.md#create-an-oauth-app-on-github)를 참고한다.
 
-Go to [https://github.com/settings/applications/new](https://github.com/settings/applications/new) to create your OAuth App. The "Homepage URL" should point to Backstage's frontend, in our tutorial it would be `http://localhost:3000`. The "Authorization callback URL" will point to the auth backend, which will most likely be `http://localhost:7007/api/auth/github/handler/frame`.
+[https://github.com/settings/applications/new](https://github.com/settings/applications/new)에서 OAuth 앱을 만든다. "Homepage URL"은 Backstage 프론트엔드를 가리켜야 하며, 이 튜토리얼에서는 `http://localhost:3000`이다. "Authorization callback URL"은 인증 백엔드를 가리키며, 대개 `http://localhost:7007/api/auth/github/handler/frame`이다.
 
-![Screenshot of the GitHub OAuth creation page](../../assets/getting-started/gh-oauth.png)
+![GitHub OAuth 앱 생성 페이지 스크린샷](../../assets/getting-started/gh-oauth.png)
 
-Take note of the `Client ID` and the `Client Secret` (clicking the "Generate a new client secret" button will get this value for you). Open `app-config.yaml`, and add them as `clientId` and `clientSecret` in this file. It should end up looking like this:
+`Client ID`와 `Client Secret`을 기록해 둔다("Generate a new client secret" 버튼을 누르면 이 값을 받을 수 있다). `app-config.yaml`을 열고 이 파일에 `clientId`와 `clientSecret`으로 추가한다. 결과는 다음과 같아야 한다.
 
 ```yaml title="app-config.yaml"
 auth:
-  # see https://backstage.io/docs/auth/ to learn about auth providers
+  # 인증 프로바이더는 https://backstage.io/docs/auth/ 를 본다
   /* highlight-add-start */
   environment: development
   /* highlight-add-end */
   providers:
-    # See https://backstage.io/docs/auth/guest/provider
+    # https://backstage.io/docs/auth/guest/provider 를 본다
     guest: {}
     /* highlight-add-start */
     github:
@@ -49,17 +48,17 @@ auth:
     /* highlight-add-end */
 ```
 
-## Add sign-in option to the frontend
+## 프론트엔드에 로그인 옵션 추가하기
 
-The next step is to change the sign-in page. For this, you'll actually need to write some code.
+다음 단계는 로그인 페이지를 바꾸는 것이다. 이를 위해 코드를 조금 작성해야 한다.
 
-Open `packages/app/src/App.tsx` and below the last `import` line, add:
+`packages/app/src/App.tsx`를 열고 마지막 `import` 줄 아래에 다음을 추가한다.
 
 ```typescript title="packages/app/src/App.tsx"
 import { githubAuthApiRef } from '@backstage/core-plugin-api';
 ```
 
-Search for `const app = createApp({` in this file, and replace:
+이 파일에서 `const app = createApp({`를 찾아 다음 코드를
 
 ```tsx title="packages/app/src/App.tsx"
 components: {
@@ -67,7 +66,7 @@ components: {
 },
 ```
 
-with
+다음 코드로 바꾼다.
 
 ```tsx title="packages/app/src/App.tsx"
 components: {
@@ -86,16 +85,16 @@ components: {
 },
 ```
 
-## Add sign-in resolver(s)
+## 로그인 리졸버 추가하기
 
-Next we need to add the sign-in resolver to our configuration. Here's how:
+다음으로 설정에 로그인 리졸버를 추가한다. 방법은 다음과 같다.
 
 ```yaml title="app-config.yaml"
 auth:
-  # see https://backstage.io/docs/auth/ to learn about auth providers
+  # 인증 프로바이더는 https://backstage.io/docs/auth/ 를 본다
   environment: development
   providers:
-    # See https://backstage.io/docs/auth/guest/provider
+    # https://backstage.io/docs/auth/guest/provider 를 본다
     guest: {}
     github:
       development:
@@ -104,28 +103,25 @@ auth:
         /* highlight-add-start */
         signIn:
           resolvers:
-            # Matches the immutable GitHub user ID with the Backstage user entity.
-            # See https://backstage.io/docs/auth/github/provider#resolvers for more resolvers.
+            # 변하지 않는 GitHub 사용자 ID를 Backstage 사용자 엔티티와 대응시킨다.
+            # 다른 리졸버는 https://backstage.io/docs/auth/github/provider#resolvers 를 본다.
             - resolver: userIdMatchingUserEntityAnnotation
         /* highlight-add-end */
 ```
 
-This configuration matches the immutable GitHub user ID provided by the auth
-provider with the `github.com/user-id` annotation on a User in the Catalog. If
-no matching user is found, you get a "Failed to sign-in, unable to resolve user
-identity" message. We'll cover this in the next few sections.
+이 설정은 인증 프로바이더가 제공하는 변경 불가능한 GitHub 사용자 ID를 카탈로그에 있는 User의 `github.com/user-id` 어노테이션과 매칭한다. 일치하는 사용자가 없으면 "Failed to sign-in, unable to resolve user identity" 메시지가 나타난다. 이는 다음 몇 개 절에서 다룬다.
 
-Learn more about this topic in the [Sign-in Resolvers](../../auth/identity-resolver.md#sign-in-resolvers) documentation.
+이 주제는 [로그인 리졸버](../../auth/identity-resolver.md#sign-in-resolvers) 문서에서 더 알아볼 수 있다.
 
-## Add the auth provider to the backend
+## 백엔드에 인증 프로바이더 추가하기
 
-To add the auth provider to the backend, we will first need to install the package by running this command:
+백엔드에 인증 프로바이더를 추가하려면 먼저 다음 명령으로 패키지를 설치한다.
 
 ```bash title="from your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-github-provider
 ```
 
-Then we will need to add this line:
+그런 다음 다음 줄을 추가한다.
 
 ```ts title="in packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));
@@ -134,22 +130,22 @@ backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 /* highlight-add-end */
 ```
 
-Restart Backstage from the terminal, by stopping it with `Ctrl+C`, and starting it with `yarn start`. You should be welcomed by a login prompt! If you try to login at this point you will get a "Failed to sign-in, unable to resolve user identity" message, read on as we'll fix that next.
+터미널에서 `Ctrl+C`로 Backstage를 중지하고 `yarn start`로 다시 시작한다. 로그인 화면이 나타나야 한다. 이 시점에 로그인하면 "Failed to sign-in, unable to resolve user identity" 메시지가 나타난다. 다음에 이를 해결하므로 계속 읽는다.
 
 :::note
 
-Sometimes the frontend starts before the backend resulting in errors on the sign in page. Wait for the backend to start and then reload Backstage to proceed.
+프론트엔드가 백엔드보다 먼저 시작되어 로그인 페이지에 오류가 나타날 때가 있다. 백엔드가 시작될 때까지 기다린 뒤 Backstage를 새로 고침하고 계속 진행한다.
 
 :::
 
-## Adding a User
+## 사용자 추가하기
 
-The recommended approach for adding Users, and Groups, into your Catalog is to use one of the existing Org Entity Providers - [like this one for GitHub](https://backstage.io/docs/integrations/github/org) - or if those don't work you may need to [create one](https://backstage.io/docs/features/software-catalog/external-integrations/entity-providers) that fits your Organization's needs.
+카탈로그에 User와 Group을 추가할 때는 기존 조직(Org) 엔티티 프로바이더 중 하나를 쓰기를 권장한다. [GitHub용 프로바이더](https://backstage.io/docs/integrations/github/org)가 그 예다. 기존 프로바이더가 맞지 않으면 조직의 요구에 맞는 프로바이더를 [직접 만들어야](https://backstage.io/docs/features/software-catalog/external-integrations/entity-providers) 할 수 있다.
 
-For the sake of this guide we'll simply step you though adding a User to the `org.yaml` file that is included when you create a new Backstage instance. Let's do that:
+이 가이드에서는 간단하게, 새 Backstage 인스턴스를 만들 때 포함되는 `org.yaml` 파일에 User를 추가하는 과정을 안내한다. 다음과 같이 진행한다.
 
-1. First open the `/examples/org.yaml` file in your text editor of choice
-2. At the bottom we'll add the following YAML:
+1. 먼저 원하는 텍스트 편집기로 `/examples/org.yaml` 파일을 연다.
+2. 맨 아래에 다음 YAML을 추가한다.
 
    ```yaml
    ---
@@ -163,57 +159,56 @@ For the sake of this guide we'll simply step you though adding a User to the `or
      memberOf: [guests]
    ```
 
-3. Replace `YOUR GITHUB USERNAME` with your GitHub username and
-   `YOUR GITHUB USER ID` with the `node_id` from your
-   [GitHub user profile](https://docs.github.com/en/rest/users/users#get-the-authenticated-user).
+3. `YOUR GITHUB USERNAME`을 GitHub 사용자 이름으로, `YOUR GITHUB USER ID`를 [GitHub 사용자 프로필](https://docs.github.com/en/rest/users/users#get-the-authenticated-user)의 `node_id`로 바꾼다.
 
-Let's restart Backstage from the terminal once more, by stopping it with `Ctrl+C`, and starting it with `yarn start`. You should now be able to log into Backstage and see items in your Catalog.
+터미널에서 `Ctrl+C`로 Backstage를 중지하고 `yarn start`로 한 번 더 다시 시작한다. 이제 Backstage에 로그인해서 카탈로그의 항목을 볼 수 있어야 한다.
 
-To learn more about Authentication in Backstage, here are some docs you
-could read:
+Backstage의 인증을 더 알아보려면 다음 문서를 읽어 본다.
 
-- [Authentication in Backstage](../../auth/index.md)
-- [Using organizational data from GitHub](../../integrations/github/org.md)
+- [Backstage의 인증](../../auth/index.md)
+- [GitHub의 조직 데이터 사용하기](../../integrations/github/org.md)
 
-## Setting up a GitHub Integration
+<a id="setting-up-a-github-integration"></a>
 
-The GitHub integration supports loading catalog entities from GitHub or GitHub Enterprise. Entities can be added to static catalog configuration, registered with the catalog-import plugin, or discovered from a GitHub organization. Users and Groups can also be loaded from an organization. While using [GitHub Apps](../../integrations/github/github-apps.md) might be the best way to set up integrations, for this tutorial you'll use a Personal Access Token.
+## GitHub 통합 설정하기
 
-Create your Personal Access Token by opening [the GitHub token creation page](https://github.com/settings/tokens/new). Use a name to identify this token and put it in the notes field. Choose a number of days for expiration. If you have a hard time picking a number, we suggest to go for 7 days, it's a lucky number.
+GitHub 통합은 GitHub나 GitHub Enterprise에서 카탈로그 엔티티를 불러오도록 지원한다. 엔티티는 정적 카탈로그 설정에 추가하거나, catalog-import 플러그인으로 등록하거나, GitHub 조직에서 디스커버리할 수 있다. 조직에서 User와 Group을 불러올 수도 있다. [GitHub 앱](../../integrations/github/github-apps.md)을 쓰는 것이 통합을 설정하는 가장 좋은 방법일 수 있지만, 이 튜토리얼에서는 개인 액세스 토큰(Personal Access Token)을 쓴다.
 
-![Screenshot of the GitHub Personal Access Token creation page](../../assets/getting-started/gh-pat.png)
+[GitHub 토큰 생성 페이지](https://github.com/settings/tokens/new)를 열어 개인 액세스 토큰을 만든다. 이 토큰을 구분할 수 있는 이름을 정해 노트 필드에 넣는다. 만료까지의 일수를 고른다. 정하기 어렵다면 행운의 숫자인 7일을 권한다.
 
-Set the scope to your likings. For this tutorial, selecting `repo` and `workflow` is required as the scaffolding job in this guide configures a GitHub actions workflow for the newly created project.
+![GitHub 개인 액세스 토큰 생성 페이지 스크린샷](../../assets/getting-started/gh-pat.png)
 
-For this tutorial, we will be writing the token to `app-config.local.yaml`. This file might not exist for you, so if it doesn't go ahead and create it alongside the `app-config.yaml` at the root of the project. This file should also be excluded in `.gitignore`, to avoid accidental committing of this file. More details on this file can be found in the [Static Configuration documentation](../../conf/index.md).
+스코프는 원하는 대로 설정한다. 이 튜토리얼에서는 이 가이드의 스캐폴딩 작업이 새로 만든 프로젝트에 GitHub Actions 워크플로를 설정하므로 `repo`와 `workflow`를 반드시 선택해야 한다.
 
-In your `app-config.local.yaml` go ahead and add the following:
+이 튜토리얼에서는 토큰을 `app-config.local.yaml`에 쓴다. 이 파일이 없을 수 있으니, 없다면 프로젝트 루트의 `app-config.yaml` 옆에 만든다. 이 파일을 실수로 커밋하지 않도록 `.gitignore`에서도 제외해야 한다. 이 파일의 자세한 내용은 [정적 설정 문서](../../conf/index.md)에서 볼 수 있다.
+
+`app-config.local.yaml`에 다음을 추가한다.
 
 ```yaml title="app-config.local.yaml"
 integrations:
   github:
     - host: github.com
-      token: ghp_urtokendeinfewinfiwebfweb # this should be the token from GitHub
+      token: ghp_urtokendeinfewinfiwebfweb # GitHub에서 받은 토큰이어야 한다
 ```
 
-That's settled. This information will be leveraged by other plugins.
+이것으로 설정이 끝났다. 이 정보는 다른 플러그인이 활용한다.
 
-If you're looking for a more production way to manage this secret, then you can do the following with the token being stored in an environment variable called `GITHUB_TOKEN`.
+이 시크릿을 운영 환경에 더 적합하게 관리하려면, 토큰을 `GITHUB_TOKEN`이라는 환경 변수에 저장하고 다음과 같이 설정할 수 있다.
 
 ```yaml title="app-config.local.yaml"
 integrations:
   github:
     - host: github.com
-      token: ${GITHUB_TOKEN} # this will use the environment variable GITHUB_TOKEN
+      token: ${GITHUB_TOKEN} # 환경 변수 GITHUB_TOKEN을 쓴다
 ```
 
 :::note
 
-If you've updated the configuration for your integration, it's likely that the backend will need a restart to apply these changes. To do this, stop the running instance in your terminal with `Control-C`, then start it again with `yarn start`. Once the backend has restarted, retry the operation.
+통합 설정을 업데이트했다면 변경 사항을 적용하려면 백엔드를 다시 시작해야 할 가능성이 크다. 터미널에서 `Control-C`로 실행 중인 인스턴스를 중지한 뒤 `yarn start`로 다시 시작한다. 백엔드가 다시 시작되면 작업을 다시 시도한다.
 
 :::
 
-Some helpful links, for if you want to learn more about:
+더 알아보고 싶을 때 참고할 만한 링크는 다음과 같다.
 
-- [Other available integrations](../../integrations/index.md)
-- [Using GitHub Apps instead of a Personal Access Token](../../integrations/github/github-apps.md)
+- [사용할 수 있는 다른 통합](../../integrations/index.md)
+- [개인 액세스 토큰 대신 GitHub 앱 사용하기](../../integrations/github/github-apps.md)

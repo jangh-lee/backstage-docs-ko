@@ -1,25 +1,25 @@
 ---
-title: Integrating Event-Driven Updates with Entity Providers
-description: A guide on integrating the events system into an EntityProvider to enable immediate updates to the catalog.
+title: 이벤트 기반 업데이트를 엔티티 프로바이더와 통합하기
+description: 이벤트 시스템을 EntityProvider에 통합해 카탈로그를 즉시 업데이트하는 방법을 안내하는 가이드
 ---
 
-This guide walks you through setting up an HTTP endpoint to receive events and integrating the Events System into an EntityProvider to enable immediate updates to the catalog. While the Events system supports other use cases, this guide focuses specifically on using HTTP-based events in an EntityProvider.
+이 가이드는 이벤트를 받는 HTTP 엔드포인트를 설정하고, 이벤트 시스템을 EntityProvider에 통합해 카탈로그를 즉시 업데이트하는 방법을 안내한다. 이벤트 시스템은 다른 유스케이스도 지원하지만, 이 가이드는 EntityProvider에서 HTTP 기반 이벤트를 사용하는 경우만 다룬다.
 
-In the example provided, we demonstrate how to ingest entities from an external fictional service called `Frobs`.
+예제에서는 `Frobs`라는 가상의 외부 서비스에서 엔티티를 수집하는 방법을 보여 준다.
 
-Basic flow:
+기본 흐름은 다음과 같다.
 
-- An external service (`Frobs` in this example) sends events to an HTTP endpoint exposed by the `@backstage/plugin-events-backend` plugin. This endpoint corresponds to a topic you define (e.g., `frobs`).
+- 외부 서비스(이 예제에서는 `Frobs`)가 `@backstage/plugin-events-backend` 플러그인이 노출하는 HTTP 엔드포인트로 이벤트를 보낸다. 이 엔드포인트는 직접 정의한 토픽(예: `frobs`)에 대응한다.
 
-- A module to extend the `@backstage/plugin-events-backend` plugin that exposes a custom Router, processes incoming events on this generic topic and routes them to more specific sub-topics based on the contents of each event’s payload.
+- `@backstage/plugin-events-backend` 플러그인을 확장하는 모듈이 사용자 정의 Router를 노출한다. 이 모듈은 일반 토픽으로 들어온 이벤트를 처리하고, 각 이벤트 페이로드의 내용에 따라 더 구체적인 하위 토픽으로 라우팅한다.
 
-- An `EntityProvider` subscribes to these specific sub-topic events and, upon receiving them, takes an action to add/update/delete entities in the catalog accordingly.
+- `EntityProvider`가 이 구체적인 하위 토픽 이벤트를 구독한다. 이벤트를 받으면 그에 맞게 카탈로그의 엔티티를 추가, 갱신, 삭제한다.
 
-## Receiving Events via HTTP Endpoints
+## HTTP 엔드포인트로 이벤트 받기
 
-The `@backstage/plugin-events-backend` plugin provides out-of-the-box support for receiving events via HTTP endpoints. These events are then published to the `EventsService`.
+`@backstage/plugin-events-backend` 플러그인은 HTTP 엔드포인트로 이벤트를 받는 기능을 기본으로 제공한다. 받은 이벤트는 `EventsService`에 발행된다.
 
-To create HTTP endpoints for specific topics, you need to configure them in your app-config.yaml:
+특정 토픽의 HTTP 엔드포인트를 만들려면 app-config.yaml에 설정해야 한다.
 
 ```yaml
 events:
@@ -28,21 +28,21 @@ events:
       - frobs
 ```
 
-Only topics explicitly listed in this configuration will result in available HTTP endpoints.
+이 설정에 명시한 토픽만 HTTP 엔드포인트로 사용할 수 있다.
 
-The example above would create the following endpoints:
+위 예제는 다음 엔드포인트를 만든다.
 
 `POST /api/events/http/frobs`
 
-You can use this URL as the payload URL when setting up your webhooks from external services. When an event is sent to this endpoint, the events-backend will publish it to the Events Service, making it available to any subscribed entity providers.
+외부 서비스에서 웹훅을 설정할 때 이 URL을 페이로드 URL로 쓸 수 있다. 이 엔드포인트로 이벤트가 오면 events-backend가 이를 Events Service에 발행하고, 구독 중인 모든 엔티티 프로바이더가 이벤트를 받을 수 있다.
 
-## Routing General Topics to Specific Subtopics
+## 일반 토픽을 구체적인 하위 토픽으로 라우팅하기
 
-To effectively manage events, you can extend the event system to route general topics to more specific subtopics by creating a module for the `events-backend` plugin.
+이벤트를 효과적으로 관리하려면 `events-backend` 플러그인용 모듈을 만들어 이벤트 시스템을 확장하고, 일반 토픽을 더 구체적인 하위 토픽으로 라우팅할 수 있다.
 
-For example, when setting up a webhook for the `Frobs` service using the `POST /api/events/http/frobs` endpoint, all incoming events are initially published under the generic `frobs` topic. However, by republishing these events under more specific subtopics based on their payload — such as the type field — you allow your EntityProvider to subscribe only to the relevant subtopics it needs, rather than processing every event under the broader `frobs` topic.
+예를 들어 `POST /api/events/http/frobs` 엔드포인트로 `Frobs` 서비스의 웹훅을 설정하면, 들어오는 모든 이벤트는 처음에 일반 토픽인 `frobs`로 발행된다. 이때 페이로드의 type 필드 같은 값을 기준으로 이벤트를 더 구체적인 하위 토픽으로 다시 발행하면, EntityProvider는 범위가 넓은 `frobs` 토픽의 모든 이벤트를 처리하지 않고 필요한 하위 토픽만 구독할 수 있다.
 
-Here's an example of a `SubTopicEventRouter` that subscribes to a generic `frobs` topic and then publishes events under a more concrete sub-topic based on the `$.type` provided in the event payload:
+다음은 일반 토픽 `frobs`를 구독한 뒤, 이벤트 페이로드의 `$.type` 값에 따라 더 구체적인 하위 토픽으로 이벤트를 발행하는 `SubTopicEventRouter` 예제다.
 
 ```ts
 import {
@@ -52,9 +52,9 @@ import {
 } from '@backstage/plugin-events-node';
 
 /**
- * Subscribes to the generic `frobs` topic
- * and publishes the events under the more concrete sub-topic
- * depending on the `$.type` provided in the event payload.
+ * 일반 토픽 `frobs`를 구독하고,
+ * 이벤트 페이로드의 `$.type` 값에 따라
+ * 더 구체적인 하위 토픽으로 이벤트를 발행한다.
  *
  * @public
  */
@@ -81,11 +81,11 @@ export class FrobsEventRouter extends SubTopicEventRouter {
 }
 ```
 
-## Integrating Events into an Entity Provider
+## 엔티티 프로바이더에 이벤트 통합하기
 
-Your entity provider can subscribe to specific event topics and react to incoming events. This allows for immediate updates to your catalog based on external triggers.
+엔티티 프로바이더는 특정 이벤트 토픽을 구독하고 들어오는 이벤트에 반응할 수 있다. 덕분에 외부 트리거에 따라 카탈로그를 즉시 업데이트할 수 있다.
 
-Here is the basic structure of an EntityProvider that incorporates event subscription. Check out the numbered markings below for a breakdown of each step:
+다음은 이벤트 구독을 포함한 EntityProvider의 기본 구조다. 각 단계는 아래 번호 표시를 참고한다.
 
 ```ts title="plugins/catalog-backend-module-frobs/src/FrobsProvider.ts"
 import { Entity } from '@backstage/catalog-model';
@@ -100,7 +100,7 @@ import {
 import { EventsService, EventParams } from '@backstage/plugin-events-node';
 
 /**
- * Provides entities from the fictional Frobs service.
+ * 가상의 Frobs 서비스에서 엔티티를 제공한다.
  */
 export class FrobsProvider implements EntityProvider {
   private readonly env: string;
@@ -200,13 +200,13 @@ export class FrobsProvider implements EntityProvider {
 }
 ```
 
-Let's break down the key parts of this integration:
+이 통합의 핵심 부분을 하나씩 살펴보자.
 
-1. **Add EventsService as a Dependency**: In the EntityProvider's constructor, include `EventsService` as an optional dependency. This allows your provider to interact with the event system.
+1. **EventsService를 의존성으로 추가**: EntityProvider의 생성자에 `EventsService`를 선택적 의존성으로 추가한다. 이렇게 하면 프로바이더가 이벤트 시스템과 상호작용할 수 있다.
 
-2. **Subscribe to Topics in connect**: Within the connect function, subscribe to the specific event topics that your plugin needs to react to (e.g., 'frobs-add', 'frobs-delete', 'frobs-modify').
+2. **connect에서 토픽 구독**: connect 함수 안에서 플러그인이 반응해야 하는 특정 이벤트 토픽(예: 'frobs-add', 'frobs-delete', 'frobs-modify')을 구독한다.
 
-3. **Implement the `onEvent` Method**: The `onEvent` method is crucial. It will be invoked whenever your provider receives an event for a subscribed topic. Inside this method:
+3. **`onEvent` 메서드 구현**: `onEvent` 메서드가 핵심이다. 프로바이더가 구독한 토픽의 이벤트를 받을 때마다 이 메서드가 호출된다. 이 메서드 안에서는 다음을 한다.
 
-   - Based on the event payload information (accessible through `params.eventPayload`), implement the logic to decide which entities should be added, deleted, or modified.
-   - Use a delta mutation to explicitly upsert or delete entities. This approach is more efficient than updating the entire catalog from scratch. For more details on mutations, refer to the ["Provider Mutations" section](https://backstage.io/docs/features/software-catalog/external-integrations/entity-providers#provider-mutations).
+   - `params.eventPayload`로 접근할 수 있는 이벤트 페이로드 정보를 바탕으로, 어떤 엔티티를 추가, 삭제, 수정할지 결정하는 로직을 구현한다.
+   - 델타 뮤테이션(delta mutation)으로 엔티티를 명시적으로 upsert하거나 삭제한다. 이 방식은 카탈로그 전체를 처음부터 다시 갱신하는 것보다 효율적이다. 뮤테이션에 관한 자세한 내용은 ["프로바이더 뮤테이션" 절](https://backstage.io/docs/features/software-catalog/external-integrations/entity-providers#provider-mutations)을 참고한다.

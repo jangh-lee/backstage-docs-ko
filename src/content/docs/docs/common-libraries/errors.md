@@ -1,36 +1,36 @@
 ---
-title: Error Handling
-description: Create, recognize, and handle errors with @backstage/errors
+title: 오류 처리
+description: "@backstage/errors로 오류를 만들고, 식별하고, 처리하기"
 ---
 
-The `@backstage/errors` package provides error types and utilities shared by
-frontend and backend code. Use them to describe failures in business logic and
-to recognize errors without depending on a shared constructor.
+`@backstage/errors` 패키지는 프론트엔드와 백엔드 코드가 함께 쓰는 오류 유형과
+유틸리티를 제공한다. 비즈니스 로직의 실패를 표현하고, 공유 생성자에 의존하지 않고
+오류를 식별하는 데 쓴다.
 
-For individual API signatures, see the
-[package API reference](https://backstage.io/api/stable/modules/_backstage_errors.html).
+개별 API 시그니처는
+[패키지 API 참조](https://backstage.io/api/stable/modules/_backstage_errors.html)를 본다.
 
-## Choosing an error type
+## 오류 유형 고르기
 
-Choose a common error type that describes why an operation failed:
+작업이 실패한 이유를 나타내는 공통 오류 유형을 고른다.
 
-| Error type                | When to use it                                                 |
-| ------------------------- | -------------------------------------------------------------- |
-| `InputError`              | Inputs are malformed and cannot be processed.                  |
-| `AuthenticationError`     | Required authentication was not supplied correctly.            |
-| `NotAllowedError`         | The authenticated caller is not allowed to perform the action. |
-| `NotFoundError`           | A requested resource does not exist.                           |
-| `ConflictError`           | The action conflicts with the current state of a resource.     |
-| `NotModifiedError`        | A resource has not changed since the previous request.         |
-| `NotImplementedError`     | The requested functionality is not supported.                  |
-| `ServiceUnavailableError` | The service is not ready to handle the operation.              |
+| 오류 유형 | 쓰는 경우 |
+| --- | --- |
+| `InputError` | 입력 형식이 잘못되어 처리할 수 없다. |
+| `AuthenticationError` | 필요한 인증 정보가 올바르게 제공되지 않았다. |
+| `NotAllowedError` | 인증된 호출자에게 해당 작업을 수행할 권한이 없다. |
+| `NotFoundError` | 요청한 리소스가 없다. |
+| `ConflictError` | 작업이 리소스의 현재 상태와 충돌한다. |
+| `NotModifiedError` | 이전 요청 이후 리소스가 바뀌지 않았다. |
+| `NotImplementedError` | 요청한 기능을 지원하지 않는다. |
+| `ServiceUnavailableError` | 서비스가 작업을 처리할 준비가 되지 않았다. |
 
-These errors describe application failures. For request-layer HTTP errors, use
-the error conventions of the HTTP framework you are using.
+이 오류는 애플리케이션 실패를 나타낸다. 요청 계층의 HTTP 오류에는 사용 중인
+HTTP 프레임워크의 오류 관례를 따른다.
 
-## Recognizing an error
+## 오류 식별하기
 
-Use the static `.is(value)` guards to narrow an unknown value:
+정적 `.is(value)` 가드로 알 수 없는 값의 타입을 좁힌다.
 
 ```ts
 import { AuthenticationError, NotAllowedError } from '@backstage/errors';
@@ -46,21 +46,21 @@ function describeError(error: unknown): string {
 }
 ```
 
-The guards check an explicit string `name` and the basic error shape: a non-array
-object with a nonempty string name and a string message. For the common error
-types, any defined `cause` must also be error-shaped. This works across package
-copies and after error serialization, where constructor identity may differ.
+가드는 명시적인 문자열 `name`과 기본 오류 형태를 검사한다. 기본 오류 형태란 비어
+있지 않은 문자열 name과 문자열 message가 있는, 배열이 아닌 객체다. 공통 오류
+유형에서는 정의된 `cause`도 오류 형태여야 한다. 그래서 패키지 사본이 여러 개이거나
+오류를 직렬화한 뒤처럼 생성자가 같지 않을 수 있는 상황에서도 동작한다.
 
-The checks are deliberately lightweight. They assume that a matching name
-identifies the intended error type; they do not fully validate arbitrary data.
+검사는 일부러 가볍게 만들었다. 이름이 일치하면 의도한 오류 유형이라고 가정하며,
+임의의 데이터를 완전히 검증하지는 않는다.
 
-For a general error shape without a specific name, use `isError(value)`. Use
-`assertError(value)` to throw when the value is not error-shaped, or
-`toError(value)` to convert an unknown value into an error-shaped object.
+특정 이름이 없는 일반 오류 형태는 `isError(value)`로 확인한다. 값이 오류 형태가
+아니면 예외를 던지려면 `assertError(value)`를, 알 수 없는 값을 오류 형태 객체로
+바꾸려면 `toError(value)`를 쓴다.
 
-## Adding context with ForwardedError
+## ForwardedError로 컨텍스트 더하기
 
-Use `ForwardedError` to add context while preserving the underlying error's name:
+원래 오류의 이름을 유지하면서 컨텍스트를 더하려면 `ForwardedError`를 쓴다.
 
 ```ts
 import { AuthenticationError, ForwardedError } from '@backstage/errors';
@@ -72,16 +72,16 @@ AuthenticationError.is(error); // true
 error.cause === cause; // true
 ```
 
-The message includes both the added context and the cause. If the cause is not
-error-shaped, the forwarded error uses the name `Error`.
+메시지에는 더한 컨텍스트와 원인이 모두 들어간다. 원인이 오류 형태가 아니면
+전달된 오류는 `Error`라는 이름을 쓴다.
 
-`ForwardedError` has no `.is` guard because it has no fixed error name. Recognize
-the error type it forwards instead.
+`ForwardedError`는 고정된 오류 이름이 없으므로 `.is` 가드가 없다. 대신 이 오류가
+전달하는 오류 유형을 식별한다.
 
-## Handling failed responses
+## 실패한 응답 처리하기
 
-Use `ResponseError.fromResponse` to turn a failed fetch response into an error.
-Check the response status first; creating the error consumes the response body:
+실패한 fetch 응답을 오류로 바꾸려면 `ResponseError.fromResponse`를 쓴다.
+오류를 만들면 응답 본문을 소비하므로 응답 상태를 먼저 확인한다.
 
 ```ts
 import { ResponseError } from '@backstage/errors';
@@ -92,13 +92,12 @@ if (!response.ok) {
 }
 ```
 
-The returned error exposes the consumed `response`, the parsed `body`, the remote
-error as `cause`, and the `statusCode` and `statusText`. The parser expects the
-Backstage `ErrorResponseBody` format and creates a fallback body if it cannot
-read that format.
+반환된 오류에는 소비된 `response`, 파싱한 `body`, 원격 오류인 `cause`,
+`statusCode`, `statusText`가 담긴다. 파서는 Backstage `ErrorResponseBody`
+형식을 기대하며, 이 형식을 읽을 수 없으면 대체 본문을 만든다.
 
-Use `ResponseError.is(error)` to recognize this wrapper. Use the common error
-guards on `error.cause` to recognize the remote failure:
+이 래퍼를 식별하려면 `ResponseError.is(error)`를 쓴다. 원격 실패를 식별하려면
+`error.cause`에 공통 오류 가드를 쓴다.
 
 ```ts
 import { NotFoundError, ResponseError } from '@backstage/errors';
@@ -108,15 +107,15 @@ function isMissingResource(error: unknown): boolean {
 }
 ```
 
-`ResponseError.is` checks the name and basic error shape, requires an error-shaped
-cause, and checks the primitive status field types. It checks that `response` and
-`body` are non-array objects, without validating their nested contents.
+`ResponseError.is`는 이름과 기본 오류 형태를 검사하고, 원인이 오류 형태인지
+요구하며, 원시 상태 필드의 타입을 검사한다. `response`와 `body`가 배열이 아닌
+객체인지는 검사하지만 그 안의 내용까지 검증하지는 않는다.
 
-## Defining custom errors
+## 사용자 정의 오류 정의하기
 
-Extend `CustomErrorBase` to get message, stack, and optional cause handling. Give
-your error an explicit name and use the exported `isErrorWithName` helper to
-implement its guard. Check any additional fields needed by your error type:
+`CustomErrorBase`를 확장하면 message, stack, 선택적 cause 처리를 얻는다. 오류에
+명시적인 이름을 주고, 내보낸 `isErrorWithName` 헬퍼로 가드를 구현한다. 오류 유형에
+필요한 추가 필드도 검사한다.
 
 ```ts
 import { CustomErrorBase, isErrorWithName } from '@backstage/errors';
@@ -137,19 +136,17 @@ class ResourceError extends CustomErrorBase {
 }
 ```
 
-`isErrorWithName` checks the same basic shape and optional cause as the common
-error guards. It does not check your additional fields. An inherited guard
-narrows to the type that declares it, so add a guard when a subclass needs
-additional checks. `CustomErrorBase` itself has no `.is` guard.
+`isErrorWithName`은 공통 오류 가드와 같은 기본 형태와 선택적 cause를 검사한다.
+추가 필드는 검사하지 않는다. 상속받은 가드는 그 가드를 선언한 타입으로 좁히므로,
+하위 클래스에 추가 검사가 필요하면 가드를 더한다. `CustomErrorBase` 자체에는
+`.is` 가드가 없다.
 
-## Serializing errors
+## 오류 직렬화하기
 
-Use `serializeError(error)` to produce a JSON-compatible error representation,
-and `deserializeError(data)` to turn it back into an error. The error name is
-preserved, so name-based guards can recognize the result even when its
-constructor differs from the original error's constructor.
+JSON과 호환되는 오류 표현을 만들려면 `serializeError(error)`를, 이를 다시 오류로
+바꾸려면 `deserializeError(data)`를 쓴다. 오류 이름이 유지되므로 결과의 생성자가
+원래 오류의 생성자와 달라도 이름 기반 가드로 식별할 수 있다.
 
-Stack traces are omitted by default. Set `includeStack: true` when calling
-`serializeError` if the recipient needs them. Choose what error information to
-share with the recipient; omitting the stack does not remove sensitive details
-from messages or other fields.
+스택 트레이스는 기본적으로 빠진다. 받는 쪽에 필요하면 `serializeError`를 호출할 때
+`includeStack: true`를 설정한다. 받는 쪽과 공유할 오류 정보는 직접 고른다. 스택을
+빼더라도 메시지나 다른 필드에 있는 민감한 정보가 지워지지는 않는다.

@@ -1,18 +1,16 @@
 ---
-title: Datadog RUM Installation
-description: Adding Datadog Real User Monitoring (RUM) to Your App
+title: Datadog RUM 설치
+description: 앱에 Datadog Real User Monitoring(RUM) 추가하기
 sidebar:
-  label: Installation
+  label: 설치
 ---
 
-Datadog Real User Monitoring (RUM) allows you to visualize and analyze the
-real-time performance and user journeys of your application's individual users.
-This is an option to profile and monitor the user experience of your Backstage
-installation.
+Datadog Real User Monitoring(RUM)은 애플리케이션 사용자 개개인의
+실시간 성능과 사용 흐름을 시각화하고 분석하는 기능이다.
+Backstage 설치본의 사용자 경험을 프로파일링하고 모니터링하는 데 쓸 수 있다.
 
-There is a basic [Datadog RUM](https://docs.datadoghq.com/real_user_monitoring/)
-integration built into Backstage. You can enable it by adding the following to
-your `app-config.yaml`:
+Backstage에는 기본적인 [Datadog RUM](https://docs.datadoghq.com/real_user_monitoring/)
+통합이 내장돼 있다. `app-config.yaml`에 다음을 추가하면 켤 수 있다.
 
 ```yaml
 app:
@@ -25,12 +23,12 @@ app:
   #   sessionReplaySampleRate: 0
 ```
 
-If your [`app-config.yaml`](https://github.com/backstage/backstage/blob/e0506af8fc54074a160fb91c83d6cae8172d3bb3/app-config.yaml#L5) file does not have this configuration, you may have to adjust your [`packages/app/public/index.html`](https://github.com/backstage/backstage/blob/e0506af8fc54074a160fb91c83d6cae8172d3bb3/packages/app/public/index.html#L69) to include the Datadog RUM `init()` section manually.
+[`app-config.yaml`](https://github.com/backstage/backstage/blob/e0506af8fc54074a160fb91c83d6cae8172d3bb3/app-config.yaml#L5) 파일에 이 설정이 없다면 [`packages/app/public/index.html`](https://github.com/backstage/backstage/blob/e0506af8fc54074a160fb91c83d6cae8172d3bb3/packages/app/public/index.html#L69)을 수정해 Datadog RUM `init()` 부분을 직접 넣어야 할 수 있다.
 
-Please note that the env value MUST be specified at build time
+env 값은 반드시 빌드 시점에 지정해야 한다.
 
 :::note
-In case after a proper configuration, the events still are not being captured: Copy and paste this section in to your `packages/app/public/index.html` under the `<head>` tag.
+설정을 제대로 했는데도 이벤트가 수집되지 않으면 다음 부분을 `packages/app/public/index.html`의 `<head>` 태그 아래에 복사해 붙여 넣는다.
 
 ```html
 <% if (config.has('app.datadogRum')) { %>
@@ -74,11 +72,10 @@ In case after a proper configuration, the events still are not being captured: C
 
 :::
 
-The `clientToken` and `applicationId` are generated from the Datadog RUM page
-following
-[these instructions](https://docs.datadoghq.com/real_user_monitoring/browser/).
+`clientToken`과 `applicationId`는 Datadog RUM 페이지에서
+[이 안내](https://docs.datadoghq.com/real_user_monitoring/browser/)에 따라 생성한다.
 
-There are two optional arguments:
+선택 인자는 두 가지다.
 
-- `site`: The Datadog site of your organization; defaults to `datadoghq.com`
-- `env`: The application environment for Datadog events (no default)
+- `site`: 조직의 Datadog 사이트. 기본값은 `datadoghq.com`
+- `env`: Datadog 이벤트에 붙는 애플리케이션 환경(기본값 없음)

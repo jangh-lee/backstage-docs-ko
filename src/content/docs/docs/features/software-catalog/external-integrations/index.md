@@ -1,59 +1,54 @@
 ---
-title: External integrations
-description: How to integrate external systems with the Backstage Software Catalog
+title: 외부 통합
+description: 외부 시스템을 Backstage 소프트웨어 카탈로그와 통합하는 방법
 ---
 
-Backstage natively supports importing catalog data through
-[entity descriptor YAML files](../descriptor-format.md). If your organization
-already tracks software and ownership in another system, you can integrate
-that system with the catalog rather than duplicating everything in YAML files.
+Backstage는 [엔티티 디스크립터 YAML 파일](../descriptor-format.md)로 카탈로그
+데이터를 가져오는 기능을 기본으로 지원한다. 조직에서 이미 다른 시스템으로
+소프트웨어와 소유권을 관리하고 있다면, 모든 내용을 YAML 파일로 중복해서 만들지
+않고 그 시스템을 카탈로그와 통합할 수 있다.
 
-## Background
+## 배경
 
-The catalog backend continuously ingests data from configured sources and
-stores it in its database. The frontend plugin communicates with the backend
-through a service API, and the backend runs processing loops to keep
-everything up to date. [The Life of an Entity](../life-of-an-entity.md) covers
-this process in detail and is worth reading first.
+카탈로그 백엔드는 설정된 소스에서 데이터를 계속 수집하고 데이터베이스에
+저장한다. 프론트엔드 플러그인은 서비스 API로 백엔드와 통신하고, 백엔드는 처리
+루프를 돌려 모든 데이터를 최신 상태로 유지한다. 이 과정은
+[엔티티의 일생](../life-of-an-entity.md)에서 자세히 다루므로 먼저 읽어 두면 좋다.
 
-There are three ways to bring external data into the catalog. Each is suited
-to different situations.
+외부 데이터를 카탈로그로 가져오는 방법은 세 가지다. 방법마다 알맞은 상황이
+다르다.
 
-## Entity providers
+## 엔티티 프로바이더
 
-An _entity provider_ sits at the edge of the catalog as an original source of
-entities. It gives you full control over when and how data is fetched, and can
-perform detailed updates to its set of entities — replacing them all at once
-or issuing targeted additions and removals.
+_엔티티 프로바이더_ 는 카탈로그의 가장자리에서 엔티티의 원본 소스 역할을 한다.
+데이터를 언제, 어떻게 가져올지 완전히 제어할 수 있고, 자신이 가진 엔티티 집합을
+세밀하게 갱신할 수 있다. 엔티티를 한 번에 모두 교체할 수도 있고, 필요한 것만
+추가하거나 제거할 수도 있다.
 
-Use an entity provider when you have a remote system that you want to sync
-into the catalog on a schedule or in response to events like webhooks. This
-is the most common integration pattern.
+원격 시스템을 일정에 따라, 또는 웹훅 같은 이벤트에 맞춰 카탈로그와 동기화하려면
+엔티티 프로바이더를 쓴다. 가장 흔한 통합 패턴이다.
 
-See [Custom entity providers](entity-providers.md) for a full walkthrough.
+전체 과정은 [사용자 정의 엔티티 프로바이더](entity-providers.md)를 참고한다.
 
-## Custom processors
+## 사용자 정의 프로세서
 
-A _processor_ runs inside the catalog's processing loop. It can enrich,
-validate, or transform entities after they have been ingested, and can emit
-child entities based on what it finds.
+_프로세서_ 는 카탈로그의 처리 루프 안에서 실행된다. 수집된 엔티티를 보강하거나
+검증하거나 변환할 수 있고, 발견한 내용을 바탕으로 자식 엔티티를 내보낼 수 있다.
 
-Use a processor when you want to read from a custom location type, annotate
-entities as they pass through the catalog, or validate entities of a
-particular kind.
+사용자 정의 로케이션 유형에서 데이터를 읽거나, 카탈로그를 거쳐 가는 엔티티에
+어노테이션을 달거나, 특정 `kind`의 엔티티를 검증하려면 프로세서를 쓴다.
 
-See [Custom processors](processors.md) for a full walkthrough.
+전체 과정은 [사용자 정의 프로세서](processors.md)를 참고한다.
 
-## Incremental entity providers
+## 증분 엔티티 프로바이더
 
-An _incremental entity provider_ is a specialized form of entity provider for
-large data sources that support pagination but may not fit into memory. It
-ingests data in pages across multiple "bursts", handling deletions and updates
-without holding the full data set at once.
+_증분 엔티티 프로바이더_ 는 페이지네이션을 지원하지만 메모리에 다 올라가지 않을
+수 있는 큰 데이터 소스를 위한 특수한 엔티티 프로바이더다. 데이터를 여러 번의
+"버스트(burst)"에 걸쳐 페이지 단위로 수집하며, 전체 데이터 집합을 한 번에 들고
+있지 않고도 삭제와 갱신을 처리한다.
 
-Use an incremental entity provider when the data source is too large for a
-single fetch, or when you need fine-grained control over pagination and
-back-off behavior.
+데이터 소스가 너무 커서 한 번에 가져올 수 없거나, 페이지네이션과 백오프 동작을
+세밀하게 제어해야 하면 증분 엔티티 프로바이더를 쓴다.
 
-See [Incremental entity providers](incremental-entity-providers.md) for a
-full walkthrough.
+전체 과정은 [증분 엔티티 프로바이더](incremental-entity-providers.md)를
+참고한다.

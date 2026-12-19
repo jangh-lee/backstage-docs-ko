@@ -1,42 +1,42 @@
 ---
-title: Connection concepts
+title: 커넥션 개념
 slug: docs/backend-system/core-services/connections/concepts
-description: The concepts and selection model behind Backstage connections
+description: Backstage 커넥션의 개념과 선택 모델
 ---
 
-Connections separate static external-service configuration from the code that
-uses it. This page is the glossary for the connections framework. It defines
-each part of the model, then follows a lookup from configuration to the value
-returned to a plugin.
+커넥션은 외부 서비스의 정적 설정을 그 설정을 쓰는 코드와 분리한다. 이 페이지는
+커넥션 프레임워크의 용어집이다. 모델의 각 부분을 정의한 뒤, 설정에서 시작해 플러그인에
+값이 반환되기까지의 조회 과정을 따라간다.
 
-## Connection type
+<a id="connection-type"></a>
 
-A _connection type_ is the shared contract for one kind of external system.
-It defines:
+## 커넥션 유형
 
-- A unique type key, such as `github` or `aws`.
-- A display title.
-- Whether configuration can contain one instance or many instances.
-- A lookup strategy, which determines the query accepted by
-  `ConnectionsService.find`.
-- A schema for fields shared by every authentication method.
-- One or more authentication method definitions.
-- Optional authentication selection and whole-connection validation logic.
+_커넥션 유형_ 은 한 종류의 외부 시스템에 대한 공유 계약이다. 커넥션 유형은 다음을
+정의한다.
 
-For example, the `github` type is a multi-instance, host-based type. Its
-connection fields include `baseUrl`, `apiBaseUrl`, and `rawBaseUrl`. Its
-authentication methods are `none`, `token`, and `app`.
+- `github`, `aws` 같은 고유한 유형 키.
+- 표시 제목.
+- 설정에 인스턴스를 하나만 둘 수 있는지, 여러 개 둘 수 있는지.
+- `ConnectionsService.find`가 받는 쿼리를 결정하는 조회 전략.
+- 모든 인증 방식이 공유하는 필드의 스키마.
+- 하나 이상의 인증 방식 정의.
+- 선택 사항인 인증 선택 로직과 커넥션 전체 검증 로직.
 
-The exported `ConnectionType` descriptor contains runtime metadata such as
-`getLookupIdentity`, `configSchema`, and `authMethods`. The query and returned
-authentication shapes are inferred through its generic definition; they are
-not runtime properties named `query` or `auth` on the descriptor.
+예를 들어 `github` 유형은 여러 인스턴스를 둘 수 있는 호스트 기반 유형이다. 커넥션
+필드로 `baseUrl`, `apiBaseUrl`, `rawBaseUrl`이 있고, 인증 방식으로 `none`, `token`,
+`app`이 있다.
 
-## Configured connection
+내보내는 `ConnectionType` 디스크립터에는 `getLookupIdentity`, `configSchema`,
+`authMethods` 같은 런타임 메타데이터가 담긴다. 쿼리와 반환되는 인증 값의 형태는 제네릭
+정의로 추론된다. 디스크립터에 `query`나 `auth`라는 런타임 속성이 있는 것은 아니다.
 
-A _configured connection_ is one entry in the root `connections` array. It
-combines fields owned by the framework with fields defined by its connection
-type:
+<a id="configured-connection"></a>
+
+## 설정된 커넥션
+
+_설정된 커넥션_ 은 루트 `connections` 배열의 항목 하나다. 프레임워크가 소유한 필드와
+커넥션 유형이 정의한 필드를 합친다.
 
 ```yaml
 connections:
@@ -48,44 +48,45 @@ connections:
         token: ${GITHUB_TOKEN}
 ```
 
-The framework owns these connection-level fields:
+프레임워크는 다음 커넥션 수준 필드를 소유한다.
 
-| Field   | Required | Purpose                                                 |
-| ------- | -------- | ------------------------------------------------------- |
-| `type`  | Yes      | Selects a built-in connection type.                     |
-| `title` | No       | Gives the connection a human-readable name.             |
-| `auth`  | Yes      | Contains one or more configured authentication entries. |
-| `match` | No       | Restricts the complete connection to named plugin IDs.  |
+| 필드    | 필수   | 목적                                                    |
+| ------- | ------ | ------------------------------------------------------- |
+| `type`  | 예     | 내장 커넥션 유형을 고른다.                              |
+| `title` | 아니요 | 커넥션에 사람이 읽을 수 있는 이름을 붙인다.             |
+| `auth`  | 예     | 설정된 인증 항목을 하나 이상 담는다.                    |
+| `match` | 아니요 | 커넥션 전체를 지정한 플러그인 ID로 제한한다.            |
 
-All other fields come from the selected type's connection schema. For a
-URL-based type, this includes a required `baseUrl` and may include API or
-content base URLs. The base URL is returned with a trailing slash; `host` is not
-a configured or returned field.
+그 밖의 필드는 모두 선택한 유형의 커넥션 스키마에서 온다. URL 기반 유형이라면 필수
+필드인 `baseUrl`이 있고, API나 콘텐츠용 기본 URL이 있을 수 있다. 기본 URL은 끝에
+슬래시가 붙은 채로 반환된다. `host`는 설정하거나 반환되는 필드가 아니다.
 
-## Cardinality
+<a id="cardinality"></a>
 
-_Cardinality_ controls how many configured connections can exist for a type.
-Most connection types have `multiton` cardinality, which allows more than one
-configured instance with a unique identity. A `singleton` type allows one
-entry of that type.
+## 카디널리티
 
-The connection type's [lookup strategy](#lookup-strategies) determines the
-identity field. For URL-based types the identity is the host parsed from
-`baseUrl`, so two GitHub connections are valid as long as their hosts differ. The AWS type is a
-singleton, so identity is not derived from a connection field — individual
-accounts are instead represented as authentication entries within one
-connection.
+_카디널리티_ 는 한 유형에 대해 설정된 커넥션이 몇 개까지 있을 수 있는지 정한다.
+대부분의 커넥션 유형은 `multiton` 카디널리티다. 고유한 아이덴티티가 있는 인스턴스를
+여러 개 설정할 수 있다. `singleton` 유형은 그 유형의 항목을 하나만 허용한다.
 
-## Authentication method
+아이덴티티 필드는 커넥션 유형의 [조회 전략](#lookup-strategies)이 결정한다. URL 기반
+유형에서는 `baseUrl`에서 파싱한 호스트가 아이덴티티이므로, 호스트가 다르기만 하면
+GitHub 커넥션을 두 개 두어도 유효하다. AWS 유형은 singleton이므로 아이덴티티를 커넥션
+필드에서 얻지 않는다. 대신 개별 계정을 커넥션 하나 안의 인증 항목으로 나타낸다.
 
-An _authentication method_ defines one supported way to authenticate. The
-definition has a method key, a display title, and a schema for method-specific
-fields. For example, the GitHub `token` method requires `token`, while the
-GitHub `app` method requires application credentials.
+<a id="authentication-method"></a>
 
-## Authentication entry
+## 인증 방식
 
-An _authentication entry_ is the configured instance of one method:
+_인증 방식_ 은 지원하는 인증 방법 하나를 정의한다. 정의에는 방식 키, 표시 제목, 방식별
+필드의 스키마가 있다. 예를 들어 GitHub `token` 방식에는 `token`이 필요하고, GitHub
+`app` 방식에는 애플리케이션 자격 증명이 필요하다.
+
+<a id="authentication-entry"></a>
+
+## 인증 항목
+
+_인증 항목_ 은 한 방식을 설정한 인스턴스다.
 
 ```yaml
 auth:
@@ -97,87 +98,90 @@ auth:
         - catalog
 ```
 
-Every connection must contain at least one authentication entry. If a type
-supports unauthenticated access, configure its `none` method explicitly. An
-empty `auth` array does not mean unauthenticated access.
+모든 커넥션에는 인증 항목이 하나 이상 있어야 한다. 유형이 인증 없는 접근을 지원한다면
+그 유형의 `none` 방식을 명시적으로 설정한다. `auth` 배열이 비어 있다고 해서 인증 없는
+접근을 뜻하지는 않는다.
 
-The optional authentication `title` defaults to the method's display title.
-The optional `match` rule restricts that entry to particular plugins.
+선택 사항인 인증 `title`의 기본값은 방식의 표시 제목이다. 선택 사항인 `match` 규칙은
+그 항목을 특정 플러그인으로 제한한다.
 
-## Lookup strategies
+<a id="lookup-strategies"></a>
 
-A _lookup strategy_ defines how the service derives a connection identity from
-a lookup query. It also determines the query shape accepted by
-`ConnectionsService.find`.
+## 조회 전략
 
-The built-in strategies are:
+_조회 전략_ 은 서비스가 조회 쿼리에서 커넥션 아이덴티티를 얻는 방법을 정의한다.
+`ConnectionsService.find`가 받는 쿼리 형태도 조회 전략이 정한다.
 
-| Strategy | Query                                  | Selection behavior                                                                              |
-| -------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `host`   | `{ url: string }`                      | Parses the URL and selects the connection whose `baseUrl` host matches the URL host.            |
-| `aws`    | `{ accountId?: string; arn?: string }` | Uses the singleton AWS connection and lets the AWS type select an account authentication entry. |
+내장 전략은 다음과 같다.
 
-## Lookup queries
+| 전략     | 쿼리                                   | 선택 동작                                                                          |
+| -------- | -------------------------------------- | ---------------------------------------------------------------------------------- |
+| `host`   | `{ url: string }`                      | URL을 파싱하고, `baseUrl`의 호스트가 URL 호스트와 일치하는 커넥션을 고른다.        |
+| `aws`    | `{ accountId?: string; arn?: string }` | singleton AWS 커넥션을 쓰고, 계정 인증 항목 선택은 AWS 유형에 맡긴다.              |
 
-A _lookup query_ describes the resource that a plugin wants to access. Its
-shape comes from the connection type's lookup strategy. Host-based types use a
-resource URL, while the AWS type accepts an account number or Amazon Resource
-Name (ARN).
+<a id="lookup-queries"></a>
 
-The query is part of the lookup request. It is not stored as a field on a
-configured connection or exposed as a runtime property of `ConnectionType`.
+## 조회 쿼리
 
-## Connection declaration
+_조회 쿼리_ 는 플러그인이 접근하려는 리소스를 기술한다. 쿼리 형태는 커넥션 유형의 조회
+전략에서 온다. 호스트 기반 유형은 리소스 URL을 쓰고, AWS 유형은 계정 번호나 Amazon
+리소스 이름(ARN)을 받는다.
 
-A _connection declaration_ records that a backend plugin or module intends to
-look up a connection type. Declarations are made during the plugin or module's
-`register` callback, before initialization dependencies are registered.
+쿼리는 조회 요청의 일부다. 설정된 커넥션의 필드로 저장되지 않고, `ConnectionType`의
+런타임 속성으로 노출되지도 않는다.
 
-The runtime rejects lookups for undeclared types. A module declares its own
-connections even when its parent plugin has already declared the same type.
-Declarations can also carry a description and required-status metadata for
-diagnostics and tooling.
+<a id="connection-declaration"></a>
 
-Declarations describe intended access. They do not select a configured
-connection and do not contain credentials.
+## 커넥션 선언
 
-## Connection service
+_커넥션 선언_ 은 백엔드 플러그인이나 모듈이 어떤 커넥션 유형을 조회할 것인지 기록한다.
+선언은 플러그인이나 모듈의 `register` 콜백에서, 초기화 의존성을 등록하기 전에 한다.
 
-The _connection service_ validates and selects configured connections. It is a
-plugin-scoped backend service, so each plugin receives its own view of the root
-connection configuration.
+런타임은 선언하지 않은 유형의 조회를 거부한다. 부모 플러그인이 같은 유형을 이미
+선언했더라도 모듈은 자기 커넥션을 직접 선언한다. 선언에는 진단과 도구를 위한 설명과
+필수 여부 메타데이터도 담을 수 있다.
 
-## Plugin scoping
+선언은 의도한 접근을 기술할 뿐이다. 설정된 커넥션을 고르지 않으며 자격 증명도 담지
+않는다.
 
-_Plugin scoping_ uses `match.plugins` rules to control which connections and
-credentials each plugin can see. Credentials that do not match a plugin are
-not available to it.
+<a id="connection-service"></a>
 
-This scoping supports cases such as:
+## 커넥션 서비스
 
-- Giving an ingestion plugin a read-only token while another plugin uses a
-  different credential.
-- Hiding a sensitive connection from plugins that do not need it.
-- Sharing an unrestricted connection across all plugins while overriding one
-  authentication entry for a named plugin.
+_커넥션 서비스_ 는 설정된 커넥션을 검증하고 고른다. 플러그인 범위의 백엔드
+서비스이므로, 플러그인마다 루트 커넥션 설정에 대한 자기만의 뷰를 받는다.
 
-Connection scoping is configuration-level isolation. It does not replace the
-Backstage permission framework or the external system's own authorization.
+<a id="plugin-scoping"></a>
 
-## What happens during `find`
+## 플러그인 범위 지정
 
-After a plugin declares a connection type and receives its plugin-scoped
-connection service, it calls `find` when it needs to access that external
-system. The plugin identifies the connection type, describes the resource with
-a [lookup query](#lookup-queries), and lists the
-[authentication methods](#authentication-method) it knows how to handle. The
-service uses those inputs to select one configured connection and one
-authentication entry.
+_플러그인 범위 지정_ 은 `match.plugins` 규칙으로 플러그인마다 볼 수 있는 커넥션과 자격
+증명을 제어한다. 플러그인과 일치하지 않는 자격 증명은 그 플러그인에서 쓸 수 없다.
 
-For example, a host lookup uses the URL in the query to find the connection
-with the same host.
+이 범위 지정으로 다음과 같은 경우를 지원한다.
 
-**Given this config**
+- 수집(ingestion) 플러그인에는 읽기 전용 토큰을 주고, 다른 플러그인은 다른 자격 증명을
+  쓰게 한다.
+- 민감한 커넥션을 필요 없는 플러그인에게서 숨긴다.
+- 제한 없는 커넥션을 모든 플러그인이 공유하면서, 지정한 플러그인에 대해서만 인증 항목
+  하나를 오버라이드한다.
+
+커넥션 범위 지정은 설정 수준의 격리다. Backstage 권한 프레임워크나 외부 시스템 자체의
+인가를 대신하지 않는다.
+
+<a id="what-happens-during-find"></a>
+
+## `find` 중에 일어나는 일
+
+플러그인은 커넥션 유형을 선언하고 플러그인 범위의 커넥션 서비스를 받은 뒤, 해당 외부
+시스템에 접근해야 할 때 `find`를 호출한다. 플러그인은 커넥션 유형을 지정하고,
+[조회 쿼리](#lookup-queries)로 리소스를 기술하고, 자기가 처리할 수 있는
+[인증 방식](#authentication-method)을 나열한다. 서비스는 이 입력으로 설정된 커넥션
+하나와 인증 항목 하나를 고른다.
+
+예를 들어 호스트 조회는 쿼리의 URL로 호스트가 같은 커넥션을 찾는다.
+
+**이런 설정이 있을 때**
 
 ```yaml title="app-config.yaml"
 connections:
@@ -192,7 +196,7 @@ connections:
         token: ${GITHUB_TOKEN}
 ```
 
-**And this `find` call**
+**이렇게 `find`를 호출하면**
 
 ```ts
 const connection = await connections.find({
@@ -204,7 +208,7 @@ const connection = await connections.find({
 });
 ```
 
-**We get this**
+**다음 결과를 얻는다**
 
 ```ts
 {
@@ -221,72 +225,59 @@ const connection = await connections.find({
 }
 ```
 
-The query is used for selection and is not included in the result. The
-configured `auth` array is replaced by the one authentication entry selected
-for this lookup.
+쿼리는 선택에 쓰이고 결과에는 포함되지 않는다. 설정된 `auth` 배열은 이 조회에서 고른
+인증 항목 하나로 바뀐다.
 
-The service produces that result in this order:
+서비스는 다음 순서로 결과를 만든다.
 
-1. The runtime checks that the calling plugin or module declared the requested
-   type.
-1. The plugin-scoped service removes connections and authentication entries
-   that target other plugins.
-1. The lookup strategy derives a connection identity from the query. A host
-   lookup derives the host from `query.url`.
-1. The service selects the configured connection with the requested type and
-   identity.
-1. The connection type selects one eligible authentication entry. Most types
-   use the first eligible entry. Types such as GitHub and AWS provide more
-   specific selection logic.
-1. The service verifies that the selected method appears in the consumer's
-   non-empty `authMethods` list.
-1. The service returns the connection fields with `auth` replaced by the one
-   selected authentication value.
+1. 런타임이 호출한 플러그인이나 모듈이 요청한 유형을 선언했는지 확인한다.
+1. 플러그인 범위의 서비스가 다른 플러그인을 대상으로 하는 커넥션과 인증 항목을 제거한다.
+1. 조회 전략이 쿼리에서 커넥션 아이덴티티를 얻는다. 호스트 조회는 `query.url`에서
+   호스트를 얻는다.
+1. 서비스가 요청한 유형과 아이덴티티가 일치하는 설정된 커넥션을 고른다.
+1. 커넥션 유형이 사용 가능한 인증 항목 하나를 고른다. 대부분의 유형은 사용 가능한 첫
+   번째 항목을 쓴다. GitHub, AWS 같은 유형은 더 구체적인 선택 로직을 제공한다.
+1. 서비스가 고른 방식이 소비자의 비어 있지 않은 `authMethods` 목록에 있는지 확인한다.
+1. 서비스가 `auth`를 고른 인증 값 하나로 바꾼 커넥션 필드를 반환한다.
 
-The `authMethods` list declares what the consumer can handle. It does not
-filter candidates before type-specific authentication selection. If the type
-selects a method that the consumer did not list, the lookup fails instead of
-silently returning another credential.
+`authMethods` 목록은 소비자가 처리할 수 있는 방식을 선언한다. 유형별 인증 선택 전에
+후보를 걸러내지는 않는다. 소비자가 나열하지 않은 방식을 유형이 고르면, 다른 자격 증명을
+조용히 반환하는 대신 조회가 실패한다.
 
-## Limitations
+<a id="limitations"></a>
 
-Connections only manage static connection and authentication configuration.
-The connection service validates that configuration, selects the relevant
-entry, and returns its fields. It does not manage the lifecycle of the returned
-authentication values.
+## 제한 사항
 
-Connection authentication values are static configuration or bootstrap
-material. They are not guaranteed to remain valid credentials. In particular,
-the connection service does not:
+커넥션은 정적인 커넥션 설정과 인증 설정만 관리한다. 커넥션 서비스는 그 설정을 검증하고,
+관련 항목을 고르고, 그 필드를 반환한다. 반환된 인증 값의 라이프사이클은 관리하지 않는다.
 
-- Check whether a configured token is valid or expired.
-- Exchange application, role, or identity configuration for a short-lived
-  credential.
-- Refresh or cache dynamic credentials.
-- Reload a token when its value changes outside the running backend.
+커넥션 인증 값은 정적 설정이나 부트스트랩 자료다. 유효한 자격 증명으로 계속 남는다는
+보장은 없다. 특히 커넥션 서비스는 다음 일을 하지 않는다.
 
-A configured token may be directly usable, but the consumer is responsible for
-handling rejection or expiration. Other methods, such as an application, role,
-profile, or managed identity, return the fields needed by a separate credential
-provider. See
-[Known credential providers](./03-consuming-connections.md#known-credential-providers)
-for a list of the built-in authentication methods that require one.
+- 설정된 토큰이 유효한지, 만료되었는지 확인하기.
+- 애플리케이션, 역할, 아이덴티티 설정을 수명이 짧은 자격 증명으로 교환하기.
+- 동적 자격 증명을 갱신하거나 캐시하기.
+- 실행 중인 백엔드 밖에서 토큰 값이 바뀌었을 때 다시 불러오기.
 
-For example, a GitHub `app` entry returns the application ID and private key. It
-does not return a GitHub installation token. A GitHub credential provider must
-use those fields to obtain, cache, and refresh an installation token.
+설정된 토큰은 바로 쓸 수 있을 수도 있지만, 거부나 만료를 처리하는 책임은 소비자에게
+있다. 애플리케이션, 역할, 프로필, 관리형 아이덴티티 같은 다른 방식은 별도 자격 증명
+프로바이더에 필요한 필드를 반환한다. 자격 증명 프로바이더가 필요한 내장 인증 방식
+목록은 [알려진 자격 증명 프로바이더](./03-consuming-connections.md#known-credential-providers)를
+참고한다.
 
-Keep this limitation in mind when designing consumers:
+예를 들어 GitHub `app` 항목은 애플리케이션 ID와 개인 키를 반환한다. GitHub 설치
+토큰(installation token)을 반환하지는 않는다. GitHub 자격 증명 프로바이더가 그 필드로
+설치 토큰을 얻고, 캐시하고, 갱신해야 한다.
 
-- Use connections to locate an endpoint and select static authentication
-  configuration.
-- Pass bootstrap fields to a service-specific credential provider when token
-  exchange, refresh, or caching is required.
-- Treat a directly configured token as static. If it expires or is replaced,
-  update the configuration and restart the backend.
-- Use a client factory to construct a service-specific API client.
-- Never send connection authentication values to the frontend or include them
-  in logs.
+소비자를 설계할 때는 다음 제한을 염두에 둔다.
 
-Next, see [Configure and manage connections](./02-configuring-connections.md) or
-[Consume connections](./03-consuming-connections.md).
+- 커넥션으로 엔드포인트를 찾고 정적 인증 설정을 고른다.
+- 토큰 교환, 갱신, 캐싱이 필요하면 부트스트랩 필드를 서비스별 자격 증명 프로바이더에
+  넘긴다.
+- 직접 설정한 토큰은 정적인 값으로 취급한다. 토큰이 만료되거나 교체되면 설정을 바꾸고
+  백엔드를 다시 시작한다.
+- 서비스별 API 클라이언트는 클라이언트 팩토리로 만든다.
+- 커넥션 인증 값을 절대 프론트엔드로 보내거나 로그에 남기지 않는다.
+
+다음으로 [커넥션 설정과 관리](./02-configuring-connections.md)나
+[커넥션 사용하기](./03-consuming-connections.md)를 참고한다.

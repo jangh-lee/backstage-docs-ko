@@ -1,19 +1,19 @@
 ---
-title: "ui:options Examples"
-description: The input props that can be specified under ui:options for different pickers
+title: "ui:options 예제"
+description: 여러 picker의 ui:options 아래에 지정할 수 있는 입력 props
 ---
 
 ## EntityPicker
 
-The input props that can be specified under `ui:options` for the `EntityPicker` field extension.
+`EntityPicker` 필드 익스텐션의 `ui:options` 아래에 지정할 수 있는 입력 props다.
 
 ### `allowArbitraryValues`
 
-Whether to allow arbitrary user input. Defaults to true.
+임의의 사용자 입력을 허용할지 정한다. 기본값은 true다.
 
-`allowArbitraryValues` provides input validation when selecting an entity as the values you enter will correspond to a valid entity.
+`allowArbitraryValues`는 엔티티를 선택할 때 입력 검증을 제공해, 입력한 값이 유효한 엔티티에 대응하도록 한다.
 
-- Adding a valid entity with `allowArbitraryValues` as `false`
+- `allowArbitraryValues`를 `false`로 두고 유효한 엔티티 추가
 
 ```yaml
 entity:
@@ -25,7 +25,7 @@ entity:
     allowArbitraryValues: false
 ```
 
-- Adding an arbitrary entity with `allowArbitraryValues` as `true` (default value)
+- `allowArbitraryValues`를 `true`(기본값)로 두고 임의의 엔티티 추가
 
 ```yaml
 entity:
@@ -39,13 +39,13 @@ entity:
 
 ### `allowedKinds`
 
-DEPRECATED: Use `catalogFilter` instead.
+사용 중단(deprecated): 대신 `catalogFilter`를 쓴다.
 
 ### `catalogFilter`
 
-`catalogFilter` supports filtering options by any field(s) of an entity.
+`catalogFilter`는 엔티티의 어떤 필드로든 선택지를 필터링할 수 있다.
 
-- Get all entities of kind `Group`
+- `kind`가 `Group`인 엔티티 모두 가져오기
 
 ```yaml
 entity:
@@ -58,7 +58,7 @@ entity:
       - kind: Group
 ```
 
-- Get entities of kind `Group` and spec.type `team`
+- `kind`가 `Group`이고 spec.type이 `team`인 엔티티 가져오기
 
 ```yaml
 entity:
@@ -72,11 +72,11 @@ entity:
         spec.type: team
 ```
 
-For the full details on the spec.\* values see [here](../software-catalog/descriptor-format.md#kind-group).
+spec.\* 값의 자세한 내용은 [여기](../software-catalog/descriptor-format.md#kind-group)를 참고한다.
 
 ### `defaultKind`
 
-The default entity kind.
+기본 엔티티 `kind`.
 
 ```yaml
 system:
@@ -92,9 +92,9 @@ system:
 
 ### `defaultNamespace`
 
-The ID of a namespace that the entity belongs to. The default value is `default`.
+엔티티가 속한 네임스페이스의 ID. 기본값은 `default`다.
 
-- Listing all entities in the `default` namespace (default value)
+- `default` 네임스페이스(기본값)의 엔티티 모두 나열하기
 
 ```yaml
 entity:
@@ -106,7 +106,7 @@ entity:
     defaultNamespace: default
 ```
 
-- Listing all entities in the `payment` namespace
+- `payment` 네임스페이스의 엔티티 모두 나열하기
 
 ```yaml
 entity:
@@ -120,11 +120,11 @@ entity:
 
 ### `autoSelect`
 
-Whether to automatically select the highlighted option when the input loses focus. Defaults to `true`.
+입력이 포커스를 잃을 때 강조된 선택지를 자동으로 선택할지 정한다. 기본값은 `true`다.
 
-When set to `false`, users must explicitly select an option from the dropdown by clicking or pressing Enter. This prevents accidental selections when typing to filter options.
+`false`로 설정하면 사용자는 드롭다운에서 클릭하거나 Enter를 눌러 선택지를 명시적으로 골라야 한다. 선택지를 필터링하려고 입력하다가 실수로 선택되는 일을 막는다.
 
-- Default behavior with `autoSelect` as `true` (auto-selects on blur)
+- `autoSelect`가 `true`인 기본 동작(포커스를 잃으면 자동 선택)
 
 ```yaml
 entity:
@@ -136,7 +136,7 @@ entity:
     autoSelect: true
 ```
 
-- Require explicit selection with `autoSelect` as `false`
+- `autoSelect`를 `false`로 두어 명시적 선택 요구
 
 ```yaml
 entity:
@@ -150,15 +150,15 @@ entity:
 
 ## MultiEntityPicker
 
-The input props that can be specified under `ui:options` for the `MultiEntityPicker` field extension.
+`MultiEntityPicker` 필드 익스텐션의 `ui:options` 아래에 지정할 수 있는 입력 props다.
 
 ### `allowArbitraryValues`
 
-Whether to allow arbitrary user input. Defaults to true.
+임의의 사용자 입력을 허용할지 정한다. 기본값은 true다.
 
-`allowArbitraryValues` provides input validation when selecting an entity as the values you enter will correspond to a valid entity.
+`allowArbitraryValues`는 엔티티를 선택할 때 입력 검증을 제공해, 입력한 값이 유효한 엔티티에 대응하도록 한다.
 
-- Adding a valid entity with `allowArbitraryValues` as `false`
+- `allowArbitraryValues`를 `false`로 두고 유효한 엔티티 추가
 
 ```yaml
 entity:
@@ -170,7 +170,7 @@ entity:
     allowArbitraryValues: false
 ```
 
-- Adding an arbitrary entity with `allowArbitraryValues` as `true` (default value)
+- `allowArbitraryValues`를 `true`(기본값)로 두고 임의의 엔티티 추가
 
 ```yaml
 entity:
@@ -184,9 +184,9 @@ entity:
 
 ### `catalogFilter`
 
-`catalogFilter` supports filtering options by any field(s) of an entity.
+`catalogFilter`는 엔티티의 어떤 필드로든 선택지를 필터링할 수 있다.
 
-- Get all entities of kind `Group`
+- `kind`가 `Group`인 엔티티 모두 가져오기
 
 ```yaml
 entity:
@@ -199,7 +199,7 @@ entity:
       - kind: Group
 ```
 
-- Get entities of kind `Group` and spec.type `team`
+- `kind`가 `Group`이고 spec.type이 `team`인 엔티티 가져오기
 
 ```yaml
 entity:
@@ -213,11 +213,11 @@ entity:
         spec.type: team
 ```
 
-For the full details on the spec.\* values see [here](../software-catalog/descriptor-format.md#kind-group).
+spec.\* 값의 자세한 내용은 [여기](../software-catalog/descriptor-format.md#kind-group)를 참고한다.
 
 ### `defaultKind`
 
-The default entity kind.
+기본 엔티티 `kind`.
 
 ```yaml
 system:
@@ -233,9 +233,9 @@ system:
 
 ### `defaultNamespace`
 
-The ID of a namespace that the entity belongs to. The default value is `default`.
+엔티티가 속한 네임스페이스의 ID. 기본값은 `default`다.
 
-- Listing all entities in the `default` namespace (default value)
+- `default` 네임스페이스(기본값)의 엔티티 모두 나열하기
 
 ```yaml
 entity:
@@ -247,7 +247,7 @@ entity:
     defaultNamespace: default
 ```
 
-- Listing all entities in the `payment` namespace
+- `payment` 네임스페이스의 엔티티 모두 나열하기
 
 ```yaml
 entity:
@@ -261,15 +261,15 @@ entity:
 
 ## `OwnerPicker`
 
-The input props that can be specified under `ui:options` for the `OwnerPicker` field extension.
+`OwnerPicker` 필드 익스텐션의 `ui:options` 아래에 지정할 수 있는 입력 props다.
 
 ### `allowArbitraryValues`
 
-Whether to allow arbitrary user input. Defaults to true.
+임의의 사용자 입력을 허용할지 정한다. 기본값은 true다.
 
-`allowArbitraryValues` provides input validation when selecting an owner as the values you enter will correspond to a valid owner.
+`allowArbitraryValues`는 소유자를 선택할 때 입력 검증을 제공해, 입력한 값이 유효한 소유자에 대응하도록 한다.
 
-- Adding a valid owner with `allowArbitraryValues` as `false`
+- `allowArbitraryValues`를 `false`로 두고 유효한 소유자 추가
 
 ```yaml
 owner:
@@ -281,7 +281,7 @@ owner:
     allowArbitraryValues: false
 ```
 
-- Adding an arbitrary owner with `allowArbitraryValues` as `true` (default value)
+- `allowArbitraryValues`를 `true`(기본값)로 두고 임의의 소유자 추가
 
 ```yaml
 owner:
@@ -295,13 +295,13 @@ owner:
 
 ### `allowedKinds`
 
-DEPRECATED: Use `catalogFilter` instead.
+사용 중단(deprecated): 대신 `catalogFilter`를 쓴다.
 
 ### `catalogFilter`
 
-`catalogFilter` supports filtering options by any field(s) of an entity.
+`catalogFilter`는 엔티티의 어떤 필드로든 선택지를 필터링할 수 있다.
 
-- Get all entities of kind `Group`
+- `kind`가 `Group`인 엔티티 모두 가져오기
 
 ```yaml
 owner:
@@ -314,7 +314,7 @@ owner:
       - kind: Group
 ```
 
-- Get entities of kind `Group` and spec.type `team`
+- `kind`가 `Group`이고 spec.type이 `team`인 엔티티 가져오기
 
 ```yaml
 owner:
@@ -328,13 +328,13 @@ owner:
         spec.type: team
 ```
 
-For the full details on the spec.\* values see [here](../software-catalog/descriptor-format.md#kind-group).
+spec.\* 값의 자세한 내용은 [여기](../software-catalog/descriptor-format.md#kind-group)를 참고한다.
 
 ### `defaultNamespace`
 
-The ID of a namespace that the owner belongs to. The default value is `default`.
+소유자가 속한 네임스페이스의 ID. 기본값은 `default`다.
 
-- Listing owners in the `default` namespace (default value)
+- `default` 네임스페이스(기본값)의 소유자 나열하기
 
 ```yaml
 owner:
@@ -348,7 +348,7 @@ owner:
     defaultNamespace: default
 ```
 
-- Listing owners in the `payment` namespace
+- `payment` 네임스페이스의 소유자 나열하기
 
 ```yaml
 owner:
@@ -364,15 +364,15 @@ owner:
 
 ## RepoUrlPicker
 
-The input props that can be specified under `ui:options` for the `RepoUrlPicker` field extension.
+`RepoUrlPicker` 필드 익스텐션의 `ui:options` 아래에 지정할 수 있는 입력 props다.
 
 ### `allowedHosts`
 
-The `allowedHosts` part should be set to where you wish to enable this template
-to publish to. And it can be any host that is listed in your integrations'
-config in `app-config.yaml`.
+`allowedHosts`에는 이 템플릿이 게시할 수 있게 하려는 위치를 설정해야 한다.
+`app-config.yaml`의 통합 설정에 나열된 호스트라면 어느 것이든
+쓸 수 있다.
 
-- Publish only to repositories from `github.com`
+- `github.com`의 리포지터리에만 게시
 
 ```yaml
 repoUrl:
@@ -386,9 +386,9 @@ repoUrl:
 
 ### `allowedOrganizations`
 
-List of allowed organizations in the given SCM platform. You can restrict the template to publish to a set of organizations.
+해당 SCM 플랫폼에서 허용하는 조직 목록. 템플릿이 특정 조직에만 게시하도록 제한할 수 있다.
 
-- Publish only to repositories from organization `my_organization`
+- `my_organization` 조직의 리포지터리에만 게시
 
 ```yaml
 repoUrl:
@@ -402,9 +402,9 @@ repoUrl:
 
 ### `allowedProjects`
 
-List of allowed projects in the given SCM platform. You can restrict the template to publish to a set of projects.
+해당 SCM 플랫폼에서 허용하는 프로젝트 목록. 템플릿이 특정 프로젝트에만 게시하도록 제한할 수 있다.
 
-- Publish only to repositories from project `project_1`
+- `project_1` 프로젝트의 리포지터리에만 게시
 
 ```yaml
 repoUrl:
@@ -418,9 +418,9 @@ repoUrl:
 
 ### `allowedRepos`
 
-List of allowed repos in the given SCM platform. You can restrict the template to publish to a set of repository names.
+해당 SCM 플랫폼에서 허용하는 리포지터리 목록. 템플릿이 특정 리포지터리 이름에만 게시하도록 제한할 수 있다.
 
-- Publish to only `repo_1` and `repo_2` repositories
+- `repo_1`과 `repo_2` 리포지터리에만 게시
 
 ```yaml
 repoUrl:
@@ -435,9 +435,9 @@ repoUrl:
 
 ### `allowedOwners`
 
-List of allowed owners in the given SCM platform. You can restrict the template to publish to repositories owned by specific users/groups by setting the `allowedOwners` option.
+해당 SCM 플랫폼에서 허용하는 소유자 목록. `allowedOwners` 옵션을 설정하면 템플릿이 특정 사용자/그룹이 소유한 리포지터리에만 게시하도록 제한할 수 있다.
 
-- Publish to only repositories from owner `owner_1` and `owner_2`
+- 소유자가 `owner_1`과 `owner_2`인 리포지터리에만 게시
 
 ```yaml
 repoUrl:
@@ -452,7 +452,7 @@ repoUrl:
 
 ### `requestUserCredentials`
 
-If defined will request user credentials to auth against the given SCM platform.
+정의하면 해당 SCM 플랫폼에 인증하기 위해 사용자 자격 증명을 요청한다.
 
 ```yaml
 repoUrl:
@@ -467,15 +467,15 @@ repoUrl:
           - workflow:write
 ```
 
-`secretsKey` is the key used within the template secrets context to store the credential and `additionalScopes` is any additional permission scopes to request.
+`secretsKey`는 템플릿 시크릿 컨텍스트 안에서 자격 증명을 저장하는 데 쓰는 키이고, `additionalScopes`는 추가로 요청할 권한 스코프다.
 
-The supported `additionalScopes` values are `gerrit`, `github`, `gitlab`, `bitbucket`, and `azure`.
+지원하는 `additionalScopes` 값은 `gerrit`, `github`, `gitlab`, `bitbucket`, `azure`다.
 
 ### `ownerLabel`
 
-Custom label for the owner/namespace field. Overrides the default label for the given SCM provider picker.
+소유자/네임스페이스 필드의 사용자 정의 레이블. 해당 SCM 프로바이더 picker의 기본 레이블을 재정의한다.
 
-- Show `GitLab Namespace` instead of the default `Owner` label
+- 기본 `Owner` 레이블 대신 `GitLab Namespace` 표시
 
 ```yaml
 repoUrl:
@@ -488,9 +488,9 @@ repoUrl:
 
 ### `ownerDescription`
 
-Custom description for the owner/namespace field. Overrides the default helper text.
+소유자/네임스페이스 필드의 사용자 정의 설명. 기본 도움말 텍스트를 재정의한다.
 
-- Show custom guidance for the owner field
+- 소유자 필드에 사용자 정의 안내 표시
 
 ```yaml
 repoUrl:
@@ -503,9 +503,9 @@ repoUrl:
 
 ### `repoLabel`
 
-Custom label for the repository name field. Overrides the default `Repository` label.
+리포지터리 이름 필드의 사용자 정의 레이블. 기본 `Repository` 레이블을 재정의한다.
 
-- Show `New Repository Name` instead of the default label
+- 기본 레이블 대신 `New Repository Name` 표시
 
 ```yaml
 repoUrl:
@@ -518,9 +518,9 @@ repoUrl:
 
 ### `repoDescription`
 
-Custom description for the repository name field. Overrides the default helper text.
+리포지터리 이름 필드의 사용자 정의 설명. 기본 도움말 텍스트를 재정의한다.
 
-- Show custom guidance for the repository name field
+- 리포지터리 이름 필드에 사용자 정의 안내 표시
 
 ```yaml
 repoUrl:
@@ -533,9 +533,9 @@ repoUrl:
 
 ### `disableRepoAutocomplete`
 
-If true, renders a plain text input instead of an autocomplete dropdown for the repository name.
+true면 리포지터리 이름에 자동 완성 드롭다운 대신 일반 텍스트 입력을 렌더링한다.
 
-- Disable the repository autocomplete dropdown
+- 리포지터리 자동 완성 드롭다운 비활성화
 
 ```yaml
 repoUrl:
@@ -548,16 +548,16 @@ repoUrl:
 
 ## RepoBranchPicker
 
-The input props that can be specified under `ui:options` for the `RepoBranchPicker` field extension.
+`RepoBranchPicker` 필드 익스텐션의 `ui:options` 아래에 지정할 수 있는 입력 props다.
 
-GitLab branch autocompletion requires the GitLab Scaffolder backend module and
-`requestUserCredentials`. The repository must be selected in a field named
-`repoUrl`. Nested GitLab namespaces are supported. Manual branch entry remains
-available when autocompletion is unavailable.
+GitLab 브랜치 자동 완성에는 GitLab 스캐폴더(Scaffolder) 백엔드 모듈과
+`requestUserCredentials`가 필요하다. 리포지터리는 `repoUrl`이라는 이름의 필드에서
+선택해야 한다. 중첩된 GitLab 네임스페이스를 지원한다. 자동 완성을 쓸 수 없을 때도
+브랜치를 직접 입력할 수 있다.
 
 ### `requestUserCredentials`
 
-If defined will request user credentials to auth against the given SCM platform.
+정의하면 해당 SCM 플랫폼에 인증하기 위해 사용자 자격 증명을 요청한다.
 
 ```yaml
 repoUrl:
@@ -572,21 +572,21 @@ repoUrl:
           - workflow:write
 ```
 
-`secretsKey` is the key used within the template secrets context to store the credential and `additionalScopes` is any additional permission scopes to request.
+`secretsKey`는 템플릿 시크릿 컨텍스트 안에서 자격 증명을 저장하는 데 쓰는 키이고, `additionalScopes`는 추가로 요청할 권한 스코프다.
 
-The supported `additionalScopes` values are `gerrit`, `github`, `gitlab`, `bitbucket`, and `azure`.
+지원하는 `additionalScopes` 값은 `gerrit`, `github`, `gitlab`, `bitbucket`, `azure`다.
 
-If you're also using the `RepoUrlPicker` field extension, you should simply duplicate this part from there.
+`RepoUrlPicker` 필드 익스텐션도 쓰고 있다면 거기서 이 부분을 그대로 복제하면 된다.
 
 ## RepoOwnerPicker
 
-The input props that can be specified under `ui:options` for the `RepoOwnerPicker` field extension.
+`RepoOwnerPicker` 필드 익스텐션의 `ui:options` 아래에 지정할 수 있는 입력 props다.
 
 ### `host`
 
-The SCM integration host that owners should be fetched from for autocompletion.
+자동 완성에 쓸 소유자를 가져올 SCM 통합 호스트.
 
-- Fetch owners from `github.com`
+- `github.com`에서 소유자 가져오기
 
 ```yaml
 repoUrl:
@@ -599,9 +599,9 @@ repoUrl:
 
 ### `excludedOwners`
 
-List of owners that should be excluded from autocompletion.
+자동 완성에서 제외할 소유자 목록.
 
-- Exclude owner `owner_1` from autocompletion
+- 자동 완성에서 소유자 `owner_1` 제외
 
 ```yaml
 repoUrl:
@@ -615,7 +615,7 @@ repoUrl:
 
 ### `requestUserCredentials`
 
-If defined will request user credentials to auth against the given SCM platform.
+정의하면 해당 SCM 플랫폼에 인증하기 위해 사용자 자격 증명을 요청한다.
 
 ```yaml
 repoUrl:
@@ -630,6 +630,6 @@ repoUrl:
           - workflow:write
 ```
 
-`secretsKey` is the key used within the template secrets context to store the credential and `additionalScopes` is any additional permission scopes to request.
+`secretsKey`는 템플릿 시크릿 컨텍스트 안에서 자격 증명을 저장하는 데 쓰는 키이고, `additionalScopes`는 추가로 요청할 권한 스코프다.
 
-The supported `additionalScopes` values are `gerrit`, `github`, `gitlab`, `bitbucket`, and `azure`.
+지원하는 `additionalScopes` 값은 `gerrit`, `github`, `gitlab`, `bitbucket`, `azure`다.

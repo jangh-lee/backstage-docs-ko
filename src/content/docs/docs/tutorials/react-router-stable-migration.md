@@ -1,48 +1,45 @@
 ---
-title: React Router 6.0 Migration
-description: Guide for how to migrate from React Router v6 beta to React Router v6 stable
+title: React Router 6.0 마이그레이션
+description: React Router v6 베타에서 React Router v6 안정 버전으로 마이그레이션하는 방법을 안내하는 가이드
 ---
 
-Backstage has for a long time been using `react-router` version `6.0.0-beta.0`.
-We adopted this unstable version because v6 had some new features that fit
-really well with Backstage, particularly relative routing. Because we jumped on
-this early and unstable version, we knew that we would at some point need a
-breaking migration to the stable version of `react-router` v6, which is the
-point we're at now!
+Backstage는 오랫동안 `react-router` 버전 `6.0.0-beta.0`을 써 왔다.
+v6에 상대 라우팅을 비롯해 Backstage와 잘 맞는 새 기능이 있어서 이 불안정한
+버전을 도입했다. 이른 시기의 불안정한 버전을 택했으므로, 언젠가는
+`react-router` v6 안정 버전으로 호환성을 깨는 마이그레이션이 필요하다는 것을
+알고 있었다. 지금이 바로 그 시점이다.
 
-This migration is required but controlled by each app, meaning that you choose
-when you want to migrate your app. There will however be some point in the
-future where we drop support for the beta version of `react-router`, at which
-time you would be forced to migrate.
+이 마이그레이션은 필수이지만 각 앱이 직접 제어한다. 마이그레이션 시점은 직접
+선택한다. 다만 앞으로 어느 시점에는 `react-router` 베타 버전 지원을 중단하며,
+그때는 어쩔 수 없이 마이그레이션해야 한다.
 
-The stable version of React Router v6 brings a number of improvements and bug
-fixes. Notably, the way that paths are resolved has been improved, which fixes a
-bug where paths like `/catalog` and `/catalog-import` could get confused.
+React Router v6 안정 버전에는 여러 개선과 버그 수정이 포함되어 있다. 특히 경로를
+해석하는 방식이 개선되어 `/catalog`와 `/catalog-import` 같은 경로가 혼동될 수 있던
+버그가 해결되었다.
 
-## Migration
+## 마이그레이션
 
-### Step 1 - Upgrade to Backstage 1.6
+### 1단계 - Backstage 1.6으로 업그레이드
 
-The first Backstage release to support `react-router` v6 is `1.6`. You should upgrade to this version first before you start migrating. If you are an early bird and want to try out migration before that release, it is also shipped in `1.6.0-next.1`.
+`react-router` v6을 지원하는 첫 Backstage 릴리스는 `1.6`이다. 마이그레이션을 시작하기 전에 먼저 이 버전으로 업그레이드해야 한다. 해당 릴리스 전에 마이그레이션을 미리 해 보고 싶다면 `1.6.0-next.1`에도 포함되어 있다.
 
-### Step 2 - Move `react-router` to `peerDependencies`
+### 2단계 - `react-router`를 `peerDependencies`로 옮기기
 
-It's important that only one version of `react-router` is installed in the
-project at a time. Similar to how the `react` version is handled, all plugins
-and packages now declare a peer dependency on the React Router dependencies,
-rather than a direct dependency. The only exception to this is the app package
-(in `packages/app/package.json`), which has the direct dependencies that end up
-deciding what version of React Router that you are using in your project.
+프로젝트에는 한 번에 한 가지 버전의 `react-router`만 설치되어 있어야 한다.
+`react` 버전을 다루는 방식과 마찬가지로, 이제 모든 플러그인과 패키지는 React Router 의존성을
+직접 의존성이 아니라 피어 의존성으로 선언한다. 유일한 예외는 앱 패키지
+(`packages/app/package.json`)다. 앱 패키지의 직접 의존성이 프로젝트에서 사용하는
+React Router 버전을 최종적으로 결정한다.
 
-Your internal packages might specify a dependency on `react-router` or `react-router-dom` in their `package.json`, and it's important that those are converted to `peerDependencies` so that we can control the version of `react-router` in the app `package.json`.
+내부 패키지의 `package.json`에 `react-router`나 `react-router-dom` 의존성이 지정되어 있을 수 있다. 앱 `package.json`에서 `react-router` 버전을 제어할 수 있도록 이를 `peerDependencies`로 바꿔야 한다.
 
-You can automate this step by running the following command:
+다음 명령을 실행하면 이 단계를 자동화할 수 있다.
 
 ```bash
 yarn backstage-cli migrate react-router-deps
 ```
 
-For those interested in doing this manually, apply the below change to all `package.json` files except the one at `packages/app/package.json` or any other app packages. Skip moving any dependencies that don't already exist, and move both `dependencies` and `devDependencies`.
+직접 하고 싶다면 `packages/app/package.json`이나 다른 앱 패키지를 제외한 모든 `package.json` 파일에 아래 변경을 적용한다. 기존에 없는 의존성은 옮기지 않으며, `dependencies`와 `devDependencies`를 모두 옮긴다.
 
 ```diff title="package.json"
  dependencies {
@@ -57,17 +54,17 @@ For those interested in doing this manually, apply the below change to all `pack
  },
 ```
 
-### Step 3 - Ensure that your external plugins are updated
+### 3단계 - 외부 플러그인 업데이트 확인
 
-It's important that you also update your external plugins to their latest version as these will have to perform the same `peerDependencies` update.
+외부 플러그인도 최신 버전으로 업데이트해야 한다. 이 플러그인들도 같은 `peerDependencies` 업데이트를 거쳐야 하기 때문이다.
 
-During this migration there may be external plugins that need updating. If you encounter any plugins outside of the `@backstage` scope that are incompatible with your installation, make sure to check for an existing issue or raise a new one at the plugin's GitHub repository.
+이 마이그레이션 중에 업데이트가 필요한 외부 플러그인이 있을 수 있다. `@backstage` 스코프 밖의 플러그인이 설치 환경과 호환되지 않으면, 해당 플러그인의 GitHub 리포지터리에 기존 이슈가 있는지 확인하고 없으면 새로 등록한다.
 
-### Step 4 - Bump the React Router dependencies in your app
+### 4단계 - 앱의 React Router 의존성 올리기
 
-Now it's time to do the actual migration to the latest version of React Router. At this time of writing that is `6.3.0`, but that is of course a moving target.
+이제 최신 버전의 React Router로 실제 마이그레이션을 할 차례다. 이 글을 쓰는 시점의 최신 버전은 `6.3.0`이지만, 최신 버전은 계속 바뀐다.
 
-The first step is to modify `packages/app/package.json`:
+먼저 `packages/app/package.json`을 수정한다.
 
 ```diff title="package.json"
 -    "react-router": "6.0.0-beta.0",
@@ -76,29 +73,29 @@ The first step is to modify `packages/app/package.json`:
 +    "react-router-dom": "^6.3.0",
 ```
 
-In case you happen to have multiple app packages in your project, apply the same change to all those packages.
+프로젝트에 앱 패키지가 여러 개라면 모든 패키지에 같은 변경을 적용한다.
 
-Once the change has been made, run `yarn install`, and then `yarn why react-router` to validate the installation. You should see the following line in the log as the only resulting entry:
+변경한 뒤 `yarn install`을 실행하고, `yarn why react-router`로 설치 상태를 검증한다. 로그에 다음 줄만 유일한 항목으로 나와야 한다.
 
 ```bash
 => Found "react-router@6.3.0"
 ```
 
-If you see multiple entries, and especially `=> Found "react-router@6.0.0-beta.0"`, then your dependencies have not yet been fully migrated to support React Router v6 stable. Double check the steps above, using the information that the Yarn `why` command logged. Repeat the same process for `yarn why react-router-dom`.
+항목이 여러 개 보이거나, 특히 `=> Found "react-router@6.0.0-beta.0"`가 보이면 의존성이 아직 React Router v6 안정 버전을 지원하도록 완전히 마이그레이션되지 않은 것이다. Yarn `why` 명령이 출력한 정보를 보고 위 단계를 다시 확인한다. `yarn why react-router-dom`에도 같은 과정을 반복한다.
 
-If you end up being stuck not being able to move your entire project to stable versions cleanly, then you can use Yarn `"resolutions"` overrides in your root `package.json`. Try to avoid this option as it may lead to hidden breakages at runtime, and verify any plugins that needed the override. A better option is likely to hold off migrating for a while until plugins have had time to be updated.
+프로젝트 전체를 깔끔하게 안정 버전으로 옮기지 못해 막혔다면 루트 `package.json`에서 Yarn `"resolutions"`로 덮어쓸 수 있다. 이 방법은 런타임에 드러나지 않는 문제를 일으킬 수 있으므로 가능하면 피하고, 덮어쓰기가 필요했던 플러그인은 모두 검증한다. 플러그인이 업데이트될 때까지 마이그레이션을 잠시 미루는 편이 더 나은 선택일 가능성이 높다.
 
-### Step 5 - Breaking Changes
+### 5단계 - 호환성을 깨는 변경
 
-For a new app created with `npx @backstage/create-app`, the above steps are all you need to do. If you have created internal plugins and customizations then be sure to review the breaking changes in the [React Router changelog](https://reactrouter.com/docs/en/v6/upgrading/reach#breaking-updates) and validate all parts of your app. We've summarized the most important breaking changes below.
+`npx @backstage/create-app`으로 만든 새 앱이라면 위 단계만 거치면 된다. 내부 플러그인이나 사용자 정의 코드가 있다면 [React Router 변경 로그](https://reactrouter.com/docs/en/v6/upgrading/reach#breaking-updates)에서 호환성을 깨는 변경을 검토하고 앱의 모든 부분을 검증해야 한다. 가장 중요한 변경은 아래에 요약했다.
 
-## Breaking Changes
+## 호환성을 깨는 변경
 
-See [changelog](https://reactrouter.com/docs/en/v6/upgrading/reach#breaking-updates) for a full list of breaking changes. Below we highlight a couple of the most important ones.
+호환성을 깨는 변경의 전체 목록은 [변경 로그](https://reactrouter.com/docs/en/v6/upgrading/reach#breaking-updates)를 참고한다. 아래에는 가장 중요한 몇 가지를 정리했다.
 
-### Route paths
+### 라우트 경로
 
-`Route` components must always contain a `path` or `index` prop.
+`Route` 컴포넌트에는 항상 `path`나 `index` 프롭이 있어야 한다.
 
 ```tsx
 <Routes>
@@ -113,7 +110,7 @@ See [changelog](https://reactrouter.com/docs/en/v6/upgrading/reach#breaking-upda
 </Routes>
 ```
 
-Absolute route paths within each `Routes` element must now match their own location, meaning that the following is invalid:
+이제 각 `Routes` 엘리먼트 안의 절대 라우트 경로는 자기 위치와 일치해야 한다. 따라서 다음은 잘못된 코드다.
 
 ```tsx
 <Routes>
@@ -123,11 +120,11 @@ Absolute route paths within each `Routes` element must now match their own locat
 </Routes>
 ```
 
-### Routes and Route components
+### Routes와 Route 컴포넌트
 
-The `Routes` and `Route` component both received a large related breaking changes. It is no longer possible
-to have anything but `Route` elements and React fragments be a child of a `Routes` element. This means that
-structures like these:
+`Routes`와 `Route` 컴포넌트에는 서로 관련된 큰 변경이 있었다. 이제 `Routes` 엘리먼트의 자식으로는
+`Route` 엘리먼트와 React 프래그먼트만 쓸 수 있다. 따라서 다음과 같은
+구조는
 
 ```tsx
 <Routes>
@@ -136,7 +133,7 @@ structures like these:
 </Routes>
 ```
 
-need to be migrated to this:
+다음과 같이 바꿔야 한다.
 
 ```tsx
 <Routes>
@@ -145,14 +142,13 @@ need to be migrated to this:
 </Routes>
 ```
 
-Somewhat related to the `Routes` change, it is no longer possible to render a
-`Route` element by itself, outside of a `Routes` wrapper. Previously, rendering
-such a `Route` element would cause the contents of its `element` prop to be
-rendered instead, but it will now throw an error.
+`Routes` 변경과 다소 관련이 있는 변경으로, `Route` 엘리먼트를 `Routes` 래퍼 밖에서 단독으로
+렌더링할 수 없다. 이전에는 이런 `Route` 엘리먼트를 렌더링하면 대신 `element` 프롭의 내용이
+렌더링되었지만, 이제는 오류가 발생한다.
 
-### `<Navigate />` component
+### `<Navigate />` 컴포넌트
 
-When migrating over to React Router v6 stable, you might also see browser console warnings for the `Navigate` component. This will need to be wrapped up in a `Route` component with the `Navigate` component in the `element` prop.
+React Router v6 안정 버전으로 마이그레이션하면 `Navigate` 컴포넌트에 관한 브라우저 콘솔 경고가 보일 수도 있다. `Navigate` 컴포넌트를 `element` 프롭에 넣은 `Route` 컴포넌트로 감싸야 한다.
 
 ```tsx
 {/* prettier-ignore */ /* highlight-remove-next-line */}
@@ -163,22 +159,22 @@ When migrating over to React Router v6 stable, you might also see browser consol
 
 ### `NavLink`
 
-The `NavLink` component no longer has the `activeClassName` and `activeStyle` props. Instead, the `className` and `style` props accept a callback that receives a boolean indicating whether the link is active.
+`NavLink` 컴포넌트에는 더는 `activeClassName`과 `activeStyle` 프롭이 없다. 대신 `className`과 `style` 프롭이 링크의 활성 여부를 나타내는 불리언을 받는 콜백을 받는다.
 
-## For Plugin Authors
+## 플러그인 작성자를 위한 안내
 
-There are a few things to keep in mind when migrating a published plugin. You of course need to make sure that dependencies on React Router are moved to `peerDependencies` as described above.
-In addition, you need to make sure that your plugin truly is compatible with both versions of React Router at runtime. To help you achieve that, you can follow these additional guidelines:
+퍼블리시된 플러그인을 마이그레이션할 때 염두에 둘 점이 몇 가지 있다. 먼저 위에서 설명한 대로 React Router 의존성을 `peerDependencies`로 옮겨야 한다.
+또한 플러그인이 런타임에 두 버전의 React Router와 모두 호환되는지 확인해야 한다. 다음 지침을 따르면 도움이 된다.
 
-- Bump the version of `react-router` and `react-router-dom` in your own project to use the stable version. Place them in `devDependencies` if your plugin is a single package project. The stable version is more strict, so this is the better baseline to work from.
-- Make sure all `Route` elements have a `path` prop. Do not use the new `index` props, as it is not supported by the beta version. Use `path="/"` for the index routes within a `Routes`.
-- If you are using `NavLink`, use both the new and old APIs simultaneously, and work around any TypeScript errors.
+- 자신의 프로젝트에서 `react-router`와 `react-router-dom` 버전을 올려 안정 버전을 사용한다. 플러그인이 단일 패키지 프로젝트라면 `devDependencies`에 둔다. 안정 버전이 더 엄격하므로 이쪽을 기준으로 작업하는 편이 낫다.
+- 모든 `Route` 엘리먼트에 `path` 프롭이 있는지 확인한다. 베타 버전은 새 `index` 프롭을 지원하지 않으므로 쓰지 않는다. `Routes` 안의 인덱스 라우트에는 `path="/"`를 쓴다.
+- `NavLink`를 쓴다면 새 API와 기존 API를 동시에 사용하고, 발생하는 TypeScript 오류는 우회한다.
 
-## Troubleshooting
+## 문제 해결
 
-Check the browser console for React Router related error messages.
+브라우저 콘솔에서 React Router 관련 오류 메시지를 확인한다.
 
-Check `yarn.lock` for packages depending on older versions of `react-router`:
+`yarn.lock`에서 이전 버전의 `react-router`에 의존하는 패키지를 확인한다.
 
 ```bash
 yarn why react-router

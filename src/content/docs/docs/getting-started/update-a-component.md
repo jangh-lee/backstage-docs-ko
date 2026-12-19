@@ -1,32 +1,32 @@
 ---
-title: Update a Component
-description: Update an existing component.
+title: 컴포넌트 수정하기
+description: 기존 컴포넌트를 수정한다.
 ---
 
-Audience: Developers
+대상: 개발자
 
-## Overview
+## 개요
 
-Components in the Software Catalog are created using a software template. The template generates a `catalog-info.yaml` file in either GitHub or GitLab that defines the entity. To update the component, you must edit its corresponding `catalog-info.yaml` entity definition file.
+소프트웨어 카탈로그의 컴포넌트는 소프트웨어 템플릿으로 만든다. 템플릿은 엔티티를 정의하는 `catalog-info.yaml` 파일을 GitHub나 GitLab에 생성한다. 컴포넌트를 수정하려면 해당 `catalog-info.yaml` 엔티티 정의 파일을 편집해야 한다.
 
-## Updating the component
+## 컴포넌트 수정하기
 
-To update a component using the Backstage UI:
+Backstage UI로 컴포넌트를 수정하는 방법은 다음과 같다.
 
-1. Select the "Edit" icon associated with the component. In this example, the `tutorial` entity is selected.
+1. 컴포넌트에 연결된 "Edit" 아이콘을 선택한다. 이 예시에서는 `tutorial` 엔티티를 선택했다.
 
-   ![select edit icon for component](../assets/uiguide/select-edit-icon-for-component.png)
+   ![컴포넌트의 편집 아이콘 선택](../assets/uiguide/select-edit-icon-for-component.png)
 
-   The associated `catalog-info.yaml` file is displayed.
+   연결된 `catalog-info.yaml` 파일이 나타난다.
 
-   ![tutorial component catalog-info.yaml file](../assets/uiguide/tutorial-catalog-info-yaml-file.png)
+   ![tutorial 컴포넌트의 catalog-info.yaml 파일](../assets/uiguide/tutorial-catalog-info-yaml-file.png)
 
-2. Make your changes to the YAML file. In this example, the name of the component is changed to `mytutorial`.
+2. YAML 파일을 수정한다. 이 예시에서는 컴포넌트 이름을 `mytutorial`로 바꿨다.
 
-   ![component name updated](../assets/uiguide/component-name-updated.png)
+   ![컴포넌트 이름 변경](../assets/uiguide/component-name-updated.png)
 
-3. Select `Commit changes` to commit your changes to the appropriate branch and go through your normal PR review procedure.
+3. `Commit changes`를 선택해 변경 사항을 적절한 브랜치에 커밋하고, 평소의 PR 리뷰 절차를 거친다.
 
-4. Once the updated `catalog-info.yaml` file has been merged into the branch associated with the component, then you will see the updated information in the Software Catalog.
+4. 수정한 `catalog-info.yaml` 파일이 컴포넌트와 연결된 브랜치에 병합되면 소프트웨어 카탈로그에서 바뀐 정보를 볼 수 있다.
 
-   ![updated component name in ui](../assets/uiguide/updated-component-name-in-ui.png)
+   ![UI에 반영된 컴포넌트 이름 변경](../assets/uiguide/updated-component-name-in-ui.png)

@@ -1,24 +1,24 @@
 ---
-title: Installation
-description: Installing Kubernetes plugin into Backstage
+title: 설치
+description: Backstage에 Kubernetes 플러그인 설치하기
 ---
 
-The Kubernetes feature is a plugin to Backstage, and it is exposed as a tab when
-viewing entities in the software catalog.
+Kubernetes 기능은 Backstage 플러그인이며, 소프트웨어 카탈로그에서 엔티티를 볼 때
+탭으로 나타난다.
 
-If you haven't set up Backstage already, read the [Getting Started](../../getting-started/index.md) guide.
+아직 Backstage를 설정하지 않았다면 [시작하기](../../getting-started/index.md) 가이드를 읽는다.
 
-## Adding the Kubernetes frontend plugin
+## Kubernetes 프론트엔드 플러그인 추가하기
 
-The first step is to add the Kubernetes frontend plugin to your Backstage application.
+먼저 Backstage 애플리케이션에 Kubernetes 프론트엔드 플러그인을 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/app add @backstage/plugin-kubernetes
 ```
 
-Once installed, the plugin is automatically available in your app through the default feature discovery. It adds a "Kubernetes" tab to entity pages for entities that have Kubernetes resources associated with them. For more details and alternative installation methods, see [installing plugins](../../frontend-system/building-apps/05-installing-plugins.md).
+설치하면 기본 기능 디스커버리(discovery)를 통해 앱에서 플러그인을 바로 사용할 수 있다. 플러그인은 쿠버네티스 리소스가 연결된 엔티티의 엔티티 페이지에 "Kubernetes" 탭을 추가한다. 자세한 내용과 다른 설치 방법은 [플러그인 설치하기](../../frontend-system/building-apps/05-installing-plugins.md)를 참고한다.
 
-The Kubernetes tab is shown by default for entities where Kubernetes data is available, based on the entity annotations. You can customize the entity filter for the tab through `app-config.yaml`:
+Kubernetes 탭은 엔티티 어노테이션을 기준으로 쿠버네티스 데이터가 있는 엔티티에 기본으로 나타난다. 탭의 엔티티 필터는 `app-config.yaml`에서 바꿀 수 있다.
 
 ```yaml title="app-config.yaml"
 app:
@@ -30,22 +30,24 @@ app:
               $exists: true
 ```
 
-That's it! But now, we need the Kubernetes Backend plugin for the frontend to work.
+끝났다! 하지만 프론트엔드가 동작하려면 Kubernetes 백엔드 플러그인이 필요하다.
 
-## Adding Kubernetes Backend plugin
+<a id="adding-kubernetes-backend-plugin"></a>
 
-First, we need to add the backend package:
+## Kubernetes 백엔드 플러그인 추가하기
+
+먼저 백엔드 패키지를 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-kubernetes-backend
 ```
 
-Then add it to your backend `index.ts` file:
+그런 다음 백엔드 `index.ts` 파일에 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-kubernetes-backend'));
@@ -54,17 +56,19 @@ backend.add(import('@backstage/plugin-kubernetes-backend'));
 backend.start();
 ```
 
-That's it! The Kubernetes frontend and backend have now been added to your
-Backstage app.
+끝났다! 이제 Backstage 앱에 Kubernetes 프론트엔드와 백엔드가 추가되었다.
 
-### Custom cluster discovery
+<a id="custom-cluster-discovery"></a>
 
-If either existing
-[cluster locators](https://backstage.io/docs/features/kubernetes/configuration#clusterlocatormethods)
-don't work for your use-case, it is possible to implement a custom
-[KubernetesClustersSupplier](https://backstage.io/api/stable/interfaces/_backstage_plugin-kubernetes-node.KubernetesClustersSupplier.html).
+### 사용자 정의 클러스터 디스커버리
 
-Here's a very simplified example:
+기존
+[클러스터 로케이터](https://backstage.io/docs/features/kubernetes/configuration#clusterlocatormethods)가
+유스케이스에 맞지 않으면 사용자 정의
+[KubernetesClustersSupplier](https://backstage.io/api/stable/interfaces/_backstage_plugin-kubernetes-node.KubernetesClustersSupplier.html)를
+구현할 수 있다.
+
+다음은 아주 단순화한 예시다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackend } from '@backstage/backend-defaults';
@@ -82,7 +86,7 @@ export class CustomClustersSupplier implements KubernetesClustersSupplier {
 
   static create(refreshInterval: Duration) {
     const clusterSupplier = new CustomClustersSupplier();
-    // setup refresh, e.g. using a copy of https://github.com/backstage/backstage/blob/master/plugins/kubernetes-backend/src/service/runPeriodically.ts
+    // 갱신을 설정한다. 예를 들어 다음 파일을 복사해 쓴다: https://github.com/backstage/backstage/blob/master/plugins/kubernetes-backend/src/service/runPeriodically.ts
     runPeriodically(
       () => clusterSupplier.refreshClusters(),
       refreshInterval.toMillis(),
@@ -91,7 +95,7 @@ export class CustomClustersSupplier implements KubernetesClustersSupplier {
   }
 
   async refreshClusters(): Promise<void> {
-    this.clusterDetails = []; // fetch from somewhere
+    this.clusterDetails = []; // 어딘가에서 가져온다
   }
 
   async getClusters(): Promise<ClusterDetails[]> {
@@ -111,19 +115,19 @@ export const kubernetesModuleCustomClusterDiscovery = createBackendModule({
         serviceLocator: kubernetesServiceLocatorExtensionPoint,
       },
       async init({ clusterSupplier, serviceLocator }) {
-        // simple replace of the internal dependency
+        // 내부 의존성을 간단히 교체한다
         clusterSupplier.addClusterSupplier(
           CustomClustersSupplier.create(Duration.fromObject({ minutes: 60 })),
         );
 
-        // there's also the ability to get access to some of the default implementations of the extension points where
-        // necessary:
+        // 필요하면 익스텐션 포인트의 기본 구현 일부에
+        // 접근할 수도 있다:
         serviceLocator.addServiceLocator(
           async ({ getDefault, clusterSupplier }) => {
-            // get access to the default service locator:
+            // 기본 서비스 로케이터에 접근한다:
             const defaultImplementation = await getDefault();
 
-            // build your own with the clusterSupplier dependency:
+            // clusterSupplier 의존성으로 직접 만든다:
             return new MyNewServiceLocator({ clusterSupplier });
           },
         );
@@ -132,7 +136,7 @@ export const kubernetesModuleCustomClusterDiscovery = createBackendModule({
   },
 });
 
-// Other plugins...
+// 다른 플러그인...
 backend.add(import('@backstage/plugin-kubernetes-backend'));
 backend.add(kubernetesModuleCustomClusterDiscovery);
 
@@ -141,16 +145,16 @@ backend.start();
 
 :::note
 
-This example uses items from the `@backstage/plugin-kubernetes-node` and `luxon` packages, you'll need to add those for this example to work as is.
+이 예시는 `@backstage/plugin-kubernetes-node`와 `luxon` 패키지의 항목을 사용한다. 예시를 그대로 동작시키려면 이 패키지를 추가해야 한다.
 
 :::
 
-## Configuration
+## 설정
 
-After installing the plugins in the code, you'll need to then
-[configure them](configuration.md).
+코드에 플러그인을 설치한 다음에는
+[플러그인을 설정해야 한다](configuration.md).
 
-## Troubleshooting
+## 문제 해결
 
-After installing the plugins in the code, if the Kubernetes information is not
-showing up, you'll need to [troubleshoot it](troubleshooting.md).
+코드에 플러그인을 설치한 뒤 쿠버네티스 정보가 나타나지 않으면
+[문제를 해결해야 한다](troubleshooting.md).

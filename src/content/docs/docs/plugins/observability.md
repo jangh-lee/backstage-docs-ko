@@ -1,32 +1,25 @@
 ---
-title: Observability
-description: Adding Observability to Your Plugin
+title: 옵저버빌리티
+description: 플러그인에 옵저버빌리티 추가하기
 ---
 
-:::caution[Legacy Documentation]
+:::caution[레거시 문서]
 
-This section is part of the legacy plugins documentation. For new backend system logging, see the [Logger](../backend-system/core-services/logger.md) and [Root Logger](../backend-system/core-services/root-logger.md) core service documentation. For health checks, see [Root Health](../backend-system/core-services/root-health.md).
+이 절은 레거시 플러그인 문서에 속한다. 새 백엔드 시스템의 로깅은 [로거](../backend-system/core-services/logger.md)와 [루트 로거](../backend-system/core-services/root-logger.md) 코어 서비스 문서를 참고한다. 헬스 체크는 [루트 헬스](../backend-system/core-services/root-health.md)를 참고한다.
 
 :::
 
-This article briefly describes the observability options that are available to a
-Backstage integrator.
+이 문서는 Backstage 통합 담당자가 쓸 수 있는 옵저버빌리티(observability) 옵션을 간단히 설명한다.
 
-## Datadog RUM Events
+## Datadog RUM 이벤트
 
-See how to install Datadog Events in your app
-[here](../integrations/datadog-rum/installation.md).
+앱에 Datadog 이벤트를 설치하는 방법은 [여기](../integrations/datadog-rum/installation.md)를 참고한다.
 
-## Logging
+## 로깅
 
-### New Backend
+### 새 백엔드
 
-The backend supplies a central logging service,
-[`rootLogger`](../backend-system/core-services/root-logger.md), as well as a plugin
-based logger, [`logger`](../backend-system/core-services/logger.md) from `coreServices`.
-To add additional granularity to your logs, you can create children from the plugin
-based logger, using the `.child()` method and provide it with JSON data. For example,
-if you wanted to log items for a specific span in your plugin, you could do
+백엔드는 `coreServices`에서 중앙 로깅 서비스인 [`rootLogger`](../backend-system/core-services/root-logger.md)와 플러그인별 로거인 [`logger`](../backend-system/core-services/logger.md)를 제공한다. 로그를 더 세분화하려면 플러그인별 로거에서 `.child()` 메서드로 자식 로거를 만들고 JSON 데이터를 넘기면 된다. 예를 들어 플러그인의 특정 구간에 대한 항목을 기록하려면 다음과 같이 한다.
 
 ```ts
 export function createRouter({ logger }) {
@@ -46,20 +39,13 @@ export function createRouter({ logger }) {
 }
 ```
 
-You can also add additional metadata to all logs for your Backstage instance by
-overriding the `rootLogger` implementation, you can see an example in
-[the `rootLogger` docs](../backend-system/core-services/root-logger.md#configuring-the-service).
+`rootLogger` 구현을 오버라이드해 Backstage 인스턴스의 모든 로그에 메타데이터를 추가할 수도 있다. 예시는 [`rootLogger` 문서](../backend-system/core-services/root-logger.md#configuring-the-service)에 있다.
 
-### Old Backend
+### 기존 백엔드
 
-The backend supplies a central [winston](https://github.com/winstonjs/winston)
-root logger that plugins are expected to use for their logging needs. In the
-default production setup, it emits structured JSON logs on stdout, with a field
-`"service": "backstage"` and also tagged on a per-plugin basis. Plugins that
-want to more finely specify what part of their processes that emitted the log
-message should add a `"component"` field to do so.
+백엔드는 중앙 [winston](https://github.com/winstonjs/winston) 루트 로거를 제공하며, 플러그인은 로깅에 이 로거를 쓰도록 되어 있다. 기본 프로덕션 설정에서는 구조화된 JSON 로그를 stdout으로 내보내며, `"service": "backstage"` 필드와 플러그인별 태그가 붙는다. 로그 메시지를 낸 프로세스의 부분을 더 세밀하게 밝히려는 플러그인은 `"component"` 필드를 추가한다.
 
-An example log line could look as follows:
+로그 한 줄은 다음과 같다.
 
 ```json
 {
@@ -72,21 +58,17 @@ An example log line could look as follows:
 }
 ```
 
-## Health Checks
+## 헬스 체크
 
-### New Backend (post 1.29.0)
+### 새 백엔드(1.29.0 이후)
 
-The new backend provides a `RootHealthService` which implements
-`/.backstage/health/v1/readiness` and `/.backstage/health/v1/liveness` endpoints
-to provide health checks for the entire backend instance.
+새 백엔드는 `RootHealthService`를 제공한다. 이 서비스는 `/.backstage/health/v1/readiness`와 `/.backstage/health/v1/liveness` 엔드포인트를 구현해 백엔드 인스턴스 전체의 헬스 체크를 제공한다.
 
-You can read more about this new service and how to customize it in the
-[Root Health Service documentation](../backend-system/core-services/root-health.md).
+이 서비스와 사용자 정의 방법은 [루트 헬스 서비스 문서](../backend-system/core-services/root-health.md)에서 더 볼 수 있다.
 
-### New Backend (pre 1.29.0)
+### 새 백엔드(1.29.0 이전)
 
-The new backend is moving towards health checks being plugin-based, as such there is no
-current plugin for providing a health check route. You can add this yourself easily though,
+새 백엔드는 헬스 체크를 플러그인 기반으로 옮겨 가는 중이라, 헬스 체크 라우트를 제공하는 플러그인은 아직 없다. 하지만 직접 쉽게 추가할 수 있다.
 
 ```ts
 import {
@@ -104,7 +86,7 @@ const healthCheck = createBackendPlugin({
         rootHttpRouter: coreServices.rootHttpRouter,
       },
       init: async ({ rootHttpRouter }) => {
-        // You can adjust the route name and response as you need.
+        // 필요에 따라 라우트 이름과 응답을 바꿀 수 있다.
         rootHttpRouter.use('/healthcheck', (req, res) => {
           res.json({ status: 'ok' });
         });
@@ -114,10 +96,6 @@ const healthCheck = createBackendPlugin({
 });
 ```
 
-### Old Backend
+### 기존 백엔드
 
-The example old backend in the Backstage repository
-[supplies](https://github.com/backstage/backstage/blob/bc18571b7a742863a770b2a54e785d6bbef7e184/packages/backend/src/index.ts#L99)
-a very basic health check endpoint on the `/healthcheck` route. You may add such
-a handler to your backend as well, and supply your own logic to it that fits
-your particular health checking needs.
+Backstage 리포지터리의 기존 백엔드 예제는 `/healthcheck` 라우트에 아주 기본적인 헬스 체크 엔드포인트를 [제공한다](https://github.com/backstage/backstage/blob/bc18571b7a742863a770b2a54e785d6bbef7e184/packages/backend/src/index.ts#L99). 이런 핸들러를 직접 만든 백엔드에 추가하고, 필요한 헬스 체크 방식에 맞는 로직을 넣을 수 있다.

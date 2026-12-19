@@ -1,25 +1,25 @@
 ---
-title: Building Backend Plugins and Modules
+title: 백엔드 플러그인과 모듈 만들기
 slug: docs/backend-system/building-plugins-and-modules
-description: Building backend plugins and modules using the backend system
+description: 백엔드 시스템으로 백엔드 플러그인과 모듈 만들기
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
-This section covers how to build your own backend [plugins](../architecture/04-plugins.md) and
-[modules](../architecture/06-modules.md). They are sometimes collectively referred to as
-backend _features_, and are the building blocks that adopters add to their
-[backends](../architecture/02-backends.md).
+이 절에서는 백엔드 [플러그인](../architecture/04-plugins.md)과
+[모듈](../architecture/06-modules.md)을 직접 만드는 방법을 다룬다. 둘을 묶어
+백엔드 _기능_이라고 부르기도 하며, 도입 조직이 자신의
+[백엔드](../architecture/02-backends.md)에 추가하는 구성 요소다.
 
-## Creating a new Plugin
+## 새 플러그인 만들기
 
-This guide assumes that you already have a Backend project set up. Even if you only want to develop a single plugin for publishing, we still recommend that you do so in a standard Backstage monorepo project, as you often end up needing multiple packages. For instructions on how to set up a new project, see our [getting started](../../getting-started/index.md#prerequisites) documentation.
+이 가이드는 백엔드 프로젝트가 이미 설정되어 있다고 가정한다. 배포할 플러그인 하나만 개발하려는 경우에도, 패키지가 여러 개 필요해지는 일이 많으므로 표준 Backstage 모노레포 프로젝트에서 개발하기를 권장한다. 새 프로젝트를 설정하는 방법은 [시작하기](../../getting-started/index.md#prerequisites) 문서를 참고한다.
 
-To create a Backend plugin, run `yarn new`, select `backend-plugin`, and fill out the rest of the prompts. This will create a new package at `plugins/<pluginId>-backend`, which will be the main entrypoint for your plugin.
+백엔드 플러그인을 만들려면 `yarn new`를 실행해 `backend-plugin`을 고르고 나머지 프롬프트를 채운다. 그러면 `plugins/<pluginId>-backend`에 새 패키지가 생기며, 이 패키지가 플러그인의 주 진입점이 된다.
 
-## Plugins
+## 플러그인
 
-A basic backend plugin might look as follows:
+기본적인 백엔드 플러그인은 다음과 같은 모습이다.
 
 ```ts
 // src/plugin.ts
@@ -34,16 +34,16 @@ export const examplePlugin = createBackendPlugin({
   register(env) {
     env.registerInit({
       deps: {
-        // Declare dependencies to services that you want to consume
+        // 사용할 서비스에 대한 의존성을 선언한다
         logger: coreServices.logger,
         httpRouter: coreServices.httpRouter,
       },
       async init({
-        // Requested service instances get injected as per above
+        // 위에서 요청한 서비스 인스턴스가 주입된다
         logger,
         httpRouter,
       }) {
-        // Perform your initialization and access the services as needed
+        // 초기화를 수행하고 필요에 따라 서비스에 접근한다
         const example = createExampleRouter(logger);
         logger.info('Hello from example plugin');
         httpRouter.use(example);
@@ -56,40 +56,38 @@ export const examplePlugin = createBackendPlugin({
 export { examplePlugin as default } from './plugin';
 ```
 
-When you depend on `plugin` scoped services, you'll receive an instance of them
-that's specific to your plugin. In the example above, the logger might tag
-messages with your plugin ID, and the HTTP router might prefix API routes with
-your plugin ID, depending on the implementation used.
+`plugin` 스코프 서비스에 의존하면 해당 플러그인 전용 인스턴스를 받는다.
+위 예제에서는 사용하는 구현에 따라 로거가 메시지에 플러그인 ID를 태그로
+붙이고, HTTP 라우터가 API 라우트 앞에 플러그인 ID를 붙일 수 있다.
 
-See [the article on naming patterns](../architecture/08-naming-patterns.md) for
-details on how to best choose names/IDs for plugins and related backend system
-items.
+플러그인과 관련 백엔드 시스템 항목의 이름과 ID를 정하는 방법은
+[명명 패턴 문서](../architecture/08-naming-patterns.md)를 참고한다.
 
-## Modules
+<a id="modules"></a>
 
-Backend modules are used to extend [plugins](../architecture/04-plugins.md) or other modules with
-additional features or change existing behavior. They must always be installed
-in the same backend instance as the plugin or module that they extend, and may only extend a single plugin and modules from that plugin at a time.
-Modules interact with their target plugin or module using the [extension points](../architecture/05-extension-points.md) registered by the plugin, while also being
-able to depend on the [services](../architecture/03-services.md) of the target plugin.
-That last point is worth reiterating: injected `plugin` scoped services will be
-the exact
-same ones as the target plugin will receive later, i.e. they will be scoped
-using the target `pluginId` of the module.
+## 모듈
 
-A module depends on the extension points exported by the target plugin's library
-package, for example `@backstage/plugin-catalog-node`, and does not directly
-declare a dependency on the plugin package itself. This is to avoid a direct
-dependency and potentially cause duplicate installations of the plugin package,
-while duplicate installations of library packages should always be supported.
-Modules with extension points typically export their extension points from the same
-package however, since the extension points are generally only intended for internal
-customizations where package versions can be kept in sync.
+백엔드 모듈은 [플러그인](../architecture/04-plugins.md)이나 다른 모듈에 기능을
+더하거나 기존 동작을 바꾸는 데 쓴다. 모듈은 항상 확장 대상 플러그인이나 모듈과
+같은 백엔드 인스턴스에 설치해야 하며, 한 번에 플러그인 하나와 그 플러그인의 모듈만 확장할 수 있다.
+모듈은 플러그인이 등록한 [익스텐션 포인트](../architecture/05-extension-points.md)로 대상 플러그인이나 모듈과 상호 작용하고,
+대상 플러그인의 [서비스](../architecture/03-services.md)에도 의존할 수 있다.
+마지막 내용은 한 번 더 강조할 만하다. 주입되는 `plugin` 스코프 서비스는
+대상 플러그인이 나중에 받을 서비스와 정확히 같다. 즉 모듈의 대상 `pluginId`
+스코프로 만들어진다.
 
-To create a Backend module, run `yarn new`, select `backend-module`, and fill out the rest of the prompts. This will create a new package at `plugins/<pluginId>-backend-module-<moduleId>`.
+모듈은 대상 플러그인의 라이브러리 패키지(예: `@backstage/plugin-catalog-node`)가
+내보낸 익스텐션 포인트에 의존하며, 플러그인 패키지 자체에 대한 의존성은 직접
+선언하지 않는다. 직접 의존하면 플러그인 패키지가 중복 설치될 수 있기 때문이다.
+반면 라이브러리 패키지의 중복 설치는 항상 지원되어야 한다.
+다만 익스텐션 포인트가 있는 모듈은 보통 같은 패키지에서 익스텐션 포인트를
+내보낸다. 이런 익스텐션 포인트는 대개 패키지 버전을 맞춰 둘 수 있는 내부
+사용자 정의용이기 때문이다.
 
-The following is an example of how to create a module that adds a new processor
-using the `catalogProcessingExtensionPoint`:
+백엔드 모듈을 만들려면 `yarn new`를 실행해 `backend-module`을 고르고 나머지 프롬프트를 채운다. 그러면 `plugins/<pluginId>-backend-module-<moduleId>`에 새 패키지가 생긴다.
+
+다음은 `catalogProcessingExtensionPoint`로 새 프로세서를 추가하는 모듈을
+만드는 예다.
 
 ```ts
 // src/module.ts
@@ -117,45 +115,38 @@ export const catalogModuleExampleCustomProcessor = createBackendModule({
 export { catalogModuleExampleCustomProcessor as default } from './module';
 ```
 
-See [the article on naming patterns](../architecture/08-naming-patterns.md) for
-details on how to best choose names/IDs for modules and related backend system
-items.
+모듈과 관련 백엔드 시스템 항목의 이름과 ID를 정하는 방법은
+[명명 패턴 문서](../architecture/08-naming-patterns.md)를 참고한다.
 
-Notice that we're placing the extension point we want to interact with in the
-`deps` option, while also depending on the logger service at the same time. When
-initializing modules we can depend on both extension points and services
-interchangeably. You can also depend on multiple extension points at once, in
-case the implementation of the module requires it.
+상호 작용할 익스텐션 포인트를 `deps` 옵션에 넣으면서 동시에 로거 서비스에도
+의존하고 있다는 점에 주목하자. 모듈을 초기화할 때는 익스텐션 포인트와 서비스에
+구분 없이 의존할 수 있다. 모듈 구현에 필요하다면 여러 익스텐션 포인트에
+한꺼번에 의존할 수도 있다.
 
-Each module package should only contain a single module, but this module may
-extend multiple extension points. A module may also use configuration to
-conditionally enable or disable certain extensions. This pattern should only be
-used for extensions that are related to each other, otherwise it is best to
-create a separate module package with its own module.
+모듈 패키지 하나에는 모듈 하나만 두어야 하지만, 그 모듈은 여러 익스텐션
+포인트를 확장할 수 있다. 모듈은 설정을 사용해 특정 익스텐션을 조건부로 켜거나
+끌 수도 있다. 이 패턴은 서로 관련된 익스텐션에만 써야 한다. 그렇지 않다면
+자체 모듈을 둔 별도 모듈 패키지를 만드는 편이 낫다.
 
-### HTTP Handlers
+### HTTP 핸들러
 
-Since modules have access to the same services as the plugin they extend, they
-are also able to register their own HTTP handlers. For more information about
-the HTTP service, see [core services](../core-services/01-index.md). When
-registering HTTP handlers, it is important to try to avoid any future conflict
-with the plugin itself, or other modules. A recommended naming pattern is to
-register the handlers under the `/modules/<module-id>` path, where `<module-id>`
-is the kebab-case ID of the module, for example
-`/modules/example-custom-processor/v1/validators`. In a standard backend setup
-the full path would then be
-`<backendUrl>/api/catalog/modules/example-custom-processor/v1/validators`.
+모듈은 확장 대상 플러그인과 같은 서비스에 접근할 수 있으므로 자체 HTTP 핸들러도
+등록할 수 있다. HTTP 서비스에 관한 자세한 내용은 [코어 서비스](../core-services/01-index.md)를 참고한다.
+HTTP 핸들러를 등록할 때는 플러그인 자체나 다른 모듈과 나중에 충돌하지 않도록
+주의해야 한다. 권장 명명 패턴은 핸들러를 `/modules/<module-id>` 경로 아래에
+등록하는 것이다. 여기서 `<module-id>`는 모듈의 케밥 케이스 ID로, 예를 들면
+`/modules/example-custom-processor/v1/validators`다. 표준 백엔드 설정에서는
+전체 경로가
+`<backendUrl>/api/catalog/modules/example-custom-processor/v1/validators`가 된다.
 
-### Database Access
+### 데이터베이스 접근
 
-The same applies for modules that perform their own migrations and interact with
-the database. They will run on the same logical database instance as the target
-plugin, so care must be taken to choose table names that do not risk colliding
-with those of the plugin. A recommended naming pattern is `<package
-name>__<table name>`, for example the scheduler core service creates tables named `backstage_backend_tasks__<table>`, because it used to be the case that the service lived in a package named `@backstage/backend-tasks`. Things have since moved around a bit, but the effects of the rule are still visible. If you use the default [`Knex` migration facilities](https://knexjs.org/guide/migrations.html), you will also
-want to make sure that it uses similarly prefixed migration state tables for its
-internal bookkeeping needs, so they do not collide with the main ones used by
-the plugin itself. You can do this as follows:
+자체 마이그레이션을 수행하고 데이터베이스와 상호 작용하는 모듈도 마찬가지다.
+이런 모듈은 대상 플러그인과 같은 논리 데이터베이스 인스턴스에서 실행되므로,
+플러그인의 테이블 이름과 충돌할 위험이 없는 테이블 이름을 신중하게 골라야 한다. 권장 명명 패턴은 `<package
+name>__<table name>`이다. 예를 들어 스케줄러 코어 서비스는 `backstage_backend_tasks__<table>`라는 이름의 테이블을 만든다. 예전에는 이 서비스가 `@backstage/backend-tasks`라는 패키지에 있었기 때문이다. 그 뒤로 구조가 조금 바뀌었지만 이 규칙의 흔적은 여전히 남아 있다. 기본 [`Knex` 마이그레이션 기능](https://knexjs.org/guide/migrations.html)을 쓴다면,
+내부 기록용 마이그레이션 상태 테이블에도 비슷한 접두사를 붙여 플러그인 자체가
+쓰는 주 테이블과 충돌하지 않게 하는 것이 좋다. 다음과 같이 하면 된다.
 
 ```ts
 await knex.migrate.latest({
@@ -164,41 +155,40 @@ await knex.migrate.latest({
 });
 ```
 
-## Customization
+## 사용자 정의
 
-There are several ways of configuring and customizing plugins and modules.
+플러그인과 모듈을 설정하고 사용자 정의하는 방법은 여러 가지다.
 
-### Extension Points
+### 익스텐션 포인트
 
-Whenever you want to allow modules to configure your plugin dynamically, for
-example in the way that the catalog backend lets catalog modules inject
-additional entity providers, you can use the extension points mechanism. This is
-described in detail with code examples in [the extension points architecture article](../architecture/05-extension-points.md), while the following is a more
-slim example of how to implement an extension point for a plugin:
+카탈로그 백엔드가 카탈로그 모듈에 엔티티 프로바이더를 추가로 주입하게 하는
+것처럼, 모듈이 플러그인을 동적으로 설정하게 하려면 익스텐션 포인트 메커니즘을
+쓰면 된다. 자세한 설명과 코드 예제는 [익스텐션 포인트 아키텍처 문서](../architecture/05-extension-points.md)에 있다. 다음은 플러그인에 익스텐션 포인트를
+구현하는 더 간결한 예다.
 
 ```ts
 import { createExtensionPoint } from '@backstage/backend-plugin-api';
 
-// This is the extension point interface, which is how modules interact with your plugin.
+// 익스텐션 포인트 인터페이스다. 모듈은 이 인터페이스로 플러그인과 상호 작용한다.
 export interface ExamplesExtensionPoint {
   addExample(example: Example): void;
 }
 
-// This is the extension point reference that encapsulates the above interface.
+// 위 인터페이스를 캡슐화하는 익스텐션 포인트 참조다.
 export const examplesExtensionPoint =
   createExtensionPoint<ExamplesExtensionPoint>({
     id: 'example.examples',
   });
 
-// The following shows how your plugin would register the extension point
-// and use the features that other modules have registered.
+// 다음은 플러그인이 익스텐션 포인트를 등록하고
+// 다른 모듈이 등록한 기능을 사용하는 방법이다.
 export const examplePlugin = createBackendPlugin({
   pluginId: 'example',
   register(env) {
-    // We can share data between the extension point implementation and our init method.
+    // 익스텐션 포인트 구현과 init 메서드 사이에서 데이터를 공유할 수 있다.
     const examples = new Array<Example>();
 
-    // This registers the implementation of the extension point, which is internal to your plugin.
+    // 플러그인 내부에 있는 익스텐션 포인트 구현을 등록한다.
     env.registerExtensionPoint(examplesExtensionPoint, {
       addExample(example) {
         examples.push(example);
@@ -208,7 +198,7 @@ export const examplePlugin = createBackendPlugin({
     env.registerInit({
       deps: { logger: coreServices.logger },
       async init({ logger }) {
-        // We can access `examples` directly
+        // `examples`에 바로 접근할 수 있다
         logger.info(`The following examples have been registered: ${examples}`);
       },
     });
@@ -216,14 +206,13 @@ export const examplePlugin = createBackendPlugin({
 });
 ```
 
-This is a very common type of extension point, one where modules are given the opportunity to register features to be used by the plugin. In this case modules are able to register examples that are then used by our examples plugin.
+이는 아주 흔한 유형의 익스텐션 포인트로, 모듈이 플러그인에서 사용할 기능을 등록할 기회를 준다. 이 경우 모듈은 example 플러그인이 사용할 example을 등록할 수 있다.
 
-### Configuration
+### 설정
 
-Your plugin or module can leverage the app configuration to configure its own
-internal behavior. You do this by adding a dependency on `coreServices.rootConfig`
-and reading from that. This pattern is a good fit especially for customization
-that needs to be different across environments.
+플러그인이나 모듈은 앱 설정을 활용해 자체 내부 동작을 설정할 수 있다.
+`coreServices.rootConfig`에 대한 의존성을 추가하고 거기서 값을 읽으면 된다.
+이 패턴은 특히 환경마다 달라야 하는 사용자 정의에 잘 맞는다.
 
 ```ts
 import { coreServices } from '@backstage/backend-plugin-api';
@@ -234,7 +223,7 @@ export const examplePlugin = createBackendPlugin({
     env.registerInit({
       deps: { config: coreServices.rootConfig },
       async init({ config }) {
-        // Here you can read from the current config as you see fit, e.g.:
+        // 여기서 필요에 따라 현재 설정을 읽으면 된다. 예:
         const value = config.getOptionalString('example.value');
       },
     });
@@ -242,5 +231,4 @@ export const examplePlugin = createBackendPlugin({
 });
 ```
 
-Before adding custom configuration options, make sure to read [the configuration docs](../../conf/index.md), in particular the section on [defining configuration for your own plugins](../../conf/defining.md) which explains how to establish a
-configuration schema for your specific plugin.
+사용자 정의 설정 옵션을 추가하기 전에 [설정 문서](../../conf/index.md)를 꼭 읽자. 특히 플러그인별 설정 스키마를 만드는 방법을 설명하는 [플러그인 설정 정의하기](../../conf/defining.md) 절을 참고한다.

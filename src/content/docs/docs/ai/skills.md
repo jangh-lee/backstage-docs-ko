@@ -1,43 +1,42 @@
 ---
-title: Published skills
-description: Reusable AI skills for common Backstage development tasks.
+title: 공개된 스킬
+description: 흔한 Backstage 개발 작업을 위한 재사용 가능한 AI 스킬.
 ---
 
-Backstage publishes a set of curated _AI skills_ — self-contained guidance files that teach an AI coding assistant how to perform common Backstage engineering tasks. Skills are published to a [well-known endpoint](https://backstage.io/.well-known/skills/) on `backstage.io` and can be installed into your repository with the [`skills.sh`](https://skills.sh/) tool.
+Backstage는 엄선한 _AI 스킬_ 모음을 공개한다. AI 스킬은 AI 코딩 어시스턴트에게 흔한 Backstage 엔지니어링 작업을 수행하는 방법을 알려 주는 독립형 안내 파일이다. 스킬은 `backstage.io`의 [잘 알려진 엔드포인트](https://backstage.io/.well-known/skills/)에 공개되며, [`skills.sh`](https://skills.sh/) 도구로 리포지터리에 설치할 수 있다.
 
-## Installing Skills
+## 스킬 설치하기
 
-You need [Node.js](https://nodejs.org/) to run `npx`.
+`npx`를 실행하려면 [Node.js](https://nodejs.org/)가 필요하다.
 
 ```bash
 npx skills add https://backstage.io
 ```
 
-This command reads the published index from `https://backstage.io/.well-known/skills/index.json` and allows you to select which of the available skills you want to install into your repository.
+이 명령은 `https://backstage.io/.well-known/skills/index.json`에서 공개 색인을 읽은 뒤, 사용할 수 있는 스킬 중 리포지터리에 설치할 스킬을 고를 수 있게 한다.
 
-### Where skills are installed
+### 스킬이 설치되는 위치
 
-`skills.sh` installs skills into your project for the coding agents you choose, in the folder each agent reads skills from. For example, Claude Code reads `.claude/skills/`, and Codex, Cursor, and GitHub Copilot read `.agents/skills/`. Add `-g` to install them for all your projects instead. See the [list of supported agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for every agent's path.
+`skills.sh`는 선택한 코딩 에이전트별로, 각 에이전트가 스킬을 읽는 폴더에 스킬을 설치한다. 예를 들어 Claude Code는 `.claude/skills/`를 읽고, Codex, Cursor, GitHub Copilot은 `.agents/skills/`를 읽는다. 모든 프로젝트에 설치하려면 `-g`를 붙인다. 에이전트별 경로는 [지원 에이전트 목록](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)을 참고한다.
 
-Run `npx skills check` to see whether installed skills have updates, and `npx skills update` to install them. If you changed an installed skill to fit your project's conventions, review those changes after updating.
+설치한 스킬에 업데이트가 있는지 보려면 `npx skills check`를, 업데이트를 설치하려면 `npx skills update`를 실행한다. 설치한 스킬을 프로젝트 관례에 맞게 수정했다면 업데이트한 뒤 그 변경 사항을 검토한다.
 
-### Using Skills with Your AI Assistant
+### AI 어시스턴트에서 스킬 사용하기
 
-Agents that support skills read the description of each installed skill and load the skill when a task matches it, so you don't need to point the agent at a `SKILL.md` file. To make sure a specific skill is used, name it in your request.
+스킬을 지원하는 에이전트는 설치된 각 스킬의 설명을 읽고 작업이 맞아떨어지면 해당 스킬을 불러온다. 따라서 에이전트에게 `SKILL.md` 파일을 직접 가리킬 필요가 없다. 특정 스킬을 반드시 쓰게 하려면 요청에서 스킬 이름을 언급한다.
 
-For example, when migrating a plugin from Material-UI to Backstage UI with the
-`mui-to-bui-migration` skill, choose between running the official codemod recipe
-and finishing its leftovers, or migrating directly with standalone guidance. The
-skill recommends the codemod for mechanical changes, but supports either path.
-State your preference in the request; otherwise, the assistant asks before
-starting. For example: "Migrate this plugin to Backstage UI using the standalone
-guidance without running a codemod."
+예를 들어 `mui-to-bui-migration` 스킬로 플러그인을 Material-UI에서 Backstage UI로
+마이그레이션할 때는, 공식 codemod 레시피를 실행하고 남은 부분을 마무리할지,
+단독 안내를 따라 직접 마이그레이션할지 고른다. 스킬은 기계적인 변경에는
+codemod를 권장하지만 두 방법 모두 지원한다. 원하는 방식을 요청에 적는다.
+적지 않으면 어시스턴트가 시작하기 전에 묻는다. 예: "codemod를 실행하지 말고
+단독 안내를 따라 이 플러그인을 Backstage UI로 마이그레이션해 줘."
 
-## Contributing New Skills
+## 새 스킬 기여하기
 
-Skills are authored in the Backstage monorepo at `.agents/skills/`. Each skill lives in its own subdirectory and must include a `SKILL.md` file as the primary entry point. AI assistants working in the Backstage repository load every skill in this folder. `.claude/skills/` links to the same folder for Claude Code. On Windows, Claude Code only sees these skills if Git checks out symbolic links, which requires Developer Mode and `git config core.symlinks true`.
+스킬은 Backstage 모노레포의 `.agents/skills/`에서 작성한다. 각 스킬은 자체 하위 디렉터리에 두며, 주 진입점으로 `SKILL.md` 파일을 반드시 포함해야 한다. Backstage 리포지터리에서 작업하는 AI 어시스턴트는 이 폴더의 모든 스킬을 불러온다. Claude Code를 위해 `.claude/skills/`가 같은 폴더에 링크되어 있다. Windows에서는 Git이 심볼릭 링크를 체크아웃해야만 Claude Code가 이 스킬을 볼 수 있으며, 이를 위해 개발자 모드와 `git config core.symlinks true`가 필요하다.
 
-### Skill directory layout
+### 스킬 디렉터리 구조
 
 ```text
 .agents/skills/
@@ -47,9 +46,9 @@ Skills are authored in the Backstage monorepo at `.agents/skills/`. Each skill l
     <optional-supporting-files>
 ```
 
-### Writing a SKILL.md
+### SKILL.md 작성하기
 
-A `SKILL.md` file must include a YAML front matter block with the following fields:
+`SKILL.md` 파일에는 다음 필드를 담은 YAML 프론트매터 블록이 반드시 있어야 한다.
 
 ```markdown
 ---
@@ -64,15 +63,15 @@ Introductory paragraph explaining when and why to use this skill.
 ...
 ```
 
-The `name` must match the directory name. The `description` is shown to users when they browse or install skills and should be one to two sentences describing the task the skill covers.
+`name`은 디렉터리 이름과 같아야 한다. `description`은 사용자가 스킬을 둘러보거나 설치할 때 표시되며, 스킬이 다루는 작업을 한두 문장으로 설명하는 것이 좋다.
 
-Keep skills focused on a single, well-defined task. A skill that tries to cover too many scenarios is harder to use effectively. Prefer concrete, step-by-step guidance, working code examples, and explicit notes about common pitfalls.
+스킬은 잘 정의된 작업 하나에 집중한다. 너무 많은 시나리오를 다루려는 스킬은 효과적으로 쓰기 어렵다. 구체적인 단계별 안내, 동작하는 코드 예시, 흔한 함정에 관한 명시적인 메모를 우선한다.
 
-### Publishing the skill
+### 스킬 공개하기
 
-Only the skills listed in `.agents/skills/index.json` are published to `backstage.io` and can be installed with `npx skills add`. Leave a skill out of the index if it is only useful for working on the Backstage repository itself, such as release tooling.
+`.agents/skills/index.json`에 나열된 스킬만 `backstage.io`에 공개되며 `npx skills add`로 설치할 수 있다. 릴리스 도구처럼 Backstage 리포지터리 자체에서 작업할 때만 쓸모 있는 스킬은 색인에서 뺀다.
 
-To publish a skill, add an entry with its name to the index:
+스킬을 공개하려면 색인에 스킬 이름으로 항목을 추가한다.
 
 ```json
 {
@@ -80,23 +79,23 @@ To publish a skill, add an entry with its name to the index:
 }
 ```
 
-Then fill in its description and files from the skill folder:
+그런 다음 스킬 폴더에서 설명과 파일 목록을 채운다.
 
 ```bash
 node scripts/verify-skills.js --fix
 ```
 
-Run the same command after renaming or removing a published skill, or changing its description or files. CI runs the script without `--fix` and fails if the index is out of date.
+공개된 스킬의 이름을 바꾸거나 제거하거나, 설명이나 파일을 바꾼 뒤에도 같은 명령을 실행한다. CI는 `--fix` 없이 이 스크립트를 실행하며, 색인이 최신이 아니면 실패한다.
 
-Also list the skill on the [well-known skills](./well-known-skills.md) page, under the section that fits it, and keep its entry there in line with what the skill covers. The script fails if the page lists a skill that isn't published, or leaves out one that is, but it can't tell when an entry's wording is out of date.
+또한 [잘 알려진 스킬](./well-known-skills.md) 페이지의 알맞은 절에 스킬을 나열하고, 그 항목이 스킬이 다루는 내용과 맞도록 유지한다. 스크립트는 페이지에 공개되지 않은 스킬이 있거나 공개된 스킬이 빠져 있으면 실패하지만, 항목 문구가 낡았는지는 알아내지 못한다.
 
-### Review process
+### 검토 절차
 
-All changes to skills go through the standard Backstage pull request process. When authoring or reviewing a skill, consider:
+스킬 변경은 모두 표준 Backstage 풀 리퀘스트 절차를 거친다. 스킬을 작성하거나 검토할 때 다음을 고려한다.
 
-- **Accuracy** — Does the skill reflect current Backstage APIs and conventions?
-- **Completeness** — Does it cover the most common cases a developer will encounter?
-- **Safety** — Does it avoid patterns that could introduce security or correctness issues?
-- **Scope** — Is the skill focused on a single task, or should it be split?
+- **정확성** — 스킬이 현재 Backstage API와 관례를 반영하는가?
+- **완결성** — 개발자가 마주칠 가장 흔한 경우를 다루는가?
+- **안전성** — 보안이나 정확성 문제를 일으킬 수 있는 패턴을 피하는가?
+- **범위** — 스킬이 작업 하나에 집중하는가, 아니면 나눠야 하는가?
 
-Skills are part of the published Backstage documentation surface, so they follow the same contribution guidelines as the rest of the docs. See [CONTRIBUTING.md](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md) for the full contribution process.
+스킬은 공개된 Backstage 문서의 일부이므로 나머지 문서와 같은 기여 가이드라인을 따른다. 전체 기여 절차는 [CONTRIBUTING.md](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md)를 참고한다.

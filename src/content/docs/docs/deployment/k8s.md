@@ -1,35 +1,32 @@
 ---
-title: Deploying with Kubernetes
-description: How to deploy Backstage to a Kubernetes cluster
+title: 쿠버네티스로 배포
+description: Backstage를 쿠버네티스 클러스터에 배포하는 방법
 sidebar:
   label: Kubernetes
 ---
 
-[Kubernetes](https://kubernetes.io/) is a system for deploying, scaling and
-managing containerized applications. Backstage is designed to fit this model and
-run as a stateless application with an external PostgreSQL database.
+[쿠버네티스](https://kubernetes.io/)는 컨테이너화된 애플리케이션을 배포하고, 스케일링하고,
+관리하는 시스템이다. Backstage는 이 모델에 맞게 설계되었으며, 외부 PostgreSQL
+데이터베이스를 사용하는 스테이트리스(stateless) 애플리케이션으로 실행된다.
 
-There are many different tools and patterns for Kubernetes clusters, so the best
-way to deploy to an existing Kubernetes setup is _the same way_ you deploy
-everything else.
+쿠버네티스 클러스터에는 다양한 도구와 패턴이 있으므로, 기존 쿠버네티스 환경에 배포하는
+가장 좋은 방법은 다른 모든 것을 배포하는 것과 _같은 방식_으로 배포하는 것이다.
 
-This guide covers basic Kubernetes definitions needed to get Backstage up and
-running in a typical cluster. The object definitions might look familiar, since
-the Backstage software catalog
-[also uses](../features/software-catalog/descriptor-format.md) the Kubernetes
-object format for its entity definition files!
+이 가이드에서는 일반적인 클러스터에서 Backstage를 띄워 실행하는 데 필요한 기본 쿠버네티스
+정의를 다룬다. Backstage 소프트웨어 카탈로그도 엔티티 정의 파일에 쿠버네티스 오브젝트
+형식을 [사용하므로](../features/software-catalog/descriptor-format.md) 오브젝트 정의가
+낯익어 보일 수 있다!
 
-## Testing locally
+## 로컬에서 테스트하기
 
-To test out these concepts locally before deploying to a production Kubernetes
-cluster, first install [kubectl](https://kubernetes.io/docs/tasks/tools/), the
-Kubernetes command-line tool.
+프로덕션 쿠버네티스 클러스터에 배포하기 전에 이 개념을 로컬에서 테스트하려면, 먼저
+쿠버네티스 명령줄 도구인 [kubectl](https://kubernetes.io/docs/tasks/tools/)을 설치한다.
 
-Next, install [minikube](https://minikube.sigs.k8s.io/docs/start/). This creates
-a single-node Kubernetes cluster on your local machine:
+다음으로 [minikube](https://minikube.sigs.k8s.io/docs/start/)를 설치한다. minikube는 로컬
+머신에 단일 노드 쿠버네티스 클러스터를 만든다.
 
 ```shell
-# Assumes Mac + Homebrew; see the minikube site for other installations
+# Mac + Homebrew 기준. 다른 설치 방법은 minikube 사이트를 참고한다
 $ brew install minikube
 $ minikube start
 
@@ -37,30 +34,29 @@ $ minikube start
 Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default.
 ```
 
-Now you can run `kubectl` commands and have changes applied to the minikube
-cluster. You should be able to see the `kube-system` Kubernetes pods running:
+이제 `kubectl` 명령을 실행하면 변경 사항이 minikube 클러스터에 적용된다. `kube-system`
+쿠버네티스 파드가 실행 중인 것을 볼 수 있어야 한다.
 
 ```shell
 $ kubectl get pods -A
 ```
 
-When you're done with the tutorial, use `minikube stop` to halt the cluster and
-free up resources.
+튜토리얼을 마치면 `minikube stop`으로 클러스터를 멈추고 리소스를 확보한다.
 
-## Creating a namespace
+## 네임스페이스 만들기
 
-Deployments in Kubernetes are commonly assigned to their own
-[namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/)
-to isolate services in a multi-tenant environment.
+쿠버네티스의 디플로이먼트는 멀티 테넌트 환경에서 서비스를 격리하기 위해 보통 전용
+[네임스페이스](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/)에
+할당한다.
 
-This can be done through `kubectl` directly:
+`kubectl`로 직접 만들 수 있다.
 
 ```shell
 $ kubectl create namespace backstage
 namespace/backstage created
 ```
 
-Alternatively, create and apply a Namespace definition:
+또는 Namespace 정의를 만들어 적용한다.
 
 ```yaml
 # kubernetes/namespace.yaml
@@ -75,16 +71,15 @@ $ kubectl apply -f kubernetes/namespace.yaml
 namespace/backstage created
 ```
 
-## Creating the PostgreSQL database
+## PostgreSQL 데이터베이스 만들기
 
-Backstage in production uses PostgreSQL as a database. To isolate the database
-from Backstage app deployments, we can create a separate Kubernetes deployment
-for PostgreSQL.
+프로덕션 환경의 Backstage는 데이터베이스로 PostgreSQL을 사용한다. 데이터베이스를 Backstage
+앱 디플로이먼트와 격리하기 위해 PostgreSQL용 쿠버네티스 디플로이먼트를 따로 만들 수 있다.
 
-### Creating a PostgreSQL secret
+### PostgreSQL 시크릿 만들기
 
-First, create a Kubernetes Secret for the PostgreSQL username and password. This
-will be used by both the PostgreSQL database and Backstage deployments:
+먼저 PostgreSQL 사용자 이름과 비밀번호를 담을 쿠버네티스 시크릿(Secret)을 만든다. 이
+시크릿은 PostgreSQL 데이터베이스와 Backstage 디플로이먼트 양쪽에서 사용한다.
 
 ```yaml
 # kubernetes/postgres-secrets.yaml
@@ -99,8 +94,7 @@ data:
   POSTGRES_PASSWORD: aHVudGVyMg==
 ```
 
-The data in Kubernetes secrets are base64-encoded. The values can be generated
-on the command line:
+쿠버네티스 시크릿의 데이터는 base64로 인코딩된다. 값은 명령줄에서 생성할 수 있다.
 
 ```shell
 $ echo -n "backstage" | base64
@@ -109,25 +103,24 @@ YmFja3N0YWdl
 
 :::note
 
-Secrets are base64-encoded, but not encrypted. Be sure to enable
-[Encryption at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/)
-for the cluster. For storing secrets in Git, consider
-[SealedSecrets or other solutions](https://learnkube.com/kubernetes-secrets-in-git)
+시크릿은 base64로 인코딩될 뿐 암호화되지는 않는다. 클러스터에서
+[저장 데이터 암호화(Encryption at Rest)](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/)를
+반드시 활성화한다. 시크릿을 Git에 저장하려면
+[SealedSecrets나 다른 솔루션](https://learnkube.com/kubernetes-secrets-in-git)을 고려한다.
 
 :::
 
-The secrets can now be applied to the Kubernetes cluster:
+이제 시크릿을 쿠버네티스 클러스터에 적용할 수 있다.
 
 ```shell
 $ kubectl apply -f kubernetes/postgres-secrets.yaml
 secret/postgres-secrets created
 ```
 
-### Creating a PostgreSQL persistent volume
+### PostgreSQL 퍼시스턴트 볼륨 만들기
 
-PostgreSQL needs a persistent volume to store data; we'll create one along with
-a `PersistentVolumeClaim`. In this case, we're claiming the whole volume - but
-claims can ask for only part of a volume as well.
+PostgreSQL은 데이터를 저장할 퍼시스턴트 볼륨이 필요하다. `PersistentVolumeClaim`과 함께
+하나 만들어 보자. 여기서는 볼륨 전체를 요청하지만, 볼륨의 일부만 요청할 수도 있다.
 
 ```yaml
 # kubernetes/postgres-storage.yaml
@@ -162,16 +155,15 @@ spec:
       storage: 2G
 ```
 
-This file contains definitions for two different kinds, separated by a line with
-a triple dash. This syntax is helpful if you want to consolidate related
-Kubernetes definitions in a single file and apply them at the same time.
+이 파일에는 서로 다른 두 `kind`의 정의가 대시 세 개로 된 줄로 구분되어 들어 있다. 관련된
+쿠버네티스 정의를 한 파일에 모아 한 번에 적용하고 싶을 때 유용한 문법이다.
 
-Note the volume `type: local`; this creates a volume using local disk on
-Kubernetes nodes. More likely in a production scenario, you'd want to use a more
-highly available
-[types of PersistentVolume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#types-of-persistent-volumes).
+볼륨의 `type: local`에 주목하자. 이 설정은 쿠버네티스 노드의 로컬 디스크를 사용하는
+볼륨을 만든다. 프로덕션 환경에서는 가용성이 더 높은
+[퍼시스턴트 볼륨 유형](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#types-of-persistent-volumes)을
+쓰는 것이 일반적이다.
 
-Apply the storage volume and claim to the Kubernetes cluster:
+스토리지 볼륨과 클레임을 쿠버네티스 클러스터에 적용한다.
 
 ```shell
 $ kubectl apply -f kubernetes/postgres-storage.yaml
@@ -179,10 +171,10 @@ persistentvolume/postgres-storage created
 persistentvolumeclaim/postgres-storage-claim created
 ```
 
-### Creating a PostgreSQL deployment
+### PostgreSQL 디플로이먼트 만들기
 
-Now we can create a Kubernetes Deployment descriptor for the PostgreSQL database
-deployment itself:
+이제 PostgreSQL 데이터베이스 디플로이먼트 자체를 위한 쿠버네티스 디플로이먼트 디스크립터를
+만들 수 있다.
 
 ```yaml
 # kubernetes/postgres.yaml
@@ -225,23 +217,20 @@ spec:
             claimName: postgres-storage-claim
 ```
 
-If you're not used to Kubernetes, this is a lot to take in. We're describing a
-Deployment (one or more instances of an application) that we'd like Kubernetes
-to know about in the `metadata` block.
+쿠버네티스에 익숙하지 않다면 한 번에 받아들이기에 내용이 많다. `metadata` 블록에서는
+쿠버네티스에 알리고 싶은 디플로이먼트(애플리케이션 인스턴스 하나 이상)를 기술한다.
 
-The `spec` block describes the desired state. Here we've requested Kubernetes
-create 1 replica (running instance of PostgreSQL), and to create the replica
-with the given pod `template`, which again contains Kubernetes metadata and a
-desired state. The template `spec` shows one container, created from the
-[published](https://hub.docker.com/_/postgres) `postgres:13.2-alpine` Docker
-image.
+`spec` 블록은 의도한 상태를 기술한다. 여기서는 쿠버네티스에 레플리카(실행 중인 PostgreSQL
+인스턴스) 1개를 만들되, 주어진 파드 `template`으로 만들도록 요청했다. 이 템플릿에도
+쿠버네티스 메타데이터와 의도한 상태가 들어 있다. 템플릿 `spec`에는
+[공개된](https://hub.docker.com/_/postgres) `postgres:13.2-alpine` Docker 이미지로 만든
+컨테이너 하나가 있다.
 
-Note the `envFrom` and `secretRef` - this tells Kubernetes to fill environment
-variables in the container with values from the Secret we created. We've also
-referenced the volume created for the deployment, and given it the mount path
-expected by PostgreSQL.
+`envFrom`과 `secretRef`에 주목하자. 이 설정은 앞에서 만든 시크릿의 값으로 컨테이너의 환경
+변수를 채우라고 쿠버네티스에 알려 준다. 또한 디플로이먼트용으로 만든 볼륨을 참조하고,
+PostgreSQL이 기대하는 마운트 경로를 지정했다.
 
-Apply the PostgreSQL deployment to the Kubernetes cluster:
+PostgreSQL 디플로이먼트를 쿠버네티스 클러스터에 적용한다.
 
 ```shell
 $ kubectl apply -f kubernetes/postgres.yaml
@@ -252,7 +241,7 @@ NAME                        READY   STATUS    RESTARTS   AGE
 postgres-56c86b8bbc-66pt2   1/1     Running   0          21s
 ```
 
-Verify the deployment by connecting to the pod:
+파드에 접속해 디플로이먼트를 확인한다.
 
 ```shell
 $ kubectl exec -it --namespace=backstage postgres-56c86b8bbc-66pt2 -- /bin/bash
@@ -262,16 +251,15 @@ backstage=# \q
 bash-5.1# exit
 ```
 
-### Creating a PostgreSQL service
+### PostgreSQL 서비스 만들기
 
-The database pod is running, but how does another pod connect to it?
+데이터베이스 파드가 실행 중이지만, 다른 파드는 어떻게 여기에 접속할까?
 
-Kubernetes pods are transient - they can be stopped, restarted, or created
-dynamically. Therefore we don't want to try to connect to pods directly, but
-rather create a Kubernetes Service. Services keep track of pods and direct
-traffic to the right place.
+쿠버네티스 파드는 일시적이다. 동적으로 멈추거나, 재시작되거나, 생성될 수 있다. 그래서 파드에
+직접 접속하려 하지 않고 쿠버네티스 서비스를 만든다. 서비스는 파드를 추적하고 트래픽을 알맞은
+곳으로 보낸다.
 
-The final step for our database is to create the service descriptor:
+데이터베이스의 마지막 단계는 서비스 디스크립터를 만드는 것이다.
 
 ```yaml
 # kubernetes/postgres-service.yaml
@@ -287,7 +275,7 @@ spec:
     - port: 5432
 ```
 
-Apply the service to the Kubernetes cluster:
+서비스를 쿠버네티스 클러스터에 적용한다.
 
 ```shell
 $ kubectl apply -f kubernetes/postgres-service.yaml
@@ -298,17 +286,16 @@ NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
 postgres   ClusterIP   10.96.5.103   <none>        5432/TCP   29s
 ```
 
-## Creating the Backstage instance
+## Backstage 인스턴스 만들기
 
-Now that we have PostgreSQL up and ready to store data, we can create the
-Backstage instance. This follows similar steps as the PostgreSQL deployment.
+PostgreSQL이 떠서 데이터를 저장할 준비가 되었으니 이제 Backstage 인스턴스를 만들 수 있다.
+PostgreSQL 디플로이먼트와 비슷한 단계를 따른다.
 
-### Creating a Backstage secret
+### Backstage 시크릿 만들기
 
-For any Backstage configuration secrets, such as authorization tokens, we can
-create a similar Kubernetes Secret as we did
-[for PostgreSQL](#creating-a-postgresql-secret), remembering to base64 encode
-the values:
+인가 토큰 같은 Backstage 설정용 비밀 값은
+[PostgreSQL 때](#postgresql-시크릿-만들기)와 비슷하게 쿠버네티스 시크릿으로 만들 수 있다.
+값을 base64로 인코딩하는 것을 잊지 말자.
 
 ```yaml
 # kubernetes/backstage-secrets.yaml
@@ -322,21 +309,20 @@ data:
   GITHUB_TOKEN: VG9rZW5Ub2tlblRva2VuVG9rZW5NYWxrb3ZpY2hUb2tlbg==
 ```
 
-Apply the secret to the Kubernetes cluster:
+시크릿을 쿠버네티스 클러스터에 적용한다.
 
 ```shell
 $ kubectl apply -f kubernetes/backstage-secrets.yaml
 secret/backstage-secrets created
 ```
 
-### Creating a Backstage deployment
+### Backstage 디플로이먼트 만들기
 
-To create the Backstage deployment, first create a [Docker image](docker.md).
-We'll use this image to create a Kubernetes deployment. For this example, we'll
-use the standard host build with the frontend bundled and served from the
-backend.
+Backstage 디플로이먼트를 만들려면 먼저 [Docker 이미지](docker.md)를 만든다. 이 이미지로
+쿠버네티스 디플로이먼트를 만든다. 이 예시에서는 프론트엔드를 번들로 묶어 백엔드에서
+서빙하는 표준 호스트 빌드를 사용한다.
 
-First, create a Kubernetes Deployment descriptor:
+먼저 쿠버네티스 디플로이먼트 디스크립터를 만든다.
 
 ```yaml
 # kubernetes/backstage.yaml
@@ -367,7 +353,7 @@ spec:
                 name: postgres-secrets
             - secretRef:
                 name: backstage-secrets
-# Uncomment if health checks are enabled in your app:
+# 앱에서 헬스 체크를 활성화했다면 주석을 해제한다:
 # https://backstage.io/docs/plugins/observability#health-checks
 #          readinessProbe:
 #            httpGet:
@@ -379,22 +365,20 @@ spec:
 #              path: /healthcheck
 ```
 
-For production deployments, the `image` reference will usually be a full URL to
-a repository on a container registry (for example, ECR on AWS).
+프로덕션 배포에서 `image` 참조는 보통 컨테이너 레지스트리(예: AWS의 ECR)에 있는
+리포지터리의 전체 URL이다.
 
-For testing locally with `minikube`, you can point the local Docker daemon to
-the `minikube` internal Docker registry and then rebuild the image to install
-it:
+`minikube`로 로컬에서 테스트할 때는 로컬 Docker 데몬이 `minikube` 내부 Docker 레지스트리를
+가리키게 한 다음 이미지를 다시 빌드해 설치하면 된다.
 
 ```shell
 $ eval $(minikube docker-env)
 $ yarn build-image --tag backstage:1.0.0
 ```
 
-There is no special wiring needed to access the PostgreSQL service. Since it's
-running on the same cluster, Kubernetes will inject `POSTGRES_HOST` and
-`POSTGRES_PORT` environment variables into our Backstage container.
-These can be used in the Backstage `app-config.yaml` along with the secrets. Apply this to `app-config.production.yaml` as well if you have one:
+PostgreSQL 서비스에 접근하는 데 특별한 연결 작업은 필요 없다. 같은 클러스터에서 실행되므로
+쿠버네티스가 Backstage 컨테이너에 `POSTGRES_HOST`와 `POSTGRES_PORT` 환경 변수를 주입한다.
+이 값은 시크릿과 함께 Backstage `app-config.yaml`에서 사용할 수 있다. `app-config.production.yaml`이 있다면 거기에도 적용한다.
 
 ```yaml
 backend:
@@ -407,9 +391,9 @@ backend:
       password: ${POSTGRES_PASSWORD}
 ```
 
-Make sure to rebuild the Docker image after applying `app-config.yaml` changes.
+`app-config.yaml` 변경 사항을 적용한 뒤에는 반드시 Docker 이미지를 다시 빌드한다.
 
-Apply this Deployment to the Kubernetes cluster:
+이 디플로이먼트를 쿠버네티스 클러스터에 적용한다.
 
 ```shell
 $ kubectl apply -f kubernetes/backstage.yaml
@@ -426,21 +410,20 @@ backstage-54bfcd6476-n2jkm           1/1     Running   0          58s
 postgres-56c86b8bbc-66pt2            1/1     Running   0          9m
 ```
 
-Beautiful! 🎉 The deployment and pod are running in the cluster. If you run into
-any trouble, check the container logs from the pod:
+훌륭하다! 🎉 디플로이먼트와 파드가 클러스터에서 실행 중이다. 문제가 생기면 파드의 컨테이너
+로그를 확인한다.
 
 ```shell
-# -f to tail, <pod> -c <container>
+# -f는 tail, <pod> -c <container>
 $ kubectl logs --namespace=backstage -f backstage-54bfcd6476-n2jkm -c backstage
 ```
 
-### Creating a Backstage service
+### Backstage 서비스 만들기
 
-Like the [PostgreSQL service](#creating-a-postgresql-service) above, we need to
-create a Kubernetes Service for Backstage to handle connecting requests to the
-correct pods.
+앞의 [PostgreSQL 서비스](#postgresql-서비스-만들기)처럼, 요청을 알맞은 파드로 연결하도록
+Backstage용 쿠버네티스 서비스를 만들어야 한다.
 
-Create the Kubernetes Service descriptor:
+쿠버네티스 서비스 디스크립터를 만든다.
 
 ```yaml
 # kubernetes/backstage-service.yaml
@@ -458,32 +441,29 @@ spec:
       targetPort: http
 ```
 
-The `selector` here is telling the Service which pods to target, and the port
-mapping translates normal HTTP port 80 to the backend http port (7007) on the
-pod.
+여기서 `selector`는 서비스가 어떤 파드를 대상으로 할지 알려 주고, 포트 매핑은 일반 HTTP
+포트 80을 파드의 백엔드 http 포트(7007)로 변환한다.
 
-Apply this Service to the Kubernetes cluster:
+이 서비스를 쿠버네티스 클러스터에 적용한다.
 
 ```shell
 $ kubectl apply -f kubernetes/backstage-service.yaml
 service/backstage created
 ```
 
-Now we have a fully operational Backstage deployment! 🎉 For a _**grand
-reveal**_, you can forward a local port to the service:
+이제 완전히 동작하는 Backstage 배포가 준비되었다! 🎉 _**대망의 공개**_를 위해 로컬 포트를
+서비스로 포워딩할 수 있다.
 
 ```shell
 $ sudo kubectl port-forward --namespace=backstage svc/backstage 80:80
 Forwarding from 127.0.0.1:80 -> 7007
 ```
 
-This shows port 7007 since `port-forward` doesn't _really_ support services, so
-it cheats by looking up the first pod for a service and connecting to the mapped
-pod port.
+여기에 포트 7007이 표시되는 이유는 `port-forward`가 서비스를 _실제로_ 지원하지는 않기
+때문이다. 대신 서비스의 첫 번째 파드를 찾아 매핑된 파드 포트에 연결하는 꼼수를 쓴다.
 
-Note that `app.baseUrl` and `backend.baseUrl` in your `app-config.yaml` should
-match what we're forwarding here (port omitted in this example since we're using
-the default HTTP port 80):
+`app-config.yaml`의 `app.baseUrl`과 `backend.baseUrl`은 여기서 포워딩하는 주소와 일치해야
+한다(이 예시는 기본 HTTP 포트 80을 쓰므로 포트를 생략했다).
 
 ```yaml
 # app-config.yaml
@@ -501,39 +481,36 @@ backend:
     origin: http://localhost
 ```
 
-If you're using an [auth provider](../auth/index.md), it should also have this
-address configured for the authentication pop-up to work properly.
+[인증 프로바이더](../auth/index.md)를 사용한다면 인증 팝업이 제대로 동작하도록
+프로바이더에도 이 주소를 설정해야 한다.
 
-Now you can open a browser on your machine to [localhost](http://localhost) and
-browse your Kubernetes-deployed Backstage instance. 🚢🚢🚢
+이제 머신에서 브라우저로 [localhost](http://localhost)를 열어 쿠버네티스에 배포한
+Backstage 인스턴스를 둘러볼 수 있다. 🚢🚢🚢
 
-## Further steps
+## 추가 단계
 
-This is most of the way to a full production deployment of Backstage on
-Kubernetes. There's a few additional steps to that will likely be needed beyond
-the scope of this document.
+여기까지 하면 쿠버네티스에서 Backstage를 완전한 프로덕션 환경으로 배포하는 과정의 대부분을
+마친 것이다. 이 문서의 범위를 넘어서는 몇 가지 단계가 더 필요할 수 있다.
 
-### Set up a more reliable volume
+### 더 안정적인 볼륨 설정하기
 
-The `PersistentVolume` configured above uses `local` Kubernetes node storage.
-This should be replaced with a cloud volume, network attached storage, or
-something more persistent beyond a Kubernetes node.
+앞에서 설정한 `PersistentVolume`은 쿠버네티스 노드의 `local` 스토리지를 사용한다. 이를
+클라우드 볼륨, 네트워크 연결 스토리지 등 쿠버네티스 노드보다 더 오래 유지되는 것으로 바꿔야
+한다.
 
-### Expose the Backstage service
+### Backstage 서비스 노출하기
 
-The Kubernetes Service is not exposed for external connections from outside the
-cluster. This is generally done with a Kubernetes
-[ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) or
-an
-[external load balancer](https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/).
+쿠버네티스 서비스는 클러스터 밖에서 들어오는 외부 연결에 노출되어 있지 않다. 보통 쿠버네티스
+[인그레스](https://kubernetes.io/docs/concepts/services-networking/ingress/)나
+[외부 로드 밸런서](https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/)로
+노출한다.
 
-### Update the Deployment image
+### 디플로이먼트 이미지 갱신하기
 
-To update the Kubernetes deployment to a newly published version of your
-Backstage Docker image, update the image tag reference in `backstage.yaml` and
-then apply the changes with `kubectl apply -f kubernetes/backstage.yaml`.
+쿠버네티스 디플로이먼트를 새로 게시한 Backstage Docker 이미지 버전으로 갱신하려면
+`backstage.yaml`의 이미지 태그 참조를 갱신한 다음
+`kubectl apply -f kubernetes/backstage.yaml`로 변경 사항을 적용한다.
 
-For production purposes, this image tag will generally be a full-fledged URL
-pointing to a container registry where built Docker images are hosted. This can
-be hosted internally in your infrastructure, or a managed one offered by a cloud
-provider.
+프로덕션에서는 이 이미지 태그가 보통 빌드된 Docker 이미지를 호스팅하는 컨테이너 레지스트리를
+가리키는 완전한 URL이다. 레지스트리는 자체 인프라 안에서 호스팅할 수도 있고, 클라우드
+프로바이더가 제공하는 관리형 레지스트리를 쓸 수도 있다.

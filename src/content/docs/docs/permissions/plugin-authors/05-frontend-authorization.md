@@ -1,28 +1,28 @@
 ---
-title: 5. Frontend Components with Authorization
-description: Placing frontend components behind authorization
+title: 5. 인가가 적용된 프론트엔드 컴포넌트
+description: 프론트엔드 컴포넌트를 인가 뒤에 두는 방법
 ---
 
-In the previous sections, we learned how to protect our plugin's backend API routes with the permission framework. Most routes that return some data to be displayed (such as our `GET /todos` route) need no additional changes on the frontend, as the backend will simply return an empty list or a `404`. However, for UI elements that trigger a mutative action, it's common practice to hide or disable them when a user doesn't have permission.
+이전 절에서는 권한 프레임워크로 플러그인의 백엔드 API 라우트를 보호하는 방법을 배웠다. 표시할 데이터를 반환하는 대부분의 라우트(예: `GET /todos` 라우트)는 백엔드가 빈 목록이나 `404`를 반환하면 되므로 프론트엔드를 추가로 바꿀 필요가 없다. 하지만 상태를 변경하는 동작을 일으키는 UI 요소는 사용자에게 권한이 없을 때 숨기거나 비활성화하는 것이 일반적이다.
 
-Take, for example, the "Add" button in our todo list application. When a user clicks this button, the frontend makes a `POST` request to the `/todos` route of our backend. If a user tries to add a todo but is not authorized, they will have no way of knowing this until they perform the action and are faced with an error. This is a poor user experience. We can do better by disabling the add button.
+todo 목록 애플리케이션의 "Add" 버튼을 예로 들어 보자. 사용자가 이 버튼을 누르면 프론트엔드가 백엔드의 `/todos` 라우트에 `POST` 요청을 보낸다. 사용자가 todo를 추가하려 하지만 인가되지 않았다면, 동작을 실행해 오류를 마주하기 전까지는 이를 알 방법이 없다. 이는 좋지 않은 사용자 경험이다. add 버튼을 비활성화하면 더 나아진다.
 
 :::note
 
-Placing frontend components behind authorization cannot take the place of placing your backend routes behind authorization. Authorization checks on the frontend should be used in _addition_ to the corresponding backend authorization, as an improvement to the user experience. If you do not place your backend route behind authorization, a malicious actor can still send a request to the route even if you disabled the corresponding frontend component.
+프론트엔드 컴포넌트를 인가 뒤에 두는 것은 백엔드 라우트를 인가 뒤에 두는 일을 대신할 수 없다. 프론트엔드의 인가 확인은 사용자 경험을 개선하기 위해 해당 백엔드 인가에 _더해_ 써야 한다. 백엔드 라우트를 인가 뒤에 두지 않으면, 해당 프론트엔드 컴포넌트를 비활성화했더라도 악의적인 사용자가 그 라우트에 요청을 보낼 수 있다.
 
 :::
 
-## Using `usePermission`
+## `usePermission` 사용
 
-Let's start by adding the packages we will need:
+먼저 필요한 패키지를 추가한다.
 
 ```bash
 $ yarn workspace @internal/plugin-todo-list \
   add @backstage/plugin-permission-react @internal/plugin-todo-list-common
 ```
 
-Let's make the following changes in `plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx`:
+`plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx`에서 다음과 같이 변경한다.
 
 ```tsx title="plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx"
 import {
@@ -78,9 +78,9 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
 }
 ```
 
-Here we are using the [`usePermission` hook](https://backstage.io/api/stable/functions/_backstage_plugin-permission-react.usePermission.html) to communicate with the permission policy and receive a decision on whether this user is authorized to create a todo list item.
+여기서는 [`usePermission` 훅](https://backstage.io/api/stable/functions/_backstage_plugin-permission-react.usePermission.html)으로 권한 정책과 통신해, 이 사용자가 todo 목록 항목을 만들 수 있는지에 대한 결정을 받는다.
 
-It's really that simple! Let's change our policy to test the disabled button. Update the `CustomPolicy` class in the permission policy module created during the [Getting Started](../getting-started.md) steps:
+이렇게 간단하다. 정책을 바꿔 비활성화된 버튼을 테스트해 보자. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
 ```ts
 if (isPermission(request.permission, todoListCreatePermission)) {
@@ -93,11 +93,11 @@ if (isPermission(request.permission, todoListCreatePermission)) {
 }
 ```
 
-And now you should see that you are not able to create a todo item from the frontend!
+이제 프론트엔드에서 todo 항목을 만들 수 없다.
 
-## Using `RequirePermission`
+## `RequirePermission` 사용
 
-Providing a disabled state can be a helpful signal to users, but there may be cases where hiding the element is preferred. For such cases, you can use the provided [`RequirePermission` component](https://backstage.io/api/stable/functions/_backstage_plugin-permission-react.RequirePermission.html):
+비활성화 상태를 보여 주는 것이 사용자에게 도움이 되는 신호일 수 있지만, 요소를 숨기는 편이 나은 경우도 있다. 이럴 때는 제공되는 [`RequirePermission` 컴포넌트](https://backstage.io/api/stable/functions/_backstage_plugin-permission-react.RequirePermission.html)를 쓸 수 있다.
 
 ```tsx title="plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx"
 import {
@@ -175,9 +175,9 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
 }
 ```
 
-Now you should find that the component for adding a todo list item does not render at all. Success!
+이제 todo 목록 항목을 추가하는 컴포넌트가 아예 렌더링되지 않는다. 성공이다!
 
-You can also use `RequirePermission` to prevent access to routes as well. Here's how that would look in your `packages/app/src/App.tsx`:
+`RequirePermission`으로 라우트 접근을 막을 수도 있다. `packages/app/src/App.tsx`에서는 다음과 같이 쓴다.
 
 ```tsx title="packages/app/src/App.tsx"
 /* highlight-add-start */
@@ -206,4 +206,4 @@ const routes = (
 );
 ```
 
-Now if you try to navigate to `https://localhost:3000/todo-list` you'll get and error page if you do not have permission.
+이제 `https://localhost:3000/todo-list`로 이동하려 할 때 권한이 없으면 오류 페이지가 나온다.

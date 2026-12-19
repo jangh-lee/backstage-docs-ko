@@ -1,324 +1,287 @@
 ---
-title: The Life of an Entity
-description: The life cycle of entities, from being introduced into the catalog, through processing, to being removed again
+title: 엔티티의 일생
+description: 엔티티가 카탈로그에 들어와 처리를 거쳐 다시 제거되기까지의 라이프사이클
 ---
 
-This document gives a high level overview of the catalog backend, and the
-technical processes involved in making entities flow through it. It is mainly
-aimed at developers who want to understand the internals while installing or
-extending the catalog. However, it can be informative for other personas too.
+이 문서는 카탈로그 백엔드와, 엔티티가 그 안을 흘러가게 만드는 기술적 과정을
+개괄한다. 주로 카탈로그를 설치하거나 확장하면서 내부 동작을 이해하려는 개발자를
+대상으로 한다. 하지만 다른 독자에게도 도움이 될 수 있다.
 
-## Key Concepts
+<a id="key-concepts"></a>
 
-The catalog forms a hub of sorts, where entities are ingested from various
-authoritative sources and held in a database, subject to automated processing,
-and then presented through an API for quick and easy access by Backstage and
-others. The most common source is [YAML files](descriptor-format.md) on a
-standard format, living in version control systems near the source code of
-systems that they describe. Those files are registered with the catalog and
-maintained by the respective owners. The catalog makes sure to keep itself up to
-date with changes to those files.
+## 핵심 개념
 
-The main extension points where developers can customize the catalog are:
+카탈로그는 일종의 허브 역할을 한다. 여러 신뢰할 수 있는 원천에서 엔티티를 수집해
+데이터베이스에 보관하고, 자동 처리를 거친 뒤, Backstage와 그 밖의 소비자가 빠르고
+쉽게 접근할 수 있도록 API로 제공한다. 가장 흔한 원천은 표준 형식의
+[YAML 파일](descriptor-format.md)로, 이 파일은 자신이 설명하는 시스템의 소스 코드
+가까이에서 버전 관리 시스템에 들어 있다. 이 파일은 카탈로그에 등록되고 각 소유자가
+관리한다. 카탈로그는 이 파일의 변경 사항을 계속 따라가며 최신 상태를 유지한다.
 
-- _Entity providers_, that feed initial raw entity data into the catalog,
-- _Policies_, that establish baseline rules about the shape of entities,
-- _Processors_, that validate, analyze, and mutate the raw entity data into its
-  final form.
+개발자가 카탈로그를 사용자 정의할 수 있는 주요 익스텐션 포인트는 다음과 같다.
 
-The high level processes involved are:
+- _엔티티 프로바이더_: 초기 원시 엔티티 데이터를 카탈로그에 공급한다.
+- _정책_: 엔티티 형태에 관한 기본 규칙을 정한다.
+- _프로세서_: 원시 엔티티 데이터를 검증하고 분석하며 최종 형태로 변형한다.
 
-- _Ingestion_, where entity providers fetch raw entity data from external
-  sources and seed it into the database,
-- _Processing_, where the policies and processors continually treat the ingested
-  data and may emit both other raw entities (that are also subject to
-  processing), errors, relations to other entities, etc.,
-- _Stitching_, where all of the data emitted by various processors are assembled
-  together into the final output entity.
+관련된 상위 수준 과정은 다음과 같다.
 
-An entity is not visible to the outside world (through the catalog API), until
-it has passed through the last process and landed among the final entities.
+- _수집(ingestion)_: 엔티티 프로바이더가 외부 원천에서 원시 엔티티 데이터를
+  가져와 데이터베이스에 넣는다.
+- _처리_: 정책과 프로세서가 수집된 데이터를 계속 다루며, 다른 원시 엔티티(이것도
+  처리 대상이 된다), 오류, 다른 엔티티와의 관계 등을 내보낼 수 있다.
+- _스티칭(stitching)_: 여러 프로세서가 내보낸 데이터를 모두 모아 최종 출력 엔티티로
+  조립한다.
 
-![General overview](../../assets/features/catalog/life-of-an-entity_overview.svg)
+엔티티는 마지막 과정을 통과해 최종 엔티티에 들어가기 전까지 (카탈로그 API를 통해)
+외부에 보이지 않는다.
 
-The details of these processes are described below.
+![전체 개요](../../assets/features/catalog/life-of-an-entity_overview.svg)
 
-## Ingestion
+각 과정의 세부 내용은 아래에서 설명한다.
 
-Each catalog deployment has a number of _entity providers_ installed. They are
-responsible for fetching data from external authoritative sources in any way
-that they see fit, translating those into entity objects, and notifying the
-database when those entities are added or removed. These are the _unprocessed
-entities_ that will be subject to later processing (see below), and they form
-the very basis of existence for entities. If there were no entity providers, no
-entities would ever enter the system.
+<a id="ingestion"></a>
 
-The database always keeps track of the set of entities that belong to each
-provider; no two providers can try to output the same entity. And when a
-provider signals the removal of an entity, then that leads to an _eager
-deletion_: the entity and all auxiliary data that it has led to in the database
-is immediately purged.
+## 수집
 
-![Ingestion overview](../../assets/features/catalog/life-of-an-entity_ingestion.svg)
+카탈로그 배포마다 여러 _엔티티 프로바이더_가 설치되어 있다. 엔티티 프로바이더는
+외부의 신뢰할 수 있는 원천에서 원하는 방식으로 데이터를 가져와 엔티티 오브젝트로
+변환하고, 엔티티가 추가되거나 제거되면 데이터베이스에 알린다. 이것이 이후 처리
+대상이 되는 _처리되지 않은 엔티티_(아래 참고)이며, 엔티티가 존재하는 근본 바탕이다.
+엔티티 프로바이더가 없다면 어떤 엔티티도 시스템에 들어오지 못한다.
 
-There are two providers installed by default: the one that deals with user
-registered locations (e.g. URLs to YAML files), and the one that deals with
-static locations in the app-config. You can add more third party providers by
-passing them to the catalog builder in your backend initialization code, and you
-can easily write your own.
+데이터베이스는 각 프로바이더에 속한 엔티티 집합을 항상 추적한다. 두 프로바이더가
+같은 엔티티를 출력할 수는 없다. 그리고 프로바이더가 엔티티 제거를 알리면 _즉시
+삭제(eager deletion)_가 일어난다. 해당 엔티티와 그 엔티티 때문에 데이터베이스에
+생긴 모든 부가 데이터가 곧바로 삭제된다.
 
-An entity provider is a class that implements the `EntityProvider` interface. It
-has three main parts:
+![수집 개요](../../assets/features/catalog/life-of-an-entity_ingestion.svg)
 
-- The identity: Each provider instance has a unique, stable identifier that the
-  database can use to keep track of the originator of each unprocessed entity.
-- The connection: During backend startup, each provider is attached to the
-  catalog runtime.
-- The stream of events: During its lifetime, the provider can issue change
-  events to the runtime at any point in time, to modify its set of unprocessed
-  entities.
+기본으로 설치되는 프로바이더는 두 가지다. 하나는 사용자가 등록한 로케이션(예:
+YAML 파일 URL)을 다루고, 다른 하나는 app-config의 정적 로케이션을 다룬다. 백엔드
+초기화 코드에서 카탈로그 빌더에 전달해 서드파티 프로바이더를 더 추가할 수 있고,
+직접 만들기도 쉽다.
 
-It is entirely up to the provider to choose how and when it produces these
-change events. For example, the app-config provider only fires off an update at
-startup and then lies dormant. The location database provider does an initial
-update at startup, and then small delta updates every time a location database
-change is detected. The LDAP provider is driven externally by a timer loop that
-occasionally triggers a full update. Some future provider may be entirely event
-driven, feeding off an event bus or web hook. There is no magic coordination
-among providers; if they need to arrange synchronization or locking among
-themselves for example to avoid duplicate work across multiple catalog service
-machines, they need to handle that out-of-band.
+엔티티 프로바이더는 `EntityProvider` 인터페이스를 구현한 클래스다. 주요 부분은
+세 가지다.
 
-The entities that are emitted get some coarse validation applied to them, to
-ensure that they at least adhere to the most basic schema rules about how an
-entity should be shaped. For example, they need to have a `kind`, a
-`metadata.name`, and optionally a `metadata.namespace`, among others. Apart from
-that, the ingestion stage considers its work done, and stores the unprocessed
-entities to be picked up at a later time by the processing system. This means
-that the more precise validation rules that you put in place on entities are
-_not_ yet applied at this stage.
+- 아이덴티티: 각 프로바이더 인스턴스에는 고유하고 안정적인 식별자가 있다.
+  데이터베이스는 이 식별자로 처리되지 않은 엔티티 각각을 누가 만들었는지 추적한다.
+- 커넥션: 백엔드가 시작될 때 각 프로바이더가 카탈로그 런타임에 연결된다.
+- 이벤트 스트림: 프로바이더는 동작하는 동안 언제든 런타임에 변경 이벤트를 보내
+  자신의 처리되지 않은 엔티티 집합을 수정할 수 있다.
 
-## Processing
+이 변경 이벤트를 언제 어떻게 만들지는 전적으로 프로바이더가 정한다. 예를 들어
+app-config 프로바이더는 시작할 때 한 번만 업데이트를 보내고 그 뒤로는 쉰다. 로케이션
+데이터베이스 프로바이더는 시작할 때 초기 업데이트를 하고, 이후 로케이션 데이터베이스
+변경이 감지될 때마다 작은 증분 업데이트를 보낸다. LDAP 프로바이더는 외부 타이머
+루프가 이끌며, 이 루프가 가끔 전체 업데이트를 일으킨다. 앞으로 나올 어떤
+프로바이더는 이벤트 버스나 웹훅을 받아 완전히 이벤트 기반으로 동작할 수도 있다.
+프로바이더 사이에 마법 같은 조정은 없다. 여러 카탈로그 서비스 머신에서 작업이
+중복되지 않도록 동기화나 잠금이 필요하다면 프로바이더가 별도 경로로 직접 처리해야
+한다.
 
-Every unprocessed entity comes with a timestamp, which tells at what time that
-the processing loop should next try to process it. When the entity first
-appears, this timestamp is set to "now" - asking for it to be picked up as soon
-as possible.
+내보낸 엔티티에는 대략적인 검증이 적용된다. 엔티티 형태에 관한 가장 기본적인 스키마
+규칙은 최소한 지키는지 확인하기 위해서다. 예를 들어 `kind`, `metadata.name`이 있어야
+하고, `metadata.namespace`는 선택이다. 그 밖에 수집 단계는 할 일을 마친 것으로 보고,
+처리되지 않은 엔티티를 저장해 두었다가 나중에 처리 시스템이 가져가게 한다. 즉 엔티티에
+적용한 더 정밀한 검증 규칙은 이 단계에서 _아직_ 적용되지 않는다.
 
-Each catalog deployment has a number of _processors_ installed. They are
-responsible for receiving unprocessed entities that the catalog decided are due
-for processing, and then running that data through a number of processing
-stages, mutating the entity and emitting auxiliary data about it. When all of
-that is done, the catalog takes all of that information and stores it as the
-processed entity, and errors and relations to other entities separately. Then,
-the catalog checks to see what entities are touched by that output, and triggers
-the final assembly of those (see Stitching below).
+<a id="processing"></a>
 
-![Processing overview](../../assets/features/catalog/life-of-an-entity_processing.svg)
+## 처리
 
-Entities are always processed one by one, but all of your catalog service hosts
-collaborate in doing so to distribute the load. Note how each processor can
-contribute to one or more of the fixed steps in the processing pipeline. First
-all of the processors' contributions to one step are run in the order that the
-processors were registered, then all of their contributions to the next step in
-the same order, and so on.
+처리되지 않은 엔티티에는 모두 타임스탬프가 붙어 있다. 이 타임스탬프는 처리 루프가
+다음에 언제 그 엔티티를 처리하려고 시도할지 알려 준다. 엔티티가 처음 나타나면
+타임스탬프는 "지금"으로 설정되어 가능한 한 빨리 가져가도록 요청한다.
 
-:::note[Technical note]
+카탈로그 배포마다 여러 _프로세서_가 설치되어 있다. 프로세서는 카탈로그가 처리할
+때가 되었다고 판단한 처리되지 않은 엔티티를 받아, 여러 처리 단계를 거치게 하면서
+엔티티를 변형하고 그에 관한 부가 데이터를 내보낸다. 이 작업이 모두 끝나면 카탈로그는
+그 정보를 모두 모아 처리된 엔티티로 저장하고, 오류와 다른 엔티티와의 관계는 따로
+저장한다. 그런 다음 카탈로그는 그 출력이 어떤 엔티티에 영향을 주는지 확인하고, 해당
+엔티티의 최종 조립을 시작한다(아래 스티칭 참고).
 
-Processors registered from the same catalog module always run
-in the registration order, but this does not apply over multiple catalog modules as
-the order of registration depends on the order in which the modules are loaded
-by the framework.
+![처리 개요](../../assets/features/catalog/life-of-an-entity_processing.svg)
 
-It's possible to customize the order of the processors by modifying the
-`catalog.processorOptions.<processorName>.priority` configuration option.
-The default priority is `20`, and lower value means that the processor runs earlier.
+엔티티는 항상 하나씩 처리되지만, 모든 카탈로그 서비스 호스트가 함께 처리해 부하를
+나눈다. 각 프로세서는 처리 파이프라인의 고정 단계 중 하나 이상에 참여할 수 있다.
+먼저 한 단계에 대한 모든 프로세서의 작업이 프로세서를 등록한 순서대로 실행되고, 그다음
+단계의 작업이 같은 순서로 실행되는 식이다.
+
+:::note[기술 참고]
+
+같은 카탈로그 모듈에서 등록한 프로세서는 항상 등록 순서대로 실행된다. 하지만 여러
+카탈로그 모듈 사이에서는 그렇지 않다. 등록 순서가 프레임워크가 모듈을 불러오는
+순서에 따라 달라지기 때문이다.
+
+`catalog.processorOptions.<processorName>.priority` 설정 옵션을 바꿔 프로세서 순서를
+사용자 정의할 수 있다. 기본 우선순위는 `20`이며, 값이 낮을수록 프로세서가 먼저
+실행된다.
 
 :::
 
-Each step has the opportunity to optionally modify the entity, and to optionally
-emit other information. For example, the processor might look at information in
-the `spec` field of the entity, and emit relations that correspond to those
-declarations. If the processor emits an entity, then that entity gets stored
-verbatim with a timestamp saying that it, too, should be processed as soon as
-possible. If errors are emitted, then that signals that something is wrong with
-the entity and that it should not replace whatever previously error-free version
-we had among the final entities. If relations are emitted, then they are put in
-a dedicated relations table to be picked up by the stitching process below.
+각 단계는 선택적으로 엔티티를 수정하고, 선택적으로 다른 정보를 내보낼 수 있다. 예를
+들어 프로세서는 엔티티의 `spec` 필드 정보를 보고 그 선언에 해당하는 관계를 내보낼
+수 있다. 프로세서가 엔티티를 내보내면 그 엔티티는 그대로 저장되고, 이것 역시 가능한
+한 빨리 처리해야 한다는 타임스탬프가 붙는다. 오류를 내보내면 엔티티에 문제가 있으니
+최종 엔티티 중 이전에 오류 없던 버전을 대체하면 안 된다는 신호가 된다. 관계를
+내보내면 전용 관계 테이블에 들어가고, 아래의 스티칭 과정이 이를 가져간다.
 
-> Optional low level detail note: When entities are emitted, the catalog keeps
-> track of the edges between the emitting entity and the ones emitted. This
-> happens behind the scenes, hidden from the outside, and is used to form a
-> graph. This is _not_ the same thing as relations! The purpose of these edges,
-> is to be able to detect when an entity becomes orphaned (see below), and to be
-> able to perform eager deletions throughout the graph when a root is explicitly
-> unregistered and nothing else is keeping lower nodes alive. We will talk more
-> about orphaning and deletions later on in this article.
+> 선택 사항인 저수준 세부 참고: 엔티티를 내보낼 때 카탈로그는 내보낸 엔티티와 내보내진
+> 엔티티 사이의 간선을 추적한다. 이 작업은 외부에 드러나지 않게 내부에서 일어나며,
+> 그래프를 만드는 데 쓰인다. 이것은 관계와 _같지 않다_! 이 간선의 목적은 엔티티가
+> 고아가 되는 시점(아래 참고)을 감지하고, 루트가 명시적으로 등록 해제되었는데 하위
+> 노드를 살려 두는 것이 더 없을 때 그래프 전체에서 즉시 삭제를 수행하는 것이다. 고아
+> 처리와 삭제는 이 글 뒷부분에서 더 다룬다.
 
-When the final step has completed, and no errors were encountered, the processed
-entity and all of the relations are finally persisted in the database. Then the
-catalog considers this entity, and all of the entities it had relations to,
-subject for stitching.
+마지막 단계가 끝나고 오류가 없었다면, 처리된 엔티티와 모든 관계가 마침내
+데이터베이스에 영구 저장된다. 그러면 카탈로그는 이 엔티티와, 이 엔티티가 관계를
+맺은 모든 엔티티를 스티칭 대상으로 삼는다.
 
-It is worth noting here that the processing does not lead to deletion or
-unregistration of entities; it can only call new entities into existence or
-update entities that it has previously called into existence. More about that
-later.
+여기서 짚어 둘 점이 있다. 처리는 엔티티를 삭제하거나 등록 해제하지 않는다. 처리는
+새 엔티티를 만들거나, 이전에 자신이 만든 엔티티를 업데이트할 수만 있다. 이 내용은
+뒤에서 더 다룬다.
 
-## Stitching
+<a id="stitching"></a>
 
-Stitching finalizes the entity, by gathering all of the output from the previous
-steps and merging them into the final object which is what is visible from the
-catalog API. As the final entity itself gets updated, the stitcher makes sure
-that the search table gets refreshed accordingly as well.
+## 스티칭
+
+스티칭은 이전 단계의 출력을 모두 모아 최종 오브젝트로 합쳐 엔티티를 마무리한다. 이
+최종 오브젝트가 카탈로그 API에서 보이는 것이다. 최종 엔티티가 업데이트되면
+스티처(stitcher)는 검색 테이블도 그에 맞게 갱신한다.
 
 :::note
 
-The search table mentioned here is not related to the core Search
-feature of Backstage. It's rather the table that backs the ability to filter
-catalog API query results.
+여기서 말하는 검색 테이블은 Backstage의 핵심 기능인 검색과 관련이 없다. 카탈로그
+API 쿼리 결과를 필터링하는 기능을 뒷받침하는 테이블이다.
 
 :::
 
-![Stitching overview](../../assets/features/catalog/life-of-an-entity_stitching.svg)
+![스티칭 개요](../../assets/features/catalog/life-of-an-entity_stitching.svg)
 
-The diagram shows how the stitcher reads from several sources:
+다이어그램은 스티처가 여러 원천에서 데이터를 읽는 방식을 보여 준다.
 
-- The processed entity, as returned from the processing step
-- The errors, if any, that were emitted by the processing step
-- All relations that were emitted by the processing step, as well as any
-  relations emitted by _other_ entity processing steps that happen to point at
-  the current entity
+- 처리 단계가 반환한 처리된 엔티티
+- 처리 단계가 내보낸 오류(있는 경우)
+- 처리 단계가 내보낸 모든 관계와, _다른_ 엔티티의 처리 단계가 내보낸 관계 중 현재
+  엔티티를 가리키는 관계
 
-The last part is noteworthy: This is how the stitcher is able to collect all of
-the relation edges, both incoming and outgoing, no matter who produced them.
+마지막 항목이 중요하다. 스티처는 이 방식으로 누가 만들었든 들어오는 관계 간선과
+나가는 관계 간선을 모두 모을 수 있다.
 
-:::note[Technical note]
+:::note[기술 참고]
 
-Whether the entity will be stitched depends on the entity hash value,
-which is calculated based on the entity body, relations, errors, referred entities,
-and entity parents after the processing. The hash value changes if any of these components
-change. The hash value is then compared to hash value from the previous processing of the
-entity and if they are different, the entity is stitched again.
-In entity body, changes in array order, for example `metadata.tags`, changes the hash
-value. It is a good idea to monitor the stitched entities count in the catalog as it
-might cause performance issues if the number of entities gets too high.
+엔티티를 스티칭할지는 엔티티 해시 값에 달려 있다. 해시 값은 처리 후의 엔티티 본문,
+관계, 오류, 참조된 엔티티, 엔티티 부모를 바탕으로 계산한다. 이 구성 요소 중 하나라도
+바뀌면 해시 값이 바뀐다. 그런 다음 해시 값을 이전 처리 때의 해시 값과 비교해 다르면
+엔티티를 다시 스티칭한다. 엔티티 본문에서는 `metadata.tags` 같은 배열의 순서만 바뀌어도
+해시 값이 바뀐다. 엔티티 수가 너무 많아지면 성능 문제가 생길 수 있으므로 카탈로그에서
+스티칭된 엔티티 수를 모니터링하는 것이 좋다.
 
 :::
 
-The stitching is currently a fixed process, that cannot be modified or extended.
-This means that any modifications you want to make on the final result, has to
-happen during ingestion or processing.
+스티칭은 현재 고정된 과정이라 수정하거나 확장할 수 없다. 따라서 최종 결과를
+바꾸려면 수집이나 처리 단계에서 해야 한다.
 
-## Errors
+<a id="errors"></a>
 
-Errors during the ingestion and processing of entities can happen in a variety
-of ways, and they may happen at a far later point in time than when they were
-registered. For example, a registered file may get deleted in the remote system,
-or the user may accidentally change the file contents in such a way that they
-cannot be parsed successfully, etc.
+## 오류
 
-There are two main ways that these errors are surfaced.
+엔티티를 수집하고 처리하는 동안 오류는 여러 방식으로 생길 수 있고, 등록한 시점보다
+한참 뒤에 생길 수도 있다. 예를 들어 등록한 파일이 원격 시스템에서 삭제되거나,
+사용자가 실수로 파일 내용을 고쳐 제대로 파싱할 수 없게 될 수 있다.
 
-First, the catalog backend will emit events using the [events backend plugin](https://github.com/backstage/backstage/tree/master/plugins/events-node). You can subscribe to the events. The events should contain
-sufficient information for a reader to find the causes for errors. See the [configuration documentation](./configuration.md#subscribing-to-catalog-errors) for how to subscribe and log these error events.
-Since these events are typically not easily found by end users, this can mainly be a useful
-tool for Backstage operators who want to debug problems either with statically
-registered entities that are under their control, or to help end users find
-problems.
+이런 오류가 드러나는 주된 방식은 두 가지다.
 
-> Prior to Backstage version v1.26.0 and `@backstage/plugin-catalog-backend` v1.21.9 catalog errors were logged by default.
+첫째, 카탈로그 백엔드는 [이벤트 백엔드 플러그인](https://github.com/backstage/backstage/tree/master/plugins/events-node)으로
+이벤트를 내보낸다. 이 이벤트를 구독할 수 있다. 이벤트에는 읽는 사람이 오류 원인을
+찾을 수 있을 만큼 충분한 정보가 들어 있어야 한다. 이 오류 이벤트를 구독하고 로그로
+남기는 방법은 [설정 문서](./configuration.md#subscribing-to-catalog-errors)를 참고한다.
+이 이벤트는 보통 최종 사용자가 쉽게 찾기 어려우므로, 주로 Backstage 운영자에게 유용한
+도구다. 운영자는 자신이 관리하는 정적으로 등록된 엔티티의 문제를 디버깅하거나, 최종
+사용자가 문제를 찾도록 도울 때 이 이벤트를 쓸 수 있다.
 
-Second, for most classes of errors, the entity itself will contain a status
-field that describes the problem. The contents of this field is shown at the top
-of your entity page in Backstage, if you have placed the corresponding error
-callout component (`EntityProcessingErrorsPanel`) there.
+> Backstage v1.26.0과 `@backstage/plugin-catalog-backend` v1.21.9 이전에는 카탈로그 오류가 기본으로 로그에 남았다.
 
-We are still working to improve the surfacing and observability around
-processing loop errors.
+둘째, 대부분의 오류 유형에서는 엔티티 자체에 문제를 설명하는 status 필드가 들어간다.
+해당 오류 콜아웃 컴포넌트(`EntityProcessingErrorsPanel`)를 Backstage의 엔티티 페이지
+위쪽에 배치했다면 이 필드 내용이 그곳에 표시된다.
 
-## Orphaning
+처리 루프 오류를 드러내는 방식과 옵저버빌리티(observability)는 계속 개선하고 있다.
 
-As mentioned earlier, entities internally form a graph. The edges go from
-processed parent entities, to child entities emitted while processing the
-parent.
+<a id="orphaning"></a>
 
-The processing loop runs continuously, so these edges are reconsidered over
-time. If processing a parent entity no longer emits a given child entity, then
-that former edge is severed. If that child has no other edges pointing at it
-either, it becomes _orphaned_. The end result is as follows:
+## 고아 처리
 
-- The stitching process injects a `backstage.io/orphan: 'true'` annotation on
-  the child entity.
-- The child entity is _not_ removed from the catalog, but stays around until
-  explicitly deleted via the catalog API, implicitly if `orphanStrategy: delete`
-  configuration is set (the default), or until it is "reclaimed" by the original
-  parent or another parent starting to reference it.
-- The catalog page in Backstage for the child entity detects the new annotation
-  and informs users about the orphan status.
+앞서 말했듯이 엔티티는 내부적으로 그래프를 이룬다. 간선은 처리된 부모 엔티티에서,
+부모를 처리하는 동안 내보낸 자식 엔티티로 이어진다.
 
-Orphaning can occur in several different scenarios.
+처리 루프는 계속 돌아가므로 이 간선은 시간이 지나며 다시 검토된다. 부모 엔티티를
+처리했는데 더 이상 특정 자식 엔티티를 내보내지 않으면 기존 간선이 끊긴다. 그 자식을
+가리키는 다른 간선도 없다면 자식은 _고아(orphan)_가 된다. 최종 결과는 다음과 같다.
 
-- If a catalog-info YAML file is moved from one place to another in the version
-  control system without updating the registration in the catalog, it will
-  effectively become orphaned "by" that registered location
-- If the user edits a corresponding parent catalog-info YAML file removing the
-  entity's entry - for example in the case of a `Location` parent entity,
-  orphaning can happen if editing or removing the `target`/`targets` lines
-  pointing to the file containing the child entity.
-- Another common cause is large batch processors such as the ones that crawl
-  through remote systems looking for entities, no longer finding something that
-  it used to find before. Maybe the data was moved, or deleted, in the remote
-  system. So for example when a person leaves the company an LDAP org discovery
-  processor might leave an orphaned `User` entity behind. Note that this only
-  applies to processors - ingestion that happens using entity providers work
-  differently, described below.
+- 스티칭 과정이 자식 엔티티에 `backstage.io/orphan: 'true'` 어노테이션을 넣는다.
+- 자식 엔티티는 카탈로그에서 _제거되지 않는다_. 카탈로그 API로 명시적으로 삭제하거나,
+  `orphanStrategy: delete` 설정(기본값)으로 암묵적으로 삭제되거나, 원래 부모나 다른
+  부모가 다시 참조해 "회수"할 때까지 남아 있다.
+- Backstage에서 자식 엔티티의 카탈로그 페이지가 새 어노테이션을 감지하고 사용자에게
+  고아 상태를 알린다.
 
-> Note that removing a file, or accidentally corrupting a file so that it cannot
-> be read successfully, does _not_ lead to orphaning. Hard errors, including the
-> inability to find or read a distinct remote, are marked as such on the entity
-> to inform the owner that something is wrong. But processing and other
-> behaviors continue as usual.
+고아는 여러 상황에서 생길 수 있다.
 
-The default behavior of the catalog is to automatically remove orphaned
-entities. However, if you want to keep them instead, you can disable the
-automated cleanup with the following app-config option.
+- catalog-info YAML 파일을 버전 관리 시스템 안에서 다른 곳으로 옮기면서 카탈로그의
+  등록 정보를 업데이트하지 않으면, 사실상 등록된 로케이션 "에서" 고아가 된다.
+- 사용자가 해당 부모 catalog-info YAML 파일을 편집해 엔티티 항목을 제거한 경우. 예를
+  들어 부모가 `Location` 엔티티라면, 자식 엔티티가 든 파일을 가리키는
+  `target`/`targets` 줄을 고치거나 지우면 고아가 생길 수 있다.
+- 또 다른 흔한 원인은 원격 시스템을 훑으며 엔티티를 찾는 대규모 배치 프로세서가 전에
+  찾던 것을 더 이상 찾지 못하는 경우다. 원격 시스템에서 데이터가 옮겨졌거나 삭제되었을
+  수 있다. 예를 들어 어떤 사람이 퇴사하면 LDAP 조직 디스커버리 프로세서가 고아가 된
+  `User` 엔티티를 남길 수 있다. 이는 프로세서에만 해당한다. 엔티티 프로바이더를 쓰는
+  수집은 아래에서 설명하듯이 다르게 동작한다.
+
+> 파일을 제거하거나, 실수로 파일을 망가뜨려 제대로 읽을 수 없게 되어도 고아가 _되지는
+> 않는다_. 특정 원격 위치를 찾거나 읽지 못하는 경우를 포함한 치명적 오류는 엔티티에
+> 그대로 표시되어 소유자에게 문제가 있음을 알린다. 하지만 처리와 그 밖의 동작은 평소대로
+> 계속된다.
+
+카탈로그는 기본적으로 고아 엔티티를 자동으로 제거한다. 고아 엔티티를 남겨 두고
+싶다면 다음 app-config 옵션으로 자동 정리를 끌 수 있다.
 
 ```yaml
 catalog:
   orphanStrategy: keep
 ```
 
-## Implicit Deletion
+<a id="implicit-deletion"></a>
 
-Entity providers - not processors - are subject to _eager_ deletion of entities,
-which may trigger the implicit deletion of more than just the entity you thought
-you were deleting. This concept is explained here.
+## 암묵적 삭제
 
-Recall that all entity providers manage a private "bucket" of entities, as
-described in the [External integrations](external-integrations/index.md) article. They
-can perform some operations on those entities, including additions, updates, and
-deletions. Entity additions/updates are subject to the regular processing loops,
-which means that bucket entities may end up forming roots of an entire graph of
-entities that are emitted by those processors as they recursively work they way
-through the bucket contents and its descendants.
+프로세서가 아니라 엔티티 프로바이더가 엔티티를 _즉시_ 삭제하는 대상이다. 이 때문에
+삭제하려던 엔티티보다 더 많은 엔티티가 암묵적으로 삭제될 수 있다. 여기서는 이 개념을
+설명한다.
 
-When a provider issues a deletion of an entity in its bucket, that entity as
-well as _the entire tree of entities processed out of it_, if any, are
-considered for immediate deletion. Note "considered" - they are deleted if and
-only if they would otherwise have become orphaned (no other parent entities
-emitting them). Since the graph of entities is not strictly a tree, multiple
-roots may actually end up indirectly referencing a node farther down in the
-graph. If that's the case, that node won't go away until all such roots go away.
+[외부 통합](external-integrations/index.md) 글에서 설명했듯이, 모든 엔티티
+프로바이더는 자기만의 엔티티 "버킷"을 관리한다. 프로바이더는 이 엔티티에 추가,
+업데이트, 삭제 같은 작업을 할 수 있다. 엔티티 추가와 업데이트는 일반 처리 루프를
+거친다. 그래서 프로세서가 버킷 내용과 그 하위 항목을 재귀적으로 처리하며 엔티티를
+내보내다 보면, 버킷 엔티티가 엔티티 그래프 전체의 루트가 될 수 있다.
 
-URLs to yaml files that you register using either the Create button or add to
-your app-config, are both handled by entity providers. That means that this
-implicit deletion mechanism comes into play in some everyday circumstances.
-Let's illustrate.
+프로바이더가 버킷 안의 엔티티를 삭제하면, 그 엔티티와 _그것에서 처리되어 나온 엔티티
+트리 전체_(있는 경우)가 즉시 삭제 대상으로 검토된다. "검토된다"는 점에 주목하자. 이
+엔티티들은 삭제하지 않았다면 고아가 되었을 경우(자신을 내보내는 다른 부모 엔티티가
+없는 경우)에만 삭제된다. 엔티티 그래프가 엄밀한 트리는 아니어서 여러 루트가 그래프
+아래쪽의 한 노드를 간접적으로 참조할 수도 있다. 그런 경우 그 노드는 해당 루트가 모두
+사라져야 사라진다.
 
-Imagine that you have a monorepo, with a single `Location` entity in a
-catalog-info file at the root, and that entity points to three other
-catalog-info files in the repo with a `Component` entity in each one.
+Create 버튼으로 등록하거나 app-config에 추가한 yaml 파일 URL은 둘 다 엔티티
+프로바이더가 처리한다. 그래서 이 암묵적 삭제 방식은 일상적인 상황에서도 작동한다.
+예를 들어 보자.
+
+모노레포가 있고, 루트의 catalog-info 파일에 `Location` 엔티티가 하나 있으며, 그
+엔티티가 리포지터리 안의 다른 catalog-info 파일 세 개를 가리킨다고 하자. 각 파일에는
+`Component` 엔티티가 하나씩 있다.
 
 ```text
 /
@@ -331,38 +294,31 @@ catalog-info files in the repo with a `Component` entity in each one.
   catalog-info.yaml       <- kind: Location
 ```
 
-If you register the root `Location` entity, the actual effect is that _five_
-entities appear in the catalog. First, one that is named `generated-`-something,
-which corresponds to the registered URL itself. That's the one that the provider
-has put in its "bucket". Then, as processing loops chug along, the `Location`
-entity you pointed to appears as a child of that, and then the three `Component`
-entities appear in turn as children of the `Location`.
+루트 `Location` 엔티티를 등록하면 실제로는 엔티티 _다섯 개_가 카탈로그에 나타난다.
+먼저 `generated-`로 시작하는 이름의 엔티티가 하나 생기는데, 이는 등록한 URL 자체에
+해당한다. 프로바이더가 자기 "버킷"에 넣은 것이 이 엔티티다. 그다음 처리 루프가 돌면서
+가리킨 `Location` 엔티티가 그 자식으로 나타나고, 이어서 `Component` 엔티티 세 개가
+`Location`의 자식으로 나타난다.
 
-As an end user of the Backstage interface, you may now want to delete one of the
-three `Component` entities. You do that by visiting the three-dots menu in the
-top right of an entity view. The popup dialog that appears will inform you that
-actually this entity belongs to a certain root, and that you may want to remove
-that root instead (which corresponds to unregistering the originally registered
-URL). If you choose to do so, _all_ of the aforementioned five entities will
-actually be deleted in the same operation.
+Backstage 인터페이스의 최종 사용자로서 이제 `Component` 엔티티 세 개 중 하나를
+삭제하고 싶을 수 있다. 엔티티 화면 오른쪽 위의 점 세 개 메뉴로 들어가면 된다. 이때
+나타나는 팝업 대화 상자는 이 엔티티가 실제로는 특정 루트에 속해 있으며, 대신 그 루트를
+제거하고 싶을 수도 있다고 알려 준다(이는 처음 등록한 URL을 등록 해제하는 것에
+해당한다). 그렇게 하면 앞에서 말한 엔티티 다섯 개가 _모두_ 같은 작업으로 삭제된다.
 
-If you did not want to perform this aggressive pruning, you might have instead
-chosen to remove one of the `target` rows of your `Location` catalog-info file,
-and then deleted the catalog-info file that contained the `Component` you wanted
-to get rid of. Now the catalog would be left with an orphaned component, and you
-would instead be able to use the explicit deletion (see below) to delete that
-single component.
+이렇게 공격적으로 정리하고 싶지 않았다면, 대신 `Location` catalog-info 파일의
+`target` 줄 중 하나를 지우고, 없애려던 `Component`가 든 catalog-info 파일을 삭제할 수도
+있었다. 그러면 카탈로그에는 고아 컴포넌트가 남고, 명시적 삭제(아래 참고)로 그 컴포넌트
+하나만 삭제할 수 있다.
 
-## Explicit Deletion
+<a id="explicit-deletion"></a>
 
-The catalog and its REST API also permits direct deletion of individual
-entities. This makes sense to do on orphaned entities; entities that aren't
-being actively kept up to date by any parent entities. The popup interface under
-the three-dots menu option of entity views does offer this option, and the
-orphaned status can be seen in an info box at the top of the entity's overview
-page.
+## 명시적 삭제
 
-However, if you were to try to do an explicit deletion on an entity that's
-being kept actively updated by a parent entity, it would just reappear again
-shortly thereafter when the processing loops reconsider the parent entity that's
-still in there.
+카탈로그와 그 REST API에서는 개별 엔티티를 직접 삭제할 수도 있다. 이는 고아 엔티티,
+즉 어떤 부모 엔티티도 적극적으로 최신 상태를 유지하지 않는 엔티티에 하는 것이 맞다.
+엔티티 화면의 점 세 개 메뉴 아래 팝업 인터페이스에서 이 옵션을 제공하며, 고아 상태는
+엔티티 개요 페이지 위쪽의 정보 상자에서 볼 수 있다.
+
+하지만 부모 엔티티가 적극적으로 업데이트하고 있는 엔티티를 명시적으로 삭제하면,
+처리 루프가 여전히 남아 있는 부모 엔티티를 다시 검토할 때 곧 다시 나타난다.

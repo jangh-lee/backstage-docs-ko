@@ -1,19 +1,19 @@
 ---
-title: Gitea Locations
-description: Integrating source code stored in Gitea into the Backstage catalog
+title: Gitea 로케이션
+description: Gitea에 저장된 소스 코드를 Backstage 카탈로그에 통합하기
 sidebar:
-  label: Locations
+  label: 로케이션
 ---
 
-The Gitea integration supports loading catalog entities from a hosted repository. Entities can be added to
-[static catalog configuration](../../features/software-catalog/configuration.md),
-registered with the
+Gitea 통합은 호스팅된 리포지터리에서 카탈로그 엔티티를 불러오는 기능을 지원한다. 엔티티는
+[정적 카탈로그 설정](../../features/software-catalog/configuration.md)에
+추가하거나
 [catalog-import](https://github.com/backstage/backstage/tree/master/plugins/catalog-import)
-plugin.
+플러그인으로 등록할 수 있다.
 
-## Configuration
+## 설정
 
-To use this integration, add configuration to your root `app-config.yaml`:
+이 통합을 사용하려면 루트 `app-config.yaml`에 설정을 추가한다.
 
 ```yaml
 integrations:
@@ -25,14 +25,12 @@ integrations:
       password: ${GITEA_PASSWORD}
 ```
 
-Directly under the `gitea` key is a list of provider configurations, where you
-can list the Gitea instances you want to be able to fetch
-data from. Each entry is a structure with up to four elements:
+`gitea` 키 바로 아래는 프로바이더 설정 목록이다.
+데이터를 가져올 Gitea 인스턴스를 여기에 나열한다. 각 항목은 최대 네 개의 요소로 이루어진 구조다.
 
-- `host`: The host of the gitea instance that you want to match on.
-- `baseUrl` (optional): Needed if the Gitea instance is not reachable at
-  the base of the `host` option (e.g. `https://git.company.com/gitea`). This is the address that you would open in a browser.
-- `username` (optional): The gitea username to use in API requests.
-- `password` (optional): The password or api token to authenticate with.
+- `host`: 일치시킬 Gitea 인스턴스의 호스트.
+- `baseUrl` (선택): Gitea 인스턴스가 `host` 옵션의 기본 주소(예: `https://git.company.com/gitea`)에서 접근되지 않을 때 필요하다. 브라우저에서 여는 주소다.
+- `username` (선택): API 요청에 사용할 Gitea 사용자 이름.
+- `password` (선택): 인증에 사용할 비밀번호 또는 API 토큰.
 
-You may supply only the `password` field, if authenticating via API access tokens (generated in Settings > Applications).
+API 액세스 토큰(설정 > 애플리케이션에서 생성)으로 인증하는 경우에는 `password` 필드만 제공해도 된다.

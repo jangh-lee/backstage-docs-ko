@@ -1,31 +1,31 @@
 ---
-title: Templating Extensions
-description: Templating extensions system
+title: 템플릿 익스텐션
+description: 템플릿 익스텐션 시스템
 ---
 
-Backstage templating is powered by [Nunjitsu][], a secure template engine that
-supports a focused subset of [Nunjucks][] syntax. Use the Nunjucks templating
-documentation as a general syntax reference, and check the
-[Nunjitsu compatibility guide][] for the supported features.
+Backstage 템플릿은 [Nunjitsu][]로 동작한다. Nunjitsu는 [Nunjucks][] 문법 중
+필요한 일부만 지원하는 안전한 템플릿 엔진이다. 일반적인 문법은 Nunjucks 템플릿
+문서를 참고하고, 지원하는 기능은
+[Nunjitsu 호환성 가이드][nunjitsu compatibility guide]에서 확인한다.
 
-# Templating Filters
+# 템플릿 필터
 
-The [filter][] is a critical mechanism for rendering Scaffolder templates,
-providing a means of transforming values in a familiar [piped][] fashion.
-Templating filters are functions that help you transform data, extract specific
-information, and perform various operations in Scaffolder templates.
+[필터][filter]는 스캐폴더(Scaffolder) 템플릿을 렌더링하는 핵심 메커니즘으로,
+익숙한 [파이프][piped] 방식으로 값을 변환하는 수단을 제공한다.
+템플릿 필터는 스캐폴더 템플릿에서 데이터를 변환하고, 특정 정보를 추출하고,
+여러 작업을 수행하도록 돕는 함수다.
 
-## Built-in
+## 내장 필터
 
-Backstage provides out of the box the following set of "built-in" templating
-filters (to create your own custom filters, look to the section [Custom Filter](#custom-filter) hereafter):
+Backstage는 다음과 같은 "내장" 템플릿 필터를 기본으로
+제공한다(사용자 정의 필터를 직접 만들려면 뒤에 나오는 [사용자 정의 필터](#custom-filter) 절을 참고한다).
 
 ### parseRepoUrl
 
-The `parseRepoUrl` filter parses a repository URL into its constituent parts:
-`owner`, repository name (`repo`), etc.
+`parseRepoUrl` 필터는 리포지터리 URL을 `owner`, 리포지터리 이름(`repo`) 같은
+구성 요소로 파싱한다.
 
-**Usage Example:**
+**사용 예:**
 
 ```yaml
 - id: log
@@ -35,17 +35,17 @@ The `parseRepoUrl` filter parses a repository URL into its constituent parts:
     message: ${{ parameters.repoUrl | parseRepoUrl }}
 ```
 
-- **Input**: `github.com?repo=backstage&owner=backstage`
-- **Output**: "RepoSpec" (see [parseRepoUrl][])
+- **입력**: `github.com?repo=backstage&owner=backstage`
+- **출력**: "RepoSpec"([parseRepoUrl][] 참고)
 
 ### parseEntityRef
 
-The `parseEntityRef` filter allows you to extract different parts of
-an entity reference, such as the `kind`, `namespace`, and `name`.
+`parseEntityRef` 필터로 엔티티 참조에서 `kind`, `namespace`, `name` 같은
+각 부분을 추출할 수 있다.
 
-**Usage example**
+**사용 예**
 
-1. Without context
+1. 컨텍스트 없이
 
 ```yaml
 - id: log
@@ -55,10 +55,10 @@ an entity reference, such as the `kind`, `namespace`, and `name`.
     message: ${{ parameters.owner | parseEntityRef }}
 ```
 
-- **Input**: `group:techdocs`
-- **Output**: [CompoundEntityRef][]
+- **입력**: `group:techdocs`
+- **출력**: [CompoundEntityRef][]
 
-1. With context
+1. 컨텍스트와 함께
 
 ```yaml
 - id: log
@@ -68,14 +68,14 @@ an entity reference, such as the `kind`, `namespace`, and `name`.
     message: ${{ parameters.owner | parseEntityRef({ defaultKind:"group", defaultNamespace:"another-namespace" }) }}
 ```
 
-- **Input**: `techdocs`
-- **Output**: [CompoundEntityRef][]
+- **입력**: `techdocs`
+- **출력**: [CompoundEntityRef][]
 
 ### pick
 
-The `pick` filter allows you to select a specific property (e.g. `kind`, `namespace`, `name`) from an object.
+`pick` 필터로 객체에서 특정 속성(예: `kind`, `namespace`, `name`)을 선택할 수 있다.
 
-**Usage Example**
+**사용 예**
 
 ```yaml
 - id: log
@@ -85,14 +85,14 @@ The `pick` filter allows you to select a specific property (e.g. `kind`, `namesp
     message: ${{ parameters.owner | parseEntityRef | pick('name') }}
 ```
 
-- **Input**: `{ kind: 'Group', namespace: 'default', name: 'techdocs' }`
-- **Output**: `techdocs`
+- **입력**: `{ kind: 'Group', namespace: 'default', name: 'techdocs' }`
+- **출력**: `techdocs`
 
 ### projectSlug
 
-The `projectSlug` filter generates a project slug from a repository URL.
+`projectSlug` 필터는 리포지터리 URL에서 프로젝트 슬러그를 생성한다.
 
-**Usage Example**
+**사용 예**
 
 ```yaml
 - id: log
@@ -102,29 +102,27 @@ The `projectSlug` filter generates a project slug from a repository URL.
     message: ${{ parameters.repoUrl | projectSlug }}
 ```
 
-- **Input**: `github.com?repo=backstage&owner=backstage`
-- **Output**: `backstage/backstage`
+- **입력**: `github.com?repo=backstage&owner=backstage`
+- **출력**: `backstage/backstage`
 
-# Templating Globals
+# 템플릿 전역 값
 
-In addition to its powerful filtering functionality, Nunjitsu allows access from
-the template expression context to specified globally-accessible references.
-Backstage propagates this capability via the scaffolder backend plugin, which we
-shall soon see in action.
+Nunjitsu는 강력한 필터 기능 외에도, 템플릿 표현식 컨텍스트에서 지정한
+전역 참조에 접근할 수 있게 한다. Backstage는 스캐폴더 백엔드 플러그인으로 이 기능을
+제공하며, 곧 실제 동작을 살펴본다.
 
-# Customizing the templating environment
+# 템플릿 환경 사용자 정의
 
-Custom plugins make it possible to install your own templating extensions, which
-may be any combination of filters, global functions and global values. With the
-new backend you would use a scaffolder plugin module for this; later we will
-demonstrate the analogous approach with the old backend.
+사용자 정의 플러그인으로 직접 만든 템플릿 익스텐션을 설치할 수 있다. 템플릿 익스텐션은
+필터, 전역 함수, 전역 값을 어떻게든 조합한 것이다. 새 백엔드에서는 이를 위해
+스캐폴더 플러그인 모듈을 쓴다. 기존 백엔드에서 쓰는 비슷한 방식은 뒤에서 살펴본다.
 
-## Streamlining Templating Extension Module Creation with the Backstage CLI
+## Backstage CLI로 템플릿 익스텐션 모듈 만들기 간소화하기
 
-The creation of a "template environment customization" module in Backstage can
-be accelerated using the Backstage CLI.
+Backstage CLI를 쓰면 Backstage에서 "템플릿 환경 사용자 정의" 모듈을 더 빨리
+만들 수 있다.
 
-Start by using the `yarn backstage-cli new` command to generate a scaffolder module. This command sets up the necessary boilerplate code, providing a smooth start:
+먼저 `yarn backstage-cli new` 명령으로 스캐폴더 모듈을 생성한다. 이 명령이 필요한 보일러플레이트 코드를 준비해 주므로 순조롭게 시작할 수 있다.
 
 ```shell-session
 $ yarn backstage-cli new
@@ -138,9 +136,9 @@ $ yarn backstage-cli new
   web-library - A library package, exporting shared functionality for web environments
 ```
 
-When prompted, use the arrow keys to select the option to generate a `backend-plugin-module`.
-Since we want to extend the Scaffolder backend, enter `scaffolder` when prompted for the ID of the plugin to extend.
-Next, enter the ID (name) of your module. This will be appended to the `scaffolder-backend-module-` prefix. The CLI will then generate the required files and directory structure, for example:
+선택지가 나오면 화살표 키로 `backend-plugin-module` 생성 옵션을 선택한다.
+스캐폴더 백엔드를 확장하려는 것이므로, 확장할 플러그인의 ID를 물으면 `scaffolder`를 입력한다.
+다음으로 모듈의 ID(이름)를 입력한다. 이 값은 `scaffolder-backend-module-` 접두사 뒤에 붙는다. 그러면 CLI가 필요한 파일과 디렉터리 구조를 생성한다. 예를 들면 다음과 같다.
 
 ```text
 ? Enter the ID of the plugin [required] scaffolder
@@ -153,7 +151,7 @@ Next, enter the ID (name) of your module. This will be appended to the `scaffold
 🎉  Successfully created backend-plugin-module
 ```
 
-**Directory Structure**
+**디렉터리 구조**
 
 ```text
 plugins
@@ -166,26 +164,25 @@ plugins
 │       └── module.ts
 ```
 
-## Writing your Module
+## 모듈 작성하기
 
-Once the CLI has generated the essential structure for your new scaffolder
-module, it's time to implement our templating extensions. Here we'll demonstrate
-how to create each of the supported extension types.
+CLI가 새 스캐폴더 모듈의 기본 구조를 생성했으면 이제 템플릿 익스텐션을
+구현할 차례다. 여기서는 지원하는 익스텐션 유형을 하나씩 만드는 방법을
+보여 준다.
 
-`src/module.ts` is where the magic happens. First, we prepare to utilize the
-associated (_**alpha** phase_) API extension point by adding the below import to `src/module.ts`:
+핵심 작업은 `src/module.ts`에서 이루어진다. 먼저 `src/module.ts`에 다음 import를 추가해
+관련 API 익스텐션 포인트(_**알파** 단계_)를 쓸 준비를 한다.
 
 ```ts
 import { scaffolderTemplatingExtensionPoint } from '@backstage/plugin-scaffolder-node/alpha';
 ```
 
-Considering the generated code, you may observe that everything rests on the
-`createBackendModule` call, which after providing some minimal metadata to
-establish context, specifies a `register` callback whose sole responsibility
-here is to call, in turn, `registerInit` against the
-`BackendModuleRegistrationPoints` argument it receives. Modify this call to
-make the `scaffolderTemplatingExtensionPoint` available to the specified `init`
-function:
+생성된 코드를 보면 모든 것이 `createBackendModule` 호출을 바탕으로 한다는 것을
+알 수 있다. 이 호출은 컨텍스트를 정하는 최소한의 메타데이터를 받은 뒤
+`register` 콜백을 지정한다. 여기서 이 콜백이 하는 일은 전달받은
+`BackendModuleRegistrationPoints` 인자에 `registerInit`을 호출하는 것뿐이다.
+지정한 `init` 함수에서 `scaffolderTemplatingExtensionPoint`를 쓸 수 있도록 이 호출을
+다음과 같이 수정한다.
 
 ```ts
   register(reg) {
@@ -204,15 +201,17 @@ function:
   };
 ```
 
-Now we're ready to extend the scaffolder templating engine. For our purposes
-here we'll drop everything in `module.ts`; use your own judgment as to the
-organization of your real-world plugin modules.
+이제 스캐폴더 템플릿 엔진을 확장할 준비가 됐다. 여기서는 편의상
+모든 코드를 `module.ts`에 넣는다. 실제 플러그인 모듈의 구성은 상황에 맞게
+판단한다.
 
-### Custom Filter
+<a id="custom-filter"></a>
 
-In this contrived example we add a filter to test whether the incoming string
-value contains (at least) a specified number of occurrences of a given
-substring. We can easily define this by adding code to our `init` callback:
+### 사용자 정의 필터
+
+이 인위적인 예제에서는 들어온 문자열 값에 주어진 부분 문자열이 지정한 횟수만큼
+(최소한) 나타나는지 검사하는 필터를 추가한다. `init` 콜백에 코드를 추가하면
+쉽게 정의할 수 있다.
 
 ```ts
 async init({
@@ -237,17 +236,16 @@ async init({
 },
 ```
 
-This demonstrates the bare minimum: a TypeScript `Record` of named templating
-filter implementations to register. However, by adopting an alternate structure
-we can document our filter with additional metadata; to utilize this capability
-we begin by adding a new import:
+이것이 최소한의 형태로, 등록할 템플릿 필터 구현을 이름별로 담은 TypeScript `Record`다.
+하지만 다른 구조를 쓰면 추가 메타데이터로 필터를 문서화할 수 있다. 이 기능을
+쓰려면 먼저 새 import를 추가한다.
 
 ```ts
 import { createTemplateFilter } from '@backstage/plugin-scaffolder-node/alpha';
 ```
 
-Then, update your `init` implementation to specify an array rather than an
-object/record:
+그다음 `init` 구현에서 객체/레코드 대신 배열을 지정하도록
+수정한다.
 
 ```ts
 async init({
@@ -276,13 +274,13 @@ async init({
 },
 ```
 
-With this we have added a `description` to our filter, which helps a template
-author to understand the filter's purpose.
+이렇게 해서 필터에 `description`을 추가했다. 템플릿 작성자는 이 설명으로
+필터의 목적을 이해할 수 있다.
 
-#### Schema
+#### 스키마
 
-To enhance our filter documentation further, we will specify its `schema`
-using a callback against the [Zod][] schema declaration library:
+필터 문서를 더 보강하기 위해, [Zod][] 스키마 선언 라이브러리를 쓰는 콜백으로
+`schema`를 지정한다.
 
 ```ts
     createTemplateFilter({
@@ -301,11 +299,10 @@ using a callback against the [Zod][] schema declaration library:
     }),
 ```
 
-Because a filter is, in fact, a function, its schema is defined by generating a
-[Zod function schema][zod-fn] against the parameter supplied to our schema
-callback. A filter function is required to have at least one argument; in this
-example, we have two additional arguments. But what if we modify our filter's
-implementation function to make `times` optional? Code:
+필터는 사실 함수이므로, 스키마 콜백에 전달된 파라미터로
+[Zod 함수 스키마][zod-fn]를 생성해 스키마를 정의한다. 필터 함수에는 인자가
+최소 하나 있어야 하며, 이 예제에는 인자가 두 개 더 있다. 그런데 필터의
+구현 함수를 수정해 `times`를 선택 인자로 만들면 어떻게 될까? 코드는 다음과 같다.
 
 ```ts
     createTemplateFilter({
@@ -313,16 +310,16 @@ implementation function to make `times` optional? Code:
       ...,
       filter: (arg: string, substring: string, times?: number) => {
         if (times === undefined) {
-          // note that, in real life, calling a global function directly from the template would suffice rather than implementing a filter:
+          // 실제로는 필터를 구현하기보다 템플릿에서 전역 함수를 직접 호출하는 것으로 충분하다:
           return arg.includes(substring);
         }
-        // original implementation follows
+        // 이후 원래 구현이 이어진다
         ...
       },
     }),
 ```
 
-In this case we should modify our `schema`:
+이 경우 `schema`도 수정해야 한다.
 
 ```ts
     createTemplateFilter({
@@ -343,9 +340,9 @@ In this case we should modify our `schema`:
     }),
 ```
 
-#### Filter Example Documentation
+#### 필터 예제 문서화
 
-Our filter documentation may benefit from examples which we specify thus:
+필터 문서에 예제를 넣으면 도움이 될 수 있다. 예제는 다음과 같이 지정한다.
 
 ```ts
     createTemplateFilter({
@@ -381,11 +378,10 @@ Our filter documentation may benefit from examples which we specify thus:
     }),
 ```
 
-### Custom Global Function
+### 사용자 정의 전역 함수
 
-In case your template needs access to a value generated from a function not
-appropriately modeled as a filter, Nunjitsu supports the direct invocation of
-[global functions][global-fn]. We might, for example, add to `init`:
+필터로 모델링하기에 적절하지 않은 함수가 생성한 값을 템플릿에서 써야 한다면,
+Nunjitsu가 지원하는 [전역 함수][global-fn] 직접 호출을 쓸 수 있다. 예를 들어 `init`에 다음을 추가할 수 있다.
 
 ```ts
 async init({
@@ -399,11 +395,10 @@ async init({
 },
 ```
 
-Here we have implemented a simple mechanism to obtain a timestamp (note that
-because we can only pass JSON-compatible--or `undefined`--values we have chosen
-to model a date/time as an ISO string) using a globally available function.
+여기서는 전역으로 쓸 수 있는 함수로 타임스탬프를 얻는 간단한 메커니즘을 구현했다(JSON 호환
+값이나 `undefined`만 전달할 수 있으므로 날짜/시간을 ISO 문자열로 모델링했다).
 
-Again we have the option to make our global function self-documenting. Import:
+이번에도 전역 함수가 스스로를 문서화하도록 만들 수 있다. 다음을 import한다.
 
 ```ts
 import {
@@ -412,7 +407,7 @@ import {
 } from '@backstage/plugin-scaffolder-node/alpha';
 ```
 
-Then modify:
+그다음 다음과 같이 수정한다.
 
 ```ts
   ...
@@ -426,10 +421,10 @@ Then modify:
   ]);
 ```
 
-#### Schema
+#### 스키마
 
-Declaring a global function schema is quite like the schema declaration for a
-templating filter:
+전역 함수 스키마 선언은 템플릿 필터의 스키마 선언과
+거의 같다.
 
 ```ts
     createTemplateGlobal({
@@ -439,9 +434,9 @@ templating filter:
     }),
 ```
 
-#### Global Function Example Documentation
+#### 전역 함수 예제 문서화
 
-Again, this works in the same way as filter examples:
+이것도 필터 예제와 같은 방식으로 동작한다.
 
 ```ts
     createTemplateGlobal({
@@ -455,7 +450,7 @@ Again, this works in the same way as filter examples:
   input:
     message: Current date/time: \${{ now() }}
           `,
-          // optional `notes` omitted from this example
+          // 이 예제에서는 선택 항목인 `notes`를 생략했다
         },
       ],
       ...,
@@ -463,10 +458,10 @@ Again, this works in the same way as filter examples:
 
 ```
 
-### Custom Global Value
+### 사용자 정의 전역 값
 
-Alternatively, you may need to provide templates access to a simple JSON value, which can
-be registered in this manner:
+또는 템플릿에서 간단한 JSON 값에 접근하게 해야 할 수도 있다. 이런 값은 다음과 같이
+등록한다.
 
 ```ts
 async init({
@@ -481,7 +476,7 @@ async init({
 },
 ```
 
-Or the documenting form:
+문서화하는 형태로 쓰면 다음과 같다.
 
 ```ts
 async init({
@@ -501,20 +496,20 @@ async init({
 },
 ```
 
-## Register Templating Extensions with the Legacy Backend System
+## 레거시 백엔드 시스템에서 템플릿 익스텐션 등록하기
 
-Users of the original Backstage backend can register templating extensions by
-specifying options to the scaffolder backend plugin's `createRouter` function
-(customarily called in `packages/backend/src/plugins/scaffolder.ts`):
+기존 Backstage 백엔드를 쓰는 사용자는 스캐폴더 백엔드 플러그인의 `createRouter` 함수
+(보통 `packages/backend/src/plugins/scaffolder.ts`에서 호출한다)에 옵션을 지정해
+템플릿 익스텐션을 등록할 수 있다.
 
-- `additionalTemplateFilters` - either of:
-  - object mapping filter name to implementation function, or
-  - array of documented templating filters as returned by the
-    utility function `createTemplateFilter`
-- `additionalTemplateGlobals` - either of:
-  - object mapping global name to value or function, or
-  - array of documented global functions and values as returned by the utility
-    functions `createTemplateGlobalFunction` and `createTemplateGlobalValue`
+- `additionalTemplateFilters` - 다음 중 하나
+  - 필터 이름을 구현 함수에 매핑한 객체
+  - 유틸리티 함수 `createTemplateFilter`가 반환한, 문서화된 템플릿 필터의
+    배열
+- `additionalTemplateGlobals` - 다음 중 하나
+  - 전역 이름을 값이나 함수에 매핑한 객체
+  - 유틸리티 함수 `createTemplateGlobalFunction`과 `createTemplateGlobalValue`가
+    반환한, 문서화된 전역 함수와 값의 배열
 
 [nunjitsu]: https://github.com/Rugvip/nunjitsu
 [nunjitsu compatibility guide]: https://github.com/Rugvip/nunjitsu/blob/main/docs/compatibility.md

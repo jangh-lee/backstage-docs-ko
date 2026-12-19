@@ -1,13 +1,13 @@
 ---
-title: Value References
+title: 값 참조
 slug: docs/frontend-system/architecture/references
-description: Value References
+description: 값 참조
 ---
 
 <!--
 
-Describe the generic concept of references as used for ApiRef, ExtensionDataRef, RouteRef, ComponentRef, etc.
+ApiRef, ExtensionDataRef, RouteRef, ComponentRef 등에 쓰이는 참조의 일반 개념을 설명한다.
 
-Talk about the usage and how helper functions allows type-safe access to the values that the references represent.
+사용법과 헬퍼 함수로 참조가 나타내는 값에 타입 안전하게 접근하는 방법을 다룬다.
 
  -->

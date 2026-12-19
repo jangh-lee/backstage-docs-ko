@@ -1,26 +1,26 @@
 ---
-title: Git-tracked TODOs
+title: Git에서 추적하는 할 일
 slug: docs/golden-path/plugins/backend/reading-from-source
-description: How to ingest TODOs from source code repositories into your plugin
+description: 소스 코드 리포지터리의 할 일을 플러그인으로 수집하는 방법
 sidebar:
-  label: Integrating with SCMs
+  label: SCM과 통합하기
 ---
 
-Problem: Your users have a lot of `// TODO:` comments scattered across their repositories and would love to see them surfaced alongside the TODOs they create manually. Backstage already knows where each component lives — through the `backstage.io/source-location` annotation on catalog entities — so we can fetch the source for any component the user owns and harvest those comments.
+문제: 사용자의 리포지터리 곳곳에 `// TODO:` 주석이 흩어져 있고, 사용자는 이를 직접 만든 할 일과 함께 보고 싶어 한다. Backstage는 카탈로그 엔티티의 `backstage.io/source-location` 어노테이션으로 각 컴포넌트가 어디에 있는지 이미 알고 있다. 따라서 사용자가 소유한 컴포넌트의 소스를 가져와 이 주석을 모을 수 있다.
 
-To do this we need three things:
+이를 위해 세 가지가 필요하다.
 
-1. **Credentials** to talk to the SCM provider (GitHub, GitLab, …).
-2. A way to **find** the repositories we care about.
-3. A way to **fetch** their contents.
+1. SCM 프로바이더(GitHub, GitLab 등)와 통신할 **자격 증명**.
+2. 대상 리포지터리를 **찾는** 방법.
+3. 리포지터리의 내용을 **가져오는** 방법.
 
-Backstage gives us all three through the `integrations` config and the `urlReader` core service.
+Backstage는 `integrations` 설정과 `urlReader` 코어 서비스로 이 세 가지를 모두 제공한다.
 
-## Authenticating
+## 인증하기
 
-The `urlReader` service uses the `integrations` block of your config to figure out how to authenticate against each SCM. You don't need to write any auth code yourself — once a host is registered there, every call you make through `urlReader` will pick up the right token.
+`urlReader` 서비스는 설정의 `integrations` 블록을 보고 SCM마다 인증하는 방법을 알아낸다. 인증 코드를 직접 작성할 필요는 없다. 호스트를 한 번 등록하면 `urlReader`를 거치는 모든 호출이 알맞은 토큰을 가져다 쓴다.
 
-For local development, define the integration in `app-config.local.yaml`, creating it in the project root if it does not exist yet. That file is ignored by Git, so you can paste a Personal Access Token straight in without it landing in any committed or shared file:
+로컬 개발에서는 `app-config.local.yaml`에 통합을 정의한다. 파일이 없으면 프로젝트 루트에 만든다. 이 파일은 Git이 무시하므로 개인 액세스 토큰(Personal Access Token)을 그대로 붙여 넣어도 커밋되거나 공유되는 파일에 들어가지 않는다.
 
 ```yaml title="app-config.local.yaml"
 integrations:
@@ -29,26 +29,26 @@ integrations:
       token: ghp_yourPersonalAccessTokenHere
 ```
 
-Use a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token) limited to the repositories you want to scan, with only the **Contents: Read-only** and **Commit statuses: Read-only** repository permissions. Avoid a classic token with the `repo` scope: it grants write access to every repository your account can reach. Public-only setups can omit the token entirely.
+스캔할 리포지터리로만 범위를 좁히고 리포지터리 권한은 **Contents: Read-only**와 **Commit statuses: Read-only**만 준 [세분화된 개인 액세스 토큰](https://docs.github.com/en/authentication/keeping-your-account-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)을 쓴다. `repo` 스코프를 가진 클래식 토큰은 계정이 접근할 수 있는 모든 리포지터리에 쓰기 권한을 주므로 피한다. 공개 리포지터리만 쓰는 환경에서는 토큰을 아예 생략해도 된다.
 
-We deliberately leave the committed `app-config.yaml` alone here. Production deployments should use a [GitHub App](https://backstage.io/docs/integrations/github/github-apps) instead of a personal token. Install it only on the repositories Backstage needs, and grant it read-only **Contents** and **Commit statuses** access. The URL reader also requests the combined commit status for private repositories, so Contents alone is not enough. You still ship credentials with the app, but they rotate automatically and aren't tied to a single user. Putting the development token in the committed file would push a personal-token config onto every environment.
+여기서는 커밋되는 `app-config.yaml`을 일부러 건드리지 않는다. 프로덕션 배포에서는 개인 토큰 대신 [GitHub 앱](https://backstage.io/docs/integrations/github/github-apps)을 써야 한다. Backstage에 필요한 리포지터리에만 설치하고 **Contents**와 **Commit statuses**를 읽기 전용으로 허용한다. URL 리더는 비공개 리포지터리의 종합 커밋 상태도 요청하므로 Contents만으로는 부족하다. 이 경우에도 앱과 함께 자격 증명을 배포해야 하지만, 자격 증명이 자동으로 교체되고 특정 사용자에게 묶이지 않는다. 개발용 토큰을 커밋되는 파일에 넣으면 개인 토큰 설정이 모든 환경에 퍼진다.
 
-### Who can read what
+### 누가 무엇을 읽을 수 있는가
 
-The sync reads repositories with the backend's credentials, not the user's. Backstage does not check whether the user could open the repository themselves. Anyone who can register a Component can point its `backstage.io/source-location` annotation at any repository the backend's credentials can read, make their Group the owner, and run the sync. The TODO comments from that repository then become readable by that Group.
+동기화는 사용자의 자격 증명이 아니라 백엔드의 자격 증명으로 리포지터리를 읽는다. Backstage는 사용자가 그 리포지터리를 직접 열 수 있는지 확인하지 않는다. Component를 등록할 수 있는 사람은 누구나 `backstage.io/source-location` 어노테이션을 백엔드 자격 증명으로 읽을 수 있는 아무 리포지터리로 지정하고, 자기 Group을 소유자로 두고, 동기화를 실행할 수 있다. 그러면 그 리포지터리의 TODO 주석을 해당 Group이 읽을 수 있게 된다.
 
-Before you enable the sync, make sure this matches your trust model:
+동기화를 켜기 전에 이 동작이 조직의 신뢰 모델과 맞는지 확인한다.
 
-- Restrict who can register Catalog entities, for example with a permission policy for `catalog.location.create`. Anyone who can edit an entity's descriptor file can also change its source location, so import entities only from repositories whose write access you control.
-- Scope the integration credential to the repositories you are willing to expose to every Component owner, as described above.
+- 예를 들어 `catalog.location.create` 권한 정책으로 카탈로그 엔티티를 등록할 수 있는 사람을 제한한다. 엔티티의 디스크립터 파일을 수정할 수 있는 사람은 소스 로케이션도 바꿀 수 있으므로, 쓰기 권한을 직접 관리하는 리포지터리에서만 엔티티를 가져온다.
+- 앞서 설명한 대로, 통합 자격 증명의 범위를 모든 Component 소유자에게 공개해도 되는 리포지터리로 한정한다.
 
-The same pattern works for `gitlab`, `bitbucketCloud`, `bitbucketServer`, and `azure`. See the [integrations reference](https://backstage.io/docs/integrations/) for the full list.
+같은 패턴이 `gitlab`, `bitbucketCloud`, `bitbucketServer`, `azure`에도 적용된다. 전체 목록은 [통합 참조](https://backstage.io/docs/integrations/)를 참고한다.
 
-## Querying
+## 조회하기
 
-Now that we can authenticate, we need to know _which_ repositories to scan. We'll lean on the catalog: when the user asks for their TODOs, we'll look up the components they own and read the `backstage.io/source-location` annotation from each one.
+인증은 준비됐으니 _어느_ 리포지터리를 스캔할지 알아야 한다. 카탈로그를 활용한다. 사용자가 자기 할 일을 요청하면 사용자가 소유한 컴포넌트를 찾아 각각의 `backstage.io/source-location` 어노테이션을 읽는다.
 
-First, plumb the `urlReader` service into `TodoListService` alongside the catalog client we already have:
+먼저 이미 있는 카탈로그 클라이언트와 함께 `urlReader` 서비스를 `TodoListService`에 연결한다.
 
 ```diff title="src/services/TodoListService.ts"
  import {
@@ -79,9 +79,9 @@ First, plumb the `urlReader` service into `TodoListService` alongside the catalo
  });
 ```
 
-Wire `urlReader` and `userInfo` through the constructor the same way you did for `database` in the previous step.
+`urlReader`와 `userInfo`도 이전 단계에서 `database`를 연결한 것과 같은 방식으로 생성자에 연결한다.
 
-Next, add `@backstage/catalog-model` to the backend, then add a method that asks the catalog for the components owned by the calling user, or by any Group the user belongs to, and returns their source locations:
+다음으로 백엔드에 `@backstage/catalog-model`을 추가한다. 그런 다음 호출한 사용자나 사용자가 속한 Group이 소유한 컴포넌트를 카탈로그에 요청하고, 그 소스 로케이션을 반환하는 메서드를 추가한다.
 
 ```shell
 yarn workspace @internal/backstage-plugin-todo-backend add @backstage/catalog-model
@@ -96,19 +96,19 @@ import type { BackstageCredentials } from '@backstage/backend-plugin-api';
 import type { BackstageUserPrincipal } from '@backstage/backend-plugin-api';
 
 async listOwnedSources(options: {
-  // Typed as a user principal; the router already enforces `allow: ['user']`
-  // before we get here.
+  // 사용자 주체 타입으로 지정한다. 여기에 오기 전에 라우터가
+  // 이미 `allow: ['user']`를 강제한다.
   credentials: BackstageCredentials<BackstageUserPrincipal>;
 }): Promise<{ entityRef: string; url: string }[]> {
-  // A Component is usually owned by a Group rather than by the user directly,
-  // so filter by every ownership reference the user has, not only their own.
+  // Component는 보통 사용자가 아니라 Group이 소유한다.
+  // 그래서 사용자 본인만이 아니라 사용자의 모든 소유권 참조로 필터링한다.
   const { ownershipEntityRefs } = await this.#userInfo.getUserInfo(
     options.credentials,
   );
 
-  // The catalog client drops an empty filter value instead of matching
-  // nothing, so without this guard the query below would return every
-  // Component. A user with no ownership references owns no sources.
+  // 카탈로그 클라이언트는 빈 필터 값을 아무것도 일치시키지 않는 조건으로
+  // 쓰지 않고 버린다. 이 가드가 없으면 아래 쿼리가 모든 Component를
+  // 반환한다. 소유권 참조가 없는 사용자는 소유한 소스도 없다.
   if (ownershipEntityRefs.length === 0) {
     return [];
   }
@@ -121,16 +121,16 @@ async listOwnedSources(options: {
       },
       fields: ['kind', 'metadata', 'spec'],
     },
-    // Pass the caller's credentials so the catalog enforces authorization —
-    // never run catalog reads with anonymous credentials inside a request handler.
+    // 카탈로그가 인가를 강제하도록 호출자의 자격 증명을 전달한다.
+    // 요청 핸들러 안에서는 익명 자격 증명으로 카탈로그를 읽지 않는다.
     { credentials: options.credentials },
   );
 
   return items
     .map(entity => {
       try {
-        // `getEntitySourceLocation` resolves `backstage.io/source-location`,
-        // falling back to `backstage.io/managed-by-location`.
+        // `getEntitySourceLocation`은 `backstage.io/source-location`을 해석하고,
+        // 없으면 `backstage.io/managed-by-location`으로 대체한다.
         const { type, target } = getEntitySourceLocation(entity);
         if (type !== 'url') return undefined;
         return {
@@ -145,32 +145,32 @@ async listOwnedSources(options: {
 }
 ```
 
-## Fetching
+## 가져오기
 
-`urlReader` exposes three methods — `readUrl`, `readTree`, and `search` — and the right one depends on what you're after:
+`urlReader`는 `readUrl`, `readTree`, `search` 세 메서드를 제공한다. 무엇을 원하는지에 따라 알맞은 메서드가 다르다.
 
-| Method     | When to use it                                              |
+| 메서드     | 사용하는 경우                                               |
 | ---------- | ----------------------------------------------------------- |
-| `readUrl`  | You know the exact file path you want.                      |
-| `readTree` | You want every file in a directory or repository.           |
-| `search`   | You want files matching a glob (this is what we want here). |
+| `readUrl`  | 원하는 파일의 정확한 경로를 아는 경우.                      |
+| `readTree` | 디렉터리나 리포지터리의 모든 파일이 필요한 경우.            |
+| `search`   | glob에 맞는 파일이 필요한 경우(여기서 필요한 방식).         |
 
-We'll use `search` so we only pull source files, not lockfiles or binaries:
+락 파일이나 바이너리는 빼고 소스 파일만 가져오도록 `search`를 쓴다.
 
 ```ts title="src/services/TodoListService.ts"
 private static readonly TODO_PATTERN =
   /\b(?:TODO|FIXME)(?:\(([^)]*)\))?:?\s*(.*)/;
 
-// Processing limits for a single sync. Without them, one request could scan
-// every file in every repository the user owns and exhaust the integration's
-// rate limit for the whole Backstage instance. These counters run after a
-// file has been downloaded and buffered, so they do not bound download size
-// or peak memory.
+// 동기화 1회당 처리 한도. 한도가 없으면 요청 하나가 사용자가 소유한
+// 모든 리포지터리의 모든 파일을 스캔해서 Backstage 인스턴스 전체의
+// 통합 호출 제한(rate limit)을 소진할 수 있다. 이 카운터는 파일을
+// 내려받아 버퍼에 올린 뒤에 동작하므로 다운로드 크기나 최대 메모리는
+// 제한하지 못한다.
 private static readonly MAX_FILES = 500;
 private static readonly MAX_BYTES = 10 * 1024 * 1024;
 private static readonly MAX_TODOS = 500;
-// Searches that match nothing still cost an API call and possibly an archive
-// download, so cap the searches and the total time as well as the matches.
+// 아무것도 찾지 못하는 검색도 API 호출과 아카이브 다운로드 비용이 들 수
+// 있으므로, 일치 개수뿐 아니라 검색 횟수와 전체 시간도 제한한다.
 private static readonly MAX_SOURCES = 25;
 private static readonly SYNC_TIMEOUT_MS = 60_000;
 
@@ -187,15 +187,15 @@ async syncTodosFromSource(options: {
       `Sync covers ${sources.length} source locations; the limit is ${TodoListService.MAX_SOURCES}`,
     );
   }
-  // Best-effort cancellation: the signal is passed to the search request, but
-  // some provider requests inside it ignore it, so this is not a hard deadline.
+  // 최선 노력(best-effort) 취소다. 시그널을 검색 요청에 전달하지만
+  // 그 안의 일부 프로바이더 요청은 이를 무시하므로 엄격한 마감 시간은 아니다.
   const signal = AbortSignal.timeout(TodoListService.SYNC_TIMEOUT_MS);
 
   for (const { entityRef, url } of sources) {
     signal.throwIfAborted();
-    // `urlReader.search` translates this glob into the right per-provider
-    // API call (GitHub Trees, GitLab Repository, etc.) and uses the token
-    // from `integrations` — no per-host plumbing required here.
+    // `urlReader.search`는 이 glob을 프로바이더별 API 호출(GitHub Trees,
+    // GitLab Repository 등)로 바꾸고 `integrations`의 토큰을 사용한다.
+    // 호스트별로 따로 연결할 필요가 없다.
     const { files } = await this.#urlReader.search(
       `${url.replace(/\/$/, '')}/**/*.{ts,tsx,js,jsx,go,py,java}`,
       { signal },
@@ -226,8 +226,8 @@ async syncTodosFromSource(options: {
           );
         }
 
-        // The name in `TODO(name)` is free text that anyone with commit access
-        // can write, so keep it in the title and never use it as an identity.
+        // `TODO(name)`의 이름은 커밋 권한이 있는 누구나 쓸 수 있는 자유 텍스트다.
+        // 제목에만 넣고 아이덴티티로는 쓰지 않는다.
         const [, author, title] = match;
         const text = title.trim() || lines[i].trim();
         discovered.push({
@@ -237,33 +237,31 @@ async syncTodosFromSource(options: {
             createdBy: options.credentials.principal.userEntityRef,
             createdAt: new Date().toISOString(),
           },
-          // Remember where the TODO was found so a repeated sync can
-          // recognize it.
+          // 반복 동기화가 알아볼 수 있도록 TODO를 찾은 위치를 기억한다.
           source: { entityRef, file: file.url, line: i + 1 },
         });
       }
     }
   }
 
-  // Delegate persistence to `createTodos` so the sync flow doesn't have
-  // to know how rows are shaped or how conflicts are resolved. It returns
-  // only the TODOs that were actually inserted, so a repeated sync reports
-  // just what is new.
+  // 동기화 흐름이 행의 모양이나 충돌 해결 방식을 몰라도 되도록
+  // 영속화는 `createTodos`에 맡긴다. 실제로 삽입된 TODO만 반환하므로
+  // 반복 동기화는 새로 생긴 항목만 보고한다.
   const items = await this.createTodos(discovered);
 
   return { items };
 }
 ```
 
-If a user owns a repo your backend doesn't have credentials for, the `search` call fails with a clear error rather than silently returning nothing — make sure your `integrations` config covers every host you expect to read from.
+사용자가 소유한 리포지터리의 자격 증명이 백엔드에 없으면, `search` 호출은 조용히 빈 결과를 반환하지 않고 명확한 오류와 함께 실패한다. 읽으려는 모든 호스트를 `integrations` 설정이 포함하는지 확인한다.
 
-These are processing limits, not hard resource bounds. The source limit applies even when a search matches no files. The 60 second signal is best-effort cancellation: some provider requests, such as the GitHub commit status and default branch lookups, do not receive it and can stay pending after it fires. For a hard deadline, set transport-level timeouts on outgoing requests. `search` can fetch a whole archive before it returns any files, and `file.content()` loads a complete file into memory before the byte check runs. A very large repository or file can therefore use significant memory or bandwidth before a guard fires. In production, also enforce limits while downloading and buffering, for example with request timeouts, size caps at your proxy, and a memory limit on the backend process. The limits stop the sync with an error instead of saving a partial result, so a user is never left wondering which TODOs were skipped. Import `InputError` from `@backstage/errors`, and tune the limits to the size of your repositories. The limits cap the cost of one request, but any user can still send many requests. In production, run the sync from a [scheduled task](../../../backend-system/core-services/scheduler.md) instead of an HTTP route, or rate-limit the route per user.
+이 값들은 처리 한도이지 리소스 사용량의 엄격한 상한이 아니다. 소스 개수 한도는 검색 결과가 없어도 적용된다. 60초 시그널은 최선 노력 취소다. GitHub 커밋 상태나 기본 브랜치 조회 같은 일부 프로바이더 요청은 시그널을 받지 못해 시그널이 발동한 뒤에도 대기 상태로 남을 수 있다. 엄격한 마감 시간이 필요하면 나가는 요청에 전송 계층 타임아웃을 설정한다. `search`는 파일을 하나라도 반환하기 전에 아카이브 전체를 가져올 수 있고, `file.content()`는 바이트 수를 검사하기 전에 파일 전체를 메모리에 올린다. 그래서 아주 큰 리포지터리나 파일은 가드가 동작하기 전에 상당한 메모리나 대역폭을 쓸 수 있다. 프로덕션에서는 다운로드와 버퍼링 중에도 한도를 강제한다. 예를 들어 요청 타임아웃, 프록시의 크기 상한, 백엔드 프로세스의 메모리 한도를 쓴다. 한도에 걸리면 부분 결과를 저장하지 않고 오류와 함께 동기화를 멈추므로, 어떤 TODO가 건너뛰어졌는지 사용자가 헷갈리지 않는다. `InputError`는 `@backstage/errors`에서 가져오고, 한도는 리포지터리 규모에 맞게 조정한다. 이 한도는 요청 한 건의 비용을 제한할 뿐, 사용자가 요청을 여러 번 보내는 것까지 막지는 못한다. 프로덕션에서는 HTTP 라우트 대신 [스케줄된 태스크](../../../backend-system/core-services/scheduler.md)에서 동기화를 실행하거나, 사용자별로 라우트에 요청 제한을 건다.
 
-## Persisting in bulk
+## 한꺼번에 영속화하기
 
-`createTodo` from the previous step already handles a single row. Sync can produce hundreds at once, and we want repeated runs to be idempotent rather than inserting the same TODO again. A TODO found in source is identified by where it lives, so record that location and let the database reject duplicates.
+이전 단계의 `createTodo`는 행 하나만 처리한다. 동기화는 한 번에 수백 개를 만들 수 있고, 반복 실행해도 같은 TODO를 다시 삽입하지 않고 멱등하게 동작하길 원한다. 소스에서 찾은 TODO는 그것이 있는 위치로 식별하므로, 위치를 기록하고 중복은 데이터베이스가 거부하게 한다.
 
-Create a second migration:
+두 번째 마이그레이션을 만든다.
 
 ```bash
 yarn workspace @internal/backstage-plugin-todo-backend knex migrate:make add_source_location --migrations-directory ./migrations
@@ -272,12 +270,12 @@ yarn workspace @internal/backstage-plugin-todo-backend knex migrate:make add_sou
 ```js title="migrations/<timestamp>_add_source_location.js"
 exports.up = async function up(knex) {
   await knex.schema.alterTable('todo', table => {
-    // Null for TODOs created by hand, filled in for TODOs found by sync.
+    // 직접 만든 TODO는 null이고, 동기화로 찾은 TODO는 값이 채워진다.
     table.string('entity_ref', 255).nullable();
     table.text('source_file').nullable();
     table.integer('source_line').nullable();
 
-    // Null values never conflict, so manually created TODOs are unaffected.
+    // null 값은 충돌하지 않으므로 직접 만든 TODO는 영향을 받지 않는다.
     table.unique(['entity_ref', 'source_file', 'source_line'], {
       indexName: 'todo_source_location_uniq',
     });
@@ -297,7 +295,7 @@ exports.down = async function down(knex) {
 };
 ```
 
-Define the shape that sync hands to the persistence method, then add the method:
+동기화가 영속화 메서드에 넘기는 데이터의 모양을 정의하고, 메서드를 추가한다.
 
 ```ts title="src/services/TodoListService.ts"
 interface DiscoveredTodo {
@@ -306,9 +304,9 @@ interface DiscoveredTodo {
 }
 
 async createTodos(todos: DiscoveredTodo[]): Promise<TodoItem[]> {
-  // Knex rejects `.insert([])` on some dialects, and skipping the round-trip
-  // is cheaper than handling that error — callers can hand us whatever the
-  // sync produced without pre-filtering.
+  // 일부 방언에서 Knex는 `.insert([])`를 거부한다. 그 오류를 처리하는 것보다
+  // 왕복을 건너뛰는 편이 싸다. 호출자는 동기화 결과를 미리 거르지 않고
+  // 그대로 넘기면 된다.
   if (todos.length === 0) return [];
 
   const rows: TodoDatabaseRow[] = await this.#database('todo')
@@ -320,21 +318,21 @@ async createTodos(todos: DiscoveredTodo[]): Promise<TodoItem[]> {
         source_line: source.line,
       })),
     )
-    // Keep repeated syncs idempotent. A TODO that has not moved conflicts with
-    // its existing row and is skipped. A TODO that moves to another line is
-    // treated as new; handling that is beyond this integration.
+    // 반복 동기화를 멱등하게 유지한다. 위치가 바뀌지 않은 TODO는 기존 행과
+    // 충돌해 건너뛴다. 다른 줄로 옮겨진 TODO는 새 항목으로 취급한다.
+    // 이를 처리하는 일은 이 통합의 범위를 벗어난다.
     .onConflict(['entity_ref', 'source_file', 'source_line'])
     .ignore()
-    // Skipped rows are not returned, so this is exactly what was inserted.
+    // 건너뛴 행은 반환되지 않으므로 실제로 삽입된 행만 나온다.
     .returning('*');
 
   return rows.map(row => this.fromDatabaseRow(row));
 }
 ```
 
-The `returning('*')` call works on PostgreSQL and SQLite, where a conflicting row skipped by `ignore()` is left out of the result. MySQL doesn't support `returning`, so if you run on MySQL you'll need to query the inserted rows back separately.
+`returning('*')` 호출은 PostgreSQL과 SQLite에서 동작하며, `ignore()`로 건너뛴 충돌 행은 결과에서 빠진다. MySQL은 `returning`을 지원하지 않으므로, MySQL을 쓴다면 삽입된 행을 따로 조회해야 한다.
 
-Finally, expose the new method through the router so users can trigger a sync:
+마지막으로 사용자가 동기화를 실행할 수 있도록 새 메서드를 라우터로 노출한다.
 
 ```diff title="src/router.ts"
 +  router.post('/todos/sync', async (req, res) => {
@@ -344,4 +342,4 @@ Finally, expose the new method through the router so users can trigger a sync:
 +  });
 ```
 
-You can now point your plugin at any component you own, hit `POST /api/todo/todos/sync`, and watch the TODOs appear next to the ones you wrote by hand.
+이제 플러그인이 사용자가 소유한 아무 컴포넌트를 가리키게 하고 `POST /api/todo/todos/sync`를 호출하면, 직접 쓴 할 일 옆에 TODO가 나타나는 것을 볼 수 있다.

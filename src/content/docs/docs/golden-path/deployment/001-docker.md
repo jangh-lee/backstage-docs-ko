@@ -1,42 +1,40 @@
 ---
-title: Building the Docker image
+title: Docker 이미지 빌드
 slug: docs/golden-path/deployment/docker
-description: How to build your Backstage app into a deployable Docker image
+description: Backstage 앱을 배포 가능한 Docker 이미지로 빌드하는 방법
 ---
 
-Audience: Developers and Admins
+대상: 개발자와 관리자
 
-## Summary
+## 요약
 
-Every production deployment of Backstage starts with a Docker image. The image
-bundles both the frontend and backend into a single artifact that you can deploy
-anywhere containers run.
+Backstage의 모든 프로덕션 배포는 Docker 이미지에서 시작한다. 이미지는
+프론트엔드와 백엔드를 하나의 아티팩트로 묶으므로, 컨테이너를 실행할 수 있는
+어디에나 배포할 수 있다.
 
-By the end of this page, you will have a Docker image ready to push to a
-container registry.
+이 페이지를 마치면 컨테이너 레지스트리에 푸시할 Docker 이미지가 준비된다.
 
-## What is in the Docker image?
+## Docker 이미지에는 무엇이 들어 있는가?
 
-When you created your app with `@backstage/create-app`, a `Dockerfile` was
-generated at `packages/backend/Dockerfile`. The build process layers both the
-frontend and backend into a single image:
+`@backstage/create-app`으로 앱을 만들면 `Dockerfile`이
+`packages/backend/Dockerfile`에 생성된다. 빌드 과정은 프론트엔드와 백엔드를 하나의 이미지에
+계층화한다.
 
-1. The **backend** is compiled and bundled into `packages/backend/dist/`.
-2. The **frontend** is built and served by the
-   `@backstage/plugin-app-backend` plugin, which is included in the backend
-   by default.
-3. Production dependencies are installed, and the result is packaged into a
-   slim Node.js image.
+1. **백엔드**를 컴파일해 `packages/backend/dist/`에 번들한다.
+2. **프론트엔드**를 빌드하면, 백엔드에 기본으로 포함된
+   `@backstage/plugin-app-backend` 플러그인이 이를 제공한다.
+3. 프로덕션 의존성을 설치하고, 결과물을 가벼운 Node.js 이미지로 패키징한다.
 
-The image runs as a non-root `node` user and sets `NODE_ENV=production`.
+이미지는 root가 아닌 `node` 사용자로 실행되며 `NODE_ENV=production`을
+설정한다.
 
-## Building the image
+## 이미지 빌드
 
-The recommended approach is a **host build**, where compilation happens on
-your machine (or CI runner) and Docker only packages the result. This is faster
-and produces better caching behavior.
+권장 방식은 **호스트 빌드**다. 컴파일은 내 컴퓨터(또는 CI 러너)에서 하고,
+Docker는 결과물을 패키징하기만 한다. 이 방식이 더 빠르고 캐시도 더 잘
+활용한다.
 
-From the root of your repository:
+리포지터리 루트에서 실행한다.
 
 ```shell
 yarn install
@@ -44,27 +42,27 @@ yarn tsc
 yarn build:backend
 ```
 
-Then build the Docker image:
+그다음 Docker 이미지를 빌드한다.
 
 ```shell
 docker image build . -f packages/backend/Dockerfile --tag backstage
 ```
 
-To verify it works locally:
+로컬에서 동작하는지 확인한다.
 
 ```shell
 docker run -it -p 7007:7007 backstage
 ```
 
-You should see logs in your terminal and be able to open `http://localhost:7007`
-in your browser.
+터미널에 로그가 나타나고 브라우저에서 `http://localhost:7007`을 열 수 있어야
+한다.
 
-:::tip[Troubleshooting]
+:::tip[문제 해결]
 
-If you run into build issues, two Docker flags can help:
+빌드에 문제가 생기면 Docker 플래그 두 가지가 도움이 된다.
 
-- `--progress=plain` shows verbose output instead of folded log sections.
-- `--no-cache` rebuilds all layers from scratch.
+- `--progress=plain`은 접힌 로그 섹션 대신 자세한 출력을 보여 준다.
+- `--no-cache`는 모든 레이어를 처음부터 다시 빌드한다.
 
 ```shell
 docker image build . -f packages/backend/Dockerfile --tag backstage --progress=plain --no-cache
@@ -72,15 +70,15 @@ docker image build . -f packages/backend/Dockerfile --tag backstage --progress=p
 
 :::
 
-## Further reading
+## 더 읽을거리
 
-For a full multi-stage Docker build (where everything happens inside Docker)
-or for deploying the frontend separately, see the
-[Building a Docker image](../../deployment/docker.md) reference documentation.
+모든 작업을 Docker 안에서 처리하는 전체 멀티 스테이지 Docker 빌드나 프론트엔드
+분리 배포는
+[Docker 이미지 빌드](../../deployment/docker.md) 참조 문서를 본다.
 
-## Next steps
+## 다음 단계
 
-Before deploying, you need to set up two production dependencies: a database and
-an authentication provider.
+배포하기 전에 프로덕션 의존성 두 가지, 즉 데이터베이스와 인증 프로바이더를
+설정해야 한다.
 
-- [Setting up a production database](./002-database.md)
+- [프로덕션 데이터베이스 설정](./002-database.md)

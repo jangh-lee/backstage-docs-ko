@@ -1,105 +1,110 @@
 ---
-title: Backstage Threat Model
-description: A document describing the threat model for Backstage.
+title: Backstage 위협 모델
+description: Backstage의 위협 모델을 설명하는 문서
 sidebar:
-  label: "Security & Threat Model"
+  label: "보안과 위협 모델"
 ---
 
-The threat model outlines key security considerations of Backstage for operators, developers and security researchers. This is a living document and will evolve and be expanded alongside the Backstage project as relevant.
+이 위협 모델은 운영자, 개발자, 보안 연구자를 위해 Backstage의 핵심 보안 고려 사항을 정리한 문서이다. 계속 갱신하는 문서이며, 필요에 따라 Backstage 프로젝트와 함께 발전하고 내용이 늘어난다.
 
-See [Security Policy and Advisories](https://github.com/backstage/backstage/security) in the Backstage GitHub repository for details on reporting security vulnerabilities and advisories on fixed security flaws.
+보안 취약점 신고 방법과 수정된 보안 결함에 대한 권고는 Backstage GitHub 리포지터리의 [보안 정책과 권고](https://github.com/backstage/backstage/security)를 참고한다.
 
-## Trust Model
+<a id="trust-model"></a>
 
-The Backstage trust model is divided into three groups with different trust levels.
+## 신뢰 모델
 
-An **internal user** is an authenticated user that generally belongs to the organization of a particular Backstage deployment. These users are trusted to the extent that they are not expected to compromise the availability of Backstage, but they are not trusted to not compromise data confidentiality or integrity.
+Backstage 신뢰 모델은 신뢰 수준이 서로 다른 세 그룹으로 나뉜다.
 
-An **operator** is a user responsible for configuring and maintaining an instance of Backstage. Operators are fully trusted, since they operate the system and database and therefore have root access to the host system. Additional measures can be taken by adopters of Backstage in order to restrict or observe the access of this group, but that falls outside of the current scope of Backstage.
+**내부 사용자**는 인증된 사용자로, 일반적으로 특정 Backstage 배포를 운영하는 조직에 속한다. 이 사용자는 Backstage의 가용성을 해치지 않으리라는 수준까지 신뢰하지만, 데이터의 기밀성이나 무결성을 해치지 않으리라고는 신뢰하지 않는다.
 
-A **builder** is an internal or external code contributor and end up having a similar level of access as operators. When installing Backstage plugins you should vet them just like any other package from an external source. While it’s possible to limit the impact of for example a supply chain attack by splitting the deployment into separate services with different plugins, the Backstage project itself does not aim to prevent these kinds of attacks or in any other way sandbox or limit the access of plugins.
+**운영자**는 Backstage 인스턴스를 설정하고 유지 관리하는 사용자이다. 운영자는 시스템과 데이터베이스를 운영하며 호스트 시스템의 루트 권한을 가지므로 전적으로 신뢰한다. Backstage 도입 조직은 이 그룹의 접근을 제한하거나 관찰하는 추가 조치를 취할 수 있지만, 이는 현재 Backstage의 범위 밖이다.
 
-An **external user** is a user that does not belong to the other three groups, for example a malicious actor outside of the organization. The security model of Backstage currently assumes that this group does not have any direct access to Backstage, and it is the responsibility of each adopter of Backstage to make sure this is the case.
+**빌더**는 내부 또는 외부의 코드 기여자이며, 결과적으로 운영자와 비슷한 수준의 접근 권한을 갖게 된다. Backstage 플러그인을 설치할 때는 외부 출처의 다른 패키지와 똑같이 검증해야 한다. 배포를 서로 다른 플러그인을 쓰는 별도 서비스로 나누면 예컨대 공급망 공격의 영향을 제한할 수 있지만, Backstage 프로젝트 자체는 이런 공격을 막거나 플러그인을 샌드박스에 가두거나 플러그인의 접근을 제한하는 것을 목표로 하지 않는다.
 
-## Operator Responsibilities
+**외부 사용자**는 위 세 그룹에 속하지 않는 사용자로, 예를 들어 조직 밖의 악의적인 행위자가 해당한다. Backstage 보안 모델은 현재 이 그룹이 Backstage에 직접 접근할 수 없다고 가정하며, 이를 보장할 책임은 각 도입 조직에 있다.
+
+<a id="operator-responsibilities"></a>
+
+## 운영자의 책임
 
 :::note
-This section assumes that you are using the
-[backend system](../backend-system/index.md) and at least Backstage release [version 1.24](../releases/v1.24.0.md). Before that Backstage did not come with built-in protection against unauthorized access and you were required to deploy it in a protected environment.
+이 절은 [백엔드 시스템](../backend-system/index.md)을 쓰고 Backstage 릴리스 [버전 1.24](../releases/v1.24.0.md) 이상을 쓰는 것을 전제로 한다. 그 이전의 Backstage에는 무단 접근에 대한 내장 보호 기능이 없었으므로 보호된 환경에 배포해야 했다.
 :::
 
-Backstage is primarily designed to be deployed in a protected environment rather than being exposed to the public internet. From a confidentiality and integrity perspective, Backstage is designed to protect against unauthorized access to data and to ensure that data is not tampered with. However, Backstage does not provide more than rudimentary protection against denial of service attacks, and it is the responsibility of the operator to ensure that the Backstage deployment is protected against such attacks. A common and recommended way to protect a Backstage deployment from unauthorized access is to deploy it behind an authenticating proxy such as AWS’s ALB, GCP’s IAP, or Cloudflare Access.
+Backstage는 공개 인터넷에 노출하기보다 보호된 환경에 배포하도록 설계되었다. 기밀성과 무결성 측면에서 Backstage는 데이터에 대한 무단 접근을 막고 데이터가 변조되지 않도록 보호하게 설계되었다. 하지만 서비스 거부 공격에 대해서는 기초적인 보호만 제공하며, Backstage 배포를 이런 공격으로부터 보호하는 것은 운영자의 책임이다. Backstage 배포를 무단 접근으로부터 보호하는 일반적이고 권장되는 방법은 AWS ALB, GCP IAP, Cloudflare Access 같은 인증 프록시 뒤에 배포하는 것이다.
 
-Users that are signed in to Backstage generally have full access to all information and actions. If more fine-grained control is required, the [permissions system](../permissions/overview.md) should be enabled and configured to restrict access as necessary.
+Backstage에 로그인한 사용자는 일반적으로 모든 정보와 동작에 완전히 접근할 수 있다. 더 세밀한 제어가 필요하면 [권한 시스템](../permissions/overview.md)을 활성화하고 필요한 만큼 접근을 제한하도록 설정해야 한다.
 
-An operator is responsible for protecting the integrity of configuration files as it may otherwise be possible to introduce vulnerable configurations, as well as the confidentiality of configured secrets related to Backstage as these typically include authentication details to third party systems.
+운영자는 설정 파일의 무결성을 보호할 책임이 있다. 그렇지 않으면 취약한 설정이 도입될 수 있다. 또한 Backstage와 관련해 설정된 시크릿은 보통 서드파티 시스템의 인증 정보를 포함하므로 그 기밀성도 보호해야 한다.
 
-The operator is ultimately responsible for auditing usage of internal and external plugins as these run on the host system and have access to configuration and secrets. When installing plugins from sources like NPM, you should vet these in the same way that you would vet any other package installed from that source.
+내부 플러그인과 외부 플러그인은 호스트 시스템에서 실행되며 설정과 시크릿에 접근할 수 있으므로, 사용 현황을 감사할 최종 책임은 운영자에게 있다. NPM 같은 출처에서 플러그인을 설치할 때는 그 출처에서 설치하는 다른 패키지를 검증하듯이 똑같이 검증해야 한다.
 
-The operator is also responsible for maintaining the resolved NPM dependencies of their Backstage project. This involves ensuring that `yarn.lock` receives updated versions of packages that have vulnerabilities, when those fixed versions are in range of what the Backstage packages request in their respective `package.json` files. This is commonly done by employing automated tooling such as [Dependabot](https://dependabot.com/), [Snyk](https://snyk.io/), and/or [Renovate](https://docs.renovatebot.com/) on your own repository. When fixed versions exist that are _not_ in range of what Backstage packages request, or when larger operations such as switching out an entire dependency for another one is required, maintainers collaborate with contributors to try to address those dependency declarations in the main project as soon as possible.
+운영자는 Backstage 프로젝트에서 해석된 NPM 의존성을 관리할 책임도 있다. 취약점이 있는 패키지의 수정된 버전이 Backstage 패키지가 각자의 `package.json`에서 요청하는 범위 안에 있다면, `yarn.lock`에 그 수정된 버전이 반영되도록 해야 한다. 보통 [Dependabot](https://dependabot.com/), [Snyk](https://snyk.io/), [Renovate](https://docs.renovatebot.com/) 같은 자동화 도구를 자신의 리포지터리에 적용해 처리한다. 수정된 버전이 Backstage 패키지가 요청하는 범위 안에 _없거나_ 의존성 전체를 다른 것으로 교체하는 것 같은 큰 작업이 필요하면, 메인테이너가 기여자와 협력해 메인 프로젝트의 의존성 선언을 되도록 빨리 바로잡으려 한다.
 
-The built-in protection against unauthorized access does not by default include protection of the frontend bundle. The frontend bundle includes all the code of your frontend plugins and code in minified form, as well as any other frontend resources like images, fonts, etc. If this is a concern, you can use the [experimental public entry point](https://backstage.io/docs/tutorials/enable-public-entry/) to create two separate frontend builds, where authenticated users only have access to the full one.
+무단 접근에 대한 내장 보호는 기본적으로 프론트엔드 번들을 보호하지 않는다. 프론트엔드 번들에는 프론트엔드 플러그인과 코드 전체가 압축(minified)된 형태로 들어 있고, 이미지와 글꼴 같은 다른 프론트엔드 리소스도 포함된다. 이것이 우려된다면 [실험적 공개 진입점](https://backstage.io/docs/tutorials/enable-public-entry/)을 사용해 프론트엔드 빌드를 둘로 나누고, 인증된 사용자만 전체 빌드에 접근하도록 할 수 있다.
 
-## Common Backend Configuration
+<a id="common-backend-configuration"></a>
 
-There are many common facilities that are configured centrally and available to all Backstage backend plugins. For example there is a `DatabaseService` that provides access to a SQL database, `SchedulerService` for scheduling long-running tasks, `LoggerService` as a general logging facility, and `UrlReaderService` for reading content from external sources. These are all configured either directly in code, or within the `backend` block of the static configuration. The appropriate care needs to be taken to ensure that any secrets remain confidential and no malicious configuration is injected.
+## 공통 백엔드 설정
 
-In a typical Backstage setup, there is no boundary between plugins that run on the same host. Likewise, there is no boundary between plugins that share the same database access. Any plugin that is running on a host that has access to the logical database of any other plugin should be considered to have full access to that other plugin. For example, even if you deploy the `auth` and `catalog` plugins on separate hosts with separate configuration and credentials, the `catalog` plugin is still considered to have full access to the `auth` plugin as long as the `catalog` plugin has access to the `auth` plugin's logical database. The only way to create a boundary between the two plugins is to deploy them in such a way that they do not have access to each others’ database. This applies to the database facility as well as any other shared resources, such as the cache.
+중앙에서 설정하고 모든 Backstage 백엔드 플러그인이 쓸 수 있는 공통 기능이 많다. 예를 들어 SQL 데이터베이스 접근을 제공하는 `DatabaseService`, 오래 걸리는 태스크를 스케줄링하는 `SchedulerService`, 일반적인 로깅 기능인 `LoggerService`, 외부 소스의 콘텐츠를 읽는 `UrlReaderService`가 있다. 이 기능은 모두 코드에서 직접 설정하거나 정적 설정의 `backend` 블록에서 설정한다. 시크릿의 기밀성을 유지하고 악의적인 설정이 주입되지 않도록 적절히 주의해야 한다.
 
-The `UrlReaderService` facility is of particular interest for a secure Backstage configuration. In particular the `backend.reading.allow` configuration lists the hosts that you trust the backend to be able to read content from on behalf of users. It is extremely important that this list does not, for example, allow access to instance metadata endpoints of cloud providers, or other endpoints that your Backstage instance may have access to which contain sensitive information. In general it is recommended to keep the list minimal and only allow reading from required endpoints. The same concerns apply to custom implementations of the `UrlReader` interface, if you need to implement these through code.
+일반적인 Backstage 설정에서는 같은 호스트에서 실행되는 플러그인 사이에 경계가 없다. 같은 데이터베이스에 접근하는 플러그인 사이에도 경계가 없다. 다른 플러그인의 논리 데이터베이스에 접근할 수 있는 호스트에서 실행되는 모든 플러그인은 그 다른 플러그인에 대한 전체 접근 권한이 있다고 봐야 한다. 예를 들어 `auth`와 `catalog` 플러그인을 별도의 설정과 자격 증명을 쓰는 별도 호스트에 배포하더라도, `catalog` 플러그인이 `auth` 플러그인의 논리 데이터베이스에 접근할 수 있으면 `catalog` 플러그인은 `auth` 플러그인에 대한 전체 접근 권한이 있는 것으로 본다. 두 플러그인 사이에 경계를 만드는 유일한 방법은 서로의 데이터베이스에 접근하지 못하게 배포하는 것이다. 이는 데이터베이스 기능뿐 아니라 캐시 같은 다른 공유 리소스에도 적용된다.
 
-Note that the `UrlReaderService` system operates with a service context and is not integrated with the Backstage permission system or other external access control mechanisms. This means users of your Backstage instance may be able to read external content which that individual should not have access to. For example, the `$text` placeholder in a `catalog-info.yaml` can be used to read contents from a source such as a GitHub repository that the user does not have direct access too. If this is a concern it is recommended to either disable or replace the resolvers in the catalog placeholder processor and similar features in any other plugin.
+안전한 Backstage 설정에서는 `UrlReaderService` 기능이 특히 중요하다. 그중 `backend.reading.allow` 설정은 백엔드가 사용자를 대신해 콘텐츠를 읽을 수 있도록 신뢰하는 호스트의 목록이다. 이 목록이 클라우드 프로바이더의 인스턴스 메타데이터 엔드포인트나, Backstage 인스턴스가 접근할 수 있는 민감한 정보가 담긴 다른 엔드포인트에 대한 접근을 허용하지 않도록 하는 것이 매우 중요하다. 일반적으로 목록을 최소한으로 유지하고 필요한 엔드포인트에서만 읽도록 허용하기를 권장한다. 코드로 `UrlReader` 인터페이스의 사용자 정의 구현을 만든다면 같은 우려가 적용된다.
 
-## Authentication
+`UrlReaderService` 시스템은 서비스 컨텍스트로 동작하며 Backstage 권한 시스템이나 다른 외부 접근 제어 메커니즘과 통합되지 않는다. 따라서 Backstage 인스턴스의 사용자가, 본래 접근해서는 안 되는 외부 콘텐츠를 읽을 수 있다. 예를 들어 `catalog-info.yaml`의 `$text` 플레이스홀더로 사용자가 직접 접근할 수 없는 GitHub 리포지터리 같은 소스의 내용을 읽을 수 있다. 이것이 우려된다면 카탈로그 플레이스홀더 프로세서의 리졸버와 다른 플러그인의 비슷한 기능을 비활성화하거나 교체하기를 권장한다.
 
-Backstage provides authentication of users through the `auth` plugin, which primarily acts as an authorization server for different OAuth 2.0 provider integrations. These integrations can both serve the purpose of signing users into Backstage, as well as providing delegated access to external resources, and are all subject to the common concerns of implementing secure OAuth 2.0 authorization servers. All auth provider integrations are disabled by default, and need to be enabled through configuration in order to be used. For each Backstage installation it is recommended to only enable the minimal set of providers that are in use by that instance.
+## 인증
 
-In order to use an auth provider to sign in users into Backstage, it needs to be configured with a [sign-in resolver](https://backstage.io/docs/auth/identity-resolver). The sign-in resolver is a sensitive part of configuring Backstage and it is important that it always resolves user identities correctly, and rejects unauthorized users. There are a number of built-in sign-in resolvers that can simplify configuration, or you can implement your own custom sign-in resolver in code, either way it is very important that these resolvers map user identities correctly. You should **always use the minimum number of sign-in resolvers necessary** to avoid risk of account hijacking.
+Backstage는 `auth` 플러그인으로 사용자를 인증한다. 이 플러그인은 주로 여러 OAuth 2.0 프로바이더 통합을 위한 인가 서버 역할을 한다. 이 통합은 사용자를 Backstage에 로그인시키는 목적과 외부 리소스에 대한 위임 접근을 제공하는 목적에 모두 쓸 수 있으며, 안전한 OAuth 2.0 인가 서버를 구현할 때의 공통 우려 사항이 모두 적용된다. 모든 인증 프로바이더 통합은 기본적으로 비활성화되어 있고, 사용하려면 설정으로 활성화해야 한다. Backstage 설치마다 해당 인스턴스가 쓰는 프로바이더만 최소한으로 활성화하기를 권장한다.
 
-Backstage also supports authentication through an authenticating reverse proxy such as [AWS ALB](https://aws.amazon.com/elasticloadbalancing/application-load-balancer/), where the user identity is read from the incoming proxied decorated request. The following proxy auth providers verify the signature of incoming requests, and are therefore safe to deploy with direct access by users: `awsAlb`, `cfAccess`, and `gcpIap`. Providers like `oauth2Proxy` do not verify the incoming request and can therefore be spoofed by a malicious internal user to supply the `auth` backend with forged identity information. It’s therefore highly recommended to restrict access to the `oauth2Proxy` endpoints, or use a different provider.
+인증 프로바이더로 사용자를 Backstage에 로그인시키려면 [로그인 리졸버](https://backstage.io/docs/auth/identity-resolver)를 설정해야 한다. 로그인 리졸버는 Backstage 설정에서 민감한 부분이며, 항상 사용자 아이덴티티를 올바르게 해석하고 인가되지 않은 사용자를 거부하는 것이 중요하다. 설정을 단순하게 해 주는 내장 로그인 리졸버가 여럿 있고, 코드로 사용자 정의 로그인 리졸버를 직접 구현할 수도 있다. 어느 쪽이든 이 리졸버가 사용자 아이덴티티를 올바르게 매핑하는 것이 매우 중요하다. 계정 탈취 위험을 피하려면 **항상 필요한 최소한의 로그인 리졸버만 써야 한다**.
 
-As part of signing in with a sign-in resolver, a Backstage Token is issued containing the resolved user identity. The tokens are asymmetrically signed JSON Web Tokens, with the public keys available to any service that wishes to verify a token. The signing keys are rotated continuously and are unique to each installation of Backstage, meaning that Backstage Tokens are not shared across installations. The token contains claims for the user identity and ownership information, which can be used to determine what Backstage resources are owned by that user or group. It is important that this token can not be forged outside of the `auth` plugin, with the exception of other plugins deployed in the same backend service or sharing the same database. For a high-security deployment, the `auth` backend should therefore be deployed in a separate service with its own database.
+Backstage는 [AWS ALB](https://aws.amazon.com/elasticloadbalancing/application-load-balancer/) 같은 인증 리버스 프록시를 통한 인증도 지원한다. 이 경우 사용자 아이덴티티는 프록시가 정보를 덧붙여 전달한 요청에서 읽는다. 다음 프록시 인증 프로바이더는 들어오는 요청의 서명을 검증하므로 사용자가 직접 접근하는 환경에 배포해도 안전하다. `awsAlb`, `cfAccess`, `gcpIap`이 그것이다. `oauth2Proxy` 같은 프로바이더는 들어오는 요청을 검증하지 않으므로, 악의적인 내부 사용자가 `auth` 백엔드에 위조한 아이덴티티 정보를 보낼 수 있다. 따라서 `oauth2Proxy` 엔드포인트에 대한 접근을 제한하거나 다른 프로바이더를 쓰기를 강력히 권장한다.
 
-The token is used to prove the identity of the user within the Backstage system, and is used throughout Backstage plugins to control access. It is important that the ownership resolution logic is consistent across the entire Backstage ecosystem, with no possibility of misinterpreting the ownership information.
+로그인 리졸버로 로그인하면 해석된 사용자 아이덴티티가 담긴 Backstage 토큰이 발급된다. 이 토큰은 비대칭 서명을 한 JSON Web Token이며, 토큰을 검증하려는 모든 서비스가 공개 키를 사용할 수 있다. 서명 키는 계속 교체되고 Backstage 설치마다 고유하므로 Backstage 토큰은 설치 간에 공유되지 않는다. 토큰에는 사용자 아이덴티티와 소유권 정보에 대한 클레임이 있으며, 이를 이용해 그 사용자나 그룹이 소유한 Backstage 리소스를 판단할 수 있다. 같은 백엔드 서비스에 배포되었거나 같은 데이터베이스를 공유하는 다른 플러그인을 제외하면, `auth` 플러그인 밖에서는 이 토큰을 위조할 수 없어야 한다. 따라서 보안 수준이 높은 배포에서는 `auth` 백엔드를 자체 데이터베이스를 쓰는 별도 서비스로 배포해야 한다.
 
-One of the claims in a user token is the User Identity Proof or `uip`. This is an additional signature of the token that allows for offline token transformation. By replacing the original signature with the `uip` the token is still proof of a user identity, but it no longer acts as a full access token and will be rejected by most plugin endpoints. Plugins can explicitly allow use of this limited token where required, but this should only be used when necessary when a full token is not available, and ideally just for read-only access. Use-cases for limited users tokens include cookie authentication of static assets, storage of user identity proofs in a database, and similar.
+이 토큰은 Backstage 시스템 안에서 사용자의 아이덴티티를 증명하는 데 쓰이며, 접근을 제어하기 위해 모든 Backstage 플러그인에서 쓰인다. 소유권 해석 로직이 Backstage 생태계 전체에서 일관되고, 소유권 정보를 잘못 해석할 가능성이 없는 것이 중요하다.
 
-The communication across backend plugins uses a similar authentication scheme to the user authentication. Each backend plugin generates and publishes its own set of keys that it uses to sign its tokens, and the public keys are shared with all other plugins for verification. The expected location of each plugin's published JWKS is determined by the `DiscoveryService` implementation in the backend, which means that it is vital for any custom implementation of that service to be careful with user input. The tokens signed by each plugin contain both the source and target plugin ID, which means that the token can not be reused to access other plugins.
+사용자 토큰의 클레임 중 하나는 사용자 아이덴티티 증명(User Identity Proof), 즉 `uip`이다. 이는 토큰에 추가로 붙은 서명으로, 오프라인에서 토큰을 변환할 수 있게 한다. 원래 서명을 `uip`로 바꾸면 토큰은 여전히 사용자 아이덴티티의 증명이지만 더는 전체 접근 토큰으로 동작하지 않으며 대부분의 플러그인 엔드포인트가 거부한다. 플러그인은 필요한 곳에서 이 제한된 토큰의 사용을 명시적으로 허용할 수 있지만, 전체 토큰을 쓸 수 없어 꼭 필요할 때만 쓰고 되도록 읽기 전용 접근에만 써야 한다. 제한된 사용자 토큰의 유스케이스로는 정적 에셋의 쿠키 인증, 데이터베이스에 사용자 아이덴티티 증명 저장 등이 있다.
 
-When forwarding a user identity in a call across backend plugins only the limited user token with `uip` is used, wrapped in a new service token that is signed by the calling plugin. This means that the receiving plugin can trust the user identity, but it is not able to make further calls on behalf of the user except for with the plugins that it is authorized to call. That is except for any endpoints in other plugins that accept limited user tokens, which is a reason to avoid accepting them when possible.
+백엔드 플러그인 간 통신은 사용자 인증과 비슷한 인증 방식을 쓴다. 각 백엔드 플러그인은 토큰 서명에 쓰는 자체 키 세트를 생성해 게시하고, 공개 키는 검증을 위해 다른 모든 플러그인과 공유한다. 각 플러그인이 게시한 JWKS의 예상 위치는 백엔드의 `DiscoveryService` 구현이 결정하므로, 이 서비스를 사용자 정의 구현으로 만들 때는 사용자 입력을 신중하게 다루는 것이 중요하다. 각 플러그인이 서명한 토큰에는 출발지 플러그인 ID와 대상 플러그인 ID가 모두 들어 있으므로, 토큰을 다른 플러그인 접근에 재사용할 수 없다.
 
-## Catalog
+백엔드 플러그인 간 호출에서 사용자 아이덴티티를 전달할 때는 `uip`가 있는 제한된 사용자 토큰만 쓰며, 이를 호출하는 플러그인이 서명한 새 서비스 토큰으로 감싼다. 따라서 호출받는 플러그인은 사용자 아이덴티티를 신뢰할 수 있지만, 호출 권한이 있는 플러그인 외에는 사용자를 대신해 추가 호출을 할 수 없다. 단, 다른 플러그인에서 제한된 사용자 토큰을 받아들이는 엔드포인트는 예외이며, 이것이 가능하면 제한된 토큰을 받아들이지 않아야 하는 이유이다.
 
-Operators should configure [catalog rules](https://backstage.io/docs/features/software-catalog/configuration#catalog-rules) to limit the allowed entity kinds that users can define. In general it is best to restrict definition of User, Group, and Template entities so that internal users cannot register additional ones. Template entities define actions that are executed on the backend hosts, and while the goal is for these actions to be secure regardless of input, it is still a more sensitive context and it is recommended that you protect it with additional checks. It is very important to not allow registration of User and Group entities if you ingest and rely on these as organizational data in your catalog. Doing so could otherwise open up for the ability to impersonate users and confuse group membership information. You should always ingest organizational data using a statically configured catalog location or an entity provider reading from a trusted source. The entities emitted directly by an entity provider are always trusted and rules are not applied to them, but any entities produced further down the chain are still subject to the rules.
+## 카탈로그
 
-The Catalog does not aim to protect against resource exhaustion attacks in its default setup. If you need to prevent your internal users from being able to register large amounts of entities, then it is recommended to disable entity registration and use a different approach for discovering entities. One way to mitigate any resource exhaustion attacks is to only allow the catalog to read from trusted SCM sources that have an audit trail. Catalog currently lacks limits for entity hierarchy depth and entity size, which we hope to address in the future.
+운영자는 [카탈로그 규칙](https://backstage.io/docs/features/software-catalog/configuration#catalog-rules)을 설정해 사용자가 정의할 수 있는 엔티티 `kind`를 제한해야 한다. 일반적으로 User, Group, Template 엔티티는 정의를 제한해 내부 사용자가 추가로 등록하지 못하게 하는 것이 가장 좋다. Template 엔티티는 백엔드 호스트에서 실행되는 액션을 정의한다. 입력과 관계없이 이 액션이 안전하도록 하는 것이 목표이지만, 여전히 더 민감한 컨텍스트이므로 추가 검사로 보호하기를 권장한다. User와 Group 엔티티를 수집해 카탈로그의 조직 데이터로 의존한다면 이 엔티티의 등록을 허용하지 않는 것이 매우 중요하다. 허용하면 사용자를 사칭하거나 그룹 멤버십 정보를 혼란시킬 수 있다. 조직 데이터는 항상 정적으로 설정한 카탈로그 로케이션이나, 신뢰할 수 있는 소스를 읽는 엔티티 프로바이더로 수집해야 한다. 엔티티 프로바이더가 직접 내보낸 엔티티는 항상 신뢰하며 규칙을 적용하지 않지만, 그 뒤 체인에서 생성된 엔티티는 여전히 규칙이 적용된다.
 
-By default all internal users are allowed to create and delete entities. If this does not fit your organization's needs it is recommended to enable and configure the [permission](https://backstage.io/docs/permissions/overview) system to restrict these operations.
+카탈로그는 기본 설정에서 리소스 고갈 공격을 막는 것을 목표로 하지 않는다. 내부 사용자가 대량의 엔티티를 등록하지 못하게 해야 한다면 엔티티 등록을 비활성화하고 다른 방식으로 엔티티를 디스커버리하기를 권장한다. 리소스 고갈 공격을 완화하는 한 가지 방법은 감사 추적이 있는, 신뢰할 수 있는 SCM 소스에서만 카탈로그가 읽도록 허용하는 것이다. 카탈로그에는 현재 엔티티 계층 깊이와 엔티티 크기에 대한 제한이 없으며, 앞으로 이를 보완하기를 바란다.
 
-## Scaffolder
+기본적으로 모든 내부 사용자는 엔티티를 만들고 삭제할 수 있다. 이것이 조직의 요구에 맞지 않으면 [권한](https://backstage.io/docs/permissions/overview) 시스템을 활성화하고 설정해 이런 작업을 제한하기를 권장한다.
 
-By default, Scaffolding jobs execute directly on the host machine, including any actions defined in the template. Because the Scaffolder templates are considered a more sensitive area it is recommended to control access to create and update templates to trusted parties. Template execution is intended to be secure regardless of input, but we still recommend this additional layer of protection. String templates are evaluated by the [closed interpreter in Nunjitsu](https://github.com/Rugvip/nunjitsu/blob/main/docs/security.md), which prevents templates from accessing the surrounding Node.js process.
+## 스캐폴더
 
-The Scaffolder often has elevated permissions to for example create repositories in a GitHub organization. The operator should therefore be cautious of Scaffolder Templates that for example delete or update existing resources as the user input is typically user defined and can therefore delete or modify resources maliciously or by mistake.
+기본적으로 스캐폴딩 작업은 템플릿에 정의된 모든 액션을 포함해 호스트 머신에서 직접 실행된다. 스캐폴더 템플릿은 더 민감한 영역이므로, 템플릿을 만들고 수정할 권한을 신뢰할 수 있는 당사자로 제한하기를 권장한다. 템플릿 실행은 입력과 관계없이 안전하도록 의도되었지만, 그래도 이 추가 보호 계층을 권장한다. 문자열 템플릿은 [Nunjitsu의 폐쇄형 인터프리터](https://github.com/Rugvip/nunjitsu/blob/main/docs/security.md)가 평가하며, 이 인터프리터는 템플릿이 주변 Node.js 프로세스에 접근하지 못하게 막는다.
 
-One strategy that allows you to reduce the access that the Scaffolder service has is to rely on user credentials when executing actions. For example, a GitHub App integration could be configured with read-only permissions, with a separate user OAuth token used to create repositories. This requires that your users have access to create repositories in the first place.
+스캐폴더는 예를 들어 GitHub 조직에 리포지터리를 만들 수 있는 상승된 권한을 갖는 경우가 많다. 따라서 운영자는 기존 리소스를 삭제하거나 수정하는 스캐폴더 템플릿에 주의해야 한다. 사용자 입력은 보통 사용자가 정의하므로, 리소스를 악의적으로 또는 실수로 삭제하거나 수정할 수 있다.
 
-The operator should audit installed scaffolding actions just like any other plugin package. It is also important to verify that installed actions fall in line with your own security requirements, as some actions might be intended for more relaxed environments.
+스캐폴더 서비스가 갖는 접근 권한을 줄이는 방법 하나는 액션을 실행할 때 사용자 자격 증명에 의존하는 것이다. 예를 들어 GitHub App 통합을 읽기 전용 권한으로 설정하고, 리포지터리를 만들 때는 별도의 사용자 OAuth 토큰을 쓸 수 있다. 이를 위해서는 사용자에게 애초에 리포지터리를 만들 접근 권한이 있어야 한다.
 
-By default all internal users are allowed to execute templates in the scaffolder. If this does not fit your organization's needs it is recommended to enable and configure the [permission](https://backstage.io/docs/permissions/overview) system to restrict these operations.
+운영자는 설치된 스캐폴딩 액션도 다른 플러그인 패키지처럼 감사해야 한다. 일부 액션은 더 느슨한 환경을 대상으로 만들어졌을 수 있으므로, 설치된 액션이 자체 보안 요구 사항에 맞는지 확인하는 것도 중요하다.
+
+기본적으로 모든 내부 사용자는 스캐폴더에서 템플릿을 실행할 수 있다. 이것이 조직의 요구에 맞지 않으면 [권한](https://backstage.io/docs/permissions/overview) 시스템을 활성화하고 설정해 이런 작업을 제한하기를 권장한다.
 
 ## TechDocs
 
-TechDocs' backend can be broadly configured in two ways. The default is when `techdocs.builder` is set to `local`, in which documentation is generated on-demand and stored locally by the TechDocs backend. When `techdocs.builder` is set to `external` instead, documentation is assumed to be generated by an external process (e.g. in a CI/CD pipeline), and merely read from a configured external storage provider.
+TechDocs 백엔드는 크게 두 가지 방식으로 설정할 수 있다. 기본은 `techdocs.builder`를 `local`로 설정하는 경우로, 문서를 필요할 때 생성해 TechDocs 백엔드가 로컬에 저장한다. 반대로 `techdocs.builder`를 `external`로 설정하면 문서를 외부 프로세스(예: CI/CD 파이프라인)가 생성한다고 가정하고, 설정된 외부 스토리지 프로바이더에서 읽기만 한다.
 
-When documentation is generated locally, integrators are responsible for ensuring secure configuration of file system permissions in the location where generated assets are stored. When documentation is generated externally, integrators are responsible for access control and permissioning between the external process that generates the documentation, the storage provider where documentation assets are published, and the TechDocs backend.
+문서를 로컬에서 생성할 때 통합 담당자는 생성된 에셋을 저장하는 위치의 파일 시스템 권한을 안전하게 설정할 책임이 있다. 문서를 외부에서 생성할 때 통합 담당자는 문서를 생성하는 외부 프로세스, 문서 에셋을 게시하는 스토리지 프로바이더, TechDocs 백엔드 사이의 접근 제어와 인가를 책임진다.
 
-Regardless of backend configuration, the TechDocs frontend does not trust the generated HTML of any documentation sites and therefore applies a strict sanitization process before rendering out any content to users.
+백엔드 설정과 관계없이 TechDocs 프론트엔드는 어떤 문서 사이트가 생성한 HTML도 신뢰하지 않으며, 사용자에게 콘텐츠를 렌더링하기 전에 엄격한 새니타이즈 과정을 적용한다.
 
-By default, all TechDocs documentation is visible to all Backstage users. Access can be restricted to TechDocs sites by configuring view permissions for the Catalog.
+기본적으로 모든 TechDocs 문서는 모든 Backstage 사용자에게 보인다. 카탈로그의 조회 권한을 설정하면 TechDocs 사이트에 대한 접근을 제한할 수 있다.
 
-## Proxy
+## 프록시
 
-The proxy backend acts as a utility for frontend plugins to access remote services that may not be set up to receive traffic directly from the Backstage frontend. Typical reasons for this would be that the upstream service does not provide the appropriate CORS headers or does not serve its content over HTTPS.
+프록시 백엔드는 프론트엔드 플러그인이, Backstage 프론트엔드의 트래픽을 직접 받도록 설정되지 않은 원격 서비스에 접근하게 해 주는 유틸리티이다. 업스트림 서비스가 적절한 CORS 헤더를 제공하지 않거나 콘텐츠를 HTTPS로 제공하지 않는 경우가 대표적인 이유이다.
 
-The proxy entries are configured through static configuration. Each entry has a mount path and an upstream target, and also supports other options such as limiting the allowed methods, or injecting additional headers. It is recommended to avoid injecting authentication headers for upstream services, as this is a risky way to decorate requests with credentials. Anyone with access to your Backstage deployment will be able to make requests to the upstream service using the injected credentials. It is recommended that you instead create a backend plugin that forwards individual requests to the upstream service in a secure way. In case you do end up injecting credentials into upstream requests, be sure that you are not exposing any sensitive information or actions. You should also restrict the access as much as possible, for example using the `allowedMethods` option to limit the methods that can be used, and using tokens with the minimum required authorization scope.
+프록시 엔트리는 정적 설정으로 구성한다. 각 엔트리에는 마운트 경로와 업스트림 대상이 있으며, 허용하는 메서드를 제한하거나 추가 헤더를 주입하는 등의 다른 옵션도 지원한다. 업스트림 서비스에 대한 인증 헤더 주입은 요청에 자격 증명을 붙이는 위험한 방법이므로 피하기를 권장한다. Backstage 배포에 접근할 수 있는 누구나 주입된 자격 증명으로 업스트림 서비스에 요청할 수 있기 때문이다. 대신 개별 요청을 안전한 방식으로 업스트림 서비스에 전달하는 백엔드 플러그인을 만들기를 권장한다. 업스트림 요청에 자격 증명을 주입하게 된다면 민감한 정보나 동작이 노출되지 않는지 확인해야 한다. 또한 접근을 되도록 제한해야 한다. 예를 들어 `allowedMethods` 옵션으로 쓸 수 있는 메서드를 제한하고, 필요한 최소 인가 범위의 토큰을 써야 한다.

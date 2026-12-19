@@ -1,23 +1,23 @@
 ---
-title: Authentication in Backstage
-description: Introduction to authentication in Backstage
+title: Backstage의 인증
+description: Backstage 인증 소개
 ---
 
 :::note
-This documentation is written for [the new frontend system](../frontend-system/index.md). If you are on the old frontend system you may want to read [its own article](./index--old.md) instead.
+이 문서는 [새 프론트엔드 시스템](../frontend-system/index.md) 기준으로 작성했다. 기존 프론트엔드 시스템을 쓴다면 [해당 문서](./index--old.md)를 읽는 것이 좋다.
 :::
 
-The authentication system in Backstage serves two distinct purposes: sign-in and identification of users, as well as delegating access to third-party resources. It is possible to configure Backstage to have any number of authentication providers, but only one of these will typically be used for sign-in, with the rest being used to provide access to external resources.
+Backstage의 인증 시스템은 두 가지 목적을 따로 수행한다. 하나는 사용자 로그인과 식별이고, 다른 하나는 서드파티 리소스에 대한 접근 위임이다. Backstage에는 인증 프로바이더를 몇 개든 설정할 수 있지만, 보통 그중 하나만 로그인에 쓰고 나머지는 외부 리소스 접근을 제공하는 데 쓴다.
 
 :::note
 
-Identity management and the Sign-In page in Backstage will only block external access when using the new backend system, without setting `backend.auth.dangerouslyDisableDefaultAuthPolicy` in configuration. Even so, the frontend bundle is not protected from external access, protecting it requires the use of the [experimental public entry point](../tutorials/enable-public-entry.md). You can learn more about this in the [Threat Model](../overview/threat-model.md#operator-responsibilities).
+Backstage의 아이덴티티 관리와 로그인 페이지는 새 백엔드 시스템을 쓰고 설정에 `backend.auth.dangerouslyDisableDefaultAuthPolicy`를 지정하지 않았을 때만 외부 접근을 막는다. 이 경우에도 프론트엔드 번들은 외부 접근으로부터 보호되지 않으며, 보호하려면 [실험적 기능인 공개 진입점](../tutorials/enable-public-entry.md)를 써야 한다. 자세한 내용은 [위협 모델](../overview/threat-model.md#operator-responsibilities)을 참고한다.
 
 :::
 
-## Built-in Authentication Providers
+## 내장 인증 프로바이더
 
-Backstage comes with many common authentication providers in the core library:
+Backstage 코어 라이브러리에는 널리 쓰이는 인증 프로바이더가 많이 들어 있다.
 
 - [Auth0](auth0/provider.md)
 - [Atlassian](atlassian/provider.md)
@@ -30,18 +30,20 @@ Backstage comes with many common authentication providers in the core library:
 - [GitLab](gitlab/provider.md)
 - [Google](google/provider.md)
 - [Google IAP](google/gcp-iap-auth.md)
-- [Keycloak](keycloak/provider.md) (community-maintained)
+- [Keycloak](keycloak/provider.md) (커뮤니티 유지 관리)
 - [Okta](okta/provider.md)
-- [OAuth 2 Custom Proxy](oauth2-proxy/provider.md)
+- [OAuth 2 사용자 정의 프록시](oauth2-proxy/provider.md)
 - [OneLogin](onelogin/provider.md)
 - [OpenShift](openshift/provider.md)
 - [VMware Cloud](vmware-cloud/provider.md)
 
-These built-in providers handle the authentication flow for a particular service, including required scopes, callbacks, etc. These providers are each added to a Backstage app in a similar way.
+이 내장 프로바이더는 필요한 스코프, 콜백 등을 포함해 특정 서비스의 인증 흐름을 처리한다. 각 프로바이더를 Backstage 앱에 추가하는 방법은 비슷하다.
 
-## Configuring Authentication Providers
+<a id="configuring-authentication-providers"></a>
 
-Each built-in provider has a configuration block under the `auth` section of `app-config.yaml`. For example, the GitHub provider:
+## 인증 프로바이더 설정
+
+각 내장 프로바이더는 `app-config.yaml`의 `auth` 섹션 아래에 설정 블록이 있다. 다음은 GitHub 프로바이더 예시다.
 
 ```yaml
 auth:
@@ -53,19 +55,21 @@ auth:
         clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
 ```
 
-See the documentation for a particular provider to see what configuration is needed.
+어떤 설정이 필요한지는 프로바이더별 문서를 참고한다.
 
-The `providers` key may have several authentication providers if multiple authentication methods are supported. Each provider may also have configuration for different authentication environments (development, production, etc). This allows a single auth backend to serve multiple environments, such as running a local frontend against a deployed backend. The provider configuration matching the local `auth.environment` setting will be selected.
+여러 인증 방법을 지원한다면 `providers` 키에 인증 프로바이더를 여러 개 둘 수 있다. 각 프로바이더에는 인증 환경(development, production 등)별 설정을 둘 수도 있다. 덕분에 인증 백엔드 하나가 여러 환경을 지원할 수 있다. 예를 들어 로컬 프론트엔드를 배포된 백엔드에 연결해 실행할 수 있다. 로컬 `auth.environment` 설정과 일치하는 프로바이더 설정이 선택된다.
 
-## Sign-In Configuration
+<a id="sign-in-configuration"></a>
 
-Using an authentication provider for sign-in is something you need to configure both in the frontend app as well as the `auth` backend plugin. For information on how to configure the backend app, see [Sign-in Identities and Resolvers](./identity-resolver.md). The rest of this section will focus on how to configure sign-in for the frontend app.
+## 로그인 설정
 
-Sign-in is configured by providing a custom `SignInPage` app component. It will be rendered before any other routes in the app and is responsible for providing the identity of the current user. The `SignInPage` can render any number of pages and components, or just blank space with logic running in the background. In the end, however, it must provide a valid Backstage user identity through the `onSignInSuccess` callback prop, at which point the rest of the app is rendered.
+인증 프로바이더를 로그인에 쓰려면 프론트엔드 앱과 `auth` 백엔드 플러그인 양쪽에서 설정해야 한다. 백엔드 앱 설정 방법은 [로그인 아이덴티티와 리졸버](./identity-resolver.md)를 참고한다. 이 절의 나머지 부분에서는 프론트엔드 앱의 로그인 설정을 다룬다.
 
-If you want to, you can use the `SignInPage` component that is provided by `@backstage/core-components`, which takes either a `provider` or `providers` (array) prop of `SignInProviderConfig` definitions.
+로그인은 사용자 정의 `SignInPage` 앱 컴포넌트를 제공해서 설정한다. 이 컴포넌트는 앱의 다른 어떤 라우트보다 먼저 렌더링되며, 현재 사용자의 아이덴티티를 제공하는 역할을 한다. `SignInPage`는 페이지와 컴포넌트를 몇 개든 렌더링할 수 있고, 백그라운드에서 로직을 실행하면서 빈 화면만 보여 줄 수도 있다. 하지만 결국에는 `onSignInSuccess` 콜백 prop으로 유효한 Backstage 사용자 아이덴티티를 제공해야 하며, 그러면 앱의 나머지 부분이 렌더링된다.
 
-The following example for GitHub shows the additions needed to `packages/app/src/App.tsx`, and can be adapted to any of the built-in providers:
+원한다면 `@backstage/core-components`가 제공하는 `SignInPage` 컴포넌트를 쓸 수 있다. 이 컴포넌트는 `SignInProviderConfig` 정의를 담은 `provider` 또는 `providers`(배열) prop을 받는다.
+
+다음 GitHub 예시는 `packages/app/src/App.tsx`에 추가해야 하는 내용을 보여 주며, 어떤 내장 프로바이더에도 맞게 바꿔 쓸 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { createApp } from '@backstage/frontend-defaults';
@@ -112,13 +116,13 @@ export default createApp({
 
 :::note
 
-You can configure sign-in to use a redirect flow with no pop-up by adding `enableExperimentalRedirectFlow: true` to the root of your `app-config.yaml`
+`app-config.yaml` 최상위에 `enableExperimentalRedirectFlow: true`를 추가하면 팝업 없이 리디렉션 흐름으로 로그인하도록 설정할 수 있다.
 
 :::
 
-### Using Multiple Providers
+### 여러 프로바이더 사용하기
 
-You can also use the `providers` prop to enable multiple sign-in methods, for example to allow guest access:
+`providers` prop으로 여러 로그인 방법을 활성화할 수도 있다. 예를 들어 게스트 접근을 허용할 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { githubAuthApiRef } from '@backstage/core-plugin-api';
@@ -162,9 +166,9 @@ export default createApp({
 });
 ```
 
-### Conditionally Render Sign In Provider
+### 조건에 따라 로그인 프로바이더 렌더링하기
 
-In the above example, you have both Guest and GitHub sign-in options; this is helpful for non-production, but in Production you will most likely not want to offer Guest access. You can easily use information from your config to help conditionally render the provider:
+위 예시에는 게스트와 GitHub 로그인 옵션이 모두 있다. 프로덕션이 아닌 환경에서는 유용하지만, 프로덕션에서는 게스트 접근을 제공하지 않으려는 경우가 대부분이다. 설정 정보를 활용하면 조건에 따라 프로바이더를 쉽게 렌더링할 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 import {
@@ -228,11 +232,13 @@ export default createApp({
 });
 ```
 
-## Sign-In with Proxy Providers
+<a id="sign-in-with-proxy-providers"></a>
 
-Some auth providers are so-called "proxy" providers, meaning they're meant to be used behind an authentication proxy. Examples of these are [Amazon Application Load Balancer](https://github.com/backstage/backstage/blob/master/contrib/docs/tutorials/aws-alb-aad-oidc-auth.md), [Azure EasyAuth](./microsoft/azure-easyauth.md), [Cloudflare Access](./cloudflare/provider.md), [Google Identity-Aware Proxy](./google/gcp-iap-auth.md) and [OAuth2 Proxy](./oauth2-proxy/provider.md).
+## 프록시 프로바이더로 로그인하기
 
-When using a proxy provider, you'll end up wanting to use a different sign-in page, as there is no need for further user interaction once you've signed in towards the proxy. All the sign-in page needs to do is call the `/refresh` endpoint of the auth providers to get the existing session, which is exactly what the `ProxiedSignInPage` does. The only thing you need to do to configure the `ProxiedSignInPage` is to pass the ID of the provider like this:
+일부 인증 프로바이더는 이른바 "프록시" 프로바이더로, 인증 프록시 뒤에서 쓰도록 만들어졌다. [Amazon Application Load Balancer](https://github.com/backstage/backstage/blob/master/contrib/docs/tutorials/aws-alb-aad-oidc-auth.md), [Azure EasyAuth](./microsoft/azure-easyauth.md), [Cloudflare Access](./cloudflare/provider.md), [Google Identity-Aware Proxy](./google/gcp-iap-auth.md), [OAuth2 Proxy](./oauth2-proxy/provider.md)가 여기에 속한다.
+
+프록시 프로바이더를 쓸 때는 다른 로그인 페이지를 쓰게 된다. 프록시에 로그인하고 나면 사용자가 더 할 일이 없기 때문이다. 로그인 페이지는 인증 프로바이더의 `/refresh` 엔드포인트를 호출해 기존 세션을 가져오기만 하면 되며, `ProxiedSignInPage`가 바로 이 일을 한다. `ProxiedSignInPage`를 설정하려면 다음과 같이 프로바이더 ID만 넘기면 된다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
@@ -258,9 +264,9 @@ export default createApp({
 });
 ```
 
-If the provider in auth backend expects additional headers such as `x-provider-token`, there is now a way to configure that in `ProxiedSignInPage` using the optional `headers` prop.
+인증 백엔드의 프로바이더가 `x-provider-token` 같은 추가 헤더를 요구하면, 이제 `ProxiedSignInPage`의 선택 prop인 `headers`로 설정할 수 있다.
 
-Example:
+예시:
 
 ```tsx
 <ProxiedSignInPage
@@ -271,7 +277,7 @@ Example:
 />
 ```
 
-Headers can also be returned in an async manner:
+헤더를 비동기로 반환할 수도 있다.
 
 ```tsx
 <ProxiedSignInPage
@@ -286,7 +292,7 @@ Headers can also be returned in an async manner:
 />
 ```
 
-A downside of this method is that it can be cumbersome to set up for local development. As a workaround for this, it's possible to dynamically select the sign-in page based on what environment the app is running in and then use a different sign-in method for local development, if one is needed at all. Depending on the exact setup, one might choose to select the sign-in method based on the `process.env.NODE_ENV` environment variable, by checking the `hostname` of the current location, or by accessing the configuration API to read a configuration value. For example:
+이 방법의 단점은 로컬 개발 환경을 설정하기가 번거로울 수 있다는 것이다. 이를 피하려면 앱이 실행되는 환경에 따라 로그인 페이지를 동적으로 고르고, 로컬 개발에서는 (로그인이 아예 필요하다면) 다른 로그인 방법을 쓰면 된다. 구체적인 설정에 따라 `process.env.NODE_ENV` 환경 변수를 보거나, 현재 위치의 `hostname`을 확인하거나, 설정 API로 설정값을 읽어서 로그인 방법을 고를 수 있다. 예시는 다음과 같다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { configApiRef, useApi } from '@backstage/core-plugin-api';
@@ -332,41 +338,43 @@ export default createApp({
 });
 ```
 
-When using multiple auth providers like this, it's important that you configure the different sign-in resolvers so that they resolve to the same identity regardless of the method used.
+이처럼 여러 인증 프로바이더를 쓸 때는 어떤 방법을 쓰든 같은 아이덴티티로 판단되도록 각 로그인 리졸버를 설정하는 것이 중요하다.
 
-## For Plugin Developers
+## 플러그인 개발자를 위한 안내
 
-The Backstage frontend core APIs provide a set of Utility APIs for plugin developers to use, both to access the user identity as well as third-party resources.
+Backstage 프론트엔드 코어 API는 플러그인 개발자가 사용자 아이덴티티와 서드파티 리소스에 접근할 때 쓰는 유틸리티 API를 제공한다.
 
-### Identity for Plugin Developers
+### 플러그인 개발자를 위한 아이덴티티
 
-For plugin developers, there is one main touchpoint for accessing the user identity: the `IdentityApi` exported by `@backstage/core-plugin-api` via the `identityApiRef`.
+플러그인 개발자가 사용자 아이덴티티에 접근하는 주된 창구는 하나다. `@backstage/core-plugin-api`가 `identityApiRef`로 내보내는 `IdentityApi`다.
 
-The `IdentityApi` gives access to the signed-in user's identity in the frontend. It provides access to the user's entity reference, lightweight profile information, and a Backstage token that identifies the user when making authenticated calls within Backstage.
+`IdentityApi`는 프론트엔드에서 로그인한 사용자의 아이덴티티에 접근하게 해 준다. 사용자의 엔티티 참조, 간단한 프로필 정보, 그리고 Backstage 안에서 인증된 호출을 할 때 사용자를 식별하는 Backstage 토큰을 제공한다.
 
-When making calls to backend plugins, we recommend that the `FetchApi` is used, which is exported via the `fetchApiRef` from `@backstage/core-plugin-api`. The `FetchApi` will automatically include a Backstage token in the request, meaning there is no need to interact directly with the `IdentityApi`.
+백엔드 플러그인을 호출할 때는 `@backstage/core-plugin-api`가 `fetchApiRef`로 내보내는 `FetchApi`를 쓰는 것을 권장한다. `FetchApi`는 요청에 Backstage 토큰을 자동으로 넣어 주므로 `IdentityApi`를 직접 다룰 필요가 없다.
 
-### Accessing Third Party Resources
+### 서드파티 리소스 접근하기
 
-A common pattern for talking to third-party services in Backstage is user-to-server requests, where short-lived OAuth Access Tokens are requested by plugins to authenticate calls to external services. These calls can be made either directly to the services or through a backend plugin or service.
+Backstage에서 서드파티 서비스와 통신하는 흔한 패턴은 사용자-서버(user-to-server) 요청이다. 플러그인이 수명이 짧은 OAuth 액세스 토큰을 요청해 외부 서비스 호출을 인증하는 방식이다. 이 호출은 서비스에 직접 하거나 백엔드 플러그인 또는 서비스를 거쳐서 할 수 있다.
 
-By relying on user-to-server calls, we keep the coupling between the frontend and backend low and provide a much lower barrier for plugins to make use of third party services. This is in comparison to, for example, a session-based system where access tokens are stored server-side. Such a solution would require a much deeper coupling between the auth backend plugin, its session storage, and other backend plugins or separate services. A goal of Backstage is to make it as easy as possible to create new plugins, and an auth solution based on user-to-server OAuth helps in that regard.
+사용자-서버 호출에 기대면 프론트엔드와 백엔드 사이의 결합도를 낮게 유지하고, 플러그인이 서드파티 서비스를 쓰는 진입 장벽을 크게 낮출 수 있다. 예를 들어 액세스 토큰을 서버 쪽에 저장하는 세션 기반 시스템과 비교해 보자. 그런 방식에서는 인증 백엔드 플러그인, 그 세션 저장소, 다른 백엔드 플러그인이나 별도 서비스 사이에 훨씬 깊은 결합이 필요하다. Backstage의 목표 중 하나는 새 플러그인을 최대한 쉽게 만들 수 있게 하는 것이며, 사용자-서버 OAuth 기반 인증 방식은 여기에 도움이 된다.
 
-The method with which frontend plugins request access to third-party services is through [Utility APIs](../api/utility-apis.md) for each service provider. These are all suffixed with `*AuthApiRef`, for example `githubAuthApiRef`. For a full list of providers, see the [@backstage/core-plugin-api](https://backstage.io/api/stable/modules/_backstage_core-plugin-api.index.html#alertapiref) reference.
+프론트엔드 플러그인은 서비스 프로바이더별 [유틸리티 API](../api/utility-apis.md)로 서드파티 서비스 접근을 요청한다. 이 API는 모두 `githubAuthApiRef`처럼 `*AuthApiRef` 접미사가 붙는다. 전체 프로바이더 목록은 [@backstage/core-plugin-api](https://backstage.io/api/stable/modules/_backstage_core-plugin-api.index.html#alertapiref) 참조 문서를 확인한다.
 
-## Custom Authentication Provider
+## 사용자 정의 인증 프로바이더
 
-There are generic authentication providers for OAuth2 and SAML. These can reduce the amount of code needed to implement a custom authentication provider that adheres to these standards.
+OAuth2와 SAML용 범용 인증 프로바이더가 있다. 이 표준을 따르는 사용자 정의 인증 프로바이더를 구현할 때 필요한 코드 양을 줄여 준다.
 
-Backstage uses [Passport](http://www.passportjs.org/) under the hood, which has a wide library of authentication strategies for different providers. See [Add authentication provider](add-auth-provider.md) for details on adding a new Passport-supported authentication method.
+Backstage는 내부적으로 [Passport](http://www.passportjs.org/)를 쓴다. Passport에는 다양한 프로바이더를 위한 인증 전략 라이브러리가 폭넓게 갖춰져 있다. Passport가 지원하는 새 인증 방법을 추가하는 방법은 [인증 프로바이더 추가](add-auth-provider.md)를 참고한다.
 
-## Custom ScmAuthApi Implementation
+<a id="custom-scmauthapi-implementation"></a>
 
-The default `ScmAuthApi` provides integrations for `github`, `gitlab`, `azure` (Azure DevOps), `bitbucketServer` and `bitbucketCloud` and is created and registered automatically for you by the New Frontend System.
+## 사용자 정의 ScmAuthApi 구현
 
-If you require only a subset of these integrations, then you will need a custom implementation of the [`ScmAuthApi`](https://backstage.io/api/stable/interfaces/_backstage_integration-react.ScmAuthApi.html). It is an API used to authenticate different SCM systems generically, based on what resource is being accessed, and is used for example, by the Scaffolder (Software Templates) and Catalog Import plugins.
+기본 `ScmAuthApi`는 `github`, `gitlab`, `azure`(Azure DevOps), `bitbucketServer`, `bitbucketCloud` 통합을 제공하며, 새 프론트엔드 시스템이 자동으로 만들고 등록한다.
 
-The first step is to remove the code that creates the default providers.
+이 통합 중 일부만 필요하다면 [`ScmAuthApi`](https://backstage.io/api/stable/interfaces/_backstage_integration-react.ScmAuthApi.html)를 직접 구현해야 한다. 이 API는 접근하는 리소스에 따라 여러 SCM 시스템을 범용적으로 인증하는 데 쓰이며, 예를 들어 스캐폴더(Scaffolder, 소프트웨어 템플릿)와 Catalog Import 플러그인이 사용한다.
+
+첫 단계는 기본 프로바이더를 만드는 코드를 지우는 것이다.
 
 ```ts title="packages/app/src/apis.ts"
 import {
@@ -383,7 +391,7 @@ export const apis: AnyApiFactory[] = [
 ];
 ```
 
-Then replace it with something like this, which will create an `ApiFactory` with only a GitHub provider.
+그런 다음 다음과 같은 코드로 바꾼다. 이렇게 하면 GitHub 프로바이더만 있는 `ApiFactory`가 만들어진다.
 
 ```ts title="packages/app/src/apis.ts"
 export const apis: AnyApiFactory[] = [
@@ -399,9 +407,9 @@ export const apis: AnyApiFactory[] = [
   });
 ```
 
-If you use any custom authentication integrations, a new provider can be added to the `ApiFactory`.
+사용자 정의 인증 통합을 쓴다면 `ApiFactory`에 새 프로바이더를 추가할 수 있다.
 
-The first step is to create a new authentication ref, which follows the naming convention of `xxxAuthApiRef`. The example below is for a new GitHub enterprise integration which can be defined either inside the app itself if it's only used for this purpose or inside a common internal package for APIs, such as `@internal/apis`:
+첫 단계는 `xxxAuthApiRef` 이름 규칙을 따르는 새 인증 참조를 만드는 것이다. 아래 예시는 새 GitHub Enterprise 통합용이다. 이 용도로만 쓴다면 앱 안에 정의해도 되고, `@internal/apis` 같은 API용 공통 내부 패키지 안에 정의해도 된다.
 
 ```ts
 const gheAuthApiRef: ApiRef<OAuthApi & ProfileInfoApi & SessionApi> =
@@ -410,7 +418,7 @@ const gheAuthApiRef: ApiRef<OAuthApi & ProfileInfoApi & SessionApi> =
   });
 ```
 
-This new API ref will only work if you define an API factory for it. For example:
+이 새 API 참조는 API 팩토리를 정의해야만 동작한다. 예시는 다음과 같다.
 
 ```ts
 createApiFactory({
@@ -432,7 +440,7 @@ createApiFactory({
 });
 ```
 
-The new API ref is then used to add a new provider to the ApiFactory:
+그런 다음 새 API 참조로 ApiFactory에 새 프로바이더를 추가한다.
 
 ```ts
 createApiFactory({
@@ -451,25 +459,25 @@ createApiFactory({
 });
 ```
 
-Finally, you also need to add and configure another provider to the `auth-backend` using the provider ID, which in this example is `ghe`:
+마지막으로 프로바이더 ID(이 예시에서는 `ghe`)를 써서 `auth-backend`에도 프로바이더를 하나 더 추가하고 설정해야 한다.
 
 ```ts
 import { providers } from '@backstage/plugin-auth-backend';
 
-// Add the following options to `createRouter` in packages/backend/src/plugins/auth.ts
+// packages/backend/src/plugins/auth.ts의 `createRouter`에 다음 옵션을 추가한다
 providerFactories: {
   ghe: providers.github.create(),
 },
 ```
 
-In the new backend system you can leverage the `authProvidersExtensionPoint` for this:
+새 백엔드 시스템에서는 이를 위해 `authProvidersExtensionPoint`를 활용할 수 있다.
 
 ```ts
 // your-auth-plugin-module.ts
 export const gheAuth = createBackendModule({
-  // This ID must be exactly "auth" because that's the plugin it targets
+  // 대상 플러그인이 auth이므로 이 ID는 정확히 "auth"여야 한다
   pluginId: 'auth',
-  // This ID must be unique, but can be anything
+  // 이 ID는 고유해야 하지만 무엇이든 될 수 있다
   moduleId: 'ghe-auth-provider',
   register(reg) {
     reg.registerInit({
@@ -479,8 +487,8 @@ export const gheAuth = createBackendModule({
       },
       async init({ providers, logger }) {
         providers.registerProvider({
-          // This ID must match the actual provider config, e.g. addressing
-          // auth.providers.ghe means that this must be "ghe".
+          // 이 ID는 실제 프로바이더 설정과 일치해야 한다. 예를 들어
+          // auth.providers.ghe를 가리킨다면 "ghe"여야 한다.
           providerId: 'ghe',
           factory: createOAuthProviderFactory({
             authenticator: githubAuthenticator,
@@ -498,11 +506,11 @@ export const gheAuth = createBackendModule({
 backend.add(gheAuth);
 ```
 
-## Configuring token issuers
+## 토큰 발급자 설정
 
-By default, the Backstage authentication backend generates and manages its own signing keys automatically for any issued Backstage tokens. However, these keys have a short lifetime and do not persist after instance restarts.
+기본적으로 Backstage 인증 백엔드는 발급하는 Backstage 토큰에 쓸 서명 키를 직접 생성하고 자동으로 관리한다. 하지만 이 키는 수명이 짧고 인스턴스를 재시작하면 유지되지 않는다.
 
-Alternatively, users can provide their own public and private key files to sign issued tokens. This is beneficial in scenarios where the token verification implementation aggressively caches the list of keys, and doesn't attempt to fetch new ones even if they encounter an unknown key id. To enable this feature add the following configuration to your config file:
+대신 사용자가 직접 공개 키와 개인 키 파일을 제공해 발급 토큰에 서명할 수도 있다. 토큰 검증 구현이 키 목록을 공격적으로 캐시하고, 모르는 키 ID를 만나도 새 키를 가져오려 하지 않는 상황에서 유용하다. 이 기능을 켜려면 설정 파일에 다음 설정을 추가한다.
 
 ```yaml
 auth:
@@ -510,30 +518,30 @@ auth:
     provider: 'static'
     static:
       keys:
-        # Must be declared at least once and the first one will be used for signing
+        # 최소 한 번은 선언해야 하며, 첫 번째 키가 서명에 쓰인다
         - keyId: 'primary'
           publicKeyFile: /path/to/public.key
           privateKeyFile: /path/to/private.key
-          algorithm: # Optional, algorithm used to generate the keys, defaults to ES256
-          # More keys can be added so with future key rotations caches already know about it
+          algorithm: # 선택 사항. 키 생성에 쓴 알고리즘이며 기본값은 ES256이다
+          # 키를 더 추가해 두면 이후 키를 교체할 때 캐시가 이미 그 키를 알고 있게 된다
         - keyId: ...
 ```
 
-The private key should be stored in the PKCS#8 format. The public key should be stored in the SPKI format. You can generate the public/private key pair, using openssl and the ES256 algorithm by performing the following steps:
+개인 키는 PKCS#8 형식으로, 공개 키는 SPKI 형식으로 저장해야 한다. 다음 단계를 따라 openssl과 ES256 알고리즘으로 공개 키/개인 키 쌍을 생성할 수 있다.
 
-Generate a private key using the ES256 algorithm
+ES256 알고리즘으로 개인 키를 생성한다.
 
 ```sh
 openssl ecparam -name prime256v1 -genkey -out private.ec.key
 ```
 
-Convert it to PKCS#8 format
+PKCS#8 형식으로 변환한다.
 
 ```sh
 openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in private.ec.key -out private.key
 ```
 
-Extract the public key
+공개 키를 추출한다.
 
 ```sh
 openssl ec -inform PEM -outform PEM -pubout -in private.key -out public.key

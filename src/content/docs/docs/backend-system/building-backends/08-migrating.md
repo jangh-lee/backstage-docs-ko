@@ -1,73 +1,70 @@
 ---
-title: Migrating your Backend to the New Backend System
+title: 백엔드를 새 백엔드 시스템으로 마이그레이션하기
 slug: docs/backend-system/building-backends/migrating
-description: How to migrate existing backends to the new backend system
+description: 기존 백엔드를 새 백엔드 시스템으로 마이그레이션하는 방법
 sidebar:
-  label: Migration Guide
+  label: 마이그레이션 가이드
 ---
 
-## Overview
+## 개요
 
-This section describes how to migrate an existing Backstage backend service
-package (typically in `packages/backend`) to use the new backend system.
+이 절에서는 기존 Backstage 백엔드 서비스 패키지(보통 `packages/backend`)가
+새 백엔드 시스템을 사용하도록 마이그레이션하는 방법을 설명한다.
 
-One of the main benefits of the new backend system is that it abstracts away the
-way that plugins and their dependencies are wired up, leading to a significantly
-simplified backend package that rarely if ever needs to change when plugins or
-their dependencies evolve. You generally don't have to convert all of your
-internal plugins and support classes themselves to the backend system first -
-the migration here will mostly deal with wiring and using compatibility wrappers
-where possible in the backend package itself. We hope that you will find that
-you end up with a much smaller, easier to understand, and easier to maintain
-package as a result of these steps, and then being able to [migrate plugins](../building-plugins-and-modules/08-migrating.md) as a separate
-endeavour later.
+새 백엔드 시스템의 큰 장점 하나는 플러그인과 그 의존성을 연결하는 방식을
+추상화한다는 것이다. 덕분에 백엔드 패키지가 크게 단순해지고, 플러그인이나
+의존성이 바뀌어도 백엔드 패키지를 고칠 일이 거의 없다. 보통은 내부 플러그인과
+지원 클래스를 먼저 모두 백엔드 시스템으로 바꿀 필요가 없다. 여기서 다루는
+마이그레이션은 주로 백엔드 패키지 안에서의 연결 작업과, 가능한 곳에 호환 래퍼를
+쓰는 작업이다. 이 단계를 거치면 훨씬 작고, 이해하기 쉽고, 유지 보수하기 쉬운
+패키지를 얻게 되길 바란다. [플러그인 마이그레이션](../building-plugins-and-modules/08-migrating.md)은
+나중에 별도로 진행하면 된다.
 
-## Overall Structure
+## 전체 구조
 
-Your typical backend package has a few overall component parts:
+일반적인 백엔드 패키지는 몇 가지 큰 구성 요소로 이루어진다.
 
-- An `index.ts` file that houses all of the creation and wiring together of all
-  of the plugins and their dependencies
-- A `types.ts` file that defines the "environment", i.e. the various
-  dependencies that get created by the backend and passed down into each plugin
-- A `plugins` folder which has one file for each plugin, e.g.
-  `plugins/catalog.ts`
+- 모든 플러그인과 그 의존성을 생성하고 연결하는 코드가 모두 들어 있는
+  `index.ts` 파일
+- "환경", 즉 백엔드가 만들어 각 플러그인에 넘기는 여러 의존성을 정의하는
+  `types.ts` 파일
+- 플러그인마다 파일이 하나씩 있는 `plugins` 폴더(예:
+  `plugins/catalog.ts`)
 
-The index file has this overall shape:
+index 파일의 전체 모양은 다음과 같다.
 
 ```ts
-import todo from './plugins/todo'; // repeated for N plugins
+import todo from './plugins/todo'; // 플러그인 N개만큼 반복
 
 function makeCreateEnv(config: Config) {
   return (plugin: string): PluginEnvironment => {
-    // ... build per-plugin environment
+    // ... 플러그인별 환경을 만든다
   };
 }
 
 async function main() {
-  // ... early init
+  // ... 초기 초기화
   const createEnv = makeCreateEnv(config);
-  const todoEnv = useHotMemoize(module, () => createEnv('todo')); // repeated for N plugins
+  const todoEnv = useHotMemoize(module, () => createEnv('todo')); // 플러그인 N개만큼 반복
   const apiRouter = Router();
-  apiRouter.use('/todo', await todo(todoEnv)); // repeated for N plugins
-  // ... wire up and start http server
+  apiRouter.use('/todo', await todo(todoEnv)); // 플러그인 N개만큼 반복
+  // ... 연결하고 http 서버를 시작한다
 }
 
 module.hot?.accept();
 main().catch(...);
 ```
 
-## Migrating the Index File
+## index 파일 마이그레이션하기
 
-This migration will try to leave the `plugins` folder unchanged initially, first
-focusing on removing the environment type and reducing the index file to its
-bare minimum. Then as a later step, we can reduce the `plugins` folder bit by
-bit, replacing those files generally with one-liners in the index file instead.
+이 마이그레이션에서는 처음에는 `plugins` 폴더를 그대로 두고, 먼저 환경 타입을
+없애고 index 파일을 최소한으로 줄이는 데 집중한다. 그다음 단계에서
+`plugins` 폴더를 조금씩 줄여 가며, 대개 그 파일들을 index 파일의 한 줄짜리
+코드로 바꾼다.
 
-Let's start by establishing the basis of your new index file. You may want to
-comment out its old contents, or renaming the old file to `index.backup.ts` for
-reference and making a new blank one to work on - whichever works best for you.
-These are our new blank contents in the index file:
+먼저 새 index 파일의 기본 틀을 잡자. 기존 내용을 주석 처리해도 되고, 참고용으로
+기존 파일 이름을 `index.backup.ts`로 바꾸고 빈 파일을 새로 만들어 작업해도
+된다. 편한 방법을 고르면 된다. 새로 비운 index 파일의 내용은 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackend } from '@backstage/backend-defaults';
@@ -76,20 +73,20 @@ const backend = createBackend();
 backend.start();
 ```
 
-Note that the environment builder and the `main` dance are entirely gone.
+환경 빌더와 `main` 함수의 복잡한 절차가 완전히 사라졌다는 점에 주목하자.
 
-We'll also want to add some backend system packages as dependencies. Run the
-following command:
+백엔드 시스템 패키지 몇 개도 의존성으로 추가해야 한다. 다음 명령을
+실행한다.
 
 ```bash
-# from the repository root
+# 리포지터리 루트에서 실행
 yarn --cwd packages/backend add @backstage/backend-defaults @backstage/backend-plugin-api
 ```
 
-You should now be able to start this up with the familiar `yarn workspace
-backend start` command locally and seeing some logs scroll by. But it'll just be
-a blank service with no real features added. So let's stop it with `Ctrl+C` and
-reintroduce some plugins into the mix.
+이제 익숙한 `yarn workspace
+backend start` 명령으로 로컬에서 실행하면 로그가 올라가는 것을 볼 수 있다. 하지만 아직은
+실제 기능이 하나도 없는 빈 서비스다. `Ctrl+C`로 멈추고 플러그인을 다시
+넣어 보자.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackend } from '@backstage/backend-defaults';
@@ -102,29 +99,25 @@ backend.add(legacyPlugin('todo', import('./plugins/todo')));
 backend.start();
 ```
 
-The `todo` plugin used above is just an example and you may not have it enabled
-in your own backend. Feel free to change it to some other plugin that you
-actually have in your `plugins` folder, for example
-`backend.add(legacyPlugin('catalog', import('./plugins/catalog')))`.
+위에서 쓴 `todo` 플러그인은 예시일 뿐이며, 여러분의 백엔드에서는 켜져 있지
+않을 수 있다. `plugins` 폴더에 실제로 있는 다른 플러그인으로 자유롭게 바꿔도
+된다. 예: `backend.add(legacyPlugin('catalog', import('./plugins/catalog')))`.
 
-The `legacyPlugin` helper makes it easy to bridge the gap between the old-style
-plugin files and the new backend system. It ensures that the dependencies that
-you used to have to declare by hand in your env are gathered behind the scenes,
-then passes them into the relevant `createPlugin` export function, and makes
-sure that the route handler it returns is passed into the HTTP router with the
-given prefix.
+`legacyPlugin` 헬퍼를 쓰면 기존 방식의 플러그인 파일과 새 백엔드 시스템 사이의
+간극을 쉽게 메울 수 있다. 예전에는 env에 직접 선언해야 했던 의존성을 내부에서
+모아 해당 `createPlugin` 내보내기 함수에 넘기고, 그 함수가 반환한 라우트
+핸들러를 지정한 접두사와 함께 HTTP 라우터에 넘긴다.
 
-## Handling Custom Environments
+## 사용자 정의 환경 다루기
 
-In the simple case, what we did above is sufficient, TypeScript is happy, and
-the backend runs with the new feature. If they do, feel free to skip this entire
-section, and delete `types.ts`.
+간단한 경우에는 위에서 한 작업으로 충분하다. TypeScript도 오류를 내지 않고,
+백엔드도 새 기능과 함께 실행된다. 그렇다면 이 절 전체를 건너뛰고 `types.ts`를
+지워도 된다.
 
-Sometimes though, type errors can be reported on the newly added line, saying
-that parts of the `PluginEnvironment` type do not match. This happens when the
-environment was changed from the defaults, perhaps with your own custom
-additions. If this is the case in your installation, you still aren't out of
-luck - you can build a customized `legacyPlugin` function.
+하지만 새로 추가한 줄에서 `PluginEnvironment` 타입의 일부가 맞지 않는다는
+타입 오류가 날 때도 있다. 환경을 기본값에서 바꿨을 때, 예를 들어 직접 무언가를
+추가했을 때 이런 일이 생긴다. 이런 경우에도 방법이 있다. 사용자 정의
+`legacyPlugin` 함수를 만들면 된다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackend } from '@backstage/backend-defaults';
@@ -151,7 +144,7 @@ const legacyPlugin = makeLegacyPlugin(
     tokenManager: coreServices.tokenManager,
     reader: coreServices.urlReader,
     identity: coreServices.identity,
-    // ... and your own additions
+    // ... 그리고 직접 추가한 항목
   },
   {
     logger: log => loggerToWinstonLogger(log),
@@ -164,31 +157,28 @@ backend.add(legacyPlugin('todo', import('./plugins/todo')));
 backend.start();
 ```
 
-The first argument to `makeLegacyPlugin` is the mapping from environment keys to
-references to actual [backend system services](../architecture/03-services.md).
-The second argument allows you to "tweak" the types of those services to
-something more fitting to your env. For example, you'll see that the logger
-service API type was changed from the raw Winston logger of old, to a different,
-custom API, so we use a helper function to transform that particular one.
+`makeLegacyPlugin`의 첫 번째 인자는 환경 키와 실제
+[백엔드 시스템 서비스](../architecture/03-services.md) 참조를 잇는 매핑이다.
+두 번째 인자로는 그 서비스의 타입을 env에 더 잘 맞게 "조정"할 수 있다.
+예를 들어 로거 서비스 API 타입은 예전의 Winston 로거 그대로가 아니라 다른
+사용자 정의 API로 바뀌었으므로, 헬퍼 함수로 그 서비스를 변환한다.
 
-To make additions as mentioned above to the environment, you will start to get
-into the weeds of how the backend system wiring works. You'll need to have a
-service reference and a service factory that performs the actual creation of
-your service. Please see [the services article](../architecture/03-services.md)
-to learn how to create a service ref and its default factory. You can place that
-code directly in the index file for now if you want, or near the actual implementation
-class in question.
+위에서 말한 것처럼 환경에 항목을 추가하려면 백엔드 시스템이 연결되는 방식을
+자세히 들여다봐야 한다. 서비스 참조와, 서비스를 실제로 생성하는 서비스 팩토리가
+있어야 한다. 서비스 참조와 기본 팩토리를 만드는 방법은
+[서비스 문서](../architecture/03-services.md)를 참고한다. 그 코드는 우선 index
+파일에 바로 두어도 되고, 해당 구현 클래스 근처에 두어도 된다.
 
-In this example, we'll assume that your added environment field is named
-`example`, and the created ref is named `exampleServiceRef`.
+이 예제에서는 추가한 환경 필드 이름이 `example`이고, 만든 참조 이름이
+`exampleServiceRef`라고 가정한다.
 
 ```ts title="packages/backend/src/index.ts"
 /* highlight-add-next-line */
-import { exampleServiceRef } from '<somewhere>'; // if the definition is elsewhere
+import { exampleServiceRef } from '<somewhere>'; // 정의가 다른 곳에 있는 경우
 
 const legacyPlugin = makeLegacyPlugin(
   {
-    // ... the above core services still go here
+    // ... 위의 코어 서비스는 여전히 여기에 둔다
     /* highlight-add-next-line */
     example: exampleServiceRef,
   },
@@ -198,60 +188,57 @@ const legacyPlugin = makeLegacyPlugin(
 );
 ```
 
-After this, your backend will know how to instantiate your thing on demand and
-place it in the legacy plugin environment.
+이렇게 하면 백엔드는 필요할 때 해당 항목을 인스턴스로 만들어 레거시 플러그인
+환경에 넣는 방법을 알게 된다.
 
 :::note
 
-If you happen to be dealing with a service ref that does NOT have a
-default implementation, but rather has a separate service factory, then you
-will also need to import that factory and pass it to the `services` array
-argument of `createBackend`.
+기본 구현이 없고 별도 서비스 팩토리가 있는 서비스 참조를 다루는 경우라면,
+그 팩토리도 import해서 `createBackend`의 `services` 배열 인자에 넘겨야
+한다.
 
 :::
 
-## Removing `@backstage/backend-common`
+## `@backstage/backend-common` 제거하기
 
-The `@backstage/backend-common` package has been deprecated as part of moving to the new backend system, and you will need to replace existing usage of it. All exports from the package have been marked as deprecated in the last few releases of the package, and each export has its own deprecation message that explains how to replace that particular export.
+`@backstage/backend-common` 패키지는 새 백엔드 시스템으로 옮겨 가면서 사용 중단(deprecated)되었으므로, 기존 사용처를 바꿔야 한다. 이 패키지의 최근 몇 릴리스에서 모든 내보내기가 사용 중단으로 표시되었고, 내보내기마다 대체 방법을 설명하는 사용 중단 메시지가 있다.
 
-These are the deprecation messages for the most common replacements:
+가장 흔한 대체 항목의 사용 중단 메시지는 다음과 같다.
 
-- `createLegacyAuthAdapters` - Migrate to use the new backend system and auth services instead.
-- `errorHandler` - Use `MiddlewareFactory.create.error` from `@backstage/backend-defaults/rootHttpRouter` instead.
-- `getRootLogger` - This function will be removed in the future. If you need to get the root logger in the new system, please check out this documentation: <https://backstage.io/docs/backend-system/core-services/logger>
-- `getVoidLogger` - This function will be removed in the future. If you need to mock the root logger in the new system, please use `mockServices.logger.mock()` from `@backstage/backend-test-utils` instead.
-- `legacyPlugin` - Fully use the new backend system instead.
-- `loadBackendConfig` - Please migrate to the new backend system and use `coreServices.rootConfig` instead, or the [@backstage/config-loader#ConfigSources](https://backstage.io/api/stable/classes/_backstage_config-loader.ConfigSources.html) facilities if required.
-- `loggerToWinstonLogger` - Migrate to use the new `LoggerService` instead.
-- `resolveSafeChildPath` - This function is deprecated and will be removed in a future release, see [#24493](https://github.com/backstage/backstage/issues/24493). Please use the `resolveSafeChildPath` function from the `@backstage/backend-plugin-api` package instead.
-- `ServerTokenManager` - Please [migrate](https://backstage.io/docs/tutorials/auth-service-migration) to the new `coreServices.auth`, `coreServices.httpAuth`, and `coreServices.userInfo` services as needed instead.
-- `useHotMemoize` - Hot module reloading is no longer supported for backends.
+- `createLegacyAuthAdapters` - 새 백엔드 시스템과 인증 서비스를 사용하도록 마이그레이션한다.
+- `errorHandler` - 대신 `@backstage/backend-defaults/rootHttpRouter`의 `MiddlewareFactory.create.error`를 사용한다.
+- `getRootLogger` - 이 함수는 앞으로 제거된다. 새 시스템에서 루트 로거가 필요하면 다음 문서를 참고한다: <https://backstage.io/docs/backend-system/core-services/logger>
+- `getVoidLogger` - 이 함수는 앞으로 제거된다. 새 시스템에서 루트 로거를 목(mock)으로 만들어야 하면 대신 `@backstage/backend-test-utils`의 `mockServices.logger.mock()`을 사용한다.
+- `legacyPlugin` - 대신 새 백엔드 시스템을 완전히 사용한다.
+- `loadBackendConfig` - 새 백엔드 시스템으로 마이그레이션해 대신 `coreServices.rootConfig`를 사용하거나, 필요하면 [@backstage/config-loader#ConfigSources](https://backstage.io/api/stable/classes/_backstage_config-loader.ConfigSources.html) 기능을 사용한다.
+- `loggerToWinstonLogger` - 대신 새 `LoggerService`를 사용하도록 마이그레이션한다.
+- `resolveSafeChildPath` - 이 함수는 사용 중단되었으며 향후 릴리스에서 제거된다. [#24493](https://github.com/backstage/backstage/issues/24493)을 참고한다. 대신 `@backstage/backend-plugin-api` 패키지의 `resolveSafeChildPath` 함수를 사용한다.
+- `ServerTokenManager` - 대신 필요에 따라 새 `coreServices.auth`, `coreServices.httpAuth`, `coreServices.userInfo` 서비스로 [마이그레이션](https://backstage.io/docs/tutorials/auth-service-migration)한다.
+- `useHotMemoize` - 백엔드에서는 더 이상 핫 모듈 리로딩을 지원하지 않는다.
 
-If you want to browse all of the deprecations in one place you can look at the `dist/index.d.ts` file in the package, either in `node_modules/@backstage/backend-common/dist/index.d.ts` in your own project, or it can found in the [code tab on npmjs.com](https://www.npmjs.com/package/@backstage/backend-common?activeTab=code).
+모든 사용 중단 항목을 한곳에서 보려면 패키지의 `dist/index.d.ts` 파일을 보면 된다. 프로젝트의 `node_modules/@backstage/backend-common/dist/index.d.ts`에서 보거나, [npmjs.com의 코드 탭](https://www.npmjs.com/package/@backstage/backend-common?activeTab=code)에서 찾을 수 있다.
 
-## Cleaning Up the Plugins Folder
+## plugins 폴더 정리하기
 
-For plugins that are private and your own, you can follow a [dedicated migration guide](../building-plugins-and-modules/08-migrating.md) as you see fit, at a
-later time.
+직접 만든 비공개 플러그인은 나중에 필요에 따라 [전용 마이그레이션 가이드](../building-plugins-and-modules/08-migrating.md)를
+따르면 된다.
 
-For third party backend plugins, in particular the larger core plugins that are
-maintained by the Backstage maintainers, you may find that they have already
-been migrated to the new backend system. This section describes some specific
-such migrations you can make.
+서드파티 백엔드 플러그인, 특히 Backstage 메인테이너가 유지 보수하는 큰 코어
+플러그인은 이미 새 백엔드 시스템으로 마이그레이션되어 있을 수 있다. 이 절에서는
+그런 마이그레이션 몇 가지를 구체적으로 설명한다.
 
 :::note
 
-For each of these, note that your backend still needs to have a
-dependency (e.g. in `packages/backend/package.json`) to those plugin packages,
-and they still need to be configured properly in your app-config. Those
-mechanisms still work just the same as they used to in the old backend system.
+어느 경우든 백엔드에는 여전히 해당 플러그인 패키지에 대한 의존성(예:
+`packages/backend/package.json`)이 있어야 하고, app-config에서도 여전히 올바르게
+설정해야 한다. 이 메커니즘은 기존 백엔드 시스템에서와 똑같이 동작한다.
 
 :::
 
-### The App Plugin
+### App 플러그인
 
-The app backend plugin that serves the frontend from the backend can trivially
-be used in its new form.
+백엔드에서 프론트엔드를 제공하는 app 백엔드 플러그인은 새 형태로 간단히
+사용할 수 있다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -259,14 +246,14 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-app-backend'));
 ```
 
-If you need to override the app package name, which otherwise defaults to `"app"`,
-you can do so via the `app.packageName` configuration key.
+기본값이 `"app"`인 앱 패키지 이름을 오버라이드해야 하면
+`app.packageName` 설정 키로 바꿀 수 있다.
 
-You should be able to delete the `plugins/app.ts` file at this point.
+이제 `plugins/app.ts` 파일은 지워도 된다.
 
-### The Catalog Plugin
+### 카탈로그 플러그인
 
-A basic installation of the catalog plugin looks as follows.
+카탈로그 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -278,22 +265,20 @@ backend.add(
 /* highlight-add-end */
 ```
 
-Note that this also installs the scaffolder module for the catalog, which
-enables the use of the `Template` kind. In the event that you do not
-use templates at all, you can remove that line.
+이렇게 하면 카탈로그용 스캐폴더(Scaffolder) 모듈도 함께 설치되어 `Template` `kind`를
+쓸 수 있다는 점에 유의한다. 템플릿을 전혀 쓰지 않는다면 그 줄은 지워도 된다.
 
-If you have other customizations made to `plugins/catalog.ts`, such as adding
-custom processors or entity providers, read on. Otherwise, you should be able to
-just delete that file at this point.
+`plugins/catalog.ts`에 사용자 정의 프로세서나 엔티티 프로바이더 추가 같은 다른
+사용자 정의가 있다면 계속 읽자. 그렇지 않다면 이제 그 파일을 지워도 된다.
 
 #### Amazon Web Services
 
-`AwsEksClusterProcessor` and `AwsOrganizationCloudAccountProcessor` have not yet been migrated to the new backend system.
-See [Other Catalog Extensions](#other-catalog-extensions) for how to use these in the new backend system.
+`AwsEksClusterProcessor`와 `AwsOrganizationCloudAccountProcessor`는 아직 새 백엔드 시스템으로 마이그레이션되지 않았다.
+새 백엔드 시스템에서 이를 사용하는 방법은 [기타 카탈로그 익스텐션](#other-catalog-extensions)을 참고한다.
 
-For `AwsS3DiscoveryProcessor`, first migrate to `AwsS3EntityProvider`.
+`AwsS3DiscoveryProcessor`는 먼저 `AwsS3EntityProvider`로 마이그레이션한다.
 
-To migrate `AwsS3EntityProvider` to the new backend system, add a reference to the `@backstage/plugin-catalog-backend-module-aws` module.
+`AwsS3EntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-aws` 모듈에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -302,8 +287,8 @@ backend.add(import('@backstage/plugin-catalog-backend-module-aws'));
 /* highlight-add-end */
 ```
 
-If you were providing a `schedule` in code, this now needs to be set via configuration.
-All other AWS configuration in `app-config.yaml` remains the same.
+코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
+`app-config.yaml`의 나머지 AWS 설정은 그대로다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -320,9 +305,9 @@ catalog:
 
 #### Azure DevOps
 
-For `AzureDevOpsDiscoveryProcessor`, first migrate to `AzureDevOpsEntityProvider`.
+`AzureDevOpsDiscoveryProcessor`는 먼저 `AzureDevOpsEntityProvider`로 마이그레이션한다.
 
-To migrate `AzureDevOpsEntityProvider` to the new backend system, add a reference to the `@backstage/plugin-catalog-backend-module-azure` module.
+`AzureDevOpsEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-azure` 모듈에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -331,8 +316,8 @@ backend.add(import('@backstage/plugin-catalog-backend-module-azure'));
 /* highlight-add-end */
 ```
 
-If you were providing a `schedule` in code, this now needs to be set via configuration.
-All other Azure DevOps configuration in `app-config.yaml` remains the same.
+코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
+`app-config.yaml`의 나머지 Azure DevOps 설정은 그대로다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -349,14 +334,14 @@ catalog:
 
 #### Open API
 
-`InternalOpenApiDocumentationProvider` has not yet been migrated to the new backend system.
-See [Other Catalog Extensions](#other-catalog-extensions) for how to use this in the new backend system.
+`InternalOpenApiDocumentationProvider`는 아직 새 백엔드 시스템으로 마이그레이션되지 않았다.
+새 백엔드 시스템에서 이를 사용하는 방법은 [기타 카탈로그 익스텐션](#other-catalog-extensions)을 참고한다.
 
 #### Bitbucket
 
-For `BitbucketDiscoveryProcessor`, migrate to `BitbucketCloudEntityProvider` or `BitbucketServerEntityProvider`
+`BitbucketDiscoveryProcessor`는 `BitbucketCloudEntityProvider`나 `BitbucketServerEntityProvider`로 마이그레이션한다.
 
-To migrate `BitbucketCloudEntityProvider` to the new backend system, add a reference to the `@backstage/plugin-catalog-backend-module-bitbucket-cloud` module.
+`BitbucketCloudEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-bitbucket-cloud`에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -365,8 +350,8 @@ backend.add(import('@backstage/plugin-catalog-backend-module-bitbucket-cloud'));
 /* highlight-add-end */
 ```
 
-If you were providing a `schedule` in code, this now needs to be set via configuration.
-All other Bitbucket Cloud configuration in `app-config.yaml` remains the same.
+코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
+`app-config.yaml`의 나머지 Bitbucket Cloud 설정은 그대로다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -381,7 +366,7 @@ catalog:
         /* highlight-add-end */
 ```
 
-To migrate `BitbucketServerEntityProvider` to the new backend system, add a reference to `@backstage/plugin-catalog-backend-module-bitbucket-server`.
+`BitbucketServerEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-bitbucket-server`에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -392,8 +377,8 @@ backend.add(
 /* highlight-add-end */
 ```
 
-If you were providing a `schedule` in code, this now needs to be set via configuration.
-All other Bitbucket Server configuration in `app-config.yaml` remains the same.
+코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
+`app-config.yaml`의 나머지 Bitbucket Server 설정은 그대로다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -410,7 +395,7 @@ catalog:
 
 #### Google Cloud Platform
 
-To migrate `GkeEntityProvider` to the new backend system, add a reference to `@backstage/plugin-catalog-backend-module-gcp`.
+`GkeEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-gcp`에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -419,11 +404,11 @@ backend.add(import('@backstage/plugin-catalog-backend-module-gcp'));
 /* highlight-add-end */
 ```
 
-Configuration in app-config.yaml remains the same.
+app-config.yaml의 설정은 그대로다.
 
 #### Gerrit
 
-To migrate `GerritEntityProvider` to the new backend system, add a reference to `@backstage/plugin-catalog-backend-module-gerrit`.
+`GerritEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-gerrit`에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -432,8 +417,8 @@ backend.add(import('@backstage/plugin-catalog-backend-module-gerrit'));
 /* highlight-add-end */
 ```
 
-If you were providing a `schedule` in code, this now needs to be set via configuration.
-All other Gerrit configuration in `app-config.yaml` remains the same.
+코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
+`app-config.yaml`의 나머지 Gerrit 설정은 그대로다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -450,9 +435,9 @@ catalog:
 
 #### GitHub
 
-For `GithubDiscoveryProcessor`, `GithubMultiOrgReaderProcessor` and `GithubOrgReaderProcessor`, first migrate to the equivalent Entity Provider.
+`GithubDiscoveryProcessor`, `GithubMultiOrgReaderProcessor`, `GithubOrgReaderProcessor`는 먼저 그에 해당하는 엔티티 프로바이더로 마이그레이션한다.
 
-To migrate `GithubEntityProvider` to the new backend system, add a reference to `@backstage/plugin-catalog-backend-module-github`.
+`GithubEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-github`에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -461,8 +446,8 @@ backend.add(import('@backstage/plugin-catalog-backend-module-github'));
 /* highlight-add-end */
 ```
 
-If you were providing a `schedule` in code, this now needs to be set via configuration.
-All other GitHub configuration in `app-config.yaml` remains the same.
+코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
+`app-config.yaml`의 나머지 GitHub 설정은 그대로다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -477,7 +462,7 @@ catalog:
         /* highlight-add-end */
 ```
 
-To migrate `GithubMultiOrgEntityProvider` or `GithubOrgEntityProvider` to the new backend system, add a reference to `@backstage/plugin-catalog-backend-module-github-org`.
+`GithubMultiOrgEntityProvider`나 `GithubOrgEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-github-org`에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -488,11 +473,11 @@ backend.add(import('@backstage/plugin-catalog-backend-module-github-org'));
 
 ##### GithubOrgEntityProvider
 
-If you were using `GithubOrgEntityProvider` you might have been configured in code like this:
+`GithubOrgEntityProvider`를 사용하고 있었다면 코드에서 다음과 같이 설정했을 것이다.
 
 ```ts title="packages/backend/src/plugins/catalog.ts"
-// The org URL below needs to match a configured integrations.github entry
-// specified in your app-config.
+// 아래 org URL은 app-config에 지정한 integrations.github 항목과
+// 일치해야 한다.
 builder.addEntityProvider(
   GithubOrgEntityProvider.fromConfig(env.config, {
     id: 'production',
@@ -506,7 +491,7 @@ builder.addEntityProvider(
 );
 ```
 
-This now needs to be set via configuration. The options defined above are now set in `app-config.yaml` instead as shown below:
+이제 이 값은 설정으로 지정해야 한다. 위에서 정의한 옵션은 이제 아래처럼 `app-config.yaml`에 지정한다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -524,17 +509,17 @@ catalog:
 
 ##### GithubMultiOrgEntityProvider
 
-If you were using `GithubMultiOrgEntityProvider` you might have been configured in code like this:
+`GithubMultiOrgEntityProvider`를 사용하고 있었다면 코드에서 다음과 같이 설정했을 것이다.
 
 ```ts title="packages/backend/src/plugins/catalog.ts"
-// The GitHub URL below needs to match a configured integrations.github entry
-// specified in your app-config.
+// 아래 GitHub URL은 app-config에 지정한 integrations.github 항목과
+// 일치해야 한다.
 builder.addEntityProvider(
   GithubMultiOrgEntityProvider.fromConfig(env.config, {
     id: 'production',
     githubUrl: 'https://github.com',
-    // Set the following to list the GitHub orgs you wish to ingest from. You can
-    // also omit this option to ingest all orgs accessible by your GitHub integration
+    // 수집할 GitHub org 목록을 지정한다. 이 옵션을 생략하면
+    // GitHub 통합으로 접근할 수 있는 모든 org를 수집한다
     orgs: ['org-a', 'org-b'],
     logger: env.logger,
     schedule: env.scheduler.createScheduledTaskRunner({
@@ -545,7 +530,7 @@ builder.addEntityProvider(
 );
 ```
 
-This now needs to be set via configuration. The options defined above are now set in `app-config.yaml` instead as shown below:
+이제 이 값은 설정으로 지정해야 한다. 위에서 정의한 옵션은 이제 아래처럼 `app-config.yaml`에 지정한다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -561,7 +546,7 @@ catalog:
           /* highlight-add-end */
 ```
 
-If you were providing transformers, these can be configured by extending `githubOrgEntityProviderTransformsExtensionPoint`
+트랜스포머를 제공하고 있었다면 `githubOrgEntityProviderTransformsExtensionPoint`를 확장해 설정할 수 있다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackendModule } from '@backstage/backend-plugin-api';
@@ -593,9 +578,9 @@ backend.add(
 
 #### Microsoft Graph
 
-For `MicrosoftGraphOrgReaderProcessor`, first migrate to `MicrosoftGraphOrgEntityProvider`
+`MicrosoftGraphOrgReaderProcessor`는 먼저 `MicrosoftGraphOrgEntityProvider`로 마이그레이션한다.
 
-To migrate `MicrosoftGraphOrgEntityProvider` to the new backend system, add a reference to `@backstage/plugin-catalog-backend-module-msgraph`.
+`MicrosoftGraphOrgEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-msgraph`에 대한 참조를 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -604,8 +589,8 @@ backend.add(import('@backstage/plugin-catalog-backend-module-msgraph'));
 /* highlight-add-end */
 ```
 
-If you were providing a `schedule` in code, this now needs to be set via configuration.
-All other Microsoft Graph configuration in `app-config.yaml` remains the same.
+코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
+`app-config.yaml`의 나머지 Microsoft Graph 설정은 그대로다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -619,7 +604,7 @@ catalog:
         /* highlight-add-end */
 ```
 
-If you were providing transformers, these can be configured by extending `microsoftGraphOrgEntityProviderTransformExtensionPoint`
+트랜스포머를 제공하고 있었다면 `microsoftGraphOrgEntityProviderTransformExtensionPoint`를 확장해 설정할 수 있다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackendModule } from '@backstage/backend-plugin-api';
@@ -652,12 +637,13 @@ backend.add(
 );
 ```
 
-#### Other Catalog Extensions
+<a id="other-catalog-extensions"></a>
 
-You will use the [extension points](../architecture/05-extension-points.md)
-mechanism to extend or tweak the functionality of the plugin. To do that,
-you'll make your own bespoke [module](../architecture/06-modules.md) which
-depends on the appropriate extension point and interacts with it.
+#### 기타 카탈로그 익스텐션
+
+플러그인의 기능을 확장하거나 조정하려면 [익스텐션 포인트](../architecture/05-extension-points.md)
+메커니즘을 사용한다. 이를 위해 알맞은 익스텐션 포인트에 의존하고 그와 상호 작용하는
+전용 [모듈](../architecture/06-modules.md)을 직접 만든다.
 
 ```ts title="packages/backend/src/index.ts"
 /* highlight-add-start */
@@ -667,19 +653,19 @@ import { createBackendModule } from '@backstage/backend-plugin-api';
 
 /* highlight-add-start */
 const catalogModuleCustomExtensions = createBackendModule({
-  pluginId: 'catalog', // name of the plugin that the module is targeting
+  pluginId: 'catalog', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
   register(env) {
     env.registerInit({
       deps: {
         catalog: catalogProcessingExtensionPoint,
-        // ... and other dependencies as needed
+        // ... 그리고 필요한 다른 의존성
       },
       async init({ catalog /* ..., other dependencies */ }) {
-        // Here you have the opportunity to interact with the extension
-        // point before the plugin itself gets instantiated
-        catalog.addEntityProvider(new MyEntityProvider()); // just an example
-        catalog.addProcessor(new MyProcessor()); // just an example
+        // 여기서 플러그인 자체가 인스턴스로 만들어지기 전에
+        // 익스텐션 포인트와 상호 작용할 수 있다
+        catalog.addEntityProvider(new MyEntityProvider()); // 예시일 뿐이다
+        catalog.addProcessor(new MyProcessor()); // 예시일 뿐이다
       },
     });
   },
@@ -695,23 +681,22 @@ backend.add(
 backend.add(catalogModuleCustomExtensions);
 ```
 
-This also requires that you have a dependency on the corresponding node package,
-if you didn't already have one.
+이렇게 하려면 해당 node 패키지에 대한 의존성도 있어야 한다. 아직 없다면
+추가한다.
 
 ```bash
-# from the repository root
+# 리포지터리 루트에서 실행
 yarn --cwd packages/backend add @backstage/plugin-catalog-node
 ```
 
-Here we've placed the module directly in the backend index file just to get
-going easily, but feel free to move it out to where it fits best. As you migrate
-your entire plugin flora to the new backend system, you will probably make more
-and more of these modules as "first class" things, living right next to the
-implementations that they represent, and being exported from there.
+여기서는 쉽게 시작하려고 모듈을 백엔드 index 파일에 바로 두었지만, 가장 알맞은
+곳으로 옮겨도 된다. 여러 플러그인 전체를 새 백엔드 시스템으로 마이그레이션하다
+보면, 이런 모듈을 점점 더 "일급" 요소로 만들어 해당 구현 바로 옆에 두고 거기서
+내보내게 될 것이다.
 
-### The Events Plugin
+### Events 플러그인
 
-A basic installation of the events plugin looks as follows.
+Events 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -719,14 +704,12 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-events-backend'));
 ```
 
-If you have other customizations made to `plugins/events.ts`, such as adding
-custom subscribers, read on. Otherwise, you should be able to just delete that
-file at this point.
+`plugins/events.ts`에 사용자 정의 구독자 추가 같은 다른 사용자 정의가 있다면
+계속 읽자. 그렇지 않다면 이제 그 파일을 지워도 된다.
 
-You will use the [extension points](../architecture/05-extension-points.md)
-mechanism to extend or tweak the functionality of the plugin. To do that,
-you'll make your own bespoke [module](../architecture/06-modules.md) which
-depends on the appropriate extension point and interacts with it.
+플러그인의 기능을 확장하거나 조정하려면 [익스텐션 포인트](../architecture/05-extension-points.md)
+메커니즘을 사용한다. 이를 위해 알맞은 익스텐션 포인트에 의존하고 그와 상호 작용하는
+전용 [모듈](../architecture/06-modules.md)을 직접 만든다.
 
 ```ts title="packages/backend/src/index.ts"
 /* highlight-add-start */
@@ -737,17 +720,17 @@ import { createBackendModule } from '@backstage/backend-plugin-api';
 
 /* highlight-add-start */
 const eventsModuleCustomExtensions = createBackendModule({
-  pluginId: 'events', // name of the plugin that the module is targeting
+  pluginId: 'events', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
   register(env) {
     env.registerInit({
       deps: {
         events: eventsExtensionPoint,
-        // ... and other dependencies as needed
+        // ... 그리고 필요한 다른 의존성
       },
       async init({ events /* ..., other dependencies */ }) {
-        // Here you have the opportunity to interact with the extension
-        // point before the plugin itself gets instantiated
+        // 여기서 플러그인 자체가 인스턴스로 만들어지기 전에
+        // 익스텐션 포인트와 상호 작용할 수 있다
         events.addHttpPostIngress({
           // ...
         });
@@ -759,17 +742,17 @@ const eventsModuleCustomExtensions = createBackendModule({
 
 /* highlight-add-start */
 const otherPluginModuleCustomExtensions = createBackendModule({
-  pluginId: 'other-plugin', // name of the plugin that the module is targeting
+  pluginId: 'other-plugin', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
   register(env) {
     env.registerInit({
       deps: {
         events: eventsServiceRef,
-        // ... and other dependencies as needed
+        // ... 그리고 필요한 다른 의존성
       },
       async init({ events /* ..., other dependencies */ }) {
-        // Here you have the opportunity to interact with the extension
-        // point before the plugin itself gets instantiated
+        // 여기서 플러그인 자체가 인스턴스로 만들어지기 전에
+        // 익스텐션 포인트와 상호 작용할 수 있다
       },
     });
   },
@@ -784,15 +767,14 @@ backend.add(eventsModuleCustomExtensions);
 backend.add(otherPluginModuleCustomExtensions);
 ```
 
-Here we've placed the module directly in the backend index file just to get
-going easily, but feel free to move it out to where it fits best. As you migrate
-your entire plugin flora to the new backend system, you will probably make more
-and more of these modules as "first class" things, living right next to the
-implementations that they represent, and being exported from there.
+여기서는 쉽게 시작하려고 모듈을 백엔드 index 파일에 바로 두었지만, 가장 알맞은
+곳으로 옮겨도 된다. 여러 플러그인 전체를 새 백엔드 시스템으로 마이그레이션하다
+보면, 이런 모듈을 점점 더 "일급" 요소로 만들어 해당 구현 바로 옆에 두고 거기서
+내보내게 될 것이다.
 
-### The Scaffolder Plugin
+### 스캐폴더 플러그인
 
-A basic installation of the scaffolder plugin looks as follows.
+스캐폴더 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -800,8 +782,8 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-scaffolder-backend'));
 ```
 
-With the new Backend System version of the Scaffolder plugin, any provider specific actions will need to be installed separately.
-For example - GitHub actions are now collected under the `@backstage/plugin-scaffolder-backend-module-github` package.
+새 백엔드 시스템 버전의 스캐폴더 플러그인에서는 프로바이더별 액션을 모두 따로 설치해야 한다.
+예를 들어 GitHub 액션은 이제 `@backstage/plugin-scaffolder-backend-module-github` 패키지에 모여 있다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -811,23 +793,21 @@ backend.add(import('@backstage/plugin-scaffolder-backend'));
 backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
 ```
 
-And of course you'll need to install those separately as well.
+물론 이 패키지도 따로 설치해야 한다.
 
 ```bash
-# from the repository root
+# 리포지터리 루트에서 실행
 yarn --cwd packages/backend add @backstage/plugin-scaffolder-backend-module-github
 ```
 
-You can find a list of the available modules under the [plugins directory](https://github.com/backstage/backstage/tree/master/plugins) in the monorepo.
+사용할 수 있는 모듈 목록은 모노레포의 [plugins 디렉터리](https://github.com/backstage/backstage/tree/master/plugins)에서 볼 수 있다.
 
-If you have other customizations made to `plugins/scaffolder.ts`, such as adding
-custom actions, read on. Otherwise, you should be able to just delete that file
-at this point.
+`plugins/scaffolder.ts`에 사용자 정의 액션 추가 같은 다른 사용자 정의가 있다면
+계속 읽자. 그렇지 않다면 이제 그 파일을 지워도 된다.
 
-You will use the [extension points](../architecture/05-extension-points.md)
-mechanism to extend or tweak the functionality of the plugin. To do that,
-you'll make your own bespoke [module](../architecture/06-modules.md) which
-depends on the appropriate extension point and interacts with it.
+플러그인의 기능을 확장하거나 조정하려면 [익스텐션 포인트](../architecture/05-extension-points.md)
+메커니즘을 사용한다. 이를 위해 알맞은 익스텐션 포인트에 의존하고 그와 상호 작용하는
+전용 [모듈](../architecture/06-modules.md)을 직접 만든다.
 
 ```ts title="packages/backend/src/index.ts"
 /* highlight-add-start */
@@ -837,18 +817,18 @@ import { createBackendModule } from '@backstage/backend-plugin-api';
 
 /* highlight-add-start */
 const scaffolderModuleCustomExtensions = createBackendModule({
-  pluginId: 'scaffolder', // name of the plugin that the module is targeting
+  pluginId: 'scaffolder', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
   register(env) {
     env.registerInit({
       deps: {
         scaffolder: scaffolderActionsExtensionPoint,
-        // ... and other dependencies as needed
+        // ... 그리고 필요한 다른 의존성
       },
       async init({ scaffolder /* ..., other dependencies */ }) {
-        // Here you have the opportunity to interact with the extension
-        // point before the plugin itself gets instantiated
-        scaffolder.addActions(new MyAction()); // just an example
+        // 여기서 플러그인 자체가 인스턴스로 만들어지기 전에
+        // 익스텐션 포인트와 상호 작용할 수 있다
+        scaffolder.addActions(new MyAction()); // 예시일 뿐이다
       },
     });
   },
@@ -861,23 +841,22 @@ backend.add(import('@backstage/plugin-scaffolder-backend'));
 backend.add(scaffolderModuleCustomExtensions);
 ```
 
-This also requires that you have a dependency on the corresponding node package,
-if you didn't already have one.
+이렇게 하려면 해당 node 패키지에 대한 의존성도 있어야 한다. 아직 없다면
+추가한다.
 
 ```bash
-# from the repository root
+# 리포지터리 루트에서 실행
 yarn --cwd packages/backend add @backstage/plugin-scaffolder-node
 ```
 
-Here we've placed the module directly in the backend index file just to get
-going easily, but feel free to move it out to where it fits best. As you migrate
-your entire plugin flora to the new backend system, you will probably make more
-and more of these modules as "first class" things, living right next to the
-implementations that they represent, and being exported from there.
+여기서는 쉽게 시작하려고 모듈을 백엔드 index 파일에 바로 두었지만, 가장 알맞은
+곳으로 옮겨도 된다. 여러 플러그인 전체를 새 백엔드 시스템으로 마이그레이션하다
+보면, 이런 모듈을 점점 더 "일급" 요소로 만들어 해당 구현 바로 옆에 두고 거기서
+내보내게 될 것이다.
 
-### The Auth Plugin
+### 인증 플러그인
 
-A basic installation of the auth plugin with a Microsoft provider will look as follows.
+Microsoft 프로바이더를 쓰는 인증 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -887,7 +866,7 @@ backend.add(import('@backstage/plugin-auth-backend-module-microsoft-provider'));
 /* highlight-add-end */
 ```
 
-An additional step you'll need to take is to add the resolvers to your configuration, here's an example:
+추가로 설정에 리졸버를 넣어야 한다. 예는 다음과 같다.
 
 ```yaml title:"app-config.yaml"
 auth:
@@ -905,22 +884,22 @@ auth:
 
 :::note
 
-The resolvers will be tried in order, but will only be skipped if they throw a `NotFoundError`.
+리졸버는 순서대로 시도되지만, `NotFoundError`를 던질 때만 건너뛴다.
 
 :::
 
-#### Auth Plugin Modules and Their Resolvers
+#### 인증 플러그인 모듈과 리졸버
 
-As you may have noticed in the above example you'll need to import the `auth-backend` and an `auth-backend-module`. The following sections outline each of them and their resolvers.
+위 예제에서 보았듯이 `auth-backend`와 `auth-backend-module`을 import해야 한다. 다음 절에서는 각 모듈과 그 리졸버를 정리한다.
 
-All of the following modules include the following common resolvers:
+다음 모듈은 모두 아래 공통 리졸버를 포함한다.
 
 - [emailMatchingUserEntityProfileEmail](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-node/src/sign-in/commonSignInResolvers.ts#L29)
 - [emailLocalPartMatchingUserEntityName](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-node/src/sign-in/commonSignInResolvers.ts#L54)
 
 ##### Atlassian
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -930,13 +909,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-atlassian-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [usernameMatchingUserEntityName](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-atlassian-provider/src/resolvers.ts#L33C16-L33C46)
 
-##### GCP IAP (Google Identity-Aware Proxy)
+##### GCP IAP(구글 아이덴티티 인식 프록시)
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -946,13 +925,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-gcp-iap-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [emailMatchingUserEntityAnnotation](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-gcp-iap-provider/src/resolvers.ts#L32C16-L32C49)
 
 ##### GitHub
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -962,13 +941,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [usernameMatchingUserEntityName](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-github-provider/src/resolvers.ts#L33C16-L33C46)
 
 ##### GitLab
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -978,13 +957,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-gitlab-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [usernameMatchingUserEntityName](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-gitlab-provider/src/resolvers.ts#L33C16-L33C46)
 
 ##### Google
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -994,13 +973,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-google-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [emailMatchingUserEntityAnnotation](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-google-provider/src/resolvers.ts#L33C16-L33C49)
 
 ##### Microsoft
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -1010,13 +989,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-microsoft-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [emailMatchingUserEntityAnnotation](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-microsoft-provider/src/resolvers.ts#L33C16-L33C49)
 
 ##### oauth2
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -1026,13 +1005,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-oauth2-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [usernameMatchingUserEntityName](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-oauth2-provider/src/resolvers.ts#L33C16-L33C46)
 
 ##### oauth2 Proxy
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -1044,13 +1023,13 @@ backend.add(
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [forwardedUserMatchingUserEntityName](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-oauth2-proxy-provider/src/resolvers.ts#L27C16-L27C51)
 
 ##### Okta
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -1060,13 +1039,13 @@ backend.add(import('@backstage/plugin-auth-backend-module-okta-provider'));
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [emailMatchingUserEntityAnnotation](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-okta-provider/src/resolvers.ts#L34C16-L34C49)
 
 ##### Pinniped
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -1078,7 +1057,7 @@ backend.add(import('@backstage/plugin-auth-backend-module-pinniped-provider'));
 
 ##### VMware Cloud
 
-Setup:
+설정:
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -1090,13 +1069,13 @@ backend.add(
 /* highlight-add-end */
 ```
 
-Additional resolvers:
+추가 리졸버:
 
 - [vmwareCloudSignInResolvers](https://github.com/backstage/backstage/blob/5447cffd23cf00772988fb799ced0ec5e54efb2e/plugins/auth-backend-module-vmware-cloud-provider/src/resolvers.ts#L29C18-L29C44)
 
-#### Custom Resolver
+#### 사용자 정의 리졸버
 
-You may have a case where the common resolvers or the ones that are included with the auth module you use won't work for your needs. In this case you will need to create a custom resolver. Instead of the 2nd import for your auth provider module you would provide your own:
+공통 리졸버나 사용하는 인증 모듈에 포함된 리졸버로는 요구 사항을 충족하지 못할 수도 있다. 이럴 때는 사용자 정의 리졸버를 만들어야 한다. 인증 프로바이더 모듈을 가져오는 두 번째 import 대신 직접 만든 모듈을 제공한다.
 
 ```ts title="packages/backend/src/index.ts"
 /* highlight-add-start */
@@ -1112,7 +1091,7 @@ export const authModuleGoogleProvider = createBackendModule({
           factory: createOAuthProviderFactory({
             authenticator: googleAuthenticator,
             async signInResolver(info, ctx) {
-              // custom resolver ...
+              // 사용자 정의 리졸버 ...
             },
           }),
         });
@@ -1129,9 +1108,9 @@ backend.add(authModuleGoogleProvider);
 /* highlight-add-end */
 ```
 
-#### Using Legacy Providers
+#### 레거시 프로바이더 사용하기
 
-Not all authentication providers have been refactored to support the new backend system. If your authentication provider module is not available yet, you will need to import your backend auth plugin using the legacy helper:
+모든 인증 프로바이더가 새 백엔드 시스템을 지원하도록 리팩터링된 것은 아니다. 사용하는 인증 프로바이더 모듈이 아직 없다면 레거시 헬퍼로 백엔드 인증 플러그인을 가져와야 한다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackend } from '@backstage/backend-defaults';
@@ -1148,16 +1127,16 @@ backend.add(legacyPlugin('auth', import('./plugins/auth')));
 backend.start();
 ```
 
-> You can track the progress of the module migration efforts [here](https://github.com/backstage/backstage/issues/19476).
+> 모듈 마이그레이션 작업의 진행 상황은 [여기](https://github.com/backstage/backstage/issues/19476)에서 확인할 수 있다.
 
-### The Search Plugin
+### 검색 플러그인
 
-A basic installation of the Search plugin will look as follows:
+검색 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
@@ -1166,22 +1145,22 @@ backend.add(import('@backstage/plugin-search-backend'));
 
 :::note
 
-This will use the Lunr search engine which stores its index in memory.
+이 설치는 인덱스를 메모리에 저장하는 Lunr 검색 엔진을 사용한다.
 
 :::
 
-#### Search Engines
+#### 검색 엔진
 
-The following sections outline how you can add other Search engines than the default lunr engine.
+다음 절에서는 기본 lunr 엔진 말고 다른 검색 엔진을 추가하는 방법을 설명한다.
 
 ##### Postgres
 
-An installation of the Search plugin using the Postgres search engine will look as follows:
+Postgres 검색 엔진을 쓰는 검색 플러그인 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
@@ -1191,12 +1170,12 @@ backend.add(import('@backstage/plugin-search-backend-module-pg'));
 
 ##### Elasticsearch
 
-A basic installation of the Search plugin using the Elasticsearch search engine will look as follows:
+Elasticsearch 검색 엔진을 쓰는 검색 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
@@ -1204,18 +1183,18 @@ backend.add(import('@backstage/plugin-search-backend-module-elasticsearch'));
 /* highlight-add-end */
 ```
 
-#### Search Collators
+#### 검색 콜레이터
 
-The following sections outline how you add search collators (input sources for the search indexing process).
+다음 절에서는 검색 콜레이터(collator, 검색 인덱싱 과정의 입력 소스)를 추가하는 방법을 설명한다.
 
-##### Catalog
+##### 카탈로그
 
-A basic installation of the Search plugin with the Catalog collator will look as follows:
+카탈로그 콜레이터를 쓰는 검색 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
@@ -1225,12 +1204,12 @@ backend.add(import('@backstage/plugin-search-backend-module-catalog'));
 
 ##### TechDocs
 
-A basic installation of the Search plugin with the TechDocs collator will look as follows:
+TechDocs 콜레이터를 쓰는 검색 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
@@ -1238,14 +1217,14 @@ backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
 /* highlight-add-end */
 ```
 
-### The Permission Plugin
+### 권한 플러그인
 
-A basic installation of the Permission plugin will look as follows:
+권한 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-permission-backend'));
@@ -1257,13 +1236,13 @@ backend.add(
 
 :::note
 
-The above example includes a default allow-all policy. If that is not what you want, do not add the second line and instead investigate one of the options below.
+위 예제에는 모두 허용하는 기본 정책이 들어 있다. 원하는 동작이 아니라면 두 번째 줄을 추가하지 말고 아래 방법 중 하나를 검토한다.
 
 :::
 
-#### Custom Permission Policy
+#### 사용자 정의 권한 정책
 
-In order to add your own permission policy you'll need to do the following:
+직접 만든 권한 정책을 추가하려면 다음과 같이 한다.
 
 ```ts
 import { createBackendModule } from '@backstage/backend-plugin-api';
@@ -1283,7 +1262,7 @@ class CustomPermissionPolicy implements PermissionPolicy {
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    // TODO: Add code here that inspects the incoming request and user, and returns AuthorizeResult.ALLOW, AuthorizeResult.DENY, or AuthorizeResult.CONDITIONAL as needed. See the docs at https://backstage.io/docs/permissions/writing-a-policy for more information
+    // TODO: 들어온 요청과 사용자를 검사해 필요에 따라 AuthorizeResult.ALLOW, AuthorizeResult.DENY, AuthorizeResult.CONDITIONAL을 반환하는 코드를 여기에 추가한다. 자세한 내용은 https://backstage.io/docs/permissions/writing-a-policy 문서를 참고한다
 
     return {
       result: AuthorizeResult.ALLOW,
@@ -1306,7 +1285,7 @@ const customPermissionBackendModule = createBackendModule({
 
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-permission-backend'));
@@ -1314,28 +1293,28 @@ backend.add(customPermissionBackendModule);
 /* highlight-add-end */
 ```
 
-### The TechDocs Plugin
+### TechDocs 플러그인
 
-A basic installation of the TechDocs plugin will look as follows:
+TechDocs 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-techdocs-backend'));
 /* highlight-add-end */
 ```
 
-### The Kubernetes Plugin
+### 쿠버네티스 플러그인
 
-A basic installation of the Kubernetes plugin will look as follows:
+쿠버네티스 플러그인의 기본 설치는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
 
-// Other plugins...
+// 다른 플러그인...
 
 /* highlight-add-start */
 backend.add(import('@backstage/plugin-kubernetes-backend'));

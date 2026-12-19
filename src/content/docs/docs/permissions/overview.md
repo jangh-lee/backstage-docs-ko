@@ -1,42 +1,42 @@
 ---
-title: Overview
-description: A high level overview of the Backstage permission framework
+title: 개요
+description: Backstage 권한 프레임워크의 개괄적인 개요
 ---
 
-[The previous section](../auth/index.md) covered the various _authentication_ methods of Backstage, but Backstage can also _authorize_ specific data, APIs, or interface actions - meaning that Backstage has the ability to enforce rules about what type of access is allowed for a given user of a system.
+[이전 절](../auth/index.md)에서는 Backstage의 여러 _인증_ 방식을 다루었다. Backstage는 특정 데이터, API, 인터페이스 동작을 _인가_할 수도 있다. 즉 시스템의 사용자별로 어떤 유형의 접근을 허용할지 규칙을 적용할 수 있다.
 
-By default, Backstage endpoints are not protected, and all actions are available to anyone. However, configuring which users can access which resources and actions is a common need for many organizations. The permission framework allows integrators to achieve this through the use of granular permissioning for those resources and actions.
+기본적으로 Backstage 엔드포인트는 보호되지 않으며 모든 동작을 누구나 쓸 수 있다. 하지만 어떤 사용자가 어떤 리소스와 동작에 접근할 수 있는지 설정하는 일은 많은 조직에 공통으로 필요하다. 권한 프레임워크를 쓰면 통합 담당자가 이런 리소스와 동작에 세분화된 권한을 설정해 이를 달성할 수 있다.
 
-The permission framework was designed with a few key properties in mind:
+권한 프레임워크는 몇 가지 핵심 특성을 염두에 두고 설계했다.
 
-- Flexibility: the framework allows integrators to configure many different authorization methods. This could include implementations like role-based access control (RBAC), attribute-based access control (ABAC), bespoke logic expressed in code, or integrations with external authorization providers.
+- 유연성: 이 프레임워크로 통합 담당자는 여러 가지 인가 방식을 설정할 수 있다. 역할 기반 접근 제어(RBAC), 속성 기반 접근 제어(ABAC), 코드로 작성한 맞춤 로직, 외부 인가 프로바이더와의 통합 같은 구현이 가능하다.
 
-- Usability: the permission framework allows integrators to focus on configuring what they care about (the permission policy) by providing all of its moving parts out of the box. It also allows plugin authors to integrate support for permissions in their plugins without having to make any changes in Backstage core.
+- 사용성: 권한 프레임워크는 필요한 구성 요소를 모두 기본으로 제공하므로, 통합 담당자는 관심 있는 부분(권한 정책)의 설정에 집중할 수 있다. 플러그인 작성자도 Backstage 코어를 고치지 않고 플러그인에 권한 지원을 통합할 수 있다.
 
-## How does it work?
+## 어떻게 동작하나?
 
-- **Plugin authors** can add permission support in their plugins by declaring which resources from their plugins can be placed behind authorization and what types of actions users may take upon those resources.
+- **플러그인 작성자**는 플러그인의 어떤 리소스를 인가 뒤에 둘 수 있는지, 사용자가 그 리소스에 어떤 유형의 동작을 할 수 있는지 선언해 플러그인에 권한 지원을 추가할 수 있다.
 
-- **Contributors** can implement and share authorization methods (such as RBAC).
+- **기여자**는 인가 방식(RBAC 등)을 구현하고 공유할 수 있다.
 
-- **Integrators** can author or configure policies that define which users can take certain actions upon which resources.
+- **통합 담당자**는 어떤 사용자가 어떤 리소스에 어떤 동작을 할 수 있는지 정의하는 정책을 작성하거나 설정할 수 있다.
 
-![backstage framework overview](../assets/permissions/permission-framework-overview.drawio.svg)
+![Backstage 프레임워크 개요](../assets/permissions/permission-framework-overview.drawio.svg)
 
-1. The user triggers a request to perform some action. The request specifies the authorization details using the permission specified by the plugin (in this case, a resource read action).
+1. 사용자가 어떤 동작을 수행하라는 요청을 보낸다. 요청에는 플러그인이 지정한 권한(이 경우 리소스 읽기 동작)으로 인가 상세 정보를 담는다.
 
-   - The action may be triggered by a user interacting with the UI, but it can also be a direct request to the plugin's backend.
+   - 동작은 사용자가 UI에서 조작해 일으킬 수도 있고, 플러그인 백엔드에 직접 요청해 일으킬 수도 있다.
 
-2. The plugin backend sends a request to the permission framework's backend with the authorization details.
+2. 플러그인 백엔드가 인가 상세 정보를 담아 권한 프레임워크의 백엔드에 요청을 보낸다.
 
-3. The permission framework's backend delegates the authorization decision to the permission policy, which is specified by the integrator using code, a provided authorization method (such as RBAC), or integrations with external authorization providers.
+3. 권한 프레임워크의 백엔드는 인가 결정을 권한 정책에 위임한다. 이 정책은 통합 담당자가 코드, 제공되는 인가 방식(RBAC 등), 외부 인가 프로바이더와의 통합으로 지정한다.
 
-4. An authorization decision is sent to the plugin from the permission backend.
+4. 권한 백엔드가 인가 결정을 플러그인에 보낸다.
 
-5. The user is either granted access or an error is shown. The plugin is responsible for implementing a response to the user.
+5. 사용자는 접근이 허용되거나 오류를 보게 된다. 사용자에게 보낼 응답은 플러그인이 구현할 책임이 있다.
 
-## How do I get started?
+## 어떻게 시작하나?
 
-See the "[getting started](./getting-started.md)" permission documentation for Backstage integrators.
+Backstage 통합 담당자는 권한 문서의 "[시작하기](./getting-started.md)"를 참고한다.
 
-If you are a plugin author, see the permission [documentation for plugin authors](plugin-authors/01-setup.md) on how to integrate permissions into your plugin.
+플러그인 작성자라면 플러그인에 권한을 통합하는 방법을 설명한 [플러그인 작성자용 권한 문서](plugin-authors/01-setup.md)를 참고한다.

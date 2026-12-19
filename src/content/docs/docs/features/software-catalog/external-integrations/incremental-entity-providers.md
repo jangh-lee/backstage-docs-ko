@@ -1,88 +1,62 @@
 ---
-title: Incremental entity providers
-description: How to create incremental entity providers for large paginated data sources
+title: 증분 엔티티 프로바이더
+description: 페이지네이션을 지원하는 대규모 데이터 소스용 증분 엔티티 프로바이더를 만드는 방법
 ---
 
-For large data sources that support pagination but may not fit into memory,
-the incremental entity provider ingests data in pages across multiple
-"bursts". It handles deletions and updates without holding the full data set
-at once, which keeps memory usage predictable regardless of the source size.
+페이지네이션은 지원하지만 메모리에 다 담기지 않을 수 있는 대규모 데이터 소스라면, 증분 엔티티 프로바이더가 여러 번의 "버스트(burst)"에 걸쳐 데이터를 페이지 단위로 수집한다. 전체 데이터 집합을 한꺼번에 들고 있지 않고도 삭제와 갱신을 처리하므로 소스 크기와 관계없이 메모리 사용량을 예측할 수 있다.
 
-## Why use an incremental entity provider?
+## 증분 엔티티 프로바이더를 쓰는 이유
 
-The standard [entity provider](entity-providers.md) offers two kinds of
-mutations: `delta` and `full`. Both have limitations when dealing with very
-large data sources (100k+ records):
+표준 [엔티티 프로바이더](entity-providers.md)는 `delta`와 `full` 두 가지 변경(mutation)을 제공한다. 둘 다 아주 큰 데이터 소스(레코드 10만 개 이상)를 다룰 때 한계가 있다.
 
-- A `full` mutation requires all entities in memory to compute a diff. At
-  scale, this can exhaust process memory.
-- A `delta` mutation avoids the memory problem, but cannot guarantee that
-  events are never missed. If your Backstage instance is down when a DELETE
-  event arrives, the catalog ends up in an inconsistent state.
-- Even when using `delta` mutations, you still need a way to build the
-  initial list of entities. For example, if you ingest all repositories from
-  GitHub using webhooks, you still need the starting set.
-- Committing a large number of entities at once with a `full` mutation
-  floods the processing queue and delays processing for other providers.
+- `full` 변경은 차이를 계산하려고 모든 엔티티를 메모리에 올려야 한다. 규모가 커지면 프로세스 메모리가 바닥날 수 있다.
+- `delta` 변경은 메모리 문제를 피하지만 이벤트를 놓치지 않는다고 보장할 수 없다. DELETE 이벤트가 도착할 때 Backstage 인스턴스가 내려가 있으면 카탈로그는 일관성이 깨진 상태가 된다.
+- `delta` 변경을 쓰더라도 처음 엔티티 목록을 만들 방법은 여전히 필요하다. 예를 들어 웹훅으로 GitHub의 모든 리포지터리를 수집하더라도 시작 집합은 따로 있어야 한다.
+- `full` 변경으로 많은 엔티티를 한꺼번에 커밋하면 처리 큐가 넘치고 다른 프로바이더의 처리가 늦어진다.
 
-The incremental entity provider addresses all of these issues with a
-combination of `delta` mutations and a mark-and-sweep mechanism.
+증분 엔티티 프로바이더는 `delta` 변경과 마크 앤 스윕(mark-and-sweep) 방식을 함께 써서 이 문제를 모두 해결한다.
 
-## How it works
+## 동작 방식
 
-Instead of a single `full` mutation, the incremental entity provider
-performs a series of short bursts. At the end of each burst, it:
+증분 엔티티 프로바이더는 `full` 변경 한 번 대신 짧은 버스트를 여러 번 실행한다. 버스트가 끝날 때마다 다음을 한다.
 
-1. Marks each received entity in the database.
-1. Commits the entities with a `delta` mutation.
+1. 받은 엔티티를 데이터베이스에 하나씩 표시(mark)한다.
+1. `delta` 변경으로 엔티티를 커밋한다.
 
-The provider waits a configurable interval before proceeding to the next
-burst.
+프로바이더는 설정한 간격만큼 기다린 뒤 다음 버스트로 넘어간다.
 
-Once the source has no more results, the provider compares all entities it
-has previously committed against the entities marked during the current
-ingestion cycle. Any unmarked entities are deleted. The provider then rests
-for a configured interval before starting a new cycle.
+소스에 더 이상 결과가 없으면, 프로바이더는 이전에 커밋한 모든 엔티티를 현재 수집 주기에 표시한 엔티티와 비교한다. 표시되지 않은 엔티티는 삭제한다. 그다음 설정한 간격만큼 쉰 뒤 새 주기를 시작한다.
 
-![Diagram showing the execution flow of an incremental entity provider](../../../assets/software-catalog/incremental-ingestion-diagram.png)
+![증분 엔티티 프로바이더의 실행 흐름을 보여 주는 다이어그램](../../../assets/software-catalog/incremental-ingestion-diagram.png)
 
-This approach has several benefits:
+이 방식의 장점은 다음과 같다.
 
-- Reduced ingestion latency — each burst commits entities that the catalog
-  can process before the full data set has been read.
-- Stable pressure on the processing pipeline — pauses between bursts give
-  the pipeline time to settle without being overwhelmed.
-- Built-in retry and back-off — failed bursts are retried automatically
-  with configurable back-off intervals.
-- Orphan prevention — deleted entities are removed through the mark-and-sweep
-  mechanism with a low memory footprint.
+- 수집 지연 감소 — 버스트마다 엔티티를 커밋하므로 전체 데이터 집합을 다 읽기 전에도 카탈로그가 처리할 수 있다.
+- 처리 파이프라인에 걸리는 부하 안정 — 버스트 사이의 쉬는 시간 덕분에 파이프라인이 과부하 없이 안정될 시간을 얻는다.
+- 재시도와 백오프 내장 — 실패한 버스트는 설정 가능한 백오프 간격으로 자동 재시도한다.
+- 고아 엔티티 방지 — 삭제된 엔티티는 마크 앤 스윕 방식으로 적은 메모리만 써서 제거한다.
 
-## Requirements
+## 요구 사항
 
-The incremental entity provider is designed for data sources that provide
-paginated results. Each burst attempts to handle one or more pages. The
-plugin fetches as many pages as it can within a configurable burst length,
-and at every iteration it expects to receive the next cursor for the
-following page.
+증분 엔티티 프로바이더는 페이지 단위로 결과를 주는 데이터 소스를 위해 설계되었다. 버스트마다 페이지를 하나 이상 처리하려고 한다. 플러그인은 설정한 버스트 길이 안에서 가능한 한 많은 페이지를 가져오며, 반복할 때마다 다음 페이지를 위한 커서를 받기를 기대한다.
 
-Each iteration may happen on a different replica, which has several
-consequences:
+반복은 매번 다른 레플리카에서 일어날 수 있으며, 그에 따라 다음과 같은 조건이 붙는다.
 
-- The cursor must be serializable to JSON (not an issue for most RESTful or
-  GraphQL-based APIs).
-- The client must be stateless — a client is created from scratch for each
-  iteration to allow distributing processing over multiple replicas.
-- There must be sufficient storage in Postgres to handle the additional data.
+- 커서는 JSON으로 직렬화할 수 있어야 한다(대부분의 RESTful 또는 GraphQL 기반 API에서는 문제가 되지 않는다).
+- 클라이언트는 상태가 없어야 한다. 처리를 여러 레플리카에 분산할 수 있도록 반복할 때마다 클라이언트를 새로 만든다.
+- 추가 데이터를 감당할 만큼 Postgres 저장 공간이 충분해야 한다.
 
-## Installation
+<a id="installation"></a>
 
-1. Install the package from the Backstage root directory:
+## 설치
+
+1. Backstage 루트 디렉터리에서 패키지를 설치한다.
 
    ```sh
    yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-incremental-ingestion
    ```
 
-1. Add the module to your backend:
+1. 백엔드에 모듈을 추가한다.
 
    ```ts title="packages/backend/src/index.ts"
    const backend = createBackend();
@@ -96,16 +70,15 @@ consequences:
    backend.start();
    ```
 
-## Writing an incremental entity provider
+## 증분 엔티티 프로바이더 작성하기
 
-An incremental entity provider needs three methods:
+증분 엔티티 프로바이더에는 메서드 세 개가 필요하다.
 
-- `getProviderName` — a unique name to avoid conflicts with other providers.
-- `around` — wraps the iteration process, handling setup and cleanup (for
-  example, creating an API client).
-- `next` — fetches a specific page of entities by advancing a cursor.
+- `getProviderName` — 다른 프로바이더와 충돌하지 않도록 고유한 이름.
+- `around` — 반복 과정을 감싸고 준비와 정리를 맡는다(예: API 클라이언트 생성).
+- `next` — 커서를 앞으로 옮기며 엔티티의 특정 페이지를 가져온다.
 
-Here is the full interface:
+전체 인터페이스는 다음과 같다.
 
 ```ts
 interface IncrementalEntityProvider<TCursor, TContext> {
@@ -118,13 +91,11 @@ interface IncrementalEntityProvider<TCursor, TContext> {
 }
 ```
 
-This walkthrough builds an incremental entity provider that talks to an
-imaginary paginated API.
+이 안내에서는 가상의 페이지네이션 API와 통신하는 증분 엔티티 프로바이더를 만든다.
 
-### Define the types
+### 타입 정의
 
-Start with types for the API client, its responses, and the cursor that
-tracks pagination state:
+API 클라이언트, 그 응답, 페이지네이션 상태를 추적하는 커서의 타입부터 정의한다.
 
 ```ts
 interface MyApiClient {
@@ -141,11 +112,9 @@ interface Service {
 }
 ```
 
-### Set up the class
+### 클래스 준비
 
-Create the provider class with the cursor and context types. The cursor
-holds pagination state, and the context carries anything you need during
-iteration (such as an API client):
+커서 타입과 컨텍스트 타입으로 프로바이더 클래스를 만든다. 커서는 페이지네이션 상태를 담고, 컨텍스트는 반복하는 동안 필요한 것(API 클라이언트 등)을 담는다.
 
 ```ts
 import { IncrementalEntityProvider } from '@backstage/plugin-catalog-backend-module-incremental-ingestion';
@@ -175,24 +144,21 @@ export class MyIncrementalEntityProvider
 }
 ```
 
-### Implement `around`
+### `around` 구현
 
-The `around` method runs before and after the page iteration cycle. Use it
-for setup (creating clients, acquiring connections) and cleanup:
+`around` 메서드는 페이지 반복 주기의 앞뒤에서 실행된다. 준비(클라이언트 생성, 커넥션 획득)와 정리에 쓴다.
 
 ```ts
 async around(burst: (context: Context) => Promise<void>): Promise<void> {
   const apiClient = new MyApiClient(this.token);
   await burst({ apiClient });
-  // Teardown logic goes here if needed
+  // 필요하면 여기에 정리 로직을 넣는다
 }
 ```
 
-### Implement `next`
+### `next` 구현
 
-The `next` method fetches one page of data using the cursor, converts the
-results to entities, and returns the next cursor position along with a
-`done` flag:
+`next` 메서드는 커서로 데이터 한 페이지를 가져와 결과를 엔티티로 바꾸고, 다음 커서 위치와 `done` 플래그를 함께 반환한다.
 
 ```ts
 import {
@@ -238,17 +204,11 @@ async next(
 }
 ```
 
-Each page should contain any given entity at most once. If a page contains more
-than one entity with the same reference, only the last one is kept and a warning
-is logged. When the duplicates differ and their order is not stable between
-runs, the entity can change on every run, so remove duplicates in your provider.
-The same applies to the entities that an event handler returns.
+한 페이지에는 같은 엔티티가 많아야 한 번만 들어 있어야 한다. 한 페이지에 참조가 같은 엔티티가 둘 이상 있으면 마지막 것만 남고 경고가 로그에 남는다. 중복된 엔티티의 내용이 다르고 실행마다 순서가 일정하지 않으면 실행할 때마다 엔티티가 바뀔 수 있으므로, 프로바이더에서 중복을 제거한다. 이벤트 핸들러가 반환하는 엔티티에도 똑같이 적용된다.
 
-## Installing the incremental entity provider
+## 증분 엔티티 프로바이더 설치하기
 
-After completing the [installation](#installation) step, create a backend
-module for your provider. This example puts it at
-`packages/backend/src/extensions/catalogCustomIncrementalIngestion.ts`:
+[설치](#installation) 단계를 마쳤으면 프로바이더용 백엔드 모듈을 만든다. 이 예에서는 `packages/backend/src/extensions/catalogCustomIncrementalIngestion.ts`에 둔다.
 
 ```ts title="packages/backend/src/extensions/catalogCustomIncrementalIngestion.ts"
 import {
@@ -296,21 +256,16 @@ export const catalogModuleCustomIncrementalIngestionProvider =
   });
 ```
 
-The `options` object controls how the incremental ingestion engine operates:
+`options` 오브젝트는 증분 수집 엔진의 동작 방식을 정한다.
 
-- `burstLength` — how long a single burst of page reads can run. Keep this
-  short.
-- `burstInterval` — pause between bursts.
-- `restLength` — how long to wait before re-ingesting from the beginning.
-- `backoff` — retry delays after errors, applied in order.
-- `rejectRemovalsAbovePercentage` — prevents removing more than a given
-  percentage of entities in a single cycle. This protects against flaky
-  upstream sources that return partial results.
-- `rejectEmptySourceCollections` — rejects a successful response that
-  contains zero entities, preventing accidental deletion of all catalog
-  entries for this source.
+- `burstLength` — 페이지를 읽는 버스트 한 번이 실행될 수 있는 시간. 짧게 유지한다.
+- `burstInterval` — 버스트 사이의 쉬는 시간.
+- `restLength` — 처음부터 다시 수집하기 전에 기다리는 시간.
+- `backoff` — 오류가 난 뒤의 재시도 지연 시간. 순서대로 적용한다.
+- `rejectRemovalsAbovePercentage` — 한 주기에 지정한 비율보다 많은 엔티티가 삭제되지 않게 막는다. 일부 결과만 반환하는 불안정한 업스트림 소스로부터 보호한다.
+- `rejectEmptySourceCollections` — 엔티티가 하나도 없는 성공 응답을 거부해서, 이 소스의 카탈로그 항목이 실수로 모두 삭제되는 일을 막는다.
 
-Add the module to `packages/backend/src/index.ts`:
+`packages/backend/src/index.ts`에 모듈을 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 /* highlight-add-next-line */
@@ -327,44 +282,33 @@ backend.add(catalogModuleCustomIncrementalIngestionProvider);
 backend.start();
 ```
 
-## Administrative routes
+## 관리용 라우트
 
-The incremental ingestion plugin exposes REST endpoints for managing
-providers at runtime:
+증분 수집 플러그인은 실행 중에 프로바이더를 관리하는 REST 엔드포인트를 제공한다.
 
-| Method | Path                                                   | Permission                 | Description                                                            |
+| 메서드 | 경로                                                   | 권한                       | 설명                                                                   |
 | :----- | :----------------------------------------------------- | :------------------------- | :--------------------------------------------------------------------- |
-| GET    | `/api/catalog/incremental/health`                      | `catalog.ingestion.read`   | Check the health of all incremental providers.                         |
-| GET    | `/api/catalog/incremental/providers`                   | `catalog.ingestion.read`   | List all known incremental entity providers.                           |
-| GET    | `/api/catalog/incremental/providers/:provider`         | `catalog.ingestion.read`   | Check the status of a specific provider (resting, interstitial, etc.). |
-| POST   | `/api/catalog/incremental/providers/:provider/trigger` | `catalog.ingestion.manage` | Trigger the provider's next action immediately.                        |
-| POST   | `/api/catalog/incremental/providers/:provider/start`   | `catalog.ingestion.manage` | Stop the current ingestion cycle and start a new one immediately.      |
-| POST   | `/api/catalog/incremental/providers/:provider/cancel`  | `catalog.ingestion.manage` | Stop the current ingestion cycle and start a new one in 24 hours.      |
-| DELETE | `/api/catalog/incremental/providers/:provider`         | `catalog.ingestion.manage` | Remove all records for the provider and restart it in 24 hours.        |
-| GET    | `/api/catalog/incremental/providers/:provider/marks`   | `catalog.ingestion.read`   | Retrieve ingestion marks for the current cycle.                        |
-| DELETE | `/api/catalog/incremental/providers/:provider/marks`   | `catalog.ingestion.manage` | Remove all ingestion marks for the current cycle.                      |
-| POST   | `/api/catalog/incremental/cleanup`                     | `catalog.ingestion.manage` | Remove all records for all providers and restart them in 24 hours.     |
+| GET    | `/api/catalog/incremental/health`                      | `catalog.ingestion.read`   | 모든 증분 프로바이더의 상태를 확인한다.                                |
+| GET    | `/api/catalog/incremental/providers`                   | `catalog.ingestion.read`   | 알려진 모든 증분 엔티티 프로바이더를 나열한다.                         |
+| GET    | `/api/catalog/incremental/providers/:provider`         | `catalog.ingestion.read`   | 특정 프로바이더의 상태(resting, interstitial 등)를 확인한다.           |
+| POST   | `/api/catalog/incremental/providers/:provider/trigger` | `catalog.ingestion.manage` | 프로바이더의 다음 동작을 즉시 실행한다.                                |
+| POST   | `/api/catalog/incremental/providers/:provider/start`   | `catalog.ingestion.manage` | 현재 수집 주기를 멈추고 새 주기를 즉시 시작한다.                       |
+| POST   | `/api/catalog/incremental/providers/:provider/cancel`  | `catalog.ingestion.manage` | 현재 수집 주기를 멈추고 24시간 뒤에 새 주기를 시작한다.                |
+| DELETE | `/api/catalog/incremental/providers/:provider`         | `catalog.ingestion.manage` | 프로바이더의 모든 레코드를 삭제하고 24시간 뒤에 다시 시작한다.         |
+| GET    | `/api/catalog/incremental/providers/:provider/marks`   | `catalog.ingestion.read`   | 현재 주기의 수집 표시를 조회한다.                                      |
+| DELETE | `/api/catalog/incremental/providers/:provider/marks`   | `catalog.ingestion.manage` | 현재 주기의 수집 표시를 모두 삭제한다.                                 |
+| POST   | `/api/catalog/incremental/cleanup`                     | `catalog.ingestion.manage` | 모든 프로바이더의 모든 레코드를 삭제하고 24시간 뒤에 다시 시작한다.    |
 
-In all cases, `:provider` is the name returned by `getProviderName`.
+모든 경우에 `:provider`는 `getProviderName`이 반환하는 이름이다.
 
-The `@backstage/plugin-catalog-common/alpha` package exports
-`catalogIngestionReadPermission` and `catalogIngestionManagePermission` for use
-in a [permission policy](../../../permissions/overview.md). The catalog backend
-registers these permissions automatically. Backstage permits basic permissions
-by default, so you must configure a policy to restrict these operations.
+`@backstage/plugin-catalog-common/alpha` 패키지는 [권한 정책](../../../permissions/overview.md)에서 쓸 수 있도록 `catalogIngestionReadPermission`과 `catalogIngestionManagePermission`을 내보낸다. 카탈로그 백엔드는 이 권한을 자동으로 등록한다. Backstage는 기본적으로 기본(basic) 권한을 허용하므로, 이 작업을 제한하려면 반드시 정책을 설정해야 한다.
 
 :::caution
-The cleanup endpoint removes records for all providers. Use it with care —
-it can cause orphan entities if providers do not re-ingest promptly.
+cleanup 엔드포인트는 모든 프로바이더의 레코드를 삭제한다. 프로바이더가 곧바로 다시 수집하지 않으면 고아 엔티티가 생길 수 있으니 주의해서 쓴다.
 :::
 
-## Error handling
+## 오류 처리
 
-If the `around` or `next` method throws an error, the incremental entity
-provider logs the error and retries after the next back-off interval. It
-keeps retrying through the configured back-off steps. After exhausting all
-retries, it cancels the current ingestion cycle and starts over. You do not
-need to implement retry logic yourself.
+`around`나 `next` 메서드가 오류를 던지면, 증분 엔티티 프로바이더는 오류를 로그에 남기고 다음 백오프 간격 뒤에 재시도한다. 설정한 백오프 단계를 거치며 계속 재시도한다. 재시도를 모두 소진하면 현재 수집 주기를 취소하고 처음부터 다시 시작한다. 재시도 로직을 직접 구현할 필요는 없다.
 
-For more technical details, see the
-[incremental ingestion plugin README](https://github.com/backstage/backstage/tree/master/plugins/catalog-backend-module-incremental-ingestion).
+기술적인 세부 사항은 [증분 수집 플러그인 README](https://github.com/backstage/backstage/tree/master/plugins/catalog-backend-module-incremental-ingestion)를 참고한다.

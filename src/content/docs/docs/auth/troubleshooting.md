@@ -1,99 +1,97 @@
 ---
-title: Troubleshooting Auth
-description: Guidance for various issues that one might run into when setting up authentication
+title: 인증 문제 해결
+description: 인증을 설정할 때 겪을 수 있는 여러 문제를 안내
 ---
 
-Auth is tricky and doesn't always work as expected. Below you'll find some of the common
-problems one might run into when setting up authentication, as well as some general
-troubleshooting tips.
+인증은 까다로워서 늘 기대한 대로 동작하지는 않는다. 아래에서는 인증을 설정할 때
+흔히 겪는 문제와 일반적인 문제 해결 팁을 소개한다.
 
-## Sign-in fails with "... provider is not configured to support sign-in"
+## "... provider is not configured to support sign-in" 오류로 로그인이 실패한다
 
-This happens if you try to sign in using an auth provider that has not been
-configured to allow sign-in. See the [Sign-in Identities and Resolvers](./identity-resolver.md)
-page for information about how to configure and customize sign-in.
+로그인을 허용하도록 설정하지 않은 인증 프로바이더로 로그인하려 하면 이 오류가
+발생한다. 로그인을 설정하고 사용자 정의하는 방법은 [로그인 아이덴티티와 리졸버](./identity-resolver.md)
+페이지를 참고한다.
 
-As part of the 1.1 release of Backstage we removed the default implementations
-of all sign-in resolvers. This was a necessary security fix as well as a step
-towards providing more clarity in the configuration of the sign-in process.
-You may encounter this error if you are upgrading from a previous version, in
-which case you would need to configure a sign-in resolver as described above.
+Backstage 1.1 릴리스에서 모든 로그인 리졸버의 기본 구현을 제거했다. 이는 꼭
+필요한 보안 수정이었고, 로그인 과정의 설정을 더 명확하게 만들기 위한 조치이기도
+했다. 이전 버전에서 업그레이드하면 이 오류를 만날 수 있으며, 그럴 때는 위에서
+설명한 대로 로그인 리졸버를 설정해야 한다.
 
-## Auth fails with "Auth provider registered for ... is misconfigured"
+## "Auth provider registered for ... is misconfigured" 오류로 인증이 실패한다
 
-This will typically only happen during development, as in a production build the auth
-backend will fail to start up altogether if a provider is misconfigured.
+이 오류는 보통 개발 중에만 발생한다. 운영 빌드에서는 프로바이더 설정이 잘못되면
+인증 백엔드가 아예 시작되지 않기 때문이다.
 
-Double check that your configuration for the provider is correct. Note that environment variables
-such as `AUTH_OAUTH2_CLIENT_ID` must be set and will **NOT** be picked up from `.env` files.
-You can use the `yarn backstage-cli config:print --lax` command to print your local configuration.
+프로바이더 설정이 올바른지 다시 확인한다. `AUTH_OAUTH2_CLIENT_ID` 같은 환경 변수는
+반드시 설정해야 하며, `.env` 파일에서는 읽어 오지 **않는다**.
+`yarn backstage-cli config:print --lax` 명령으로 로컬 설정을 출력해 볼 수 있다.
 
-The backend logs should also provide insight into why the configuration of the provider
-fails. In working setup the backend should log something like `"Configuring provider, oauth2"`,
-while it with otherwise log a warning like `"Skipping oauth2 auth provider, ..."`.
+백엔드 로그를 보면 프로바이더 설정이 왜 실패하는지도 알 수 있다. 제대로 동작하는
+설정에서는 백엔드가 `"Configuring provider, oauth2"` 같은 로그를 남기고, 그렇지
+않으면 `"Skipping oauth2 auth provider, ..."` 같은 경고를 남긴다.
 
-## Auth fails with "Login failed; caused by NotAllowedError: Origin '...' is not allowed"
+## "Login failed; caused by NotAllowedError: Origin '...' is not allowed" 오류로 인증이 실패한다
 
-This will happen if the origin of the configured `app.baseUrl` in the auth backend does not
-match the origin that the frontend is being accessed at. Make sure that `app.baseUrl` matches
-what a user sees in the browser address bar.
+인증 백엔드에 설정한 `app.baseUrl`의 오리진이 프론트엔드에 접근하는 오리진과
+다르면 이 오류가 발생한다. `app.baseUrl`이 사용자가 브라우저 주소 표시줄에서 보는
+주소와 일치하는지 확인한다.
 
-If you wish to support multiple different origins at once, there is an experimental configuration
-that lets you do this. The `auth.experimentalExtraAllowedOrigins` key accepts a list of origin
-glob patterns where sign-in should be allowed from.
+여러 오리진을 한꺼번에 지원하려면 이를 위한 실험적 설정을 쓸 수 있다.
+`auth.experimentalExtraAllowedOrigins` 키에는 로그인을 허용할 오리진의 glob 패턴
+목록을 넣는다.
 
-## Sign-in fails with the error "User not found"
+## "User not found" 오류로 로그인이 실패한다
 
-Many built-in sign-in resolvers require user entities to be present in the catalog. This
-error is encountered if authentication is successful, but a matching user entity is not
-present in the catalog. If you wish to enable sign-in without having users be represented
-in the catalog data, see the method that's documented in the
-[sign-in resolver documentation](./identity-resolver.md#sign-in-without-users-in-the-catalog).
+많은 내장 로그인 리졸버는 카탈로그에 사용자 엔티티가 있어야 한다. 인증은
+성공했지만 카탈로그에 일치하는 사용자 엔티티가 없으면 이 오류가 발생한다.
+카탈로그 데이터에 사용자가 없어도 로그인할 수 있게 하려면
+[로그인 리졸버 문서](./identity-resolver.md#sign-in-without-users-in-the-catalog)에
+설명된 방법을 참고한다.
 
-If you want to customize this error message, you can create a custom sign-in resolver and
-catch the `NotFoundError` thrown by `ctx.signInWithCatalogUser` or `ctx.findCatalogUser`.
+이 오류 메시지를 바꾸고 싶다면 사용자 정의 로그인 리졸버를 만들고
+`ctx.signInWithCatalogUser`나 `ctx.findCatalogUser`가 던지는 `NotFoundError`를
+잡으면 된다.
 
-## General troubleshooting
+## 일반적인 문제 해결
 
-This section contains some general troubleshooting tips.
+이 절에서는 일반적인 문제 해결 팁을 소개한다.
 
-### Stepping through authentication manually
+### 인증 과정을 직접 따라가 보기
 
-Authentication happens in a popup window that redirects to the identity providers authorization
-endpoint. Once auth is complete the identity provider will redirect back to the auth backend,
-which immediately serves a simple HTML page that posts the result back to the main window, which
-then closes the popup.
+인증은 아이덴티티 프로바이더의 인가 엔드포인트로 리다이렉트하는 팝업 창에서
+일어난다. 인증이 끝나면 아이덴티티 프로바이더가 인증 백엔드로 다시
+리다이렉트하고, 인증 백엔드는 결과를 메인 창으로 보내는 간단한 HTML 페이지를
+바로 내려준다. 그러면 메인 창이 팝업을 닫는다.
 
-Because the popup is closed automatically it can sometimes be difficult to inspect the auth
-flow, especially if one wants to debug the cookies that are being set. One way around this is to
-manually head to the `/start` endpoint of the provider, which is the page that the popup will
-point to initially. For example, if you want to troubleshoot GitHub auth locally, you'd head
-to `http://localhost:7007/api/auth/github/start?env=development`. Note that the `env` parameter
-needs to be set, and it's possible that you may need to set the `scope` parameter for some providers
-as well.
+팝업이 자동으로 닫히기 때문에 인증 흐름을 살펴보기 어려울 때가 있다. 특히 설정되는
+쿠키를 디버깅하려 할 때 그렇다. 이를 피하는 한 가지 방법은 팝업이 처음 가리키는
+페이지인 프로바이더의 `/start` 엔드포인트로 직접 가는 것이다. 예를 들어 로컬에서
+GitHub 인증 문제를 해결하려면 `http://localhost:7007/api/auth/github/start?env=development`로
+간다. `env` 파라미터는 반드시 설정해야 하며, 프로바이더에 따라 `scope` 파라미터도
+설정해야 할 수 있다.
 
-Once you've stepped through the auth flow you should end up at the `/handler/frame` endpoint, which displays
-an empty page. This is where the result is normally posted back to the main window, but since we've
-reached it using the manual flow that won't happen. You can still inspect the result though, both
-by viewing the source code of the page, or printing the value of the `authResponse` variable in the console.
+인증 흐름을 끝까지 따라가면 빈 페이지를 표시하는 `/handler/frame` 엔드포인트에
+도착한다. 평소에는 여기서 결과를 메인 창으로 보내지만, 직접 들어온 흐름에서는 그런
+일이 일어나지 않는다. 그래도 페이지 소스 코드를 보거나 콘솔에서 `authResponse`
+변수 값을 출력해 결과를 확인할 수 있다.
 
-### Inspecting the refresh call
+### 갱신 호출 살펴보기
 
-If you're running into problems with session persistence, such as users being signed out when reloading
-the page, it will be something that's going wrong with the call to the `/refresh` endpoint of the
-auth provider. Head to the network inspector and filter by `/refresh`. Find the `GET` request towards
-`<backend.baseUrl>/api/auth/<provider>/refresh` and inspect the request.
+페이지를 새로 고치면 사용자가 로그아웃되는 것처럼 세션 유지에 문제가 있다면,
+인증 프로바이더의 `/refresh` 엔드포인트 호출에서 무언가 잘못되고 있는 것이다.
+네트워크 인스펙터에서 `/refresh`로 필터링한다. `<backend.baseUrl>/api/auth/<provider>/refresh`로
+가는 `GET` 요청을 찾아 살펴본다.
 
-Note that extra calls to the refresh endpoint may be made by the frontend in order to check whether
-auth providers have an existing session. This means that there might be multiple calls, including some
-that are failing. Make sure you're looking at the refresh call to the provider that you're troubleshooting,
-and don't worry about other failing refresh calls.
+프론트엔드는 인증 프로바이더에 기존 세션이 있는지 확인하려고 갱신 엔드포인트를
+추가로 호출할 수 있다. 그래서 호출이 여러 번 일어나고 그중 일부가 실패할 수 있다.
+문제를 해결하려는 프로바이더의 갱신 호출을 보고 있는지 확인하고, 다른 실패한 갱신
+호출은 신경 쓰지 않아도 된다.
 
-### Inspecting the contents of a Backstage token
+### Backstage 토큰 내용 살펴보기
 
-The Backstage token that's issues during sign-in is a plain JWT. You can inspect the contents using
-any tool that supports JWTs, or you can parse the payload yourself in for example the browser console
-or a Node.js REPL:
+로그인할 때 발급되는 Backstage 토큰은 일반 JWT다. JWT를 지원하는 아무 도구로나
+내용을 볼 수 있고, 브라우저 콘솔이나 Node.js REPL에서 페이로드를 직접 파싱할 수도
+있다.
 
 ```js
 atob(token.split('.')[1]);

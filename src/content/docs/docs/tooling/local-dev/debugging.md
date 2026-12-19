@@ -1,27 +1,23 @@
 ---
-title: Debugging Backstage
-description: How logging works and how to configure it
+title: Backstage 디버깅
+description: 로깅이 동작하는 방식과 설정 방법
 ---
 
-When configuring Backstage for the first time locally, or contributing new code changes,
-it can be helpful to change the logging levels to better understand how the system is functioning.
+Backstage를 처음 로컬에서 설정하거나 코드 변경에 기여할 때는 로그 레벨을 바꾸면 시스템이 어떻게 동작하는지 파악하는 데 도움이 된다.
 
-Backstage uses the [Winston logging library](https://github.com/winstonjs/winston) and supports
-[the `npm` logging levels](https://github.com/winstonjs/winston#logging-levels) such as
-`warn`, `info` (the default), or `debug`.
+Backstage는 [Winston 로깅 라이브러리](https://github.com/winstonjs/winston)를 사용하며 `warn`, `info`(기본값), `debug` 같은 [`npm` 로그 레벨](https://github.com/winstonjs/winston#logging-levels)을 지원한다.
 
-The logging instance is also passed to plugins for them to expose information about
-their processing as well.
+로거 인스턴스는 플러그인에도 전달되므로 플러그인도 처리 과정에 관한 정보를 남길 수 있다.
 
-Changing the level can be done by setting the `LOG_LEVEL` environment variable.
+레벨은 `LOG_LEVEL` 환경 변수로 바꾼다.
 
-For example, to turn on debug logs when running the app locally, you can run:
+예를 들어 앱을 로컬에서 실행할 때 디버그 로그를 켜려면 다음과 같이 실행한다.
 
 ```shell
 LOG_LEVEL=debug yarn start
 ```
 
-The resulting log should now have more information available for debugging:
+이제 로그에 디버깅에 쓸 수 있는 정보가 더 많이 나온다.
 
 ```text
 [1] 2023-04-12T00:51:42.468Z catalog debug Skipped stitching of domain:default/artists, no changes type=plugin
@@ -47,47 +43,42 @@ The resulting log should now have more information available for debugging:
 [1] 2023-04-12T00:51:44.119Z backstage debug task: search_index_tools will next occur around 2023-04-11T21:01:44.118-04:00 type=taskManager task=search_index_tools
 ```
 
-## Debugger
+## 디버거
 
 ### VSCode
 
-In your `.vscode/launch.json`, add a new entry with the following,
+`.vscode/launch.json`에 다음 항목을 새로 추가한다.
 
 ```json
 {
   "configurations": [
     {
-      "name": "Start Backstage", // The name of this configuration, displayed in the Run and Debug panel.
-      "type": "node", // Specifies that this is a Node.js debugging configuration.
-      "request": "launch", // Indicates that the debugger should launch the application (as opposed to attaching to an already running process).
-      "cwd": "${workspaceFolder}", // Sets the current working directory to the root of the workspace.
-      "runtimeExecutable": "yarn", // Specifies the runtime to execute the application. In this case, it uses `yarn` to run the script.
-      "args": ["start", "--inspect"], // Arguments passed to the `yarn` command. Here, it runs `yarn start` with the `--inspect` flag to enable debugging.
-      "skipFiles": ["<node_internals>/**"], // Tells the debugger to skip stepping into Node.js internal files during debugging.
-      "console": "integratedTerminal", // Specifies that the debugger should use the integrated terminal for input/output.
-      "experimentalNetworking": "off" // Since Node.js 22.15.0 an additional parameter --experimental-network-inspection is added but currently not supported by Yarn
+      "name": "Start Backstage", // 이 설정의 이름. 실행 및 디버그 패널에 표시된다.
+      "type": "node", // Node.js 디버깅 설정임을 지정한다.
+      "request": "launch", // 디버거가 애플리케이션을 직접 실행한다(이미 실행 중인 프로세스에 붙는 것이 아니라).
+      "cwd": "${workspaceFolder}", // 현재 작업 디렉터리를 워크스페이스 루트로 정한다.
+      "runtimeExecutable": "yarn", // 애플리케이션을 실행할 런타임을 지정한다. 여기서는 `yarn`으로 스크립트를 실행한다.
+      "args": ["start", "--inspect"], // `yarn` 명령에 넘기는 인자. 여기서는 디버깅을 켜는 `--inspect` 플래그와 함께 `yarn start`를 실행한다.
+      "skipFiles": ["<node_internals>/**"], // 디버깅 중 Node.js 내부 파일로 들어가지 않게 한다.
+      "console": "integratedTerminal", // 디버거가 입출력에 통합 터미널을 쓰도록 지정한다.
+      "experimentalNetworking": "off" // Node.js 22.15.0부터 --experimental-network-inspection 파라미터가 추가되지만 지금은 Yarn이 지원하지 않는다
     }
   ]
 }
 ```
 
-You can add multiple configurations for different purposes.
+용도에 따라 설정을 여러 개 추가할 수 있다.
 
-See the [VSCode docs](https://code.visualstudio.com/docs/debugtest/debugging-configuration) for more information.
+자세한 내용은 [VSCode 문서](https://code.visualstudio.com/docs/debugtest/debugging-configuration)를 참고한다.
 
 ### WebStorm
 
-This section describes the process for enabling run configurations for Backstage in WebStorm.
-Run configurations enable the use of debugging functionality such as steppers and breakpoints.
+이 절은 WebStorm에서 Backstage용 실행 설정을 켜는 방법을 설명한다. 실행 설정을 쓰면 스테퍼와 브레이크포인트 같은 디버깅 기능을 사용할 수 있다.
 
-1. Select `Edit Configurations` in the `Run` dropdown menu. Click the plus sign to add a new
-   configuration, then select `Node.js`.
-2. In `Working directory`, input `{PROJECT_DIR}/packages/backend`.
-   Replace `{PROJECT_DIR}` with the path to your Backstage repo.
-3. In `JavaScript file`, input `{PROJECT_DIR}/node_modules/@backstage/cli/bin/backstage-cli`.
-   Replace `{PROJECT_DIR}` with the path to your Backstage repo.
-4. In `Application parameters`, input `package start`.
-5. Optionally, for `Environment Variables`, input `LOG_LEVEL=debug`.
-6. Click `Apply` to save the changes.
-7. With the newly-created configuration selected, use the `Run` or `Debug` icons on the
-   toolbar to execute the newly created configuration.
+1. `Run` 드롭다운 메뉴에서 `Edit Configurations`를 선택한다. 더하기 기호를 눌러 새 설정을 추가하고 `Node.js`를 선택한다.
+2. `Working directory`에 `{PROJECT_DIR}/packages/backend`를 입력한다. `{PROJECT_DIR}`는 Backstage 리포지터리 경로로 바꾼다.
+3. `JavaScript file`에 `{PROJECT_DIR}/node_modules/@backstage/cli/bin/backstage-cli`를 입력한다. `{PROJECT_DIR}`는 Backstage 리포지터리 경로로 바꾼다.
+4. `Application parameters`에 `package start`를 입력한다.
+5. 필요하면 `Environment Variables`에 `LOG_LEVEL=debug`를 입력한다.
+6. `Apply`를 눌러 변경 사항을 저장한다.
+7. 새로 만든 설정을 선택한 상태에서 도구 모음의 `Run` 또는 `Debug` 아이콘으로 실행한다.

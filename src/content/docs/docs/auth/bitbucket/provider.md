@@ -1,33 +1,32 @@
 ---
-title: Bitbucket Authentication Provider
-description: Adding Bitbucket OAuth as an authentication provider in Backstage
+title: Bitbucket 인증 프로바이더
+description: Backstage에 Bitbucket OAuth를 인증 프로바이더로 추가하기
 sidebar:
   label: Bitbucket
 ---
 
-The Backstage `core-plugin-api` package comes with a Bitbucket authentication
-provider that can authenticate users using Bitbucket Cloud. This does **NOT**
-work with Bitbucket Server.
+Backstage `core-plugin-api` 패키지에는 Bitbucket Cloud로 사용자를 인증하는
+Bitbucket 인증 프로바이더가 들어 있다. 이 프로바이더는 Bitbucket Server에서는
+동작하지 **않는다**.
 
-## Create an OAuth Consumer in Bitbucket
+## Bitbucket에서 OAuth Consumer 만들기
 
-To add Bitbucket Cloud authentication, you must create an OAuth Consumer.
+Bitbucket Cloud 인증을 추가하려면 OAuth Consumer를 만들어야 한다.
 
-Go to `https://bitbucket.org/<your-project-name>/workspace/settings/api` .
+`https://bitbucket.org/<your-project-name>/workspace/settings/api`로 이동한다.
 
-Click Add Consumer.
+Add Consumer를 클릭한다.
 
-Settings for local development:
+로컬 개발용 설정은 다음과 같다.
 
-- Application name: Backstage (or your custom app name)
+- Application name: Backstage(또는 사용자 정의 앱 이름)
 - Callback URL: `http://localhost:7007/api/auth/bitbucket`
-- Other are optional
-- (IMPORTANT) **Permissions: Account - Read, Workspace membership - Read**
+- 나머지는 선택 사항
+- (중요) **Permissions: Account - Read, Workspace membership - Read**
 
-## Configuration
+## 설정
 
-The provider configuration can then be added to your `app-config.yaml` under the
-root `auth` configuration:
+그런 다음 `app-config.yaml`의 최상위 `auth` 설정 아래에 프로바이더 설정을 추가한다.
 
 ```yaml
 auth:
@@ -37,50 +36,52 @@ auth:
       development:
         clientId: ${AUTH_BITBUCKET_CLIENT_ID}
         clientSecret: ${AUTH_BITBUCKET_CLIENT_SECRET}
-        ## uncomment to set lifespan of user session
-        # sessionDuration: { hours: 24 } # supports `ms` library format (e.g. '24h', '2 days'), ISO duration, "human duration" as used in code
+        ## 사용자 세션 수명을 설정하려면 주석을 해제한다
+        # sessionDuration: { hours: 24 } # `ms` 라이브러리 형식(예: '24h', '2 days'), ISO 기간, 코드에서 쓰는 "사람이 읽는 기간"을 지원한다
         signIn:
           resolvers:
-            # See https://backstage.io/docs/auth/bitbucket/provider#resolvers for more resolvers
+            # 다른 리졸버는 https://backstage.io/docs/auth/bitbucket/provider#resolvers 참고
             - resolver: userIdMatchingUserEntityAnnotation
 ```
 
-The Bitbucket provider is a structure with two configuration keys:
+Bitbucket 프로바이더는 설정 키 두 개로 이루어진 구조다.
 
-- `clientId`: The Key that you generated in Bitbucket, e.g.
+- `clientId`: Bitbucket에서 생성한 Key. 예:
   `b59241722e3c3b4816e2`
-- `clientSecret`: The Secret tied to the generated Key.
+- `clientSecret`: 생성한 Key에 연결된 Secret.
 
-### Optional
+### 선택 항목
 
-- `sessionDuration`: Lifespan of the user session.
+- `sessionDuration`: 사용자 세션의 수명.
 
-### Resolvers
+<a id="resolvers"></a>
 
-This provider includes several resolvers out of the box that you can use:
+### 리졸버
 
-- `emailMatchingUserEntityProfileEmail`: Matches the email address from the auth provider with the User entity that has a matching `spec.profile.email`. If no match is found, it will throw a `NotFoundError`.
-- `emailLocalPartMatchingUserEntityName`: Matches the [local part](https://en.wikipedia.org/wiki/Email_address#Local-part) of the email address from the auth provider with the User entity that has a matching `name`. If no match is found, it will throw a `NotFoundError`.
-- `userIdMatchingUserEntityAnnotation`: Matches the `userId` from the auth provider with the User entity that has a matching `bitbucket.org/user-id` annotation. If no match is found, it will throw a `NotFoundError`.
-- `usernameMatchingUserEntityAnnotation`: Matches the `username` from the auth provider with the User entity that has a matching `bitbucket.org/username` annotation. If no match is found, it will throw a `NotFoundError`.
+이 프로바이더에는 바로 쓸 수 있는 리졸버가 몇 가지 내장되어 있다.
+
+- `emailMatchingUserEntityProfileEmail`: 인증 프로바이더에서 받은 이메일 주소를 `spec.profile.email` 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
+- `emailLocalPartMatchingUserEntityName`: 인증 프로바이더에서 받은 이메일 주소의 [로컬 파트](https://en.wikipedia.org/wiki/Email_address#Local-part)를 `name` 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
+- `userIdMatchingUserEntityAnnotation`: 인증 프로바이더에서 받은 `userId`를 `bitbucket.org/user-id` 어노테이션 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
+- `usernameMatchingUserEntityAnnotation`: 인증 프로바이더에서 받은 `username`을 `bitbucket.org/username` 어노테이션 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
 
 :::note
 
-The resolvers will be tried in order but will only be skipped if they throw a `NotFoundError`.
+리졸버는 순서대로 시도하며, `NotFoundError`를 던질 때만 건너뛴다.
 
 :::
 
-If these resolvers do not fit your needs, you can build a custom resolver; this is covered in the [Building Custom Resolvers](../identity-resolver.md#building-custom-resolvers) section of the Sign-in Identities and Resolvers documentation.
+이 리졸버들이 요구에 맞지 않으면 사용자 정의 리졸버를 만들 수 있다. 방법은 로그인 아이덴티티와 리졸버 문서의 [사용자 정의 리졸버 만들기](../identity-resolver.md#building-custom-resolvers) 절에서 다룬다.
 
-## Backend Installation
+## 백엔드 설치
 
-To add the provider to the backend, we will first need to install the package by running this command:
+백엔드에 프로바이더를 추가하려면 먼저 다음 명령을 실행해 패키지를 설치한다.
 
 ```bash title="from your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-bitbucket-provider
 ```
 
-Then we will need to add this line:
+그런 다음 다음 줄을 추가한다.
 
 ```ts title="in packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));
@@ -89,8 +90,7 @@ backend.add(import('@backstage/plugin-auth-backend-module-bitbucket-provider'));
 /* highlight-add-end */
 ```
 
-## Adding the provider to the Backstage frontend
+## Backstage 프론트엔드에 프로바이더 추가하기
 
-To add the provider to the frontend, add the `bitbucketAuthApi` reference and
-`SignInPage` component as shown in
-[Adding the provider to the sign-in page](../index.md#sign-in-configuration).
+프론트엔드에 프로바이더를 추가하려면 [로그인 페이지에 프로바이더 추가하기](../index.md#sign-in-configuration)에 나온 대로
+`bitbucketAuthApi` 참조와 `SignInPage` 컴포넌트를 추가한다.

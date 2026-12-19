@@ -1,13 +1,13 @@
 ---
-title: Atlassian Authentication Provider
-description: Adding Atlassian as an authentication provider in Backstage
+title: Atlassian 인증 프로바이더
+description: Backstage에 Atlassian을 인증 프로바이더로 추가하기
 sidebar:
   label: Atlassian
 ---
 
-The Backstage `core-plugin-api` package comes with an Atlassian authentication
-provider that can authenticate users using Atlassian products. This auth
-**only** provides scopes for the following APIs:
+Backstage `core-plugin-api` 패키지에는 Atlassian 제품으로 사용자를 인증하는
+Atlassian 인증 프로바이더가 들어 있다. 이 인증은 다음 API의 스코프**만**
+제공한다.
 
 - Confluence API
 - User REST API
@@ -16,27 +16,26 @@ provider that can authenticate users using Atlassian products. This auth
 - Personal data reporting API
 - User identity API
 
-## Create an OAuth 2.0 (3LO) app in the Atlassian developer console
+## Atlassian 개발자 콘솔에서 OAuth 2.0 (3LO) 앱 만들기
 
-To add Atlassian authentication, you must create an OAuth 2.0 (3LO) app.
+Atlassian 인증을 추가하려면 OAuth 2.0 (3LO) 앱을 만들어야 한다.
 
-Go to `https://developer.atlassian.com/console/myapps/`.
+`https://developer.atlassian.com/console/myapps/`로 이동한다.
 
-Click on the drop-down `Create` and choose `OAuth 2.0 integration`.
+`Create` 드롭다운을 클릭하고 `OAuth 2.0 integration`을 선택한다.
 
-Name your integration and click on the `Create` button.
+통합 이름을 입력하고 `Create` 버튼을 클릭한다.
 
-Settings for local development:
+로컬 개발용 설정은 다음과 같다.
 
 - Callback URL: `http://localhost:7007/api/auth/atlassian/handler/frame`
-- Use rotating refresh tokens
-- For permissions, you **must** enable `View user profile` for the currently
-  logged-in user, under `User identity API`
+- 순환(rotating) 갱신 토큰을 사용한다.
+- 권한에서 `User identity API` 아래의 `View user profile`을 현재 로그인한
+  사용자에 대해 **반드시** 활성화해야 한다.
 
-## Configuration
+## 설정
 
-The provider configuration can then be added to your `app-config.yaml` under the
-root `auth` configuration:
+그런 다음 `app-config.yaml`의 최상위 `auth` 설정 아래에 프로바이더 설정을 추가한다.
 
 ```yaml
 auth:
@@ -51,52 +50,54 @@ auth:
         additionalScopes:
           - 'read:jira-user'
           - 'read:jira-work'
-        ## uncomment to set lifespan of user session
-        # sessionDuration: { hours: 24 } # supports `ms` library format (e.g. '24h', '2 days'), ISO duration, "human duration" as used in code
+        ## 사용자 세션 수명을 설정하려면 주석을 해제한다
+        # sessionDuration: { hours: 24 } # `ms` 라이브러리 형식(예: '24h', '2 days'), ISO 기간, 코드에서 쓰는 "사람이 읽는 기간"을 지원한다
         signIn:
           resolvers:
-            # See https://backstage.io/docs/auth/atlassian/provider#resolvers for more resolvers
+            # 다른 리졸버는 https://backstage.io/docs/auth/atlassian/provider#resolvers 참고
             - resolver: emailMatchingUserEntityProfileEmail
 ```
 
-The Atlassian provider is a structure with the following configuration keys:
+Atlassian 프로바이더는 다음 설정 키로 이루어진 구조다.
 
-- `clientId`: The Key you generated in the developer console.
-- `clientSecret`: The Secret tied to the generated Key.
-- `audience`: (Optional) Specifies the intended recipient of the tokens.
-- `callbackUrl`: (Optional) Must match the redirect URL set in Atlassian OAuth settings.
-- `additionalScopes` : (Optional) Additional permissions requested from Atlassian.
+- `clientId`: 개발자 콘솔에서 생성한 Key.
+- `clientSecret`: 생성한 Key에 연결된 Secret.
+- `audience`: (선택) 토큰의 대상 수신자를 지정한다.
+- `callbackUrl`: (선택) Atlassian OAuth 설정에 지정한 리디렉션 URL과 일치해야 한다.
+- `additionalScopes` : (선택) Atlassian에 추가로 요청하는 권한.
 
-**NOTE:** The scopes `offline_access`, `read:jira-work`, and `read:jira-user` are provided by default.
+**참고:** `offline_access`, `read:jira-work`, `read:jira-user` 스코프는 기본으로 제공된다.
 
-### Optional
+### 선택 항목
 
-- `sessionDuration`: Lifespan of the user session.
+- `sessionDuration`: 사용자 세션의 수명.
 
-### Resolvers
+<a id="resolvers"></a>
 
-This provider includes several resolvers out of the box that you can use:
+### 리졸버
 
-- `emailMatchingUserEntityProfileEmail`: Matches the email address from the auth provider with the User entity that has a matching `spec.profile.email`. If no match is found, it will throw a `NotFoundError`.
-- `emailLocalPartMatchingUserEntityName`: Matches the [local part](https://en.wikipedia.org/wiki/Email_address#Local-part) of the email address from the auth provider with the User entity that has a matching `name`. If no match is found, it will throw a `NotFoundError`.
+이 프로바이더에는 바로 쓸 수 있는 리졸버가 몇 가지 내장되어 있다.
+
+- `emailMatchingUserEntityProfileEmail`: 인증 프로바이더에서 받은 이메일 주소를 `spec.profile.email` 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
+- `emailLocalPartMatchingUserEntityName`: 인증 프로바이더에서 받은 이메일 주소의 [로컬 파트](https://en.wikipedia.org/wiki/Email_address#Local-part)를 `name` 값이 일치하는 User 엔티티와 매칭한다. 일치하는 항목이 없으면 `NotFoundError`를 던진다.
 
 :::note
 
-The resolvers will be tried in order but will only be skipped if they throw a `NotFoundError`.
+리졸버는 순서대로 시도하며, `NotFoundError`를 던질 때만 건너뛴다.
 
 :::
 
-If these resolvers do not fit your needs, you can build a custom resolver, this is covered in the [Building Custom Resolvers](../identity-resolver.md#building-custom-resolvers) section of the Sign-in Identities and Resolvers documentation.
+이 리졸버들이 요구에 맞지 않으면 사용자 정의 리졸버를 만들 수 있다. 방법은 로그인 아이덴티티와 리졸버 문서의 [사용자 정의 리졸버 만들기](../identity-resolver.md#building-custom-resolvers) 절에서 다룬다.
 
-## Backend Installation
+## 백엔드 설치
 
-To add the provider to the backend, we will first need to install the package by running this command:
+백엔드에 프로바이더를 추가하려면 먼저 다음 명령을 실행해 패키지를 설치한다.
 
 ```bash title="from your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-atlassian-provider
 ```
 
-Then we will need to this line:
+그런 다음 다음 줄을 추가한다.
 
 ```ts title="in packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));
@@ -105,8 +106,7 @@ backend.add(import('@backstage/plugin-auth-backend-module-atlassian-provider'));
 /* highlight-add-end */
 ```
 
-## Adding the provider to the Backstage frontend
+## Backstage 프론트엔드에 프로바이더 추가하기
 
-To add the provider to the frontend, add the `atlassianAuthApi` reference and
-`SignInPage` component as shown in
-[Adding the provider to the sign-in page](../index.md#sign-in-configuration).
+프론트엔드에 프로바이더를 추가하려면 [로그인 페이지에 프로바이더 추가하기](../index.md#sign-in-configuration)에 나온 대로
+`atlassianAuthApi` 참조와 `SignInPage` 컴포넌트를 추가한다.

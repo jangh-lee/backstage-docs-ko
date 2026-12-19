@@ -1,101 +1,89 @@
 ---
-title: Connections (experimental)
-description: Shared configuration and authentication for external services
+title: 커넥션(실험적 기능)
+description: 외부 서비스를 위한 공유 설정과 인증
 ---
 
-A [_connection_](./connections/01-concepts.md#configured-connection) describes how
-the Backstage backend reaches an external system and which authentication
-material it can use. Connections give plugins one shared, validated source for
-endpoint and credential configuration instead of requiring each plugin to
-define and read its own configuration.
+[_커넥션_](./connections/01-concepts.md#configured-connection)은 Backstage 백엔드가
+외부 시스템에 어떻게 접근하고 어떤 인증 자료를 쓸 수 있는지 기술한다. 커넥션을 쓰면
+플러그인마다 자체 설정을 정의하고 읽을 필요 없이, 엔드포인트와 자격 증명 설정을
+검증된 하나의 공유 출처에서 얻는다.
 
-:::caution[Experimental]
-The connections framework is experimental. Its configuration and APIs can
-change during experimental development. The service reference is available
-from `@backstage/backend-plugin-api/alpha`.
+:::caution[실험적 기능]
+커넥션 프레임워크는 실험적 기능이다. 실험적으로 개발하는 동안 설정과 API가 바뀔 수
+있다. 서비스 참조는 `@backstage/backend-plugin-api/alpha`에서 쓸 수 있다.
 :::
 
-## Why connections are useful
+## 커넥션이 유용한 이유
 
-Many backend plugins communicate with the same external systems. Without a
-shared connection, each plugin can require a separate host, base URL, token,
-or application credential, even when those values identify the same service.
-This creates duplicated configuration and makes credential changes harder to
-apply consistently.
+여러 백엔드 플러그인이 같은 외부 시스템과 통신하는 경우가 많다. 공유 커넥션이 없으면
+같은 서비스를 가리키는 값이라도 플러그인마다 호스트, 기본 URL, 토큰, 애플리케이션
+자격 증명을 따로 요구할 수 있다. 그러면 설정이 중복되고, 자격 증명을 바꿀 때 일관되게
+적용하기 어려워진다.
 
-Connections provide:
+커넥션은 다음을 제공한다.
 
-- One configuration entry that multiple backend plugins can consume.
-- Validation against a shared definition for each external system.
-- Typed [lookup queries](./connections/01-concepts.md#lookup-queries) and return
-  values for plugin authors.
-- Selection between multiple hosts and
-  [authentication methods](./connections/01-concepts.md#authentication-method).
-- Plugin-level controls over which connections and credentials are visible.
-- A static data layer that credential providers and API clients can build on.
+- 여러 백엔드 플러그인이 함께 쓸 수 있는 하나의 설정 항목.
+- 외부 시스템마다 공유 정의에 맞춘 검증.
+- 플러그인 작성자를 위한 타입이 지정된 [조회 쿼리](./connections/01-concepts.md#lookup-queries)와
+  반환 값.
+- 여러 호스트와
+  [인증 방식](./connections/01-concepts.md#authentication-method) 중에서 선택.
+- 어떤 커넥션과 자격 증명이 보일지 정하는 플러그인 수준 제어.
+- 자격 증명 프로바이더와 API 클라이언트가 그 위에 기능을 쌓을 수 있는 정적 데이터 계층.
 
-Connections contain static configuration. They do not create API clients,
-exchange application credentials for short-lived tokens, refresh credentials,
-or test whether an external system is reachable. Returned authentication values
-are static configuration or bootstrap material, not a guarantee of a currently
-valid credential. A plugin or separate credential provider performs dynamic
-operations after resolving a connection. See the connection service
-[limitations](./connections/01-concepts.md#limitations).
+커넥션에는 정적 설정이 담긴다. 커넥션은 API 클라이언트를 만들거나, 애플리케이션 자격
+증명을 수명이 짧은 토큰으로 교환하거나, 자격 증명을 갱신하거나, 외부 시스템에 접근할
+수 있는지 테스트하지 않는다. 반환되는 인증 값은 정적 설정이나 부트스트랩 자료이며,
+현재 유효한 자격 증명임을 보장하지 않는다. 동적 작업은 커넥션을 확인한 뒤 플러그인이나
+별도 자격 증명 프로바이더가 수행한다. 커넥션 서비스의
+[제한 사항](./connections/01-concepts.md#limitations)을 참고한다.
 
-## How the pieces fit together
+## 구성 요소가 맞물리는 방식
 
-The framework separates the shared definition from an adopter's configuration
-and a plugin's use of that configuration:
+프레임워크는 공유 정의, 도입 조직의 설정, 플러그인의 설정 사용을 분리한다.
 
-| Part                                                                          | Purpose                                                                                       | Example                                                                                  |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [Connection type](./connections/01-concepts.md#connection-type)               | Defines the fields, authentication methods, and lookup behavior for one kind of system.       | The `github` type accepts a host and supports `none`, `token`, and `app` authentication. |
-| [Configured connection](./connections/01-concepts.md#configured-connection)   | Supplies one external endpoint and its authentication entries in Backstage configuration.     | A GitHub Enterprise host with a token.                                                   |
-| [Connection declaration](./connections/01-concepts.md#connection-declaration) | Records that a plugin or module intends to use a connection type.                             | The catalog backend declares that it uses `github`.                                      |
-| [Connection service](./connections/01-concepts.md#connection-service)         | Selects a configured connection and one eligible authentication entry for the calling plugin. | A lookup for a repository URL returns the matching GitHub host and authentication value. |
-| Consumer                                                                      | Uses the returned static fields to construct a client or pass them to a credential provider.  | A GitHub client uses the returned base URL and token.                                    |
+| 구성 요소                                                                  | 목적                                                                             | 예시                                                                                 |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [커넥션 유형](./connections/01-concepts.md#connection-type)                | 한 종류의 시스템에 대한 필드, 인증 방식, 조회 동작을 정의한다.                   | `github` 유형은 호스트를 받고 `none`, `token`, `app` 인증을 지원한다.                 |
+| [설정된 커넥션](./connections/01-concepts.md#configured-connection)        | Backstage 설정에서 외부 엔드포인트 하나와 그 인증 항목을 제공한다.               | 토큰이 있는 GitHub Enterprise 호스트.                                                |
+| [커넥션 선언](./connections/01-concepts.md#connection-declaration)         | 플러그인이나 모듈이 어떤 커넥션 유형을 쓸 것인지 기록한다.                       | 카탈로그 백엔드가 `github`을 쓴다고 선언한다.                                         |
+| [커넥션 서비스](./connections/01-concepts.md#connection-service)           | 호출한 플러그인을 위해 설정된 커넥션 하나와 사용 가능한 인증 항목 하나를 고른다. | 리포지터리 URL로 조회하면 일치하는 GitHub 호스트와 인증 값을 반환한다.               |
+| 소비자                                                                     | 반환된 정적 필드로 클라이언트를 만들거나 자격 증명 프로바이더에 넘긴다.          | GitHub 클라이언트가 반환된 기본 URL과 토큰을 쓴다.                                   |
 
-At startup, the default service loads and validates configuration. When a
-plugin calls `ConnectionsService.find`, the service applies the plugin's
-declarations and visibility rules, selects a connection using the lookup
-query, selects one authentication entry, and returns the result.
+시작할 때 기본 서비스는 설정을 불러와 검증한다. 플러그인이 `ConnectionsService.find`를
+호출하면 서비스는 플러그인의 선언과 노출 규칙을 적용하고, 조회 쿼리로 커넥션을 고르고,
+인증 항목 하나를 고른 뒤 결과를 반환한다.
 
-## Documentation map
+## 문서 안내
 
-Start with the guide that matches your task:
+하려는 작업에 맞는 가이드부터 시작한다.
 
-- [Connection concepts](./connections/01-concepts.md) defines the model and
-  explains lookup, authentication selection, plugin scoping, and the static
-  credential lifecycle limitation.
-- [Configure and manage connections](./connections/02-configuring-connections.md)
-  shows how to create, change, scope, and migrate connection configuration.
-- [Consume connections](./connections/03-consuming-connections.md) shows how a
-  backend plugin declares, looks up, narrows, and handles connections.
-- [Built-in connection types](./connections/04-built-in-connection-types.md)
-  links to the available types and their fields, authentication methods, and
-  query shapes.
-- [Create or modify a connection type](./connections/05-creating-a-connection-type.md)
-  covers the framework contribution path for adding and evolving canonical
-  connection types.
+- [커넥션 개념](./connections/01-concepts.md)은 모델을 정의하고 조회, 인증 선택,
+  플러그인 범위 지정, 정적 자격 증명 라이프사이클의 제한을 설명한다.
+- [커넥션 설정과 관리](./connections/02-configuring-connections.md)는 커넥션 설정을
+  만들고, 바꾸고, 범위를 정하고, 마이그레이션하는 방법을 보여 준다.
+- [커넥션 사용하기](./connections/03-consuming-connections.md)는 백엔드 플러그인이
+  커넥션을 선언하고, 조회하고, 좁히고, 다루는 방법을 보여 준다.
+- [내장 커넥션 유형](./connections/04-built-in-connection-types.md)은 사용할 수 있는
+  유형과 그 필드, 인증 방식, 쿼리 형태로 연결한다.
+- [커넥션 유형 만들기와 수정하기](./connections/05-creating-a-connection-type.md)는
+  표준 커넥션 유형을 추가하고 발전시키는 프레임워크 기여 방법을 다룬다.
 
-If you configure a Backstage instance, begin with
-[Configure and manage connections](./connections/02-configuring-connections.md).
-If you maintain a backend plugin, read
-[Connection concepts](./connections/01-concepts.md) followed by
-[Consume connections](./connections/03-consuming-connections.md).
+Backstage 인스턴스를 설정한다면
+[커넥션 설정과 관리](./connections/02-configuring-connections.md)부터 시작한다.
+백엔드 플러그인을 관리한다면 [커넥션 개념](./connections/01-concepts.md)을 읽고
+[커넥션 사용하기](./connections/03-consuming-connections.md)를 읽는다.
 
-## Migrating from legacy integrations
+## 레거시 통합에서 마이그레이션하기
 
-The connection service can read existing `integrations` and top-level `aws`
-configuration at startup and convert it to connections automatically.
-Adopters do not need to change their existing configuration immediately.
+커넥션 서비스는 시작할 때 기존 `integrations` 설정과 최상위 `aws` 설정을 읽어
+자동으로 커넥션으로 변환할 수 있다. 도입 조직이 기존 설정을 당장 바꿀 필요는 없다.
 
-This conversion makes legacy configuration available to plugins that consume
-the connections service. It does not migrate plugin code or make existing
-integration APIs read `connections` configuration. Keep the legacy configuration
-needed by plugins that have not adopted the connections service.
+이 변환은 커넥션 서비스를 쓰는 플러그인이 레거시 설정을 쓸 수 있게 해 준다. 플러그인
+코드를 마이그레이션하거나 기존 통합 API가 `connections` 설정을 읽게 만들지는 않는다.
+아직 커넥션 서비스를 도입하지 않은 플러그인에 필요한 레거시 설정은 유지한다.
 
-See [Migrate from legacy integrations](./connections/02-configuring-connections.md#migrate-from-legacy-integrations)
-for how automatic conversion works, precedence rules when legacy and explicit
-entries coexist, and a step-by-step guide for moving one connection type at a
-time.
+자동 변환의 동작 방식, 레거시 항목과 명시적 항목이 함께 있을 때의 우선순위 규칙,
+커넥션 유형을 하나씩 옮기는 단계별 가이드는
+[레거시 통합에서 마이그레이션하기](./connections/02-configuring-connections.md#migrate-from-legacy-integrations)를
+참고한다.

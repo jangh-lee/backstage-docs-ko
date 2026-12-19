@@ -1,26 +1,26 @@
 ---
-title: Keycloak Authentication Provider
-description: Adding Keycloak as an authentication provider in Backstage
+title: Keycloak 인증 프로바이더
+description: Backstage에 Keycloak을 인증 프로바이더로 추가하기
 sidebar:
   label: Keycloak
 ---
 
-Backstage can authenticate users using [Keycloak](https://www.keycloak.org/)
-OpenID Connect. This provider is available through the community-maintained
+Backstage는 [Keycloak](https://www.keycloak.org/) OpenID Connect로 사용자를
+인증할 수 있다. 이 프로바이더는 커뮤니티가 유지 관리하는
 [`@backstage-community/plugin-auth-backend-module-keycloak-provider`](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak)
-module.
+모듈로 제공된다.
 
-## Create a client on Keycloak
+## Keycloak에 클라이언트 만들기
 
-Create an OpenID Connect client with **Client authentication** enabled and
-`<backend-url>/api/auth/keycloak/handler/frame` as a valid redirect URI. See the
-[module documentation](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#create-a-client-on-keycloak)
-for the full steps.
+**Client authentication**을 활성화하고 `<backend-url>/api/auth/keycloak/handler/frame`을
+유효한 리디렉션 URI로 지정한 OpenID Connect 클라이언트를 만든다. 전체 단계는
+[모듈 문서](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#create-a-client-on-keycloak)를
+참고한다.
 
-## Configuration
+## 설정
 
-The provider configuration can then be added to your `app-config.yaml` under
-the root `auth` configuration:
+그런 다음 `app-config.yaml`의 최상위 `auth` 설정 아래에 프로바이더 설정을
+추가한다.
 
 ```yaml
 auth:
@@ -34,39 +34,36 @@ auth:
         realm: ${AUTH_KEYCLOAK_REALM}
         signIn:
           resolvers:
-            # See the module documentation for more resolvers
+            # 다른 리졸버는 모듈 문서를 참고한다
             - resolver: preferredUsernameMatchingUserEntityName
 ```
 
-The Keycloak provider is a structure with these configuration keys:
+Keycloak 프로바이더는 다음 설정 키로 이루어진 구조다.
 
-- `clientId`: The client ID that you registered on Keycloak, for example
-  `backstage`.
-- `clientSecret`: The client secret generated for the client in Keycloak.
-- `baseUrl`: The base URL of the Keycloak server, without a trailing
-  `/realms/...` path, for example `https://keycloak.example.com`.
-- `realm`: The name of the Keycloak realm that Backstage authenticates
-  against.
+- `clientId`: Keycloak에 등록한 클라이언트 ID. 예: `backstage`.
+- `clientSecret`: Keycloak에서 클라이언트용으로 생성한 클라이언트 시크릿.
+- `baseUrl`: 뒤에 `/realms/...` 경로가 붙지 않은 Keycloak 서버의 기본 URL.
+  예: `https://keycloak.example.com`.
+- `realm`: Backstage가 인증에 쓰는 Keycloak 렐름(realm) 이름.
 
-Optional configuration such as `additionalScopes`, `postLogoutRedirectUri`,
-and `prompt` is described in the
-[configuration reference](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#configuration).
+`additionalScopes`, `postLogoutRedirectUri`, `prompt` 같은 선택 설정은
+[설정 참조](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#configuration)에
+설명되어 있다.
 
-Available sign-in resolvers are listed in the
-[module's sign-in resolvers](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#sign-in-resolvers).
-If none of them fit your needs, see
-[Building Custom Resolvers](../identity-resolver.md#building-custom-resolvers).
+사용할 수 있는 로그인 리졸버는
+[모듈의 로그인 리졸버](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#sign-in-resolvers)에
+나와 있다. 맞는 것이 없으면
+[사용자 정의 리졸버 만들기](../identity-resolver.md#building-custom-resolvers)를 참고한다.
 
-## Backend installation
+## 백엔드 설치
 
-To add the provider to the backend we will first need to install the package
-by running this command:
+백엔드에 프로바이더를 추가하려면 먼저 다음 명령을 실행해 패키지를 설치한다.
 
 ```bash title="from your Backstage root directory"
 yarn --cwd packages/backend add @backstage-community/plugin-auth-backend-module-keycloak-provider
 ```
 
-Then we will need to add this line:
+그런 다음 다음 줄을 추가한다.
 
 ```ts title="in packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));
@@ -77,21 +74,19 @@ backend.add(
 /* highlight-add-end */
 ```
 
-## Synchronizing users and groups
+## 사용자와 그룹 동기화
 
-The sign-in resolvers require a matching User entity to already exist in the
-Software Catalog. The recommended way to achieve this is to install the
-community-maintained
+로그인 리졸버가 동작하려면 일치하는 User 엔티티가 소프트웨어 카탈로그에 이미
+있어야 한다. 권장 방법은 커뮤니티가 유지 관리하는
 [`@backstage-community/plugin-catalog-backend-module-keycloak`](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/catalog-backend-module-keycloak)
-plugin, which synchronizes Keycloak users and groups into the catalog on a
-schedule. See
-[Keycloak Organizational Data](../../integrations/keycloak/org.md) for more
-information.
+플러그인을 설치하는 것이다. 이 플러그인은 Keycloak 사용자와 그룹을 일정 주기로
+카탈로그에 동기화한다. 자세한 내용은
+[Keycloak 조직 데이터](../../integrations/keycloak/org.md)를 참고한다.
 
-## Adding the provider to the Backstage frontend
+## Backstage 프론트엔드에 프로바이더 추가하기
 
-Backstage does not ship a built-in auth API for Keycloak, so you need to
-create and register a Keycloak auth API reference in your app. The
-[module documentation](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#adding-the-provider-to-the-backstage-frontend)
-contains a complete example. Then add the `SignInPage` component as shown in
-[Adding the provider to the sign-in page](../index.md#sign-in-configuration).
+Backstage에는 Keycloak용 내장 인증 API가 없으므로 앱에서 Keycloak 인증 API 참조를
+만들어 등록해야 한다. 전체 예시는
+[모듈 문서](https://github.com/backstage/community-plugins/tree/main/workspaces/keycloak/plugins/auth-backend-module-keycloak#adding-the-provider-to-the-backstage-frontend)에
+있다. 그런 다음 [로그인 페이지에 프로바이더 추가하기](../index.md#sign-in-configuration)에
+나온 대로 `SignInPage` 컴포넌트를 추가한다.

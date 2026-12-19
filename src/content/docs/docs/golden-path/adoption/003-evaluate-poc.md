@@ -1,65 +1,61 @@
 ---
-title: Evaluate the PoC
+title: PoC 평가하기
 slug: docs/golden-path/adoption/first-stakeholder-feedback
-description: Compare a Backstage PoC with the original problem and decide what to do next
+description: Backstage PoC를 원래 문제와 비교하고 다음에 할 일을 정한다
 ---
 
-Evaluation turns a working PoC into evidence. The goal is not to collect a
-feature wish list. It is to learn whether the original problem matters, whether
-the proposed experience improves it, and what remains uncertain.
+평가는 동작하는 PoC를 근거로 바꾸는 과정이다. 목표는 기능 요청 목록을 모으는
+것이 아니다. 원래 문제가 중요한지, 제안한 경험이 그 문제를 개선하는지, 무엇이
+아직 불확실한지 알아내는 것이다.
 
-**Decision prompt:** Should we continue, adjust the approach, or pause?
+**판단 질문:** 계속할 것인가, 접근 방식을 조정할 것인가, 멈출 것인가?
 
-## Observe the workflow
+## 워크플로 관찰하기
 
-Ask the original cohort to complete the task represented by the PoC. When
-possible, watch the work instead of relying only on opinions. Record the same
-measure used for the baseline, then ask participants about:
+원래 대상 집단에게 PoC가 나타내는 작업을 수행하게 한다. 가능하면 의견에만
+기대지 말고 작업하는 모습을 직접 본다. 기준선에 쓴 것과 같은 지표를 기록한
+다음 참여자에게 다음을 묻는다.
 
-1. **User toil:** Which repetitive or error-prone steps remain?
-2. **Information gaps:** What was difficult to find or understand?
-3. **Handoffs:** Where did the participant still need another person or tool?
-4. **Workarounds:** What would they continue doing outside Backstage?
-5. **Adoption barriers:** What would prevent them from using this experience in
-   regular work?
+1. **사용자 수고:** 반복적이거나 실수하기 쉬운 단계 중 무엇이 남아 있는가?
+2. **정보 공백:** 무엇을 찾거나 이해하기 어려웠는가?
+3. **인계:** 어디에서 여전히 다른 사람이나 도구가 필요했는가?
+4. **우회 방법:** Backstage 밖에서 계속할 일은 무엇인가?
+5. **도입 장벽:** 이 경험을 평소 업무에 쓰지 못하게 막는 것은 무엇인가?
 
-Include skeptical participants as well as early champions. If the PoC integrates
-another service or data source, involve its owning team so that operational
-constraints are not mistaken for product feedback.
+초기 지지자뿐 아니라 회의적인 참여자도 포함한다. PoC가 다른 서비스나 데이터
+소스를 통합한다면 그 소유 팀도 참여시켜, 운영상의 제약을 제품 피드백으로
+오해하지 않게 한다.
 
-## Compare results with the hypothesis
+## 결과를 가설과 비교하기
 
-Compare the observed result with the baseline and expected result in the PoC
-charter. Quantitative evidence shows what changed; direct conversations help
-explain why.
+관찰한 결과를 PoC 계획서의 기준선, 기대 결과와 비교한다. 정량적 근거는 무엇이
+바뀌었는지 보여 주고, 직접 나눈 대화는 왜 바뀌었는지 설명하는 데 도움이 된다.
 
-Group feedback into repeated patterns. Avoid prioritizing an isolated request
-because it came from the most senior participant. Also avoid treating lower
-than expected use as proof that the PoC needs more features. Discoverability,
-missing context, or a workflow mismatch may be the more important finding.
+피드백을 반복되는 패턴으로 묶는다. 가장 직급이 높은 참여자가 냈다는 이유로
+단발성 요청을 우선하지 않는다. 사용량이 기대보다 낮다고 해서 PoC에 기능이 더
+필요하다는 증거로 보지도 않는다. 찾기 어려움, 맥락 부족, 워크플로 불일치가 더
+중요한 발견일 수 있다.
 
-## Worked example
+## 예시
 
-Eight of ten on-call developers find the owner and runbook in under five
-minutes, compared with three before the PoC. The median time falls from 15
-minutes to three. Two participants still fail because the source documentation
-is missing, not because they cannot navigate Backstage.
+온콜 개발자 10명 중 8명이 5분 안에 소유자와 런북을 찾는다. PoC 전에는 3명이었다.
+중앙값은 15분에서 3분으로 줄어든다. 두 참여자는 여전히 실패하는데, Backstage를
+다루지 못해서가 아니라 원본 문서가 없어서다.
 
-The group recommends continuing. It records catalog data quality as the main
-risk and proposes testing automated ownership ingestion when the PoC evolves
-into a shared pilot.
+그룹은 계속하자고 권고한다. 카탈로그 데이터 품질을 주요 위험으로 기록하고,
+PoC를 공유 파일럿으로 발전시킬 때 소유권 자동 수집을 시험하자고 제안한다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now be able to explain what improved, what remained difficult, and
-which evidence supports continuing, adjusting, or pausing the work. Share that
-reasoning with participants and keep the unanswered questions visible to the
-people making the next decision.
+이제 무엇이 개선됐는지, 무엇이 여전히 어려운지, 작업을 계속하거나 조정하거나
+멈추는 판단을 어떤 근거가 뒷받침하는지 설명할 수 있어야 한다. 그 근거를
+참여자와 공유하고, 답하지 못한 질문은 다음 결정을 내릴 사람들이 계속 볼 수
+있게 둔다.
 
-If the evidence supports continued work,
-[request leadership investment](./004-leadership-buy-in.md).
+근거가 작업을 계속하는 쪽을 뒷받침한다면
+[리더십에 투자를 요청한다](./004-leadership-buy-in.md).
 
-## Learn from adopters
+## 도입 조직의 사례
 
 <!-- vale off -->
 
@@ -67,18 +63,17 @@ If the evidence supports continued work,
 
 <!-- vale on -->
 
-_BackstageCon North America, 2024 · 9:36 video_
+_BackstageCon North America, 2024 · 9:36 영상_
 
-- Treat resistance as evidence about organizational culture, not merely as a
-  technical adoption problem.
-- Use existing communities to recruit varied perspectives and reinforce
-  participation through recognition and visible support.
+- 저항을 단순한 기술 도입 문제가 아니라 조직 문화에 관한 근거로 본다.
+- 기존 커뮤니티를 활용해 다양한 관점을 모으고, 인정과 눈에 보이는 지원으로
+  참여를 강화한다.
 
 ### [Harmonizing strategy and engineering](https://www.youtube.com/watch?v=2t_Pdiu3B1E)
 
-_KubeCon + CloudNativeCon North America, 2025 · 16:49 video_
+_KubeCon + CloudNativeCon North America, 2025 · 16:49 영상_
 
-- Keep product strategy and engineering decisions connected as feedback reveals
-  different user groups.
-- Evolve from the initial use case only when research shows how the next
-  audience's needs differ.
+- 피드백에서 서로 다른 사용자 그룹이 드러나도 제품 전략과 엔지니어링 결정을
+  연결된 상태로 유지한다.
+- 다음 대상의 요구가 어떻게 다른지 조사로 확인했을 때만 초기 유스케이스에서
+  범위를 넓힌다.

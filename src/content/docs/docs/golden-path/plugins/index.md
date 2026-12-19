@@ -1,44 +1,43 @@
 ---
-title: Backstage plugins
-description: Learn why and how to build frontend and backend plugins in Backstage
+title: Backstage 플러그인
+description: Backstage에서 프론트엔드·백엔드 플러그인을 만드는 이유와 방법을 알아본다
 sidebar:
-  label: "Backstage Plugins!"
+  label: "Backstage 플러그인!"
 ---
 
-## Prerequisites
+## 사전 요구 사항
 
-Complete the [Create App Golden Path](../create-app/index.md) before starting
-this guide.
+이 가이드를 시작하기 전에 [앱 만들기 골든 패스](../create-app/index.md)를 마친다.
 
-## Scenario
+## 시나리오
 
-You have an idea for a todo list tracker to build in your Backstage instance at
-an upcoming company hackathon. Backstage unifies the information developers
-need, so it should be able to track future tasks too.
+곧 열리는 사내 해커톤에서 Backstage 인스턴스에 할 일 목록 트래커를 만들어 보려
+한다. Backstage는 개발자에게 필요한 정보를 한곳에 모아 주므로, 앞으로 할 일도
+추적할 수 있어야 한다.
 
-Many Backstage plugins started in a similar way: a developer noticed that other
-teams were manually compiling error-prone data, searching across disconnected
-tools, or repeating work that interrupted their development flow. They created
-a shared plugin to solve that problem.
+많은 Backstage 플러그인이 이와 비슷하게 시작했다. 다른 팀이 오류가 나기 쉬운
+데이터를 손으로 모으거나, 서로 연결되지 않은 도구를 오가며 검색하거나, 개발
+흐름을 끊는 작업을 반복하는 모습을 한 개발자가 알아챘다. 그리고 그 문제를 풀
+공유 플러그인을 만들었다.
 
-## Why build plugins?
+## 왜 플러그인을 만드는가?
 
-Backstage plugins bring external data and workflows into the developer portal.
-Build one when a shared experience can reduce context switching, automate
-organization-specific work, or help teams follow consistent practices.
+Backstage 플러그인은 외부 데이터와 워크플로를 개발자 포털로 가져온다. 공유된
+경험으로 컨텍스트 전환을 줄이거나, 조직 고유의 작업을 자동화하거나, 팀이 일관된
+방식을 따르도록 도울 수 있을 때 플러그인을 만든다.
 
-Plugins also let teams reuse consistent user experiences and platform APIs
-while keeping capabilities modular. When a use case is useful beyond your
-organization, contributing the plugin can expand the Backstage ecosystem.
+플러그인을 쓰면 팀은 기능을 모듈 단위로 나눈 채 일관된 사용자 경험과 플랫폼
+API를 재사용할 수 있다. 조직 밖에서도 쓸모 있는 유스케이스라면 플러그인을
+기여해 Backstage 생태계를 넓힐 수 있다.
 
-## Build the example plugin
+## 예제 플러그인 만들기
 
-This guide teaches you how to build a plugin and prepare it to become a
-production-ready part of your developer portal. Start with the backend plugin,
-where you will work with an HTTP API, a database, and the Backstage backend
-system. Then build a frontend page and connect it to the API.
+이 가이드에서는 플러그인을 만들고, 개발자 포털에서 프로덕션 수준으로 쓸 수 있게
+준비하는 방법을 배운다. 먼저 백엔드 플러그인으로 HTTP API, 데이터베이스,
+Backstage 백엔드 시스템을 다룬다. 그다음 프론트엔드 페이지를 만들어 API에
+연결한다.
 
-Continue with:
+다음으로 이어서 진행한다.
 
-- [Backend plugins](./backend/001-first-steps.md).
-- [Frontend plugins](./frontend/001-first-steps.md).
+- [백엔드 플러그인](./backend/001-first-steps.md).
+- [프론트엔드 플러그인](./frontend/001-first-steps.md).

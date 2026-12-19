@@ -1,25 +1,24 @@
 ---
-title: Gitea Discovery
-description: Automatically discovering catalog entities from Gitea repositories
+title: Gitea 디스커버리
+description: Gitea 리포지터리에서 카탈로그 엔티티를 자동으로 찾기
 sidebar:
-  label: Discovery
+  label: 디스커버리
 ---
 
-The Gitea integration has a special entity provider for discovering catalog entities
-from Gitea repositories. The provider uses the "List Projects" API in Gitea to get
-a list of repositories and will automatically ingest all `catalog-info.yaml` files
-stored in the root of the matching projects.
+Gitea 통합에는 Gitea 리포지터리에서 카탈로그 엔티티를 찾는 전용 엔티티 프로바이더가 있다.
+이 프로바이더는 Gitea의 "List Projects" API로 리포지터리 목록을 가져오고,
+조건에 맞는 프로젝트의 루트에 있는 `catalog-info.yaml` 파일을 모두 자동으로 수집한다.
 
-## Installation
+## 설치
 
-As this provider is not one of the default providers, you will first need to install
-the Gitea provider plugin:
+이 프로바이더는 기본 프로바이더가 아니므로 먼저 Gitea 프로바이더 플러그인을
+설치해야 한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-gitea
 ```
 
-Then update your backend by adding the following line:
+그다음 백엔드에 다음 줄을 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -28,31 +27,31 @@ backend.add(import('@backstage/plugin-catalog-backend-module-gitea'));
 /* highlight-add-end */
 ```
 
-## Configuration
+## 설정
 
-To use the discovery provider, you'll need a Gitea integration
-[set up](locations.md). Then you can add any number of providers.
+디스커버리 프로바이더를 사용하려면 Gitea 통합을
+[설정](locations.md)해야 한다. 그다음 프로바이더를 원하는 만큼 추가할 수 있다.
 
 ```yaml
 # app-config.yaml
 catalog:
   providers:
     gitea:
-      yourProviderId: # identifies your dataset / provider independent of config changes
+      yourProviderId: # 설정이 바뀌어도 데이터셋·프로바이더를 식별한다
         organization: 'your-company' # string
         host: gitea-your-company.com
-        branch: 'main' # Optional; if omitted, each repository's own default branch is used
-        catalogPath: 'catalog-info.yaml' # Optional, defaults to catalog-info.yaml
+        branch: 'main' # 선택. 생략하면 리포지터리마다 자기 기본 브랜치를 쓴다
+        catalogPath: 'catalog-info.yaml' # 선택. 기본값은 catalog-info.yaml
         schedule:
-          # supports cron, ISO duration, "human duration" as used in code
+          # cron, ISO duration, 코드에서 쓰는 "human duration" 형식을 지원한다
           frequency: { minutes: 30 }
-          # supports ISO duration, "human duration" as used in code
+          # ISO duration, 코드에서 쓰는 "human duration" 형식을 지원한다
           timeout: { minutes: 3 }
 ```
 
-The provider configuration consists of the following parts:
+프로바이더 설정은 다음 항목으로 구성된다.
 
-- **`organization`**: Name of your organization account/workspace. If you want to add multiple organizations, you need to add one provider config each.
-- **`host`**: the host of the Gitea integration to use.
-- **`branch`** _(optional)_: the branch where we will look for catalog entities. If omitted, each repository's own default branch is used instead of assuming 'main'.
-- **`catalogPath`**: path relative to the root of the repository where the Backstage manifests are stored.
+- **`organization`**: 조직 계정/워크스페이스 이름. 조직을 여러 개 추가하려면 조직마다 프로바이더 설정을 하나씩 추가해야 한다.
+- **`host`**: 사용할 Gitea 통합의 호스트.
+- **`branch`** _(선택)_: 카탈로그 엔티티를 찾을 브랜치. 생략하면 'main'으로 가정하지 않고 각 리포지터리의 기본 브랜치를 사용한다.
+- **`catalogPath`**: Backstage 매니페스트가 있는 위치로, 리포지터리 루트 기준 상대 경로.

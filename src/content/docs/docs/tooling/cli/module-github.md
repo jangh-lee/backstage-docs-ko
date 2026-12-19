@@ -1,20 +1,15 @@
 ---
-title: GitHub Module
-description: CLI command for creating GitHub Apps for Backstage integration.
+title: GitHub 모듈
+description: Backstage 통합용 GitHub 앱을 만드는 CLI 명령.
 ---
 
-The GitHub module (`@backstage/cli-module-github`) provides a command for
-creating GitHub Apps in your organization, as an alternative to token-based
-GitHub integration.
+GitHub 모듈(`@backstage/cli-module-github`)은 토큰 기반 GitHub 통합의 대안으로, 조직에 GitHub 앱을 만드는 명령을 제공한다.
 
 ## create-github-app
 
-Creates a GitHub App in your GitHub organization. This is an alternative to
-token-based [GitHub integration](../../integrations/github/locations.md). See
-[GitHub Apps for Backstage Authentication](../../integrations/github/github-apps.md).
+GitHub 조직에 GitHub 앱을 만든다. 토큰 기반 [GitHub 통합](../../integrations/github/locations.md)의 대안이다. [Backstage 인증용 GitHub 앱](../../integrations/github/github-apps.md)을 참고한다.
 
-Launches a browser to create the App through GitHub and saves the result as a
-YAML file that can be referenced in the GitHub integration configuration.
+브라우저를 띄워 GitHub에서 앱을 만들고, 그 결과를 GitHub 통합 설정에서 참조할 수 있는 YAML 파일로 저장한다.
 
 ```text
 Usage: backstage-cli create-github-app <github-org>

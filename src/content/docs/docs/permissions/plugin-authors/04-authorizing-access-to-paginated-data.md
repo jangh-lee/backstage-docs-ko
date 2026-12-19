@@ -1,11 +1,11 @@
 ---
-title: 4. Authorizing access to paginated data
-description: Explains how to authorize access to paginated data in a Backstage plugin
+title: 4. 페이지네이션된 데이터 접근 인가
+description: Backstage 플러그인에서 페이지네이션된 데이터에 대한 접근을 인가하는 방법을 설명한다
 ---
 
-Authorizing `GET /todos` is similar to the update endpoint, in that it should be possible to authorize access based on the characteristics of each resource. However, we'll need to authorize a list of resources for this endpoint.
+`GET /todos`를 인가하는 일은 update 엔드포인트와 비슷하다. 각 리소스의 특성을 근거로 접근을 인가할 수 있어야 하기 때문이다. 다만 이 엔드포인트에서는 리소스 목록을 인가해야 한다.
 
-One possible solution may leverage the batching functionality to authorize all of the todos, and then returning only the ones for which the decision was `ALLOW`:
+한 가지 방법은 배치 기능으로 모든 todo를 인가한 다음, 결정이 `ALLOW`인 항목만 반환하는 것이다.
 
 ```ts
 router.get('/todos', async (req, res) => {
@@ -32,19 +32,19 @@ router.get('/todos', async (req, res) => {
 });
 ```
 
-This approach will work for simple cases, but it has a downside: it forces us to retrieve all the elements upfront and authorize them one by one. This forces the plugin implementation to handle concerns like pagination, which is currently handled by the data source.
+이 방식은 단순한 경우에는 동작하지만 단점이 있다. 모든 요소를 먼저 가져와서 하나씩 인가해야 한다. 그러면 지금은 데이터 소스가 처리하는 페이지네이션 같은 문제를 플러그인 구현이 처리해야 한다.
 
-To avoid this situation, the permissions framework has support for filtering items in the data source itself. In this part of the tutorial, we'll describe the steps required to use that behavior.
+이런 상황을 피하도록 권한 프레임워크는 데이터 소스 자체에서 항목을 필터링하는 기능을 지원한다. 이 튜토리얼에서는 그 동작을 쓰는 데 필요한 단계를 설명한다.
 
 :::note
 
-In order to perform authorization filtering in this way, the data source must allow filters to be logically combined with AND, OR, and NOT operators. The conditional decisions returned by the permissions framework use a [nested object](https://backstage.io/api/stable/types/_backstage_plugin-permission-common.PermissionCriteria.html) to combine conditions. If you're implementing a filter API from scratch, we recommend using the same shape for ease of interoperability. If not, you'll need to implement a function which transforms the nested object into your own format.
+이런 방식으로 인가 필터링을 하려면 데이터 소스가 필터를 AND, OR, NOT 연산자로 논리적으로 결합할 수 있어야 한다. 권한 프레임워크가 반환하는 조건부 결정은 [중첩 객체](https://backstage.io/api/stable/types/_backstage_plugin-permission-common.PermissionCriteria.html)로 조건을 결합한다. 필터 API를 처음부터 구현한다면 상호 운용이 쉽도록 같은 형태를 쓰기를 권장한다. 그렇지 않다면 중첩 객체를 자체 형식으로 변환하는 함수를 구현해야 한다.
 
 :::
 
-## Creating the read permission
+## 읽기 권한 만들기
 
-Let's add another permission to the plugin.
+플러그인에 권한을 하나 더 추가한다.
 
 ```ts title="plugins/todo-list-backend/src/service/permissions.ts"
 import { createPermission } from '@backstage/plugin-permission-common';
@@ -79,9 +79,9 @@ export const todoListPermissions = [
 ];
 ```
 
-## Using conditional policy decisions
+## 조건부 정책 결정 사용
 
-As usual, we'll start by updating the permission integration to include the new permission:
+평소처럼 새 권한을 포함하도록 권한 통합을 먼저 수정한다.
 
 ```ts title="plugins/todo-list-backend/src/plugin.ts"
 import {
@@ -111,7 +111,7 @@ permissionsRegistry.addResourceType({
 });
 ```
 
-So far we've only used the `PermissionsService.authorize` method, which will evaluate conditional decisions before returning a result. In this step, we want to evaluate conditional decisions within our plugin, so we'll use `PermissionsService.authorizeConditional` instead.
+지금까지는 결과를 반환하기 전에 조건부 결정을 평가하는 `PermissionsService.authorize` 메서드만 썼다. 이 단계에서는 플러그인 안에서 조건부 결정을 평가하려 하므로 `PermissionsService.authorizeConditional`을 대신 쓴다.
 
 ```ts title="plugins/todo-list-backend/src/service/router.ts"
 /* highlight-add-start */
@@ -169,13 +169,13 @@ router.get('/todos', async (req, res) => {
 });
 ```
 
-To make the process of handling conditional decisions easier, the permission framework provides a `createConditionTransformer` helper. This function accepts an array of permission rules, and returns a transformer function which converts the conditions to the format needed by the plugin using the `toQuery` method defined on each rule.
+조건부 결정을 더 쉽게 처리하도록 권한 프레임워크는 `createConditionTransformer` 헬퍼를 제공한다. 이 함수는 권한 규칙 배열을 받아, 각 규칙에 정의된 `toQuery` 메서드로 조건을 플러그인에 필요한 형식으로 변환하는 트랜스포머 함수를 반환한다.
 
-Since `TodoFilter` used in our plugin matches the structure of the conditions object, we can directly pass the output of our condition transformer. If the filters were structured differently, we'd need to transform it further before passing it to the api.
+플러그인이 쓰는 `TodoFilter`가 조건 객체의 구조와 같으므로 조건 트랜스포머의 출력을 그대로 전달할 수 있다. 필터 구조가 달랐다면 API에 전달하기 전에 한 번 더 변환해야 한다.
 
-## Test the authorized read endpoint
+## 인가된 read 엔드포인트 테스트
 
-Let's update our permission policy to return a conditional result whenever a `todoListReadPermission` permission is received. In this case, we can reuse the decision returned for the `todoListUpdatePermission`. Update the `CustomPolicy` class in the permission policy module created during the [Getting Started](../getting-started.md) steps:
+`todoListReadPermission` 권한을 받을 때마다 조건부 결과를 반환하도록 권한 정책을 수정한다. 이 경우 `todoListUpdatePermission`에 반환한 결정을 재사용할 수 있다. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
 ```ts
 import {
@@ -239,4 +239,4 @@ export class CustomPolicy implements PermissionPolicy {
 }
 ```
 
-Once the changes to the permission policy are saved, the UI should show only the todo items you've created.
+권한 정책의 변경을 저장하면 UI에는 본인이 만든 todo 항목만 보여야 한다.

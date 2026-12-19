@@ -1,18 +1,18 @@
 ---
-title: Configuring Extensions in the App
+title: 앱에서 익스텐션 설정하기
 slug: docs/frontend-system/building-apps/configuring-extensions
-description: Documentation for how to configure extensions in a Backstage app
+description: Backstage 앱에서 익스텐션을 설정하는 방법을 다루는 문서
 sidebar:
-  label: Configuring Extensions
+  label: 익스텐션 설정
 ---
 
-All extensions in a Backstage app can be configured through static configuration. This configuration is all done under the `app.extensions` configuration key. For more general information on how to write configuration for Backstage, see the section on [writing configuration](../../conf/writing.md).
+Backstage 앱의 모든 익스텐션은 정적 설정으로 설정할 수 있다. 이 설정은 모두 `app.extensions` 설정 키 아래에서 한다. Backstage 설정을 작성하는 방법에 관한 더 일반적인 내용은 [설정 작성하기](../../conf/writing.md) 절을 참고한다.
 
-## Extension Configuration Schema
+## 익스텐션 설정 스키마
 
-This section focuses on the format of the `app.extensions` configuration and the various shorthands that are available.
+이 절에서는 `app.extensions` 설정의 형식과 사용할 수 있는 여러 축약 표기를 다룬다.
 
-The most complete and verbose format for configuring an individual extensions is as follows:
+개별 익스텐션을 설정하는 가장 완전하고 자세한 형식은 다음과 같다.
 
 ```yaml
 app:
@@ -25,22 +25,22 @@ app:
         config: <extension-specific-config->
 ```
 
-All of the top-level fields are optional: `attachTo`, `disabled`, and `config`. Every extension implementation must provide defaults for all of these fields that will be used if they are not provided in the configuration.
+최상위 필드인 `attachTo`, `disabled`, `config`는 모두 선택 사항이다. 모든 익스텐션 구현은 이 필드들의 기본값을 제공해야 하며, 설정에 값이 없으면 이 기본값을 쓴다.
 
-The `disabled` field also accepts the strings 'true' and 'false', since environment variable substitution in configuration always produces a string rather than a real boolean.
+설정에서 환경 변수를 치환하면 실제 불리언이 아니라 항상 문자열이 나오므로, `disabled` 필드는 문자열 'true'와 'false'도 받는다.
 
-Note that `app.extensions` is always an array rather than an object. For example, the following is invalid:
+`app.extensions`는 객체가 아니라 항상 배열이라는 점에 유의한다. 예를 들어 다음은 유효하지 않다.
 
 ```yaml title="INVALID"
 app:
   extensions:
-    <id>: # Invalid, this should be an array item, `app.extensions` is now an object
+    <id>: # 유효하지 않다. 배열 항목이어야 하는데 지금은 `app.extensions`가 객체다
       config: ...
 ```
 
-In addition to this schema, there are a number of shorthands available:
+이 스키마 외에도 여러 축약 표기를 쓸 수 있다.
 
-Rather than a full object, you can specify just the ID of the extension as a string. This is equivalent to setting `disabled` to `false`:
+전체 객체 대신 익스텐션 ID만 문자열로 지정할 수 있다. 이는 `disabled`를 `false`로 설정한 것과 같다.
 
 ```yaml
 app:
@@ -48,7 +48,7 @@ app:
     - ‘<id>’
 ```
 
-You can enable/disable individual extension by ID, in this case the value is a boolean:
+ID로 개별 익스텐션을 활성화하거나 비활성화할 수 있으며, 이때 값은 불리언이다.
 
 ```yaml
 app:
@@ -56,4 +56,4 @@ app:
     - <id>: <true/false>
 ```
 
-This also accepts the strings 'true' and 'false', so the value can come from an environment variable, e.g. `- <id>: ${SOME_EXTENSION_ENABLED}`.
+이 형식도 문자열 'true'와 'false'를 받으므로, 값을 환경 변수에서 가져올 수 있다. 예: `- <id>: ${SOME_EXTENSION_ENABLED}`.

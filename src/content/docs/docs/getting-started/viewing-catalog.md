@@ -1,83 +1,82 @@
 ---
-title: Viewing the Catalog
-description: Viewing the Catalog
+title: 카탈로그 보기
+description: 카탈로그를 본다
 ---
 
-Audience: All
+대상: 모두
 
-## Overview
+## 개요
 
-Initially, when you log into your standalone Backstage App, `Home` is selected in the sidebar, which displays the Catalog in the main panel.
+독립 실행형 Backstage 앱에 처음 로그인하면 사이드바에서 `Home`이 선택되어 있고, 메인 패널에 카탈로그가 표시된다.
 
-There are four main entities that you should become familiar with:
+익혀 두어야 할 주요 엔티티는 네 가지다.
 
-- `Components` - Individual pieces of software that can be tracked in source control and can implement APIs for other components to consume.
-- `Resources` - The physical or virtual infrastructure needed to operate a component.
-- `Systems` - A collection of resources and components that cooperate to perform a function by exposing one or several public APIs. It hides the resources and private APIs between the components from the consumer.
-- `Domains` - A collection of systems that share terminology, domain models, metrics, KPIs, business purpose, or documentation.
+- `Components` - 소스 관리로 추적할 수 있는 개별 소프트웨어. 다른 컴포넌트가 사용할 API를 구현할 수 있다.
+- `Resources` - 컴포넌트를 운영하는 데 필요한 물리적 또는 가상 인프라.
+- `Systems` - 하나 이상의 공개 API를 노출해 어떤 기능을 함께 수행하는 리소스와 컴포넌트의 모음. 컴포넌트 사이의 리소스와 비공개 API는 사용하는 쪽에 드러나지 않는다.
+- `Domains` - 용어, 도메인 모델, 메트릭, KPI, 비즈니스 목적, 문서를 공유하는 시스템의 모음.
 
-The [Technical Overview](../overview/technical-overview.md#software-catalog-system-model) provides a description of all of the types of entities displayed in the Catalog.
+카탈로그에 표시되는 모든 엔티티 유형은 [기술 개요](../overview/technical-overview.md#software-catalog-system-model)에서 설명한다.
 
-It should be noted that you can also [create your own kinds of entities](../features/software-catalog/extending-the-model.md#adding-a-new-kind), if you need to model something in your organization that does not map to one of the existing entity types.
+조직에서 모델링해야 할 대상이 기존 엔티티 유형에 맞지 않는다면 [직접 엔티티 `kind`를 만들](../features/software-catalog/extending-the-model.md#adding-a-new-kind) 수도 있다.
 
-Initially, the Catalog displays registered entities matching the following filter settings:
+처음에는 카탈로그에 다음 필터 설정과 일치하는 등록된 엔티티가 표시된다.
 
 - `Kind` - Component
 - `Type` - all
 - `Owner` - Owned
-- `Lifecycle` - list of [lifecycle](../features/software-catalog/descriptor-format.md#speclifecycle-required) values of entities in the Catalog
+- `Lifecycle` - 카탈로그에 있는 엔티티의 [라이프사이클](../features/software-catalog/descriptor-format.md#speclifecycle-required) 값 목록
 - `Processing Status` - normal
-- `Namespace` - The ID of a [namespace](../features/software-catalog/descriptor-format.md#namespace-optional) to which the entity belongs
+- `Namespace` - 엔티티가 속한 [네임스페이스](../features/software-catalog/descriptor-format.md#namespace-optional)의 ID
 
-You can change the initial setting for the [Owner](../features/software-catalog/catalog-customization.md#catalog-filters) and [Kind](../features/software-catalog/catalog-customization.md#catalog-filters) filters.
+[Owner](../features/software-catalog/catalog-customization.md#catalog-filters)와 [Kind](../features/software-catalog/catalog-customization.md#catalog-filters) 필터의 초기 설정은 바꿀 수 있다.
 
-## Informational columns for each entity
+## 엔티티별 정보 열
 
-For each kind of entity, a set of columns display information regarding the entity. For example, the default set of information for a `Component` is:
+엔티티 `kind`마다 해당 엔티티의 정보를 보여 주는 열이 있다. 예를 들어 `Component`의 기본 정보는 다음과 같다.
 
-- `Name` - the name of the component
-- `System` - an optional field that references the system to which the component belongs
-- `Owner` - the owner of the component
-- `Type` - common types are as follows, but you can [create a new type](../features/software-catalog/extending-the-model.md#adding-a-new-type-of-an-existing-kind) to meet your organization's needs
-  - `service` - a backend service, typically exposing an API
-  - `website` - a website
-  - `library` - a software library, such as an npm module or a Java library
+- `Name` - 컴포넌트 이름
+- `System` - 컴포넌트가 속한 시스템을 참조하는 선택 필드
+- `Owner` - 컴포넌트의 소유자
+- `Type` - 흔한 유형은 아래와 같다. 조직에 필요하면 [새 유형을 만들](../features/software-catalog/extending-the-model.md#adding-a-new-type-of-an-existing-kind) 수 있다.
+  - `service` - 백엔드 서비스. 보통 API를 노출한다.
+  - `website` - 웹사이트
+  - `library` - npm 모듈이나 Java 라이브러리 같은 소프트웨어 라이브러리
 - `Lifecycle`
-  - `experimental` - an experiment or early, non-production component, signaling
-    that users may not prefer to consume it over other more established
-    components, or that there are low or no reliability guarantees
-  - `production` - an established, owned, maintained component
-  - `deprecated` - a component that is at the end of its lifecycle, and may
-    disappear at a later point in time
-- `Description` - an optional field that describes the component.
-- `Tags` - an optional field that can be used for searching
-- `Actions` - see [Catalog Actions](#catalog-actions)
+  - `experimental` - 실험적이거나 초기 단계의 비프로덕션 컴포넌트. 사용자가 더 안정적인 다른 컴포넌트를 선호할 수 있거나, 신뢰성 보장이 낮거나 없다는 신호다.
+  - `production` - 자리 잡았고 소유자가 있으며 유지보수되는 컴포넌트
+  - `deprecated` - 라이프사이클의 끝에 이른 컴포넌트. 나중에 사라질 수 있다.
+- `Description` - 컴포넌트를 설명하는 선택 필드
+- `Tags` - 검색에 쓸 수 있는 선택 필드
+- `Actions` - [카탈로그 액션](#catalog-actions) 참고
 
-You can modify the columns associated with each kind of entity, following the instructions in [Customizing columns, actions, and table options](../features/software-catalog/catalog-customization.md#customizing-columns-actions-and-table-options).
+[열, 액션, 테이블 옵션 사용자 정의](../features/software-catalog/catalog-customization.md#customizing-columns-actions-and-table-options)의 안내에 따라 엔티티 `kind`별 열을 바꿀 수 있다.
 
-## Catalog Actions
+<a id="catalog-actions"></a>
 
-For each entity, there are a set of actions that are available.
+## 카탈로그 액션
 
-![Screenshot explaining entity actions.](../assets/uiguide/entity-actions.png)
+엔티티마다 사용할 수 있는 액션이 있다.
 
-From left to right, the actions are:
+![엔티티 액션을 설명하는 스크린샷](../assets/uiguide/entity-actions.png)
 
-- View - View the `catalog-info.yaml` file that defines the entity.
-- Edit - Edit the `catalog-info.yaml` file that defines the entity. See [Updating a Component](../getting-started/update-a-component.md)
-- Star - Designate the entity as a favorite. You can [filter](../getting-started/filter-catalog.md) the catalog for starred entities.
+왼쪽부터 순서대로 다음과 같다.
 
-[Customizing columns, actions, and table options](../features/software-catalog/catalog-customization.md#customizing-columns-actions-and-table-options) describes how you can modify the actions that are displayed.
+- View - 엔티티를 정의하는 `catalog-info.yaml` 파일을 본다.
+- Edit - 엔티티를 정의하는 `catalog-info.yaml` 파일을 편집한다. [컴포넌트 수정하기](../getting-started/update-a-component.md)를 참고한다.
+- Star - 엔티티를 즐겨찾기로 지정한다. 카탈로그에서 즐겨찾기한 엔티티만 [필터링](../getting-started/filter-catalog.md)할 수 있다.
 
-## Viewing entity details
+표시되는 액션을 바꾸는 방법은 [열, 액션, 테이블 옵션 사용자 정의](../features/software-catalog/catalog-customization.md#customizing-columns-actions-and-table-options)에서 설명한다.
 
-Selecting an entity in the main panel displays details of the entity. The type of details depends on the type of entity. For example, selecting a Component, such as `example-website`, displays the following details:
+## 엔티티 상세 정보 보기
 
-- `About` - Metadata for the entity, such as description, owner, tags, and domain.
-- `Relations` - see [Viewing entity relationships](../getting-started/viewing-entity-relationships.md)
-- `Links` - any links associated with the entity
-- `Has subcomponents` - An entity reference to another component of which the component is a part
+메인 패널에서 엔티티를 선택하면 엔티티의 상세 정보가 표시된다. 상세 정보의 종류는 엔티티 유형에 따라 다르다. 예를 들어 `example-website` 같은 Component를 선택하면 다음 정보가 표시된다.
 
-Selecting a System, such as `examples`, displays `About`, `Relations`, and `Links` similar to a Component, but it also includes `Has components`, `APIs` and `Has Resources`.
+- `About` - 설명, 소유자, 태그, 도메인 같은 엔티티의 메타데이터
+- `Relations` - [엔티티 관계 보기](../getting-started/viewing-entity-relationships.md) 참고
+- `Links` - 엔티티에 연결된 링크
+- `Has subcomponents` - 해당 컴포넌트가 일부를 이루는 다른 컴포넌트를 가리키는 엔티티 참조
 
-![Details of system entity.](../assets/uiguide/details-system-entity.png)
+`examples` 같은 System을 선택하면 Component와 비슷하게 `About`, `Relations`, `Links`가 표시되며, `Has components`, `APIs`, `Has Resources`도 함께 표시된다.
+
+![시스템 엔티티의 상세 정보](../assets/uiguide/details-system-entity.png)

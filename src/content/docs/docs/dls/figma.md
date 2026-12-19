@@ -1,7 +1,7 @@
 ---
 title: Figma
-description: Documentation on using Figma to build your own plugins for Backstage
+description: Figma로 Backstage용 플러그인을 만드는 방법에 관한 문서
 ---
 
-We have a specific [Figma UI kit](https://www.figma.com/community/file/850673348101741100/backstage-design-system) that you
-can use to build your own plugins for Backstage.
+Backstage용 플러그인을 직접 만들 때 쓸 수 있는 전용 [Figma UI 키트](https://www.figma.com/community/file/850673348101741100/backstage-design-system)가
+있다.

@@ -1,17 +1,16 @@
 ---
-title: GitHub connections
-description: Configure and consume GitHub connections
+title: GitHub 커넥션
+description: GitHub 커넥션을 설정하고 소비한다
 ---
 
-The `github` connection type represents a GitHub or GitHub Enterprise host. It
-has [multiton cardinality](../01-concepts.md#cardinality) and uses the `host`
-[lookup strategy](../01-concepts.md#lookup-strategies).
+`github` 커넥션 유형은 GitHub나 GitHub Enterprise 호스트를 나타낸다.
+[멀티톤 카디널리티](../01-concepts.md#cardinality)이고 `host`
+[조회 전략](../01-concepts.md#lookup-strategies)을 쓴다.
 
-GitHub provides type-specific
-[authentication selection](../01-concepts.md#what-happens-during-find) so a single
-host can use different GitHub Apps for different organizations.
+GitHub는 유형 전용 [인증 선택](../01-concepts.md#what-happens-during-find)을
+제공하므로, 호스트 하나에서 조직마다 다른 GitHub App을 쓸 수 있다.
 
-## Configure GitHub
+## GitHub 설정하기
 
 ```yaml title="app-config.yaml"
 connections:
@@ -34,57 +33,55 @@ connections:
         token: ${GITHUB_TOKEN}
 ```
 
-Use lowercase organization names in `orgs`. The organization parsed from the
-lookup URL is normalized to lowercase before matching.
+`orgs`에는 조직 이름을 소문자로 쓴다. 조회 URL에서 파싱한 조직 이름은 비교 전에
+소문자로 정규화된다.
 
-## Connection fields
+## 커넥션 필드
 
-| Field        | Type     | Required | Description                                                                 |
-| ------------ | -------- | -------- | --------------------------------------------------------------------------- |
-| `baseUrl`    | `string` | Yes      | HTTP(S) base URL of the instance. Its host is used for lookup.              |
-| `apiBaseUrl` | `string` | No       | Base URL for the GitHub API. Configure it explicitly for GitHub Enterprise. |
-| `rawBaseUrl` | `string` | No       | Base URL used to retrieve raw repository content.                           |
+| 필드         | 타입     | 필수   | 설명                                                              |
+| ------------ | -------- | ------ | ----------------------------------------------------------------- |
+| `baseUrl`    | `string` | 예     | 인스턴스의 HTTP(S) 기본 URL. 조회에 이 URL의 호스트를 쓴다         |
+| `apiBaseUrl` | `string` | 아니요 | GitHub API의 기본 URL. GitHub Enterprise에서는 명시적으로 설정한다 |
+| `rawBaseUrl` | `string` | 아니요 | 리포지터리 원본 콘텐츠를 가져올 때 쓰는 기본 URL                   |
 
-## Authentication methods
+## 인증 방식
 
-| Method  | Field           | Type               | Required | Description                                                          |
-| ------- | --------------- | ------------------ | -------- | -------------------------------------------------------------------- |
-| `none`  | None            | —                  | —        | Does not accept authentication fields.                               |
-| `token` | `token`         | `string`           | Yes      | GitHub access token.                                                 |
-| `app`   | `appId`         | `string \| number` | Yes      | GitHub App ID.                                                       |
-| `app`   | `privateKey`    | `string`           | Yes      | GitHub App private key.                                              |
-| `app`   | `clientId`      | `string`           | Yes      | GitHub App client ID.                                                |
-| `app`   | `clientSecret`  | `string`           | Yes      | GitHub App client secret.                                            |
-| `app`   | `webhookSecret` | `string`           | No       | Secret used to verify webhook payloads.                              |
-| `app`   | `publicAccess`  | `boolean`          | No       | Whether the app can provide read-only access to public repositories. |
-| `app`   | `orgs`          | `string[]`         | No       | Lowercase organizations that use this app.                           |
+| 방식    | 필드            | 타입               | 필수   | 설명                                                    |
+| ------- | --------------- | ------------------ | ------ | ------------------------------------------------------- |
+| `none`  | 없음            | —                  | —      | 인증 필드를 받지 않는다                                 |
+| `token` | `token`         | `string`           | 예     | GitHub 액세스 토큰                                      |
+| `app`   | `appId`         | `string \| number` | 예     | GitHub App ID                                           |
+| `app`   | `privateKey`    | `string`           | 예     | GitHub App 개인 키                                      |
+| `app`   | `clientId`      | `string`           | 예     | GitHub App 클라이언트 ID                                |
+| `app`   | `clientSecret`  | `string`           | 예     | GitHub App 클라이언트 시크릿                            |
+| `app`   | `webhookSecret` | `string`           | 아니요 | 웹훅 페이로드를 검증할 때 쓰는 시크릿                   |
+| `app`   | `publicAccess`  | `boolean`          | 아니요 | 앱이 공개 리포지터리에 읽기 전용 접근을 제공할 수 있는지 여부 |
+| `app`   | `orgs`          | `string[]`         | 아니요 | 이 앱을 쓰는 조직(소문자)                               |
 
-The `app` method returns static GitHub App configuration. It does not return an
-installation token. A GitHub credential provider must exchange the application
-credentials for a token and cache it for its lifetime.
+`app` 방식은 정적 GitHub App 설정을 반환한다. 설치 토큰은 반환하지 않는다. GitHub
+자격 증명 프로바이더가 애플리케이션 자격 증명을 토큰으로 교환하고, 토큰 수명 동안
+캐시해야 한다.
 
-Use `none` explicitly when a consumer can access public GitHub content without
-authentication.
+소비자가 인증 없이 공개 GitHub 콘텐츠에 접근할 수 있으면 `none`을 명시적으로 쓴다.
 
-## Lookup and selection
+## 조회와 선택
 
-The consumer supplies a [lookup query](../01-concepts.md#lookup-queries) containing
-a GitHub URL. The service selects the connection whose `baseUrl` host matches the
-parsed URL host exactly.
+소비자는 GitHub URL이 담긴 [조회 쿼리](../01-concepts.md#lookup-queries)를 넘긴다.
+서비스는 `baseUrl` 호스트가 파싱한 URL 호스트와 정확히 일치하는 커넥션을 고른다.
 
-After [plugin scoping](../01-concepts.md#plugin-scoping), GitHub selects an
-authentication entry in this order:
+[플러그인 범위 지정](../01-concepts.md#plugin-scoping)을 적용한 뒤, GitHub는 다음
+순서로 인증 항목을 고른다.
 
-1. An app whose `orgs` contains the organization parsed from the URL.
-1. An app without an `orgs` restriction.
-1. The only visible app, when exactly one app remains.
-1. A token.
-1. The `none` method.
+1. URL에서 파싱한 조직이 `orgs`에 들어 있는 앱
+1. `orgs` 제한이 없는 앱
+1. 앱이 정확히 하나만 남았을 때 보이는 유일한 앱
+1. 토큰
+1. `none` 방식
 
-The selected method must appear in the consumer's `authMethods` list. The list
-does not change GitHub's selection priority.
+선택된 방식은 소비자의 `authMethods` 목록에 있어야 한다. 이 목록은 GitHub의 선택
+우선순위를 바꾸지 않는다.
 
-## Consume a GitHub connection
+## GitHub 커넥션 소비하기
 
 ```ts
 const connection = await connections.find({
@@ -102,18 +99,16 @@ if (connection.auth.method === 'app') {
 }
 ```
 
-## Selection examples
+## 선택 예제
 
-The service selects the host connection, applies
-[plugin scoping](../01-concepts.md#plugin-scoping), and then applies GitHub's
-authentication precedence to the remaining entries. The following examples
-are independent configurations. Authentication entry titles are included to
-make the selected entry easy to identify.
+서비스는 호스트 커넥션을 고르고, [플러그인 범위 지정](../01-concepts.md#plugin-scoping)을
+적용한 다음, 남은 항목에 GitHub의 인증 우선순위를 적용한다. 다음 예제는 서로 독립된
+설정이다. 어떤 항목이 선택되었는지 알아보기 쉽도록 인증 항목에 제목을 붙였다.
 
-### Select an app by organization
+### 조직별로 앱 선택하기
 
-Configure separate apps for organizations that require different GitHub App
-installations, followed by the fallback methods:
+서로 다른 GitHub App 설치가 필요한 조직마다 앱을 따로 설정하고, 그 뒤에 대체 방식을
+둔다.
 
 ```yaml title="app-config.yaml"
 connections:
@@ -143,8 +138,7 @@ connections:
         title: Public access
 ```
 
-The first URL path segment determines which organization-specific app is
-selected:
+URL 경로의 첫 번째 세그먼트에 따라 어떤 조직 전용 앱이 선택될지 정해진다.
 
 ```ts
 const backstage = await connections.find({
@@ -175,15 +169,14 @@ other.auth.method; // 'token'
 other.auth.title; // 'Fallback token'
 ```
 
-For the final lookup, neither app matches `example`. Two apps remain visible,
-so the single-app fallback does not apply. The token is selected before
-`none`. If the token entry is removed, the same lookup selects `Public access`
-using the `none` method.
+마지막 조회에서는 `example`에 일치하는 앱이 없다. 보이는 앱이 두 개 남아 있으므로
+유일한 앱으로 돌아가는 규칙은 적용되지 않는다. 토큰이 `none`보다 먼저 선택된다. 토큰
+항목을 제거하면 같은 조회가 `none` 방식의 `Public access`를 고른다.
 
-### Prefer an unrestricted app over a token
+### 토큰보다 제한 없는 앱 우선하기
 
-An app without `orgs`, or with an empty `orgs` list, is unrestricted. It is
-selected for any organization that does not have a more specific app:
+`orgs`가 없거나 빈 `orgs` 목록이 있는 앱은 제한이 없다. 더 구체적인 앱이 없는 모든
+조직에 이 앱이 선택된다.
 
 ```yaml title="app-config.yaml"
 connections:
@@ -220,13 +213,13 @@ connection.auth.method; // 'app'
 connection.auth.title; // 'Unrestricted app'
 ```
 
-The unrestricted app wins before the token. For a `backstage` URL, the
-organization-specific app still wins before the unrestricted app.
+제한 없는 앱이 토큰보다 먼저 선택된다. `backstage` URL이면 여전히 조직 전용 앱이 제한
+없는 앱보다 먼저 선택된다.
 
-### Fall back to the only visible app
+### 보이는 유일한 앱으로 돌아가기
 
-When exactly one app remains visible, that app is selected even when its
-`orgs` list does not contain the URL organization:
+보이는 앱이 정확히 하나 남으면, 그 앱의 `orgs` 목록에 URL의 조직이 없더라도 그 앱이
+선택된다.
 
 ```yaml title="app-config.yaml"
 connections:
@@ -257,15 +250,14 @@ connection.auth.method; // 'app'
 connection.auth.title; // 'Backstage organization app'
 ```
 
-The sole-app fallback comes before the token fallback. An app's `orgs` list
-therefore influences selection, but it is not a rule that prevents the app
-from being returned for other organizations.
+유일한 앱으로 돌아가는 규칙이 토큰으로 돌아가는 규칙보다 앞선다. 따라서 앱의 `orgs`
+목록은 선택에 영향을 주지만, 다른 조직에 그 앱이 반환되지 않도록 막는 규칙은 아니다.
 
-### Declare capabilities, not preferences
+### 선호가 아니라 처리 능력 선언하기
 
-The order of `authMethods` does not override GitHub's selection precedence. It
-declares which selected methods the consumer knows how to handle. With the
-single-app configuration above, this lookup does not fall back to the token:
+`authMethods`의 순서는 GitHub의 선택 우선순위를 덮어쓰지 않는다. 이 목록은 선택된
+방식 가운데 소비자가 처리할 수 있는 방식을 선언한다. 위의 앱 하나짜리 설정에서 다음
+조회는 토큰으로 돌아가지 않는다.
 
 ```ts
 await connections.find({
@@ -273,11 +265,11 @@ await connections.find({
   query: { url: 'https://github.com/example/service' },
   authMethods: ['token'],
 });
-// Throws because GitHub selected the app, but the consumer did not declare
-// support for the 'app' method.
+// GitHub가 앱을 선택했지만 소비자가 'app' 방식 지원을 선언하지 않았으므로
+// 예외가 발생한다.
 ```
 
-Listing `token` before `app` also leaves the result unchanged:
+`token`을 `app`보다 앞에 나열해도 결과는 같다.
 
 ```ts
 const connection = await connections.find({
@@ -289,11 +281,10 @@ const connection = await connections.find({
 connection.auth.method; // 'app'
 ```
 
-### Change the visible entries with plugin scoping
+### 플러그인 범위 지정으로 보이는 항목 바꾸기
 
-Plugin-specific authentication entries are visible only to matching plugins.
-They are also placed before unrestricted entries before GitHub performs
-selection:
+플러그인별 인증 항목은 일치하는 플러그인에만 보인다. 또한 GitHub가 선택을 하기 전에
+제한 없는 항목보다 앞에 놓인다.
 
 ```yaml title="app-config.yaml"
 connections:
@@ -317,8 +308,8 @@ connections:
         clientSecret: ${GITHUB_CATALOG_CLIENT_SECRET}
 ```
 
-For a connection service injected into the `catalog` plugin, both apps are
-visible and the plugin-specific app is considered first:
+`catalog` 플러그인에 주입된 커넥션 서비스에서는 두 앱이 모두 보이며, 플러그인 전용
+앱을 먼저 검토한다.
 
 ```ts
 const connection = await connections.find({
@@ -330,12 +321,12 @@ const connection = await connections.find({
 connection.auth.title; // 'Catalog app'
 ```
 
-For any other plugin, `Catalog app` is removed before selection, so the same
-lookup returns `Shared app`. When several visible entries satisfy the same
-selection step, the first visible entry wins. Plugin-matched entries come
-first; otherwise, configuration order breaks the tie.
+다른 플러그인에서는 선택 전에 `Catalog app`이 빠지므로 같은 조회가 `Shared app`을
+반환한다. 보이는 항목 여러 개가 같은 선택 단계를 만족하면 처음 보이는 항목이 선택된다.
+플러그인에 일치한 항목이 먼저 오고, 그렇지 않으면 설정 순서로 정해진다.
 
-See [Select a GitHub App by organization](../02-configuring-connections.md#select-a-github-app-by-organization)
-for a plugin-scoped configuration example.
+플러그인 범위 설정 예제는
+[조직별 GitHub App 선택하기](../02-configuring-connections.md#select-a-github-app-by-organization)를
+본다.
 
-Return to the [built-in connection type index](../04-built-in-connection-types.md).
+[내장 커넥션 유형 목록](../04-built-in-connection-types.md)으로 돌아간다.

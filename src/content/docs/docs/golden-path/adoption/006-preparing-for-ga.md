@@ -1,90 +1,83 @@
 ---
-title: Prepare for general availability
+title: 정식 출시 준비하기
 slug: docs/golden-path/adoption/preparing-for-ga
-description: Decide whether a Backstage pilot is ready for a wider organizational launch
+description: Backstage 파일럿을 조직 전체로 넓혀 출시할 준비가 됐는지 판단한다
 sidebar:
-  label: Prepare for GA
+  label: GA 준비하기
 ---
 
-General availability (GA) expands both the audience and the organization's
-responsibility for the product. Use pilot evidence and technical sign-off to
-make the launch decision explicit.
+정식 출시(GA, general availability)는 대상과 함께 제품에 대한 조직의 책임도
+넓힌다. 파일럿 근거와 기술 승인을 바탕으로 출시 결정을 명시적으로 내린다.
 
-**Decision prompt:** Are we comfortable launching, or should we address gaps
-first?
+**판단 질문:** 이대로 출시해도 괜찮은가, 아니면 부족한 점부터 해결해야 하는가?
 
-## Confirm product readiness
+## 제품 준비 상태 확인하기
 
-Review the pilot with the sponsor, product team, technical partner, and
-participating developers. Confirm that:
+후원자, 제품 팀, 기술 파트너, 참여 개발자와 함께 파일럿을 검토한다. 다음을
+확인한다.
 
-- the launch workflows solve a validated problem for their intended audiences;
-- pilot evidence supports expanding beyond the original cohort;
-- documentation, support channels, and escalation owners are visible;
-- measures and a review cadence are in place;
-- early users can explain the value in their own words;
-- the product team has capacity to respond after the announcement.
+- 출시할 워크플로가 각 대상에게 검증된 문제를 해결한다.
+- 파일럿 근거가 원래 대상 집단 너머로 확장하는 것을 뒷받침한다.
+- 문서, 지원 채널, 에스컬레이션 담당자가 잘 보인다.
+- 지표와 검토 주기가 마련돼 있다.
+- 초기 사용자가 가치를 자기 말로 설명할 수 있다.
+- 제품 팀이 발표 이후 대응할 여력이 있다.
 
-A launch can proceed with known limitations when decision-makers understand the
-risk, name an owner, and agree when it will be revisited. GA should not make an
-experimental workflow appear more dependable than it is.
+의사 결정자가 위험을 이해하고 담당자를 지정하며 언제 다시 검토할지 합의했다면
+알려진 한계가 있어도 출시할 수 있다. GA가 실험적인 워크플로를 실제보다 더
+믿을 만하게 보이게 해서는 안 된다.
 
-## Request technical readiness sign-off
+## 기술 준비 상태 승인 요청하기
 
-The adoption lead should not make production-readiness judgments alone. Confirm
-that the technical partner has completed the
-[Deployment Golden Path](../deployment/index.md) and reviewed the launch against
-the organization's requirements for:
+도입 리더가 혼자서 프로덕션 준비 상태를 판단해서는 안 된다. 기술 파트너가
+[배포 골든 패스](../deployment/index.md)를 마쳤는지, 그리고 다음 항목에 대한
+조직의 요구 사항에 비추어 출시를 검토했는지 확인한다.
 
-- authentication, authorization, and appropriate access;
-- security, data sensitivity, and privacy;
-- reliability, recovery, monitoring, and incident response;
-- upgrades, dependencies, and operational ownership;
-- accessibility and supported user environments.
+- 인증, 인가, 적절한 접근 권한
+- 보안, 데이터 민감도, 개인정보 보호
+- 안정성, 복구, 모니터링, 장애 대응
+- 업그레이드, 의존성, 운영 소유권
+- 접근성과 지원하는 사용자 환경
 
-The technical partner should describe important gaps in language the sponsor and
-product team can use in the launch decision. Record accepted risks and follow-up
-owners rather than hiding uncertainty in technical detail.
+기술 파트너는 중요한 공백을 후원자와 제품 팀이 출시 결정에 쓸 수 있는 말로
+설명해야 한다. 불확실성을 기술적 세부 사항 속에 숨기지 말고, 감수하기로 한
+위험과 후속 조치 담당자를 기록한다.
 
-## Plan the launch
+## 출시 계획하기
 
-A launch announcement should explain that Backstage is available and why
-developers should care. Lead with the problem it solves, not a list of features.
-"Find a service owner and runbook in one place" is stronger than "we launched a
-software catalog."
+출시 공지에서는 Backstage를 쓸 수 있게 됐다는 사실과 개발자가 관심을 가져야
+하는 이유를 설명해야 한다. 기능 목록이 아니라 해결하는 문제로 시작한다.
+"서비스 소유자와 런북을 한곳에서 찾는다"가 "소프트웨어 카탈로그를 출시했다"보다
+설득력이 있다.
 
-Use communication channels developers already follow, such as an engineering
-newsletter, team-lead forum, internal chat, or developer meetup. Tailor the
-message to the audience and point people to:
+엔지니어링 뉴스레터, 팀 리더 포럼, 사내 채팅, 개발자 밋업처럼 개발자가 이미
+보는 커뮤니케이션 채널을 쓴다. 대상에 맞게 메시지를 다듬고 다음을 안내한다.
 
-- the workflows included at launch;
-- where to get started;
-- documentation and support;
-- where to report problems or provide feedback;
-- known limitations that affect their work.
+- 출시 시점에 포함된 워크플로
+- 시작하는 곳
+- 문서와 지원
+- 문제를 신고하거나 피드백을 남기는 곳
+- 업무에 영향을 주는 알려진 한계
 
-A short live demo can build trust. Show one or two validated workflows and leave
-time for questions. Invite a pilot participant to co-present when possible;
-peer experience often carries more weight than a platform-team announcement.
+짧은 라이브 데모는 신뢰를 쌓는 데 도움이 된다. 검증된 워크플로 한두 개를
+보여 주고 질문 시간을 남긴다. 가능하면 파일럿 참여자를 공동 발표자로 초대한다.
+플랫폼 팀의 발표보다 동료의 경험이 더 무게를 갖는 경우가 많다.
 
-## Worked example
+## 예시
 
-The pilot shows that on-call engineers consistently find ownership information
-faster, and source data remains accurate enough for regular use. The technical
-partner confirms company sign-in, access controls, monitoring, backups, upgrade
-ownership, and support escalation.
+파일럿 결과, 온콜 엔지니어는 꾸준히 소유권 정보를 더 빨리 찾고, 원본 데이터도
+평소에 쓰기에 충분할 만큼 정확하게 유지된다. 기술 파트너는 회사 로그인, 접근
+제어, 모니터링, 백업, 업그레이드 소유권, 지원 에스컬레이션을 확인한다.
 
-Twelve services still lack operational documentation. The sponsor accepts that
-missing entries are clearly identified and an accountable team will address
-them before the first monthly review. The launch message focuses on ownership
-and service-documentation discovery rather than presenting Backstage as a complete portal.
+서비스 12개에는 아직 운영 문서가 없다. 후원자는 누락된 항목을 분명히 표시하고
+책임 팀이 첫 월간 검토 전에 해결한다는 조건으로 이를 감수한다. 출시 메시지는
+Backstage를 완성된 포털로 소개하지 않고 소유권과 서비스 문서 찾기에 집중한다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now have an explicit launch decision grounded in pilot evidence and
-product and technical readiness. Make support, accepted risks, follow-up owners,
-communication, measurement, and the first post-launch review visible to everyone
-responsible for the launch.
+이제 파일럿 근거와 제품·기술 준비 상태에 기반한 명시적인 출시 결정이 있어야
+한다. 지원, 감수하기로 한 위험, 후속 조치 담당자, 커뮤니케이션, 측정, 출시 후
+첫 검토를 출시 책임자 모두가 볼 수 있게 한다.
 
-After launch, move from project delivery to a recurring product rhythm. Continue
-with [Operate after launch](./007-operate-after-launch.md).
+출시 후에는 프로젝트 전달에서 반복되는 제품 운영 주기로 넘어간다.
+[출시 후 운영하기](./007-operate-after-launch.md)로 이어진다.

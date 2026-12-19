@@ -1,13 +1,13 @@
 ---
-title: GitLab connections
-description: Configure and consume GitLab connections
+title: GitLab 커넥션
+description: GitLab 커넥션을 설정하고 소비한다
 ---
 
-The `gitlab` connection type represents a GitLab or self-managed GitLab host.
-It has [multiton cardinality](../01-concepts.md#cardinality) and uses the `host`
-[lookup strategy](../01-concepts.md#lookup-strategies).
+`gitlab` 커넥션 유형은 GitLab이나 자체 관리형 GitLab 호스트를 나타낸다.
+[멀티톤 카디널리티](../01-concepts.md#cardinality)이고 `host`
+[조회 전략](../01-concepts.md#lookup-strategies)을 쓴다.
 
-## Configure GitLab
+## GitLab 설정하기
 
 ```yaml title="app-config.yaml"
 connections:
@@ -19,35 +19,32 @@ connections:
         token: ${GITLAB_TOKEN}
 ```
 
-## Connection fields
+## 커넥션 필드
 
-| Field        | Type     | Required | Description                      |
-| ------------ | -------- | -------- | -------------------------------- |
-| `apiBaseUrl` | `string` | No       | Base URL for the GitLab API.     |
-| `baseUrl`    | `string` | Yes      | Base URL of the GitLab instance. |
+| 필드         | 타입     | 필수   | 설명                       |
+| ------------ | -------- | ------ | -------------------------- |
+| `apiBaseUrl` | `string` | 아니요 | GitLab API의 기본 URL      |
+| `baseUrl`    | `string` | 예     | GitLab 인스턴스의 기본 URL |
 
-## Authentication methods
+## 인증 방식
 
-| Method  | Field   | Type     | Required | Description                            |
-| ------- | ------- | -------- | -------- | -------------------------------------- |
-| `none`  | None    | —        | —        | Does not accept authentication fields. |
-| `token` | `token` | `string` | Yes      | GitLab access token.                   |
+| 방식    | 필드    | 타입     | 필수 | 설명                    |
+| ------- | ------- | -------- | ---- | ----------------------- |
+| `none`  | 없음    | —        | —    | 인증 필드를 받지 않는다 |
+| `token` | `token` | `string` | 예   | GitLab 액세스 토큰      |
 
-Use `none` explicitly when the consumer only needs public GitLab content.
+소비자에게 공개 GitLab 콘텐츠만 필요하면 `none`을 명시적으로 쓴다.
 
-## Lookup and selection
+## 조회와 선택
 
-The consumer supplies a [lookup query](../01-concepts.md#lookup-queries) containing
-a GitLab URL. The service selects the connection whose `baseUrl` host matches the
-parsed URL host exactly.
+소비자는 GitLab URL이 담긴 [조회 쿼리](../01-concepts.md#lookup-queries)를 넘긴다.
+서비스는 `baseUrl` 호스트가 파싱한 URL 호스트와 정확히 일치하는 커넥션을 고른다.
 
-When more than one authentication entry is visible to the calling plugin, the
-first visible entry is selected. Use
-[plugin scoping](../01-concepts.md#plugin-scoping) to supply a different token to a
-specific plugin; otherwise, configuration order determines which entry is
-selected.
+호출한 플러그인에 보이는 인증 항목이 여러 개면 처음 보이는 항목을 고른다. 특정
+플러그인에 다른 토큰을 주려면 [플러그인 범위 지정](../01-concepts.md#plugin-scoping)을
+쓴다. 그렇지 않으면 설정 순서에 따라 선택되는 항목이 정해진다.
 
-## Consume a GitLab connection
+## GitLab 커넥션 소비하기
 
 ```ts
 const connection = await connections.find({
@@ -64,4 +61,4 @@ if (connection.auth.method === 'token') {
 }
 ```
 
-Return to the [built-in connection type index](../04-built-in-connection-types.md).
+[내장 커넥션 유형 목록](../04-built-in-connection-types.md)으로 돌아간다.

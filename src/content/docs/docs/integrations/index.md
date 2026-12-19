@@ -1,21 +1,20 @@
 ---
-title: Integrations
-description: Configuring Backstage to read or publish data with external providers using integrations
+title: 통합
+description: 통합을 사용해 외부 프로바이더의 데이터를 읽거나 게시하도록 Backstage를 설정한다
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
-Integrations allow Backstage to read or publish data using external providers
-such as GitHub, GitLab, Bitbucket, LDAP, or cloud providers.
+통합을 사용하면 Backstage가 GitHub, GitLab, Bitbucket, LDAP, 클라우드 프로바이더
+같은 외부 프로바이더를 이용해 데이터를 읽거나 게시할 수 있다.
 
-## Configuration
+## 설정
 
-Integrations are configured at the root level of `app-config.yaml` since
-integrations are used by many Backstage core features and other plugins.
+통합은 Backstage의 여러 핵심 기능과 다른 플러그인에서 사용하므로
+`app-config.yaml`의 루트 수준에서 설정한다.
 
-Each key under `integrations` is a separate configuration for a single external
-provider. Providers each have different configuration; here's an example of
-configuration to use GitHub:
+`integrations` 아래의 각 키는 외부 프로바이더 하나에 대한 별도 설정이다.
+프로바이더마다 설정이 다르다. 다음은 GitHub를 사용하는 설정 예시다.
 
 ```yaml
 integrations:
@@ -24,5 +23,4 @@ integrations:
       token: ${GITHUB_TOKEN}
 ```
 
-See documentation for each type of integration for full details on
-configuration.
+설정에 관한 자세한 내용은 통합 유형별 문서를 참고한다.

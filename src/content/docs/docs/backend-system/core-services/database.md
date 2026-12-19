@@ -1,19 +1,19 @@
 ---
-title: Database Service
-description: Documentation for the Database service
+title: 데이터베이스 서비스
+description: 데이터베이스 서비스 문서
 sidebar:
-  label: Database
+  label: 데이터베이스
 ---
 
-This service lets your plugins get a `knex` client hooked up to a database which is configured in your `app-config` YAML files, for your persistence needs.
+이 서비스를 사용하면 플러그인이 데이터를 저장할 수 있도록 `app-config` YAML 파일에 설정한 데이터베이스에 연결된 `knex` 클라이언트를 받을 수 있다.
 
-If there's no config provided in `backend.database` then you will automatically get a simple in-memory SQLite 3 database for your plugin whose contents will be lost when the service restarts.
+`backend.database`에 설정이 없으면 플러그인에 간단한 인메모리 SQLite 3 데이터베이스가 자동으로 주어진다. 이 데이터베이스의 내용은 서비스가 재시작되면 사라진다.
 
-This service is scoped per plugin too, so that table names do not conflict across plugins.
+이 서비스도 플러그인 단위로 범위가 정해지므로 플러그인 사이에 테이블 이름이 충돌하지 않는다.
 
-## Using the service
+## 서비스 사용하기
 
-The following example shows how to get access to the database service in your `example` backend plugin and getting a client for interacting with the database. It also runs some migrations from a certain directory for your plugin.
+다음 예시는 `example` 백엔드 플러그인에서 데이터베이스 서비스에 접근하고, 데이터베이스와 상호작용할 클라이언트를 얻는 방법을 보여 준다. 또한 플러그인의 특정 디렉터리에 있는 마이그레이션을 실행한다.
 
 ```ts
 import {
@@ -46,22 +46,21 @@ createBackendPlugin({
 });
 ```
 
-## Configuring connection pools
+## 커넥션 풀 설정
 
-Each plugin that calls `getClient()` receives a Knex connection pool. You can
-configure the pool through `backend.database.knexConfig`. PostgreSQL and MySQL
-pools default the minimum pool size to zero, as
-[recommended by Knex](https://knexjs.org/guide/#pool), and the database service
-does not issue periodic queries to keep idle pools active. This allows Knex to
-close all idle connections after the configured idle timeout and reopen them on
-demand.
+`getClient()`를 호출하는 플러그인은 각각 Knex 커넥션 풀을 받는다. 풀은
+`backend.database.knexConfig`로 설정할 수 있다. PostgreSQL과 MySQL 풀은
+[Knex의 권장 사항](https://knexjs.org/guide/#pool)에 따라 최소 풀 크기의 기본값이
+0이며, 데이터베이스 서비스는 유휴 풀을 활성 상태로 유지하려고 주기적인 쿼리를 보내지
+않는다. 그래서 Knex는 설정한 유휴 타임아웃이 지나면 유휴 커넥션을 모두 닫고, 필요할
+때 다시 연다.
 
-Set `backend.database.keepalive: true` to restore the periodic per-plugin
-`SELECT 1` query if your database setup requires connections to remain active.
-It defaults to `false`.
+데이터베이스 환경에서 커넥션을 계속 활성 상태로 유지해야 한다면
+`backend.database.keepalive: true`를 설정해 플러그인별 주기적 `SELECT 1` 쿼리를
+되살린다. 기본값은 `false`다.
 
-For example, you can limit each plugin pool to five connections and configure
-how long idle connections are retained:
+예를 들어 플러그인 풀마다 커넥션을 다섯 개로 제한하고 유휴 커넥션을 유지할 시간을
+설정할 수 있다.
 
 ```yaml
 backend:
@@ -72,9 +71,8 @@ backend:
         idleTimeoutMillis: 30000
 ```
 
-You can set `pool.min` explicitly if you need to retain a minimum number of
-connections. Connections retained by a nonzero minimum are not closed by the
-idle timeout.
+최소한의 커넥션 수를 유지해야 한다면 `pool.min`을 명시적으로 설정할 수 있다. 0이
+아닌 최솟값으로 유지되는 커넥션은 유휴 타임아웃이 지나도 닫히지 않는다.
 
-You can override these settings for individual plugins through
-`backend.database.plugin.<pluginId>.knexConfig`.
+이 설정은 `backend.database.plugin.<pluginId>.knexConfig`로 플러그인마다 재정의할
+수 있다.

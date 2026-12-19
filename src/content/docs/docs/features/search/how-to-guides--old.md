@@ -1,41 +1,41 @@
 ---
-title: Search How-To guides (Old Frontend System)
+title: 검색 how-to 가이드(기존 프론트엔드 시스템)
 slug: docs/features/search/search-how-to-guides--old
-description: Search How To guides
+description: 검색 how-to 가이드
 sidebar:
-  label: How-To guides
+  label: how-to 가이드
 ---
 
 ::::note
-This documentation is for Backstage apps that still use the old frontend
-system. If your app uses the new frontend system, read the
-[current guide](./how-to-guides.md) instead.
+이 문서는 아직 기존 프론트엔드 시스템을 쓰는 Backstage 앱을 위한 것이다.
+앱이 새 프론트엔드 시스템을 쓴다면 [현재 가이드](./how-to-guides.md)를
+읽는다.
 ::::
 
-## How to implement your own Search API
+<a id="how-to-implement-your-own-search-api"></a>
 
-The Search plugin provides implementation of one primary API by default: the
-[SearchApi](https://github.com/backstage/backstage/blob/db2666b980853c281b8fe77905d7639c5d255f13/plugins/search/src/apis.ts#L35),
-which is responsible for talking to the search-backend to query search results.
+## 검색 API를 직접 구현하는 방법
 
-There may be occasions where you need to implement this API yourself, to
-customize it to your own needs - for example if you have your own search backend
-that you want to talk to. The purpose of this guide is to walk you through how
-to do that in two steps.
+검색 플러그인은 기본으로 주요 API 하나의 구현을 제공한다. 바로
+[SearchApi](https://github.com/backstage/backstage/blob/db2666b980853c281b8fe77905d7639c5d255f13/plugins/search/src/apis.ts#L35)로,
+search-backend와 통신해 검색 결과를 조회하는 역할을 한다.
 
-1. Implement the `SearchApi`
-   [interface](https://github.com/backstage/backstage/blob/db2666b980853c281b8fe77905d7639c5d255f13/plugins/search/src/apis.ts#L31)
-   according to your needs.
+필요에 맞게 이 API를 직접 구현해야 할 때도 있다. 예를 들어 통신하고 싶은 자체
+검색 백엔드가 있는 경우다. 이 가이드는 두 단계로 그 방법을 안내한다.
+
+1. 필요에 맞게 `SearchApi`
+   [인터페이스](https://github.com/backstage/backstage/blob/db2666b980853c281b8fe77905d7639c5d255f13/plugins/search/src/apis.ts#L31)를
+   구현한다.
 
    ```typescript
    export class SearchClient implements SearchApi {
-     // your implementation
+     // 구현 내용
    }
    ```
 
-2. Override the API ref `searchApiRef` with your new implemented API in the
-   `App.tsx` using `ApiFactories`.
-   [Read more about App APIs](https://backstage.io/docs/api/utility-apis#app-apis).
+2. `App.tsx`에서 `ApiFactories`를 사용해 API 참조 `searchApiRef`를 새로 구현한
+   API로 오버라이드한다.
+   [앱 API 자세히 알아보기](https://backstage.io/docs/api/utility-apis#app-apis).
 
    ```typescript
    const app = createApp({
@@ -52,15 +52,17 @@ to do that in two steps.
    });
    ```
 
-## How to customize fields in the Software Catalog or TechDocs index
+<a id="how-to-customize-fields-in-the-software-catalog-or-techdocs-index"></a>
 
-Sometimes, you might want to have the ability to control which data passes into the search index
-in the catalog collator or customize data for a specific kind. You can easily achieve this
-by passing an `entityTransformer` callback to the `DefaultCatalogCollatorFactory`. This behavior
-is also possible for the `DefaultTechDocsCollatorFactory`. You can either simply amend the default behavior
-or even write an entirely new document (which should still follow some required basic structure).
+## 소프트웨어 카탈로그나 TechDocs 인덱스의 필드를 사용자 정의하는 방법
 
-> `authorization` and `location` cannot be modified via a `entityTransformer`, `location` can be modified only through `locationTemplate`.
+카탈로그 콜레이터에서 어떤 데이터를 검색 인덱스에 넣을지 제어하거나 특정
+`kind`의 데이터를 사용자 정의하고 싶을 때가 있다. `DefaultCatalogCollatorFactory`에
+`entityTransformer` 콜백을 넘기면 쉽게 할 수 있다. `DefaultTechDocsCollatorFactory`에서도
+같은 방식을 쓸 수 있다. 기본 동작을 조금 고칠 수도 있고, 아예 새 문서를 작성할 수도
+있다(이 경우에도 필수 기본 구조는 따라야 한다).
+
+> `authorization`과 `location`은 `entityTransformer`로 수정할 수 없다. `location`은 `locationTemplate`으로만 수정할 수 있다.
 
 ```ts title="packages/backend/src/plugins/search.ts"
 const catalogEntityTransformer: CatalogCollatorEntityTransformer = (
@@ -68,12 +70,12 @@ const catalogEntityTransformer: CatalogCollatorEntityTransformer = (
 ) => {
   if (entity.kind === 'SomeKind') {
     return {
-      // customize here output for 'SomeKind' kind
+      // 여기서 'SomeKind' kind의 출력을 사용자 정의한다
     };
   }
 
   return {
-    // and customize default output
+    // 기본 출력을 사용자 정의한다
     ...defaultCatalogCollatorEntityTransformer(entity),
     text: 'my super cool text',
   };
@@ -92,7 +94,7 @@ const techDocsEntityTransformer: TechDocsCollatorEntityTransformer = (
   entity: Entity,
 ) => {
   return {
-    // add more fields to the index
+    // 인덱스에 필드를 더 추가한다
     tags: entity.metadata.tags,
   };
 };
@@ -101,7 +103,7 @@ const techDocsDocumentTransformer: TechDocsCollatorDocumentTransformer = (
   doc: MkSearchIndexDoc,
 ) => {
   return {
-    // add more fields to the index
+    // 인덱스에 필드를 더 추가한다
     bost: doc.boost,
   };
 };
@@ -118,16 +120,17 @@ indexBuilder.addCollator({
 });
 ```
 
-## How to customize search results highlighting styling
+<a id="how-to-customize-search-results-highlighting-styling"></a>
 
-The default highlighting styling for matched terms in search results is your
-browsers default styles for the `<mark>` HTML tag. If you want to customize
-how highlighted terms look you can follow Backstage's guide on how to
-[Customizing Your App's UI](https://backstage.io/docs/conf/user-interface)
-to create an override with your preferred styling.
+## 검색 결과 강조 스타일을 사용자 정의하는 방법
 
-For example, using the unified theming method, the following will result
-in highlighted words to be bold & underlined:
+검색 결과에서 일치한 단어의 기본 강조 스타일은 브라우저가 `<mark>` HTML 태그에
+적용하는 기본 스타일이다. 강조된 단어의 모양을 바꾸고 싶다면 Backstage의
+[앱 UI 사용자 정의](https://backstage.io/docs/conf/user-interface) 가이드를
+따라 원하는 스타일로 오버라이드를 만들면 된다.
+
+예를 들어 통합 테마 방식을 쓰면 다음 코드는 강조된 단어를 굵게, 밑줄을 그어
+표시한다.
 
 ```typescript jsx title=packages/app/src/theme/theme.ts
 import {
@@ -143,7 +146,7 @@ export const myLightTheme: UnifiedTheme = createUnifiedTheme({
   }),
   defaultPageTheme: 'home',
   components: {
-    /** @ts-ignore The legacy search component override is not included in the theme types. */
+    /** @ts-ignore 레거시 검색 컴포넌트 오버라이드는 테마 타입에 포함되어 있지 않다. */
     BackstageHighlightedSearchResultText: {
       styleOverrides: {
         highlight: {
@@ -172,18 +175,20 @@ const app : BackstageApp = createApp({
 });
 ```
 
-Obviously if you wanted a dark theme, you would need to provide that as well.
+다크 테마가 필요하다면 당연히 그것도 따로 제공해야 한다.
 
-## How to render search results using extensions
+<a id="how-to-render-search-results-using-extensions"></a>
 
-Extensions for search results let you customize components used to render search result items, It is possible to provide your own search result item extensions or use the ones provided by plugin packages.
+## 익스텐션으로 검색 결과를 렌더링하는 방법
 
-### 1. Providing an extension in your plugin package
+검색 결과용 익스텐션을 쓰면 검색 결과 항목을 렌더링하는 컴포넌트를 사용자 정의할 수 있다. 검색 결과 항목 익스텐션을 직접 제공할 수도 있고 플러그인 패키지가 제공하는 것을 쓸 수도 있다.
 
-> Note: You must use the `plugin.provide()` function to make a search item renderer available. Unlike rendering a list in a standard MUI Table or similar, you cannot simply provide
-> a rendering function to the `<SearchResult />` component.
+### 1. 플러그인 패키지에서 익스텐션 제공하기
 
-Using the example below, you can provide an extension to be used as a search result item:
+> 참고: 검색 항목 렌더러를 쓸 수 있게 하려면 반드시 `plugin.provide()` 함수를 사용해야 한다. 표준 MUI Table 같은 곳에 목록을 렌더링할 때와 달리, `<SearchResult />` 컴포넌트에
+> 렌더링 함수만 넘겨서는 안 된다.
+
+아래 예시처럼 검색 결과 항목으로 쓸 익스텐션을 제공할 수 있다.
 
 ```tsx title="plugins/your-plugin/src/plugin.ts"
 import { createPlugin } from '@backstage/core-plugin-api';
@@ -200,7 +205,7 @@ export const YourSearchResultListItemExtension = plugin.provide(
 );
 ```
 
-If your list item accept props, you can extend the `SearchResultListItemExtensionProps` with your component specific props:
+목록 항목이 props를 받는다면 `SearchResultListItemExtensionProps`를 컴포넌트 전용 props로 확장할 수 있다.
 
 ```tsx
 export const YourSearchResultListItemExtension: (
@@ -214,7 +219,7 @@ export const YourSearchResultListItemExtension: (
 );
 ```
 
-Additionally, you can define a predicate function that receives a result and returns whether your extension should be used to render it or not:
+또한 결과를 받아 그 결과를 이 익스텐션으로 렌더링할지 여부를 반환하는 조건 함수(predicate)를 정의할 수 있다.
 
 ```tsx title="plugins/your-plugin/src/plugin.ts"
 import { createPlugin } from '@backstage/core-plugin-api';
@@ -227,26 +232,26 @@ export const YourSearchResultListItemExtension = plugin.provide(
     name: 'YourSearchResultListItem',
     component: () =>
       import('./components').then(m => m.YourSearchResultListItem),
-    // Only results matching your type will be rendered by this extension
+    // 지정한 유형과 일치하는 결과만 이 익스텐션으로 렌더링한다
     predicate: result => result.type === 'YOUR_RESULT_TYPE',
   }),
 );
 ```
 
-Remember to export your new extension via your plugin's `index.ts` so that it is available from within your app:
+앱에서 쓸 수 있도록 새 익스텐션을 플러그인의 `index.ts`에서 내보내는 것을 잊지 않는다.
 
 ```tsx title="plugins/your-plugin/src/index.ts"
 export { YourSearchResultListItem } from './plugin.ts';
 ```
 
-For more details, see the [createSearchResultListItemExtension](https://backstage.io/api/stable/functions/_backstage_plugin-search-react.index.createSearchResultListItemExtension.html) API reference.
+자세한 내용은 [createSearchResultListItemExtension](https://backstage.io/api/stable/functions/_backstage_plugin-search-react.index.createSearchResultListItemExtension.html) API 참조를 확인한다.
 
-### 2. Custom search result extension in the SearchPage
+### 2. SearchPage의 사용자 정의 검색 결과 익스텐션
 
-Once you have exposed your item renderer via the `plugin.provide()` function, you can now override the default search item renderers and tell the `<SearchResult>` component
-which renderers to use. Note that the order of the renderers matters! The first one that matches via its predicate function will be used.
+`plugin.provide()` 함수로 항목 렌더러를 노출했다면 이제 기본 검색 항목 렌더러를 오버라이드하고 `<SearchResult>` 컴포넌트에
+어떤 렌더러를 쓸지 알려 줄 수 있다. 렌더러의 순서가 중요하다는 점에 주의한다! 조건 함수로 처음 일치하는 렌더러가 사용된다.
 
-Here is an example of customizing your `SearchPage`:
+다음은 `SearchPage`를 사용자 정의하는 예시다.
 
 ```tsx title="packages/app/src/components/searchPage.tsx"
 import { Grid, Paper } from '@material-ui/core';
@@ -261,15 +266,15 @@ import {
 } from '@backstage/core-components';
 import { SearchBar, SearchResult } from '@backstage/plugin-search-react';
 
-// Your search result item extension
+// 직접 만든 검색 결과 항목 익스텐션
 import { YourSearchResultListItem } from '@backstage/your-plugin';
 
-// Extensions provided by other plugin developers
+// 다른 플러그인 개발자가 제공하는 익스텐션
 import { ToolSearchResultListItem } from '@backstage/plugin-explore';
 import { TechDocsSearchResultListItem } from '@backstage/plugin-techdocs';
 import { CatalogSearchResultListItem } from '@internal/plugin-catalog-customized';
 
-// This example omits other components, like filter and pagination
+// 이 예시에서는 필터, 페이지네이션 같은 다른 컴포넌트를 생략했다
 const SearchPage = () => (
   <Page themeId="home">
     <Header title="Search" />
@@ -296,12 +301,12 @@ const SearchPage = () => (
 export const searchPage = <SearchPage />;
 ```
 
-> **Important**: A default result item extension (one that does not have a predicate) should be placed as the last child, so it can be used only when no other extensions match the result being rendered.
-> If a non-default extension is specified, the `DefaultResultListItem` component will be used.
+> **중요**: 기본 결과 항목 익스텐션(조건 함수가 없는 것)은 마지막 자식으로 두어야 한다. 그래야 렌더링할 결과와 일치하는 다른 익스텐션이 없을 때만 쓰인다.
+> 기본이 아닌 익스텐션만 지정하면 `DefaultResultListItem` 컴포넌트가 사용된다.
 
-### 2. Custom search result extension in the SidebarSearchModal
+### 2. SidebarSearchModal의 사용자 정의 검색 결과 익스텐션
 
-You may be using the SidebarSearchModal component. In this case, you can customize the search items in this component as follows:
+SidebarSearchModal 컴포넌트를 쓰고 있을 수도 있다. 이 경우 다음과 같이 이 컴포넌트의 검색 항목을 사용자 정의할 수 있다.
 
 ```tsx title="packages/app/src/components/Root/Root.tsx"
 import { SidebarSearchModal } from '@backstage/plugin-search';
@@ -313,9 +318,9 @@ export const Root = ({ children }: PropsWithChildren<{}>) => {
     <Sidebar>
       ...
       <SidebarSearchModal resultItemComponents={[
-        /* Provide a custom Extension search item renderer */
+        /* 사용자 정의 익스텐션 검색 항목 렌더러를 제공한다 */
         <CustomSearchResultListItem icon={<CatalogIcon />} />,
-        /* Provide an existing search item renderer */
+        /* 기존 검색 항목 렌더러를 제공한다 */
         <TechDocsSearchResultListItem icon={<DocsIcon />} />
       ]} />
       ...
@@ -325,9 +330,9 @@ export const Root = ({ children }: PropsWithChildren<{}>) => {
 };
 ```
 
-### 3. Custom search result extension in a custom SearchModal
+### 3. 사용자 정의 SearchModal의 사용자 정의 검색 결과 익스텐션
 
-Assuming you have completely customized your SearchModal, here's an example that renders results with extensions:
+SearchModal을 완전히 사용자 정의했다고 가정하면, 다음은 익스텐션으로 결과를 렌더링하는 예시다.
 
 ```tsx title="packages/app/src/components/searchModal.tsx"
 import { DialogContent, DialogTitle, Paper } from '@material-ui/core';
@@ -336,10 +341,10 @@ import BuildIcon from '@material-ui/icons/Build';
 import { DocsIcon, CatalogIcon } from '@backstage/core-components';
 import { SearchBar, SearchResult } from '@backstage/plugin-search-react';
 
-// Your search result item extension
+// 직접 만든 검색 결과 항목 익스텐션
 import { YourSearchResultListItem } from '@backstage/your-plugin';
 
-// Extensions provided by other plugin developers
+// 다른 플러그인 개발자가 제공하는 익스텐션
 import { ToolSearchResultListItem } from '@backstage/plugin-explore';
 import { TechDocsSearchResultListItem } from '@backstage/plugin-techdocs';
 import { CatalogSearchResultListItem } from '@internal/plugin-catalog-customized';
@@ -356,8 +361,8 @@ export const SearchModal = ({ toggleModal }: { toggleModal: () => void }) => (
         <CatalogSearchResultListItem icon={<CatalogIcon />} />
         <TechDocsSearchResultListItem icon={<DocsIcon />} />
         <ToolSearchResultListItem icon={<BuildIcon />} />
-        {/* As a "default" extension, it does not define a predicate function,
-        so it must be the last child to render results that do not match the above extensions */}
+        {/* "기본" 익스텐션이라 조건 함수를 정의하지 않으므로,
+        위 익스텐션과 일치하지 않는 결과를 렌더링하려면 마지막 자식이어야 한다 */}
         <YourSearchResultListItem />
       </SearchResult>
     </DialogContent>
@@ -365,4 +370,4 @@ export const SearchModal = ({ toggleModal }: { toggleModal: () => void }) => (
 );
 ```
 
-There are other more specific search results layout components that also accept result item extensions, check their documentation: [SearchResultList](https://backstage.io/storybook/?path=/story/plugins-search-searchresultlist--with-result-item-extensions) and [SearchResultGroup](https://backstage.io/storybook/?path=/story/plugins-search-searchresultgroup--with-result-item-extensions).
+결과 항목 익스텐션을 받는 더 구체적인 검색 결과 레이아웃 컴포넌트도 있다. 해당 문서를 확인한다: [SearchResultList](https://backstage.io/storybook/?path=/story/plugins-search-searchresultlist--with-result-item-extensions), [SearchResultGroup](https://backstage.io/storybook/?path=/story/plugins-search-searchresultgroup--with-result-item-extensions).

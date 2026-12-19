@@ -1,61 +1,62 @@
 ---
-title: Getting Started
-description: How to get started with the notifications and signals
+title: 시작하기
+description: 알림과 시그널을 시작하는 방법
 ---
 
 ::::note
-This documentation is written for the new frontend system, which is the default
-in new Backstage apps. If your Backstage app still uses the old frontend system,
-read the [old frontend system version of this guide](./index--old.md)
-instead.
+이 문서는 새 Backstage 앱의 기본값인 새 프론트엔드 시스템을 기준으로 쓰였다.
+Backstage 앱이 아직 기존 프론트엔드 시스템을 사용한다면
+[기존 프론트엔드 시스템용 가이드](./index--old.md)를 대신 읽는다.
 ::::
 
-The Backstage Notifications System provides a way for plugins and external services to send notifications to Backstage users.
-These notifications are displayed in the dedicated page of the Backstage frontend UI or by frontend plugins per specific scenarios.
-Additionally, notifications can be sent to external channels (like email) via "processors" implemented within plugins.
+Backstage 알림 시스템은 플러그인과 외부 서비스가 Backstage 사용자에게 알림을 보내는 방법을 제공한다.
+이 알림은 Backstage 프론트엔드 UI의 전용 페이지에 표시되거나, 특정 시나리오에 따라 프론트엔드 플러그인이 표시한다.
+또한 플러그인 안에 구현한 "프로세서"를 통해 이메일 같은 외부 채널로 알림을 보낼 수도 있다.
 
-Notifications can be optionally extended with the signals plugin, which provides a push mechanism to ensure users receive notifications immediately.
+시그널 플러그인으로 알림을 선택적으로 확장할 수 있다. 시그널 플러그인은 푸시 메커니즘을 제공해 사용자가 알림을 즉시 받도록 한다.
 
-### Upgrade to the latest version of Backstage
+### 최신 버전의 Backstage로 업그레이드
 
-To ensure your version of Backstage has all the latest notifications and signals related functionality, it's important to upgrade to the latest version. The [Backstage upgrade helper](https://backstage.github.io/upgrade-helper/) is a great tool to help ensure that you've made all the necessary changes during the upgrade!
+사용 중인 Backstage 버전에 알림과 시그널 관련 최신 기능이 모두 있도록 최신 버전으로 업그레이드하는 것이 중요하다. [Backstage 업그레이드 도우미](https://backstage.github.io/upgrade-helper/)는 업그레이드할 때 필요한 변경을 빠짐없이 했는지 확인하는 데 아주 유용한 도구다.
 
-## About notifications
+<a id="about-notifications"></a>
 
-Notifications are messages sent to either individual users or groups.
-They are not intended for inter-process communication of any kind.
+## 알림 소개
 
-There are two basic types of notifications:
+알림은 개별 사용자나 그룹에 보내는 메시지다.
+어떤 형태의 프로세스 간 통신 용도로도 쓰지 않는다.
 
-- **Broadcast**: Messages sent to all users of Backstage.
-- **Entity**: Messages delivered to specific listed entities, such as Users or Groups.
+알림에는 두 가지 기본 유형이 있다.
 
-Example of use-cases:
+- **브로드캐스트**: Backstage의 모든 사용자에게 보내는 메시지.
+- **엔티티**: User나 Group처럼 지정한 특정 엔티티에 전달하는 메시지.
 
-- System-wide announcements or alerts
-- Notifications for component owners, e.g. build failures, successful deployments, new vulnerabilities
-- Notifications for individuals, e.g. updates you have subscribed to, new required training courses
-- Notifications pertaining to a particular entity in the catalog: A notification might apply to an entity and the owning team.
+유스케이스는 다음과 같다.
 
-## Installation
+- 시스템 전체 공지나 경고
+- 컴포넌트 소유자에게 보내는 알림. 예: 빌드 실패, 배포 성공, 새 취약점
+- 개인에게 보내는 알림. 예: 구독한 항목의 업데이트, 새로 필수가 된 교육 과정
+- 카탈로그의 특정 엔티티와 관련된 알림: 알림이 엔티티와 그 소유 팀에 적용될 수 있다.
+
+## 설치
 
 :::note
 
-As of the `1.42.0` release of Backstage, Notifications and Signals are installed as part of the default `@backstage/create-app` instance which means you won't need to follow the installation steps outlined here. The only exception to this is adding the [Notifications sidebar item](#add-notifications-sidebar-item) and optionally [Notifications tab to User Settings](#user-specific-notification-settings).
+Backstage `1.42.0` 릴리스부터 알림과 시그널은 기본 `@backstage/create-app` 인스턴스에 포함되어 설치되므로, 여기에 설명한 설치 단계를 따를 필요가 없다. 유일한 예외는 [알림 사이드바 항목](#add-notifications-sidebar-item)을 추가하는 것과, 선택 사항인 [사용자 설정의 알림 탭](#user-specific-notification-settings)이다.
 
 :::
 
-The following sections will walk you through the installation of the various parts of the Backstage Notification System.
+다음 절에서는 Backstage 알림 시스템의 각 부분을 설치하는 방법을 안내한다.
 
-### Add Notifications Backend
+### 알림 백엔드 추가
 
-First we need to add the backend package:
+먼저 백엔드 패키지를 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-notifications-backend
 ```
 
-Then we need to add it to our backend:
+그런 다음 백엔드에 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -63,24 +64,26 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-notifications-backend'));
 ```
 
-### Add Notifications Frontend
+### 알림 프론트엔드 추가
 
-First we need to add the frontend package:
+먼저 프론트엔드 패키지를 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/app add @backstage/plugin-notifications
 ```
 
-Once installed, the notifications plugin is automatically available in your app through the default feature discovery. It provides a notifications page at `/notifications` and the notifications API. For more details and alternative installation methods, see [installing plugins](../frontend-system/building-apps/05-installing-plugins.md).
+설치하면 알림 플러그인은 기본 기능 디스커버리를 통해 앱에서 자동으로 사용할 수 있다. 이 플러그인은 `/notifications`의 알림 페이지와 알림 API를 제공한다. 자세한 내용과 다른 설치 방법은 [플러그인 설치](../frontend-system/building-apps/05-installing-plugins.md)를 참고한다.
 
-### Add Notifications Sidebar Item
+<a id="add-notifications-sidebar-item"></a>
 
-The notifications plugin does not yet include a built-in navigation item, so you need to add the `NotificationsSidebarItem` component to your sidebar manually. If you have a custom sidebar through a `NavContentBlueprint`, add the component there:
+### 알림 사이드바 항목 추가
+
+알림 플러그인에는 아직 내장 내비게이션 항목이 없으므로 `NotificationsSidebarItem` 컴포넌트를 사이드바에 직접 추가해야 한다. `NavContentBlueprint`로 사용자 정의 사이드바를 만들었다면 그곳에 컴포넌트를 추가한다.
 
 ```tsx
 import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
 
-// Inside your NavContentBlueprint component:
+// NavContentBlueprint 컴포넌트 안에서:
 <Sidebar>
   <SidebarGroup label="Menu" icon={<MenuIcon />}>
     {/* ... other items ... */}
@@ -91,19 +94,19 @@ import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
 </Sidebar>;
 ```
 
-### Optional: Add Signals
+### 선택 사항: 시그널 추가
 
-The use of signals is optional but improves the user experience by providing real-time push updates.
+시그널 사용은 선택 사항이지만, 실시간 푸시 업데이트를 제공해 사용자 경험을 개선한다.
 
-#### Optional: Add Signals Backend
+#### 선택 사항: 시그널 백엔드 추가
 
-Add signals to your backend by first adding the backend package:
+먼저 백엔드 패키지를 추가해 백엔드에 시그널을 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-signals-backend
 ```
 
-Then add the signals plugin to your backend:
+그런 다음 백엔드에 시그널 플러그인을 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -111,19 +114,21 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-signals-backend'));
 ```
 
-#### Optional: Signals Frontend
+#### 선택 사항: 시그널 프론트엔드
 
-Start with adding the frontend package:
+먼저 프론트엔드 패키지를 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/app add @backstage/plugin-signals
 ```
 
-Once installed, the signals plugin is automatically available in your app through the default feature discovery. No additional configuration is required. If the signals plugin is properly configured, it will be automatically discovered by the notifications plugin and used.
+설치하면 시그널 플러그인은 기본 기능 디스커버리를 통해 앱에서 자동으로 사용할 수 있다. 추가 설정은 필요 없다. 시그널 플러그인이 올바르게 설정되어 있으면 알림 플러그인이 이를 자동으로 찾아 사용한다.
 
-### User-specific notification settings
+<a id="user-specific-notification-settings"></a>
 
-The notifications plugin provides a way for users to manage their notification settings. To enable this, you can create a frontend module that adds a settings tab to the user-settings plugin using the `SubPageBlueprint`:
+### 사용자별 알림 설정
+
+알림 플러그인은 사용자가 자신의 알림 설정을 관리하는 방법을 제공한다. 이를 활성화하려면 `SubPageBlueprint`로 user-settings 플러그인에 설정 탭을 추가하는 프론트엔드 모듈을 만든다.
 
 ```tsx title="packages/app/src/modules/NotificationSettingsPage.tsx"
 import { Content } from '@backstage/core-components';
@@ -162,128 +167,124 @@ export const notificationSettingsModule = createFrontendModule({
 });
 ```
 
-Then install the module in your app by adding it to the features array of `createApp`, or through default feature discovery if your app is set up for it.
+그런 다음 `createApp`의 features 배열에 추가해 앱에 모듈을 설치한다. 앱이 기본 기능 디스커버리를 쓰도록 설정되어 있다면 그 방식으로도 설치할 수 있다.
 
-![Notification Settings](notificationSettings.png)
+![알림 설정](notificationSettings.png)
 
-You can customize the origin names shown in the UI by passing an object where the keys are the origins and the values are the names you want to show in the UI.
+키가 출처(origin)이고 값이 UI에 표시할 이름인 객체를 전달하면 UI에 표시되는 출처 이름을 사용자 정의할 수 있다.
 
-Each notification processor will receive its own row in the settings page, where the user can enable or disable notifications from that processor.
+각 알림 프로세서는 설정 페이지에 자신만의 행을 갖고, 사용자는 그 행에서 해당 프로세서의 알림을 켜거나 끌 수 있다.
 
-### Default notification settings
+### 기본 알림 설정
 
-You can configure default notification settings for all users in your `app-config.yaml` file. This allows you to set up notification preferences globally, such as disabling specific channels or origins by default, implementing an opt-in strategy instead of opt-out.
+`app-config.yaml` 파일에서 모든 사용자의 기본 알림 설정을 지정할 수 있다. 이렇게 하면 특정 채널이나 출처를 기본으로 비활성화하는 등 알림 환경설정을 전역으로 지정할 수 있고, 옵트아웃 대신 옵트인 전략을 구현할 수 있다.
 
-#### Channel-level defaults
+#### 채널 수준 기본값
 
-You can set a default enabled state for an entire channel. When set to `false`, the channel uses an opt-in strategy where notifications are disabled by default unless explicitly enabled by the user or for specific origins.
+채널 전체의 기본 활성화 상태를 지정할 수 있다. `false`로 지정하면 해당 채널은 옵트인 전략을 사용한다. 즉 사용자가 명시적으로 활성화하거나 특정 출처를 활성화하지 않는 한 알림이 기본으로 비활성화된다.
 
 ```yaml
 notifications:
   defaultSettings:
     channels:
       - id: 'Web'
-        enabled: false # Opt-in strategy: channel disabled by default
+        enabled: false # 옵트인 방식: 채널이 기본으로 꺼져 있다
       - id: 'Email'
-        enabled: true # Opt-out strategy: channel enabled by default (default behavior)
+        enabled: true # 옵트아웃 방식: 채널이 기본으로 켜져 있다(기본 동작)
 ```
 
-#### Origin-level defaults
+#### 출처 수준 기본값
 
-You can also configure defaults for specific origins within a channel:
+채널 안의 특정 출처의 기본값도 지정할 수 있다.
 
 ```yaml
 notifications:
   defaultSettings:
     channels:
       - id: 'Web'
-        enabled: true # Channel is enabled by default
+        enabled: true # 채널이 기본으로 켜져 있다
         origins:
           - id: 'plugin:scaffolder'
-            enabled: false # Disable scaffolder notifications by default
+            enabled: false # 스캐폴더 알림은 기본으로 끈다
           - id: 'plugin:catalog'
-            enabled: true # Enable catalog notifications by default
+            enabled: true # 카탈로그 알림은 기본으로 켠다
 ```
 
-#### Topic-level defaults
+#### 토픽 수준 기본값
 
-For even more granular control, you can set defaults for specific topics within origins:
+더 세밀하게 제어하려면 출처 안의 특정 토픽의 기본값을 지정할 수 있다.
 
 ```yaml
 notifications:
   defaultSettings:
     channels:
       - id: 'Email'
-        enabled: false # Email is opt-in by default
+        enabled: false # 이메일은 기본으로 옵트인이다
         origins:
           - id: 'plugin:catalog'
-            enabled: true # But catalog notifications are enabled
+            enabled: true # 단, 카탈로그 알림은 켠다
             topics:
               - id: 'entity:validation:error'
-                enabled: false # Except validation errors
+                enabled: false # 검증 오류는 제외한다
 ```
 
-**Note:** If a channel's `enabled` flag is not set, it defaults to `true` for backwards compatibility. When a channel is set to `enabled: false`, all origins within that channel default to disabled unless explicitly enabled.
+**참고:** 채널의 `enabled` 플래그를 지정하지 않으면 하위 호환성을 위해 기본값이 `true`다. 채널을 `enabled: false`로 지정하면 명시적으로 활성화하지 않는 한 그 채널 안의 모든 출처가 기본으로 비활성화된다.
 
-### Automatic notification cleanup
+### 알림 자동 정리
 
-Notifications are deleted automatically after a certain period of time to prevent the database from growing indefinitely
-and to keep the user interface clean. The default retention period is set to 1 year, meaning that notifications older
-than that will be deleted automatically.
+데이터베이스가 무한정 커지는 것을 막고 사용자 인터페이스를 깔끔하게 유지하려고, 알림은 일정 기간이 지나면 자동으로 삭제된다. 기본 보존 기간은 1년이며, 그보다 오래된 알림은 자동으로 삭제된다.
 
-The retention period can be configured by setting the `notifications.retention` in the `app-config.yaml` file.
+보존 기간은 `app-config.yaml` 파일의 `notifications.retention`으로 설정할 수 있다.
 
 ```yaml
 notifications:
   retention: 1y
 ```
 
-If the retention is set to false, notifications will not be automatically deleted.
+보존 기간을 false로 설정하면 알림이 자동으로 삭제되지 않는다.
 
-## Audit events
+## 감사 이벤트
 
-The notifications backend emits a `notification-create` audit event at `medium`
-severity when a service sends a notification through
-`POST /api/notifications/notifications` or its deprecated alias,
-`POST /api/notifications`. The event has `actionType: create` in its metadata.
-The sending service is recorded in `actor.actorId`.
+서비스가 `POST /api/notifications/notifications`나 사용 중단된 별칭인
+`POST /api/notifications`로 알림을 보내면 알림 백엔드는 `medium` 심각도의
+`notification-create` 감사 이벤트를 발생시킨다. 이 이벤트의 메타데이터에는
+`actionType: create`가 들어 있다. 알림을 보낸 서비스는 `actor.actorId`에 기록된다.
 
-For successful requests, the event includes these metadata fields:
+요청이 성공하면 이벤트에 다음 메타데이터 필드가 포함된다.
 
-| Field                | Description                                                                                                                                        |
+| 필드 | 설명 |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `recipientType`      | `entity` or `broadcast`.                                                                                                                           |
-| `entityRefs`         | Entity references requested for an entity notification, after any notification processors have modified the request.                               |
-| `excludedEntityRefs` | Excluded entity references, when provided for an entity notification.                                                                              |
-| `recipientCount`     | Number of distinct users the entity notification was addressed to, after resolving the requested entity references.                                |
-| `notificationCount`  | Number of Web notifications created. This can be lower than `recipientCount` when users have turned off Web notifications for the origin or topic. |
-| `notificationId`     | ID of the broadcast notification. Only present for broadcasts.                                                                                     |
+| `recipientType` | `entity` 또는 `broadcast`. |
+| `entityRefs` | 엔티티 알림용으로 요청된 엔티티 참조. 알림 프로세서가 요청을 수정한 뒤의 값이다. |
+| `excludedEntityRefs` | 엔티티 알림에 제외할 엔티티 참조를 지정한 경우 그 참조. |
+| `recipientCount` | 요청된 엔티티 참조를 해석한 뒤, 엔티티 알림을 받는 서로 다른 사용자의 수. |
+| `notificationCount` | 생성된 Web 알림의 수. 사용자가 해당 출처나 토픽의 Web 알림을 껐다면 `recipientCount`보다 적을 수 있다. |
+| `notificationId` | 브로드캐스트 알림의 ID. 브로드캐스트에만 있다. |
 
-If a request fails, the event is recorded with a `failed` status and the error
-instead of these fields.
+요청이 실패하면 이 필드 대신 `failed` 상태와 오류가 이벤트에 기록된다.
 
-The event does not include per-user notification IDs or resolved user references.
-To change which audit events appear in backend logs, configure
-`backend.auditor.severityLogLevelMappings` as described in the
-[Auditor Service documentation](../backend-system/core-services/auditor.md#severity-levels-and-default-mappings).
+이벤트에는 사용자별 알림 ID나 해석된 사용자 참조가 포함되지 않는다.
+백엔드 로그에 표시되는 감사 이벤트를 바꾸려면
+[감사 서비스 문서](../backend-system/core-services/auditor.md#severity-levels-and-default-mappings)에 설명된 대로
+`backend.auditor.severityLogLevelMappings`를 설정한다.
 
-## Scaffolder Action
+## 스캐폴더 액션
 
 :::note
 
-As of the `1.42.0` release of Backstage, the Notifications Scaffolder action is installed as part of the default `@backstage/create-app` instance which means you won't need to follow the installations steps outlined here. Feel free to skip to the [Basic Example](#basic-example).
+Backstage `1.42.0` 릴리스부터 알림 스캐폴더 액션은 기본 `@backstage/create-app` 인스턴스에 포함되어 설치되므로, 여기에 설명한 설치 단계를 따를 필요가 없다. [기본 예시](#basic-example)로 바로 넘어가도 된다.
 
 :::
 
-There is also a Scaffolder action that you can use to send a notification as part of your Software Template.
+소프트웨어 템플릿의 일부로 알림을 보낼 때 쓸 수 있는 스캐폴더(Scaffolder) 액션도 있다.
 
-First we need to add the backend package:
+먼저 백엔드 패키지를 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-scaffolder-backend-module-notifications
 ```
 
-Then we need to add it to our backend:
+그런 다음 백엔드에 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -293,9 +294,11 @@ backend.add(
 );
 ```
 
-### Basic Example
+<a id="basic-example"></a>
 
-Here's an example of how you can use it in your Software Template, more details and examples can be found in the "Installed actions" screen in your Backstage instances:
+### 기본 예시
+
+소프트웨어 템플릿에서 사용하는 예시는 다음과 같다. 자세한 내용과 더 많은 예시는 Backstage 인스턴스의 "Installed actions" 화면에서 볼 수 있다.
 
 ```yaml title="template.yaml"
 steps:
@@ -311,13 +314,13 @@ steps:
       severity: 'normal'
 ```
 
-The example above would send a notification to the Guest user (`user:default/guest`)
+위 예시는 게스트 사용자(`user:default/guest`)에게 알림을 보낸다.
 
-## Additional info
+## 추가 정보
 
-An example of a backend plugin sending notifications can be found in the [`@backstage/plugin-scaffolder-backend-module-notifications` package](https://github.com/backstage/backstage/tree/master/plugins/scaffolder-backend-module-notifications).
+알림을 보내는 백엔드 플러그인의 예시는 [`@backstage/plugin-scaffolder-backend-module-notifications` 패키지](https://github.com/backstage/backstage/tree/master/plugins/scaffolder-backend-module-notifications)에서 볼 수 있다.
 
-Sources of the notifications and signals plugins:
+알림 및 시그널 플러그인의 소스는 다음과 같다.
 
 - [notifications](https://github.com/backstage/backstage/blob/master/plugins/notifications)
 - [notifications-backend](https://github.com/backstage/backstage/blob/master/plugins/notifications-backend)

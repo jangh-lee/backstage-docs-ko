@@ -1,31 +1,31 @@
 ---
-title: Getting Started
-description: How to get started with the permission framework as an integrator
+title: 시작하기
+description: 통합 담당자로서 권한 프레임워크를 시작하는 방법
 ---
 
-Backstage integrators control permissions by writing a policy. In general terms, a policy is simply an async function which receives a request to authorize a specific action for a user and (optional) resource, and returns a decision on whether to authorize that permission. Integrators can implement their own policies from scratch, or adopt reusable policies written by others.
+Backstage 통합 담당자는 정책을 작성해 권한을 제어한다. 정책은 쉽게 말해 사용자와 (선택적) 리소스에 대한 특정 동작의 인가 요청을 받아, 그 권한을 인가할지 여부를 결정해 반환하는 비동기 함수이다. 통합 담당자는 정책을 처음부터 직접 구현하거나, 다른 사람이 작성한 재사용 가능한 정책을 도입할 수 있다.
 
-## Prerequisites
+## 사전 요구 사항
 
-The permissions framework depends on a few other Backstage systems, which must be set up before we can dive into writing a policy.
+권한 프레임워크는 다른 Backstage 시스템 몇 가지에 의존한다. 정책 작성에 들어가기 전에 이 시스템들을 먼저 설정해야 한다.
 
-### Upgrade to the latest version of Backstage
+### Backstage를 최신 버전으로 업그레이드
 
-To ensure your version of Backstage has all the latest permission-related functionality, it’s important to upgrade to the latest version. The [Backstage upgrade helper](https://backstage.github.io/upgrade-helper/) is a great tool to help ensure that you’ve made all the necessary changes during the upgrade!
+사용 중인 Backstage에 권한과 관련된 최신 기능이 모두 들어 있게 하려면 최신 버전으로 업그레이드해야 한다. [Backstage 업그레이드 도우미](https://backstage.github.io/upgrade-helper/)를 쓰면 업그레이드 중 필요한 변경을 빠뜨리지 않았는지 확인하기 좋다.
 
-### Supply an identity resolver to populate group membership on sign in
+### 로그인할 때 그룹 멤버십을 채우는 아이덴티티 리졸버 제공
 
-**Note**: If you are working off of an existing Backstage instance, you likely already have some form of an identity resolver set up.
+**참고**: 기존 Backstage 인스턴스에서 작업한다면 어떤 형태로든 아이덴티티 리졸버가 이미 설정되어 있을 가능성이 크다.
 
-Like many other parts of Backstage, the permissions framework relies on information about group membership. This simplifies authoring policies through the use of groups, rather than requiring each user to be listed in the configuration. Group membership is also often useful for conditional permissions, for example allowing permissions to act on an entity to be granted when a user is a member of a group that owns that entity.
+Backstage의 다른 많은 부분처럼 권한 프레임워크도 그룹 멤버십 정보를 활용한다. 사용자를 설정에 일일이 나열하지 않고 그룹으로 정책을 작성할 수 있어 정책 작성이 단순해진다. 그룹 멤버십은 조건부 권한에도 자주 유용하다. 예를 들어 사용자가 엔티티를 소유한 그룹의 멤버일 때 그 엔티티에 대한 동작 권한을 부여할 수 있다.
 
-[The IdentityResolver docs](../auth/identity-resolver.md) describe the process for resolving group membership on sign in.
+[IdentityResolver 문서](../auth/identity-resolver.md)에서 로그인할 때 그룹 멤버십을 확인하는 과정을 설명한다.
 
-## Create a custom permission policy
+## 사용자 정의 권한 정책 만들기
 
-We'll create a custom permission policy using `yarn new` to scaffold a new module and validate the framework is set up correctly:
+`yarn new`로 새 모듈의 뼈대를 만들어 사용자 정의 권한 정책을 만들고, 프레임워크가 올바르게 설정되었는지 검증한다.
 
-1. Backstage ships with a default allow-all policy. We want to remove that so our custom policy takes effect. Remove the following line from your backend:
+1. Backstage에는 모두 허용하는 기본 정책이 들어 있다. 사용자 정의 정책이 적용되도록 이를 제거한다. 백엔드에서 다음 줄을 제거한다.
 
    ```ts title="packages/backend/src/index.ts"
    // permission plugin
@@ -37,13 +37,13 @@ We'll create a custom permission policy using `yarn new` to scaffold a new modul
    /* highlight-remove-end */
    ```
 
-2. From your Backstage root directory, scaffold a new permission policy module. When prompted, enter `custom` as the module ID:
+2. Backstage 루트 디렉터리에서 새 권한 정책 모듈의 뼈대를 만든다. 프롬프트가 나오면 모듈 ID로 `custom`을 입력한다.
 
    ```bash title="from your Backstage root directory"
    yarn new --select permission-policy-module
    ```
 
-   The scaffolded module contains a policy class in `src/policy/` that allows all requests by default:
+   뼈대로 만든 모듈의 `src/policy/`에는 기본적으로 모든 요청을 허용하는 정책 클래스가 있다.
 
    ```ts
    import { UserInfoService } from '@backstage/backend-plugin-api';
@@ -69,7 +69,7 @@ We'll create a custom permission policy using `yarn new` to scaffold a new modul
    }
    ```
 
-3. The template automatically registers the new module in your backend. Verify that `packages/backend/src/index.ts` now includes a line like the following:
+3. 템플릿이 새 모듈을 백엔드에 자동으로 등록한다. `packages/backend/src/index.ts`에 다음과 같은 줄이 들어 있는지 확인한다.
 
    ```ts title="packages/backend/src/index.ts"
    // permission plugin
@@ -80,24 +80,24 @@ We'll create a custom permission policy using `yarn new` to scaffold a new modul
    );
    ```
 
-You now have a custom permission policy in place. This will help us test that the permission framework is working in the next section.
+이제 사용자 정의 권한 정책이 갖춰졌다. 다음 절에서 권한 프레임워크가 동작하는지 테스트할 때 이 정책을 쓴다.
 
-## Enable and test the permissions system
+## 권한 시스템 활성화와 테스트
 
-Now let's test that the permissions framework is working. We'll use the custom permission policy as is, then modify it to deny access:
+이제 권한 프레임워크가 동작하는지 테스트한다. 사용자 정의 권한 정책을 그대로 쓴 다음, 접근을 거부하도록 수정한다.
 
-1. Set the property `permission.enabled` to `true` in `app-config.yaml`.
+1. `app-config.yaml`에서 `permission.enabled` 속성을 `true`로 설정한다.
 
    ```yaml title="app-config.yaml"
    permission:
      enabled: true
    ```
 
-2. Now run `yarn start`. Backstage should load up in your browser.
-3. You should see that you have entities in your Catalog.
-4. In the policy class, change `return { result: AuthorizeResult.ALLOW };` to `return { result: AuthorizeResult.DENY };`.
-5. Run `yarn start` once again. Backstage should load up in your browser.
-6. This time you should not see any entities in your Catalog. If you do, then something went wrong along the way and you'll need to review the steps above.
-7. Revert the change we made in step 4 so that the line reads `return { result: AuthorizeResult.ALLOW };`.
+2. `yarn start`를 실행한다. 브라우저에 Backstage가 열려야 한다.
+3. 카탈로그에 엔티티가 보여야 한다.
+4. 정책 클래스에서 `return { result: AuthorizeResult.ALLOW };`를 `return { result: AuthorizeResult.DENY };`로 바꾼다.
+5. `yarn start`를 다시 실행한다. 브라우저에 Backstage가 열려야 한다.
+6. 이번에는 카탈로그에 엔티티가 하나도 보이지 않아야 한다. 보인다면 중간에 문제가 생긴 것이므로 위 단계를 다시 확인해야 한다.
+7. 4단계에서 바꾼 내용을 되돌려 해당 줄이 `return { result: AuthorizeResult.ALLOW };`가 되게 한다.
 
-Congratulations! Now that the framework is fully configured, you can craft a permission policy that works best for your organization by [writing your own policy](./writing-a-policy.md)!
+축하한다! 프레임워크 설정이 모두 끝났으니, [직접 정책을 작성해](./writing-a-policy.md) 조직에 가장 알맞은 권한 정책을 만들 수 있다.

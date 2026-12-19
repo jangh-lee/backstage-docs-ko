@@ -1,117 +1,79 @@
 ---
-title: Define the problem
+title: 문제 정의하기
 slug: docs/golden-path/adoption/define-the-problem
-description: Identify an organizational problem and decide whether it is worth exploring with Backstage
+description: 조직의 문제를 찾아 Backstage로 탐색해 볼 가치가 있는지 판단한다
 ---
 
-This stage helps an adoption lead frame a problem before anyone starts building.
-You do not need technical expertise, but you should involve a technical partner
-who can explain what Backstage can and cannot do.
+이 단계는 도입 리더가 무언가를 만들기 전에 문제를 정리하도록 돕는다. 기술 전문성은 필요 없지만, Backstage가 할 수 있는 일과 할 수 없는 일을 설명해 줄 기술 파트너를 참여시켜야 한다.
 
-**Decision prompt:** Is this worth exploring with Backstage?
+**판단 질문:** Backstage로 탐색해 볼 가치가 있는가?
 
-## Start with an organizational problem
+## 조직의 문제에서 시작하기
 
-Backstage is a framework for building developer portals. It can centralize
-software ownership and documentation, provide one entry point to development
-tools, and offer reusable paths through common tasks. Those capabilities are
-useful only when they address a problem that developers and leaders recognize.
+Backstage는 개발자 포털을 만드는 프레임워크다. 소프트웨어 소유권과 문서를 한곳에 모으고, 개발 도구로 들어가는 단일 진입점을 제공하며, 흔한 작업을 위한 재사용 가능한 경로를 줄 수 있다. 이런 기능은 개발자와 리더가 인식하는 문제를 해결할 때에만 쓸모가 있다.
 
-Describe the behavior or outcome you want to change, not the Backstage feature
-you want to install. For example:
+설치하고 싶은 Backstage 기능이 아니라, 바꾸고 싶은 행동이나 결과를 설명한다. 예를 들면 다음과 같다.
 
-- Developers cannot reliably find who owns a service or where its documentation
-  lives.
-- Creating a service or environment requires handoffs across several teams and
-  tools.
-- Platform teams repeatedly help developers through the same error-prone
-  process.
-- Teams struggle to discover and reuse tools or practices that already exist.
+- 개발자가 서비스의 소유자나 문서 위치를 믿고 찾을 수 없다.
+- 서비스나 환경을 만들려면 여러 팀과 도구를 거치며 업무를 넘겨야 한다.
+- 플랫폼 팀이 오류가 나기 쉬운 같은 절차를 개발자에게 반복해서 도와준다.
+- 팀이 이미 있는 도구나 사례를 찾아서 재사용하기 어렵다.
 
-"Reduce the time needed to create a production-ready service" is a stronger
-starting point than "launch Software Templates."
+"소프트웨어 템플릿 도입"보다 "프로덕션 수준의 서비스를 만드는 데 걸리는 시간 단축"이 더 나은 출발점이다.
 
-If the problem involves tools or services maintained by other teams, involve
-those teams early, in the problem statement and in ideation.
+문제에 다른 팀이 관리하는 도구나 서비스가 걸려 있다면 문제를 정의하고 아이디어를 낼 때부터 그 팀을 참여시킨다.
 
-## Register your hypothesis
+## 가설 기록하기
 
-Write down what you expect to happen before you build anything, so the PoC can
-confirm or disprove it. A simple template:
+무언가를 만들기 전에 어떤 일이 일어나리라 예상하는지 적어 둔다. 그래야 PoC로 가설을 확인하거나 반증할 수 있다. 간단한 양식은 다음과 같다.
 
-> We observe this organizational problem: _X_. Our hypothesis is that an
-> internal developer portal with _Y_ and _Z_ will reduce or solve _X_ by _this
-> much_.
+> 우리는 이런 조직 문제를 관찰했다: _X_. 우리의 가설은 _Y_와 _Z_를 갖춘 내부 개발자 포털이 _X_를 _이만큼_ 줄이거나 해결한다는 것이다.
 
-Keep the hypothesis with the PoC charter. You will compare results against it
-when you evaluate the PoC.
+가설은 PoC 계획서와 함께 보관한다. PoC를 평가할 때 결과를 이 가설과 비교한다.
 
-## Check whether Backstage is worth exploring
+## Backstage를 탐색해 볼 가치가 있는지 확인하기
 
-Backstage may be worth a small experiment when the problem affects several
-teams, depends on information or workflows spread across systems, and could be
-improved through a shared developer experience. A technical partner can help
-identify the systems, data, and organizational changes that an experiment would
-need.
+문제가 여러 팀에 영향을 주고, 여러 시스템에 흩어진 정보나 워크플로에 의존하며, 공유 개발자 경험으로 개선할 수 있다면 Backstage로 작은 실험을 해 볼 만하다. 기술 파트너는 실험에 필요한 시스템, 데이터, 조직 변화를 파악하도록 도울 수 있다.
 
-Consider a different first step when the problem belongs to one team and one
-tool, the underlying information has no reliable owner, or a simpler process
-change could solve the problem. You do not need to prove that Backstage is the
-right answer yet. You need a problem that is specific enough to test.
+문제가 한 팀과 한 도구에 한정되거나, 바탕이 되는 정보에 믿을 만한 소유자가 없거나, 더 단순한 프로세스 변경으로 해결할 수 있다면 다른 것을 먼저 해 보는 편이 낫다. 아직 Backstage가 정답임을 증명할 필요는 없다. 필요한 것은 검증할 수 있을 만큼 구체적인 문제다.
 
-## Form an initial group
+## 초기 그룹 구성하기
 
-Bring together the smallest group that can explore the problem:
+문제를 탐색할 수 있는 가장 작은 그룹을 모은다.
 
-- an adoption lead who records the problem and coordinates the work;
-- a technical partner who can evaluate and configure Backstage;
-- developers who experience the problem in their regular work;
-- the team that may eventually own Backstage as an internal product.
+- 문제를 기록하고 작업을 조율하는 도입 리더
+- Backstage를 평가하고 설정할 수 있는 기술 파트너
+- 평소 업무에서 그 문제를 겪는 개발자
+- 나중에 Backstage를 내부 제품으로 소유할 수 있는 팀
 
-This group needs permission to run a small proof of concept (PoC), not a
-commitment to fund a production platform. Formal sponsorship and continued
-investment come later if the PoC produces useful evidence.
+이 그룹에 필요한 것은 작은 개념 증명(PoC)을 실행할 권한이지, 프로덕션 플랫폼에 자금을 대겠다는 약속이 아니다. 공식 후원과 지속적인 투자는 PoC가 유용한 근거를 내놓은 뒤에 이어진다.
 
-## Explore the experience
+## 경험 살펴보기
 
-Visit the [Backstage demo site](https://demo.backstage.io/) with the problem in
-mind. Walk through one scenario that is difficult in your organization today.
-Do not review every feature. Ask what information, integration, automation, or
-governance would need to exist for that scenario to become meaningfully easier.
+문제를 염두에 두고 [Backstage 데모 사이트](https://demo.backstage.io/)를 둘러본다. 지금 조직에서 어려운 시나리오 하나를 따라가 본다. 모든 기능을 살펴볼 필요는 없다. 그 시나리오가 의미 있게 쉬워지려면 어떤 정보, 통합, 자동화, 거버넌스가 있어야 하는지 묻는다.
 
-## Worked example
+## 예시
 
-A platform PM hears that on-call engineers lose time finding the owner and
-runbook for unfamiliar services. Ten developers try a recent example. Only
-three find both pieces of information in under five minutes, and the median time
-is 15 minutes. The adoption group decides this is specific, recurring, and
-measurable enough to explore with Backstage.
+한 플랫폼 PM이 당직 엔지니어가 낯선 서비스의 소유자와 런북을 찾느라 시간을 허비한다는 이야기를 듣는다. 개발자 열 명이 최근 사례 하나를 직접 찾아본다. 두 정보를 5분 안에 모두 찾은 사람은 세 명뿐이고, 걸린 시간의 중앙값은 15분이다. 도입 그룹은 이 문제가 Backstage로 탐색해 볼 만큼 구체적이고, 반복되며, 측정할 수 있다고 판단한다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now be able to explain who is affected, what they do today, what the
-evidence shows, and what outcome would be better. Make sure the adoption lead
-and technical partner agree on what a small PoC should teach and when they will
-review the result.
+이제 누가 영향을 받는지, 지금은 어떻게 하는지, 근거가 무엇을 보여 주는지, 어떤 결과가 더 나은지 설명할 수 있어야 한다. 작은 PoC에서 무엇을 배워야 하는지, 결과를 언제 검토할지 도입 리더와 기술 파트너가 합의했는지 확인한다.
 
-Next, [build a focused PoC](./002-setting-up-a-poc.md).
+다음은 [집중된 PoC 만들기](./002-setting-up-a-poc.md)다.
 
-## Learn from adopters
+## 도입 조직의 사례
 
 ### [Backstage: From Spreadsheet to Standard](https://www.youtube.com/watch?v=gJHYTlO0VwA)
 
-_CNCF, 2026 · 28:01 video_
+_CNCF, 2026 · 28:01 영상_
 
-- See how a portal built for Spotify's internal scaling problem became a shared
-  framework rather than a fixed product.
-- Use the adopter and practitioner perspectives to identify which parts of the
-  Backstage story resemble your organization's problem.
+- Spotify 내부의 확장 문제를 풀려고 만든 포털이 어떻게 고정된 제품이 아니라 공유 프레임워크가 되었는지 살펴본다.
+- 도입 조직과 실무자의 관점을 바탕으로, Backstage 이야기에서 어떤 부분이 우리 조직의 문제와 닮았는지 가려낸다.
 
 ### [What do cars, clothes, wardrobes, and MRI machines have in common?](https://www.youtube.com/watch?v=h6BgF9dQDNo)
 
-_BackstageCon Europe, 2025 · 39:58 video_
+_BackstageCon Europe, 2025 · 39:58 영상_
 
-- Compare why organizations outside software-first industries invested in
-  developer portals.
-- Listen for the legacy, organizational, and developer experience constraints
-  that shaped each adopter's starting point.
+- 소프트웨어 중심이 아닌 산업의 조직이 왜 개발자 포털에 투자했는지 비교한다.
+- 도입 조직마다 출발점을 만든 레거시, 조직, 개발자 경험의 제약을 주의 깊게 듣는다.

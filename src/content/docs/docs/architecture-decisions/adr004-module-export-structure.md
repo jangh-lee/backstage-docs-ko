@@ -1,33 +1,32 @@
 ---
-title: "ADR004: Module Export Structure"
+title: "ADR004: 모듈 내보내기 구조"
 slug: docs/architecture-decisions/adrs-adr004
-description: Architecture Decision Record (ADR) log on Module Export Structure
+description: 모듈 내보내기 구조에 관한 아키텍처 결정 기록(ADR) 로그
 ---
 
-## Context
+## 맥락
 
-With a growing number of exports of packages like `@backstage/core-components`,
-it is becoming more and more difficult to answer questions such as
+`@backstage/core-components` 같은 패키지의 내보내기가 늘어나면서 다음과 같은
+질문에 답하기가 점점 어려워지고 있다.
 
-> Is the export in this module also exported by the package?
+> 이 모듈의 내보내기를 패키지에서도 내보내는가?
 
-or
+또는
 
-> What is exported from this directory?
+> 이 디렉터리에서는 무엇을 내보내는가?
 
-We currently do not use any pattern for how to structure exports. There is a mix
-of package-level re-exports deep into the directory tree, shallow re-exports for
-each directory, exports using `*` and explicit lists of each symbol, etc. The
-mix and lack of predictability make it difficult to reason about the boundaries
-of a module, and for example knowing whether it is safe to export a symbol in a
-given file.
+현재 내보내기를 구성하는 패턴이 따로 없다. 디렉터리 트리 깊숙한 곳까지
+패키지 수준에서 다시 내보내는 경우, 디렉터리마다 얕게 다시 내보내는 경우,
+`*`를 쓰는 내보내기와 심볼을 하나하나 명시하는 목록 등이 뒤섞여 있다. 이렇게
+섞여 있고 예측하기 어려우면 모듈의 경계를 파악하기 어렵고, 예를 들어 특정
+파일에서 심볼을 내보내도 안전한지 알기도 어렵다.
 
-## Decision
+## 결정
 
-We will make each exported symbol traceable through index files all the way down
-to the root of the package, `src/index.ts`. Each index file will only re-export
-from its own immediate directory children, and only index files will have
-re-exports. This gives a file tree similar to this:
+내보내는 모든 심볼을 index 파일을 따라 패키지 루트인 `src/index.ts`까지 추적할
+수 있게 한다. 각 index 파일은 자신의 바로 아래 자식 디렉터리·파일에서만 다시
+내보내고, 다시 내보내기는 index 파일에만 둔다. 그러면 파일 트리는 다음과 같은
+모습이 된다.
 
 ```text
 index.ts
@@ -41,25 +40,25 @@ lib/index.ts
             /helper.ts
 ```
 
-To check whether for example `SubComponentY` is exported from the package, it
-should be possible to traverse the index files towards the root, starting at the
-adjacent one. If there is any index file that doesn't export the previous one,
-the symbol is not publicly exported. For example, if
-`components/ComponentX/index.ts` exports `SubComponentY`, but
-`components/index.ts` does not re-export `./ComponentX`, one should be certain
-that `SubComponentY` is not exported outside the package. This rule would be
-broken if for example the root `index.ts` re-exports `./components/ComponentX`
+예를 들어 `SubComponentY`를 패키지에서 내보내는지 확인하려면, 바로 옆 index
+파일에서 시작해 루트 쪽으로 index 파일을 따라 올라갈 수 있어야 한다. 이전
+파일을 내보내지 않는 index 파일이 하나라도 있으면 그 심볼은 공개적으로
+내보내지 않는 것이다. 예를 들어 `components/ComponentX/index.ts`가
+`SubComponentY`를 내보내더라도 `components/index.ts`가 `./ComponentX`를 다시
+내보내지 않으면, `SubComponentY`는 패키지 밖으로 내보내지 않는다고 확신할 수
+있어야 한다. 예를 들어 루트 `index.ts`가 `./components/ComponentX`를 다시
+내보내면 이 규칙이 깨진다.
 
-In addition, index files that are re-exporting other index files should always
-use wildcard form, that is:
+또한 다른 index 파일을 다시 내보내는 index 파일은 항상 와일드카드 형식을
+사용한다.
 
 ```ts
 // in components/index.ts
 export * from './ComponentX';
 ```
 
-Index files that are re-exporting symbols from non-index files should always
-enumerate all exports, that is:
+index가 아닌 파일의 심볼을 다시 내보내는 index 파일은 항상 모든 내보내기를
+나열한다.
 
 ```ts
 // in components/ComponentX/index.ts
@@ -67,27 +66,25 @@ export { ComponentX } from './ComponentX';
 export type { ComponentXProps } from './ComponentX';
 ```
 
-Internal cross-directory imports are allowed from non-index modules to index
-modules, for example:
+index가 아닌 모듈에서 index 모듈로 디렉터리를 넘나드는 내부 import는 허용한다.
+예:
 
 ```ts
 // in components/ComponentX/ComponentX.tsx
 import { UtilityX } from '../../lib/UtilityX';
 ```
 
-Imports that bypass an index file are discouraged, but may sometimes be
-necessary, for example:
+index 파일을 건너뛰는 import는 권장하지 않지만 때로는 필요할 수 있다. 예:
 
 ```ts
 // in components/ComponentX/ComponentX.tsx
 import { helperFunc } from '../../lib/UtilityX/helper';
 ```
 
-## Consequences
+## 결과
 
-We will actively work to rework the export structure in our codebase,
-prioritizing the library packages such as `@backstage/core-components` and
-`@backstage/backend-common`.
+코드베이스의 내보내기 구조를 적극적으로 재정비하며, `@backstage/core-components`,
+`@backstage/backend-common` 같은 라이브러리 패키지를 우선한다.
 
-If possible, we will add tools, such as lint rules, to help enforce the export
-structure.
+가능하면 내보내기 구조를 강제하는 데 도움이 되도록 린트 규칙 같은 도구를
+추가한다.

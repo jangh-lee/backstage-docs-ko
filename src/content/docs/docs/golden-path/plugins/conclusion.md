@@ -1,32 +1,30 @@
 ---
-title: Conclusion and next steps
-description: Next steps after building and integrating a Backstage plugin
+title: 마치며 및 다음 단계
+description: Backstage 플러그인을 만들고 통합한 뒤의 다음 단계
 sidebar:
-  label: Conclusion
+  label: 마치며
 ---
 
-You now have a full-stack Backstage plugin with a backend API, persistent data,
-a frontend interface, tests, and integrations with Backstage features. Use what
-you learned to solve a validated problem for your developers rather than adding
-plugins for their own sake.
+이제 백엔드 API, 영구 데이터, 프론트엔드 인터페이스, 테스트, Backstage 기능과의
+통합을 갖춘 풀스택 Backstage 플러그인이 생겼다. 플러그인을 위한 플러그인을
+늘리기보다, 배운 내용을 활용해 개발자에게 실제로 확인된 문제를 해결하자.
 
-## Find your next plugin
+## 다음 플러그인 찾기
 
-Before building another plugin, check the
-[Backstage plugin directory](https://backstage.io/plugins) for an existing
-solution that you can install or contribute to. Build a custom plugin when an
-existing option does not meet your organization's needs.
+다른 플러그인을 만들기 전에 [Backstage 플러그인 디렉터리](https://backstage.io/plugins)에서
+설치하거나 기여할 수 있는 기존 솔루션이 있는지 확인한다. 기존 선택지가 조직의
+요구를 충족하지 못할 때 사용자 정의 플러그인을 만든다.
 
-## Develop plugins sustainably
+## 지속 가능하게 플러그인 개발하기
 
-Building the software is only the beginning. Use the Adoption Golden Path to
-gather [stakeholder feedback](../adoption/003-evaluate-poc.md), decide whether
-to [adopt or build](../adoption/005-shared-pilot.md#adopt-or-build), and
-establish [plugin ownership](../adoption/008-govern-ownership.md). These
-practices help you decide what to improve, who will maintain the plugin, and
-when an unsupported plugin should be retired.
+소프트웨어를 만드는 것은 시작일 뿐이다. 도입 골든 패스를 활용해
+[이해관계자 피드백](../adoption/003-evaluate-poc.md)을 모으고,
+[도입할지 직접 만들지](../adoption/005-shared-pilot.md#adopt-or-build) 결정하고,
+[플러그인 소유권](../adoption/008-govern-ownership.md)을 확립한다. 이런 활동은
+무엇을 개선할지, 누가 플러그인을 유지 관리할지, 지원이 끊긴 플러그인을 언제
+폐기할지 결정하는 데 도움이 된다.
 
-## Continue the Golden Path
+## 골든 패스 이어 가기
 
-When your Backstage application is ready for production, continue with the
-[Deployment Golden Path](../deployment/index.md).
+Backstage 애플리케이션을 프로덕션에 올릴 준비가 되면
+[배포 골든 패스](../deployment/index.md)로 이어서 진행한다.

@@ -1,15 +1,15 @@
 ---
-title: Permissions Service
-description: Documentation for the Permissions service
+title: 권한 서비스
+description: 권한(Permissions) 서비스 문서
 sidebar:
-  label: Permissions
+  label: 권한
 ---
 
-This service allows your plugins to ask [the permissions framework](https://backstage.io/docs/permissions/overview) for authorization of user actions.
+이 서비스를 사용하면 플러그인이 [권한 프레임워크](https://backstage.io/docs/permissions/overview)에 사용자 액션의 인가를 요청할 수 있다.
 
-## Using the service
+## 서비스 사용하기
 
-The following example shows how to get the permissions service in your `example` backend to check to see if the user is allowed to perform a certain action with a custom permission rule.
+다음 예시는 `example` 백엔드에서 권한 서비스를 받아, 사용자가 사용자 정의 권한 규칙에 따라 특정 액션을 수행할 수 있는지 확인하는 방법을 보여 준다.
 
 ```ts
 import {
@@ -32,11 +32,9 @@ export default createBackendPlugin({
       async init({ permissions, httpRouter, httpAuth }) {
         const endpoints = Router();
         endpoints.get('/test-me', (request, response) => {
-          // Ask the permissions framework what the decision is for the given
-          // permission, for the principal that made the original request. The
-          // `httpAuth` service helps us extract those credentials. We authorize
-          // a single permission here, so the result will be an array with one
-          // element accordingly.
+          // 원래 요청을 보낸 주체에 대해 주어진 권한의 결정이 무엇인지 권한
+          // 프레임워크에 묻는다. `httpAuth` 서비스로 그 자격 증명을 꺼낸다.
+          // 여기서는 권한 하나만 인가하므로 결과는 요소가 하나인 배열이다.
           const permissionResponse = await permissions.authorize(
             [{ permission: myCustomPermission }],
             { credentials: await httpAuth.credentials(request) },
@@ -48,7 +46,7 @@ export default createBackendPlugin({
             );
           }
 
-          // TODO: Actual code goes here
+          // TODO: 실제 코드를 여기에 작성한다
         });
 
         httpRouter.use(endpoints);

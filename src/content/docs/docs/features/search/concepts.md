@@ -1,118 +1,119 @@
 ---
-title: Search Concepts
-description: Documentation on Backstage Search Concepts
+title: 검색 개념
+description: Backstage 검색 개념 문서
 ---
 
-Backstage Search lets you find the right information you are looking for in the
-Backstage ecosystem.
+Backstage 검색으로 Backstage 생태계에서 찾고 있는 정보를 정확히 찾을 수 있다.
 
-To get started, you should get familiar with these core concepts:
+시작하려면 다음 핵심 개념을 익혀야 한다.
 
-- [Search Engines](#search-engines)
-- [Query Translators](#query-translators)
-- [Documents and Indices](#documents-and-indices)
-- [Collators](#collators)
-- [Decorators](#decorators)
-- [The Scheduler](#the-scheduler)
-- [The Search Page](#the-search-page)
-- [Search Context and Components](#search-context-and-components)
+- [검색 엔진](#search-engines)
+- [쿼리 트랜슬레이터](#query-translators)
+- [문서와 인덱스](#documents-and-indices)
+- [콜레이터](#collators)
+- [데코레이터](#decorators)
+- [스케줄러](#the-scheduler)
+- [검색 페이지](#the-search-page)
+- [검색 컨텍스트와 컴포넌트](#search-context-and-components)
 
-### Search Engines
+<a id="search-engines"></a>
 
-Backstage Search isn't a search engine itself, rather, it provides an interface
-between your Backstage instance and a Search Engine of your choice. More
-concretely, a `SearchEngine` is an interface whose concrete implementations
-facilitate communication with different search engines (like Elasticsearch,
-Lunr, Solr, etc). This abstraction exists in order to support your
-organization's needs.
+### 검색 엔진
 
-Out of the box, Backstage Search comes pre-packaged with an in-memory search
-engine implementation built on top of Lunr.
+Backstage 검색 자체는 검색 엔진이 아니다. Backstage 인스턴스와 사용자가 고른 검색
+엔진 사이의 인터페이스를 제공한다. 더 구체적으로 말하면 `SearchEngine`은
+인터페이스이며, 그 구현체가 여러 검색 엔진(Elasticsearch, Lunr, Solr 등)과의
+통신을 맡는다. 이 추상화는 조직의 필요를 지원하기 위해 존재한다.
 
-### Query Translators
+Backstage 검색에는 기본으로 Lunr 기반의 인메모리 검색 엔진 구현이 함께 들어 있다.
 
-Because you can bring your own search engine, and because search engines have
-very unique and robust query languages themselves, there needs to be a
-translation layer between an abstract search query (containing search terms,
-filters, and document types) into a concrete search query that is specific to a
-search engine.
+<a id="query-translators"></a>
 
-Search Engines come pre-packaged with simple translators that do rudimentary
-transformations of search terms and filters, but you may want to provide your
-own to help tune search results in the context of your organization.
+### 쿼리 트랜슬레이터
 
-### Documents and Indices
+검색 엔진을 직접 가져와 쓸 수 있고, 검색 엔진마다 고유하고 강력한 쿼리 언어가
+있으므로, 추상적인 검색 쿼리(검색어, 필터, 문서 유형을 담은 쿼리)를 특정 검색
+엔진에 맞는 구체적인 검색 쿼리로 바꾸는 변환 계층이 필요하다.
 
-"Document" is an abstract concept representing something that can be found by
-searching for it. A document can represent a software entity, a TechDocs page,
-etc. Documents are made up of metadata fields, at a minimum including a title,
-text, and location (as in a URL).
+검색 엔진에는 검색어와 필터를 기초적으로 변환하는 간단한 트랜슬레이터가 함께
+들어 있지만, 조직의 맥락에 맞게 검색 결과를 조정하려면 직접 트랜슬레이터를
+제공하는 편이 좋을 수 있다.
 
-An index is a collection of such documents of a given type.
+<a id="documents-and-indices"></a>
 
-### Collators
+### 문서와 인덱스
 
-You need to be able to search something! Collators are the way to define what
-can be searched. Specifically, they're readable object streams of documents that
-conform to a minimum set of fields (including a document title, location, and
-text), but which can contain any other fields as defined by the collator itself.
-One collator is responsible for defining and collecting documents of a type.
+"문서"는 검색으로 찾을 수 있는 대상을 나타내는 추상 개념이다. 문서는 소프트웨어
+엔티티, TechDocs 페이지 등을 나타낼 수 있다. 문서는 메타데이터 필드로 이루어지며,
+최소한 제목, 텍스트, 로케이션(URL 같은)을 포함한다.
 
-Some plugins, like the Catalog Backend, provide so-called "default" collator
-factories which you can use out-of-the-box to start searching across Backstage
-quickly.
+인덱스는 특정 유형의 문서를 모은 것이다.
 
-### Decorators
+<a id="collators"></a>
 
-Sometimes you want to add extra information to a set of documents in your search
-index that the collator may not be aware of. For example, the Software Catalog
-knows about software entities, but it may not know about their usage or quality.
+### 콜레이터
 
-Decorators are transform streams which sit between a collator (read stream) and
-an indexer (write stream) during the indexing process. It can be used to add
-extra fields to documents as they are being collated and indexed. This extra
-metadata could then be used to bias search results or otherwise improve the
-search experience in your Backstage instance.
+검색할 대상이 있어야 한다! 콜레이터(collator)는 무엇을 검색할 수 있는지 정의하는
+방법이다. 구체적으로 콜레이터는 문서의 읽기 가능한 오브젝트 스트림이다. 이 문서는
+최소한의 필드(문서 제목, 로케이션, 텍스트)를 갖추어야 하며, 콜레이터가 정의한
+다른 필드도 담을 수 있다. 콜레이터 하나가 한 유형의 문서를 정의하고 수집한다.
 
-In addition to adding extra metadata, decorators (like any transform stream) can
-also be used to remove metadata, filter out, or even add extra documents at
-index-time.
+Catalog Backend 같은 일부 플러그인은 이른바 "기본" 콜레이터 팩토리를 제공하므로,
+이를 그대로 사용해 Backstage 전체 검색을 빠르게 시작할 수 있다.
 
-### The Scheduler
+<a id="decorators"></a>
 
-There are many ways a search index could be built and maintained, but Backstage
-Search chooses to completely rebuild indices on a schedule. Different collators
-can be configured to refresh at different intervals, depending on how often the
-source information is updated. When search indexing is distributed among multiple
-backend nodes, coordination to prevent clashes is typically handled by a
-distributed `SchedulerServiceTaskRunner`.
+### 데코레이터
 
-### The Search Page
+콜레이터가 모르는 추가 정보를 검색 인덱스의 문서 집합에 더하고 싶을 때가 있다.
+예를 들어 소프트웨어 카탈로그는 소프트웨어 엔티티를 알지만 그 사용량이나 품질은
+모를 수 있다.
 
-Search pages are very custom things. Not every Backstage instance will want the
-same interface! In order to allow you to customize your search experience to
-your heart's content, the Search Plugin takes care of state management and other
-search logic for you, but most of the layout of a search page lives in a search
-page component defined in your Backstage App.
+데코레이터는 인덱싱 과정에서 콜레이터(읽기 스트림)와 인덱서(쓰기 스트림) 사이에
+놓이는 변환 스트림이다. 문서를 수집하고 인덱싱하는 동안 문서에 필드를 추가하는 데
+쓸 수 있다. 이렇게 더한 메타데이터로 검색 결과에 가중치를 주거나 Backstage
+인스턴스의 검색 경험을 개선할 수 있다.
 
-For an example of a simple search page, check
-[getting started](./getting-started.md#adding-search-to-the-frontend)
+데코레이터는 (다른 변환 스트림처럼) 메타데이터를 추가하는 것 말고도 인덱싱 시점에
+메타데이터를 제거하거나, 문서를 걸러 내거나, 문서를 추가하는 데에도 쓸 수 있다.
 
-### Search Context and Components
+<a id="the-scheduler"></a>
 
-A search experience, like a page, is composed of any number of search
-components, which are all wired up using a search context.
+### 스케줄러
 
-Each search experience's context consists of details like a search term,
-filters, types, results, and a page cursor for handling pagination. Different
-components use this context in different ways. For example, the `<SearchBar />`
-can set the search term, `<SearchFilter />` components can set filters, and
-search results can be displayed using the `<SearchResult />` component.
+검색 인덱스를 만들고 유지하는 방법은 여러 가지지만, Backstage 검색은 일정에 따라
+인덱스를 처음부터 다시 만드는 방식을 택한다. 원본 정보가 얼마나 자주 바뀌는지에
+따라 콜레이터마다 다른 주기로 갱신하도록 설정할 수 있다. 검색 인덱싱을 여러
+백엔드 노드에 나누어 실행할 때는 보통 분산 `SchedulerServiceTaskRunner`가 충돌을
+막도록 조율한다.
 
-The `<SearchResult />` and `<SearchFilter />` components are special, in that
-they themselves are extensible. For an example of how to extend these
-components, check
-[getting started](./getting-started.md#adding-search-to-the-frontend).
+<a id="the-search-page"></a>
 
-If you need even more customization, you can use the search context like any
-other React context to create custom search components of your own.
+### 검색 페이지
+
+검색 페이지는 조직마다 크게 달라지는 부분이다. 모든 Backstage 인스턴스가 같은
+인터페이스를 원하지는 않는다! 검색 경험을 마음껏 바꿀 수 있도록 검색 플러그인이
+상태 관리와 그 밖의 검색 로직을 맡고, 검색 페이지 레이아웃의 대부분은 Backstage
+앱에 정의한 검색 페이지 컴포넌트에 둔다.
+
+간단한 검색 페이지 예시는
+[시작하기](./getting-started.md#adding-search-to-the-frontend)를 확인한다.
+
+<a id="search-context-and-components"></a>
+
+### 검색 컨텍스트와 컴포넌트
+
+페이지 같은 검색 경험은 여러 검색 컴포넌트로 이루어지며, 이 컴포넌트는 모두 검색
+컨텍스트로 연결된다.
+
+각 검색 경험의 컨텍스트에는 검색어, 필터, 유형, 결과, 페이지네이션을 처리하는
+페이지 커서 같은 정보가 담긴다. 컴포넌트마다 이 컨텍스트를 다르게 사용한다. 예를
+들어 `<SearchBar />`는 검색어를 설정하고, `<SearchFilter />` 컴포넌트는 필터를
+설정하며, 검색 결과는 `<SearchResult />` 컴포넌트로 표시한다.
+
+`<SearchResult />`와 `<SearchFilter />` 컴포넌트는 그 자체로 확장할 수 있다는 점이
+특별하다. 이 컴포넌트를 확장하는 예시는
+[시작하기](./getting-started.md#adding-search-to-the-frontend)를 확인한다.
+
+더 많이 바꾸고 싶다면 다른 React 컨텍스트처럼 검색 컨텍스트를 사용해 직접 사용자
+정의 검색 컴포넌트를 만들 수 있다.

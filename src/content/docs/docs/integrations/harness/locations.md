@@ -1,19 +1,18 @@
 ---
-title: Harness Locations
-description: Integrating source code stored in Harness Code into the Backstage catalog
+title: Harness 로케이션
+description: Harness Code에 저장된 소스 코드를 Backstage 카탈로그와 통합한다
 sidebar:
-  label: Locations
+  label: 로케이션
 ---
 
-The Harness Code integration supports loading catalog entities from a hosted repository. Entities can be added to
-[static catalog configuration](../../features/software-catalog/configuration.md),
-registered with the
+Harness Code 통합은 호스팅된 리포지터리에서 카탈로그 엔티티를 불러올 수 있다. 엔티티는
+[정적 카탈로그 설정](../../features/software-catalog/configuration.md)에 추가하거나
 [catalog-import](https://github.com/backstage/backstage/tree/master/plugins/catalog-import)
-plugin.
+플러그인으로 등록할 수 있다.
 
-## Configuration
+## 설정
 
-To use this integration, add configuration to your root `app-config.yaml`:
+이 통합을 사용하려면 루트 `app-config.yaml`에 설정을 추가한다.
 
 ```yaml
 integrations:
@@ -23,15 +22,15 @@ integrations:
       apiKey: ${HARNESS_CODE_APIKEY}
 ```
 
-Directly under the `harness` key is a list of provider configurations, where you
-can list the Harness instances you want to be able to fetch
+`harness` 키 바로 아래에는 프로바이더 설정 목록이 온다. 여기에 데이터를 가져올
+Harness 인스턴스를 나열한다.
 
-check out <https://developer.harness.io/docs/platform/automation/api/add-and-manage-api-keys/> for more information
+자세한 내용은 <https://developer.harness.io/docs/platform/automation/api/add-and-manage-api-keys/>를 참고한다.
 
-- `host`: The host of the Harness Code instance that you want to match on.
-- `token` (optional): The password or api token to authenticate with.
-- `apiKey` (optional): The API key to authenticate with.
+- `host`: 매칭할 Harness Code 인스턴스의 호스트.
+- `token`(선택): 인증에 사용할 비밀번호나 API 토큰.
+- `apiKey`(선택): 인증에 사용할 API 키.
 
-Harness requests follow redirects that remain on the configured Harness origin.
-Cross-origin redirects are followed only when the destination is allowed by
-`backend.reading.allow`.
+Harness 요청은 설정한 Harness 오리진 안에 머무는 리다이렉트를 따라간다.
+다른 오리진으로 가는 리다이렉트는 대상이
+`backend.reading.allow`에서 허용된 경우에만 따라간다.

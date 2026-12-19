@@ -1,42 +1,42 @@
 ---
-title: Auditor Service
-description: Documentation for the Auditor service
+title: Auditor 서비스
+description: Auditor 서비스 문서
 sidebar:
   label: Auditor
 ---
 
-## Overview
+## 개요
 
-This document describes the Auditor Service, a core service designed to record and report on security-relevant events within an application. By default, this service utilizes the `rootLogger` core service for logging.
+이 문서는 Auditor 서비스를 설명한다. Auditor 서비스는 애플리케이션 안에서 일어나는 보안 관련 이벤트를 기록하고 보고하는 코어 서비스다. 기본적으로 이 서비스는 로깅에 `rootLogger` 코어 서비스를 쓴다.
 
-## Key Features
+## 주요 기능
 
-- Provides a standardized way to capture security events.
-- Allows categorization of events by severity level.
-- Supports detailed metadata for each event.
-- Offers success/failure reporting for events.
-- Integrates with authentication and plugin services for enhanced context.
-- Provides a service factory for easy integration with Backstage plugins.
+- 보안 이벤트를 기록하는 표준 방법을 제공한다.
+- 이벤트를 심각도 수준별로 분류할 수 있다.
+- 이벤트마다 상세한 메타데이터를 지원한다.
+- 이벤트의 성공·실패를 보고할 수 있다.
+- 인증 서비스, 플러그인 서비스와 통합해 더 풍부한 컨텍스트를 담는다.
+- Backstage 플러그인과 쉽게 통합할 수 있도록 서비스 팩토리를 제공한다.
 
-## How it Works
+## 동작 방식
 
-The Auditor Service defines a class, `Auditor`, which implements the `AuditorService` interface. This class uses a `logFn` to log audit events with varying levels of severity and associated metadata. It also integrates with authentication and plugin services to capture actor details and plugin context.
+Auditor 서비스는 `AuditorService` 인터페이스를 구현하는 `Auditor` 클래스를 정의한다. 이 클래스는 `logFn`으로 다양한 심각도 수준의 감사 이벤트를 관련 메타데이터와 함께 기록한다. 또한 인증 서비스, 플러그인 서비스와 통합해 행위자(actor) 정보와 플러그인 컨텍스트를 담는다.
 
-The `auditorServiceFactory` wraps the `rootLogger` core service and provides a factory function for creating child loggers for individual plugins. This allows each plugin to have its own logger with inherited and additional metadata.
+`auditorServiceFactory`는 `rootLogger` 코어 서비스를 감싸고, 개별 플러그인용 자식 로거를 만드는 팩토리 함수를 제공한다. 그래서 플러그인마다 상속받은 메타데이터와 추가 메타데이터를 가진 자체 로거를 둘 수 있다.
 
-## Usage Guidance
+## 사용 지침
 
-The Auditor Service is designed for recording security-relevant events that require special attention or are subject to compliance regulations. These events often involve actions like:
+Auditor 서비스는 특별한 주의가 필요하거나 컴플라이언스 규정의 적용을 받는 보안 관련 이벤트를 기록하기 위해 만들어졌다. 이런 이벤트는 주로 다음과 같은 동작과 관련된다.
 
-- User session management
-- Data access and modification
-- System configuration changes
+- 사용자 세션 관리
+- 데이터 접근과 수정
+- 시스템 설정 변경
 
-For general application logging that is not security-critical, you should use the standard `LoggerService` provided by Backstage. This helps to keep your audit logs focused and relevant.
+보안상 중요하지 않은 일반 애플리케이션 로깅에는 Backstage가 제공하는 표준 `LoggerService`를 써야 한다. 그래야 감사 로그가 핵심에 집중하고 관련성을 유지한다.
 
-## Using the Service
+## 서비스 사용하기
 
-The Auditor Service can be accessed via dependency injection in your Backstage plugin. Here's an example of how to access the service and create an audit event within an Express route handler:
+Backstage 플러그인에서는 의존성 주입으로 Auditor 서비스에 접근할 수 있다. 다음은 Express 라우트 핸들러 안에서 서비스에 접근해 감사 이벤트를 만드는 예시다.
 
 ```typescript
 export async function createRouter(
@@ -52,12 +52,12 @@ export async function createRouter(
       eventId: 'my-endpoint-call',
       request: req,
       meta: {
-        // ... metadata about the request
+        // ... 요청에 대한 메타데이터
       },
     });
 
     try {
-      // ... process the request
+      // ... 요청을 처리한다
 
       await auditorEvent.success();
       res.status(200).json({ message: 'Succeeded!' });
@@ -72,45 +72,45 @@ export async function createRouter(
 }
 ```
 
-In this example, an audit event is created for each request to `/my-endpoint`. The `success` or `fail` methods are called based on the outcome of processing the request.
+이 예시에서는 `/my-endpoint`로 들어오는 요청마다 감사 이벤트를 만든다. 요청 처리 결과에 따라 `success`나 `fail` 메서드를 호출한다.
 
-## Naming Conventions
+## 이름 짓기 규칙
 
-When defining audit events, follow these guidelines to ensure consistency and clarity:
+감사 이벤트를 정의할 때는 일관성과 명확성을 위해 다음 지침을 따른다.
 
-- **Use kebab-case:** Event IDs should be in kebab-case (e.g., `user-session`, `file-download`, `entity-fetch`).
-- **`eventId` for Logical Grouping:** The `eventId` represents a broad category or logical group of related operations. For example, `entity-fetch` would group all entity retrieval events. `location-mutate` would group all actions that mutate a location.
-- **`meta.queryType` (or related field) for Specific Actions within a Group:** Use a `meta` field (like `queryType`, `actionType` or similar) to specify the particular action or query that occurred within the broader `eventId` group.
-  - For instance, with `eventId: entity-fetch`, use `meta: { queryType: 'by-id' }` to represent fetching an entity by its ID. Other examples could be:
-    - `meta: { queryType: 'all' }` for fetching all entities.
-    - `meta: { queryType: 'by-query' }` for fetching entities by a query.
-    - `meta: { actionType: 'delete' }` for `eventId: entity-mutate` when an entity was deleted.
-    - `meta: { actionType: 'create' }` for `eventId: location-mutate` when a location was added.
-  - Use `meta` fields to add more context to the event being tracked.
-- **Avoid Redundant Prefixes:** Do not include redundant prefixes related to the plugin ID in your event names. The plugin context is already provided separately.
-- **Clear and Concise:** Choose names that clearly and concisely describe the event being audited.
+- **kebab-case 사용:** 이벤트 ID는 kebab-case로 쓴다(예: `user-session`, `file-download`, `entity-fetch`).
+- **논리적 그룹은 `eventId`로:** `eventId`는 관련 작업을 묶는 넓은 범주나 논리적 그룹을 나타낸다. 예를 들어 `entity-fetch`는 엔티티 조회 이벤트를 모두 묶고, `location-mutate`는 로케이션을 변경하는 동작을 모두 묶는다.
+- **그룹 안의 구체적인 동작은 `meta.queryType`(또는 관련 필드)으로:** `queryType`, `actionType` 같은 `meta` 필드로 넓은 `eventId` 그룹 안에서 실제로 일어난 동작이나 쿼리를 지정한다.
+  - 예를 들어 `eventId: entity-fetch`에서 ID로 엔티티를 조회했다면 `meta: { queryType: 'by-id' }`를 쓴다. 다른 예시는 다음과 같다.
+    - 모든 엔티티 조회는 `meta: { queryType: 'all' }`.
+    - 쿼리로 엔티티 조회는 `meta: { queryType: 'by-query' }`.
+    - 엔티티를 삭제했다면 `eventId: entity-mutate`에 `meta: { actionType: 'delete' }`.
+    - 로케이션을 추가했다면 `eventId: location-mutate`에 `meta: { actionType: 'create' }`.
+  - 추적하는 이벤트에 컨텍스트를 더하려면 `meta` 필드를 쓴다.
+- **중복 접두사 피하기:** 이벤트 이름에 플러그인 ID와 관련된 중복 접두사를 넣지 않는다. 플러그인 컨텍스트는 이미 따로 제공된다.
+- **명확하고 간결하게:** 감사하는 이벤트를 명확하고 간결하게 나타내는 이름을 고른다.
 
-## Common Meta Keys and Values
+## 자주 쓰는 meta 키와 값
 
-The following table details common keys found within the `meta` object of audit events and their formats:
+다음 표는 감사 이벤트의 `meta` 오브젝트에 자주 나오는 키와 그 형식이다.
 
-| Key           | Description                                                                    | Format                                | Example(s)                                                                |
-| ------------- | ------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------- |
-| `queryType`   | Specifies the type of query performed when fetching data.                      | A kebab-case string                   | `all`, `by-id`, `by-name`, `by-query`, `by-refs`, `ancestry`, `by-entity` |
-| `actionType`  | Specifies the type of action performed when modifying data.                    | A kebab-case string                   | `create`, `delete`, `refresh`                                             |
-| `entityRef`   | The full reference of an entity, including kind, namespace, and name.          | `[kind]:[namespace]/[name]`           | `component:default/my-component`, `group:my-org/team-a`                   |
-| `locationRef` | A specific reference to a location being operated on.                          | Any string representing the location. | `url:https://example.com/catalog-info.yaml`, `custom:default/my-location` |
-| `uid`         | The unique identifier of a location or other object involved in the operation. | Any valid unique ID string            | `9a4e740b-e557-427f-b9f2-0d4f092b1c1e`                                    |
+| 키            | 설명                                                          | 형식                              | 예시                                                                      |
+| ------------- | ------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| `queryType`   | 데이터를 조회할 때 수행한 쿼리 유형.                          | kebab-case 문자열                 | `all`, `by-id`, `by-name`, `by-query`, `by-refs`, `ancestry`, `by-entity` |
+| `actionType`  | 데이터를 수정할 때 수행한 동작 유형.                          | kebab-case 문자열                 | `create`, `delete`, `refresh`                                             |
+| `entityRef`   | `kind`, 네임스페이스, 이름을 포함한 엔티티의 전체 참조.       | `[kind]:[namespace]/[name]`       | `component:default/my-component`, `group:my-org/team-a`                   |
+| `locationRef` | 작업 대상 로케이션에 대한 구체적인 참조.                      | 로케이션을 나타내는 임의의 문자열 | `url:https://example.com/catalog-info.yaml`, `custom:default/my-location` |
+| `uid`         | 작업에 관련된 로케이션이나 다른 오브젝트의 고유 식별자.       | 유효한 고유 ID 문자열             | `9a4e740b-e557-427f-b9f2-0d4f092b1c1e`                                    |
 
-By following these conventions, you create a more structured and informative audit trail that is easier to search, filter, and understand. This allows you to better group and understand the events being logged.
+이 규칙을 따르면 검색, 필터링, 이해가 쉬운, 더 구조적이고 유익한 감사 기록이 남는다. 기록되는 이벤트를 더 잘 묶고 이해할 수 있다.
 
-## Audit Event Examples
+## 감사 이벤트 예시
 
-To illustrate how these naming conventions and the meta field are used in practice, the following examples demonstrate typical audit events for common operations.
+이 이름 규칙과 meta 필드를 실제로 어떻게 쓰는지 보여 주기 위해, 다음 예시는 흔한 작업의 전형적인 감사 이벤트를 보여 준다.
 
-**Typical Read Operation Example:**
+**전형적인 읽기 작업 예시:**
 
-For an operation that fetches all entities, a typical audit event would look like this:
+모든 엔티티를 조회하는 작업의 전형적인 감사 이벤트는 다음과 같다.
 
 ```json
 {
@@ -122,9 +122,9 @@ For an operation that fetches all entities, a typical audit event would look lik
 }
 ```
 
-**Typical Write Operation Example:**
+**전형적인 쓰기 작업 예시:**
 
-For an operation that deletes an entity, a typical audit event would look like this:
+엔티티를 삭제하는 작업의 전형적인 감사 이벤트는 다음과 같다.
 
 ```json
 {
@@ -139,28 +139,28 @@ For an operation that deletes an entity, a typical audit event would look like t
 }
 ```
 
-## Practical Examples for Auditor Implementation
+## Auditor 구현 실전 예시
 
-To clarify how to utilize the Auditor feature effectively, we recommend exploring the Catalog Backend. It offers two valuable resources:
+Auditor 기능을 효과적으로 쓰는 방법을 알려면 Catalog Backend를 살펴보기를 권장한다. 여기에는 유용한 자료가 두 가지 있다.
 
-- **Code Implementation Example (createRouter.ts):**
-  - The [`createRouter.ts`](https://github.com/backstage/backstage/blob/master/plugins/catalog-backend/src/service/createRouter.ts) file within the Catalog Backend showcases a practical integration of the `AuditorService` within a Backstage backend plugin.
-  - Specifically, the lines that demonstrate the creation of an audit event. This includes setting critical parameters such as `eventId` and `severityLevel`, as well as incorporating relevant metadata like `queryType` and `entityRef`.
-- **Documentation Example:**
-  - The "Audit Events" section of the Software Catalog [Audit Documentation](../../features/software-catalog/audit-events.md) provides a well-structured example of documenting emitted audit events.
-  - It illustrates how to detail various `eventId` values and their corresponding `meta` fields (e.g., `queryType`, `actionType`) for different plugin operations.
+- **코드 구현 예시(createRouter.ts):**
+  - Catalog Backend의 [`createRouter.ts`](https://github.com/backstage/backstage/blob/master/plugins/catalog-backend/src/service/createRouter.ts) 파일은 Backstage 백엔드 플러그인에 `AuditorService`를 실제로 통합한 예를 보여 준다.
+  - 특히 감사 이벤트를 만드는 줄을 보면 된다. `eventId`, `severityLevel` 같은 핵심 파라미터를 설정하고 `queryType`, `entityRef` 같은 관련 메타데이터를 넣는 방법이 나온다.
+- **문서 예시:**
+  - 소프트웨어 카탈로그 [감사 문서](../../features/software-catalog/audit-events.md)의 "Audit Events" 절은 발생하는 감사 이벤트를 문서화한 좋은 구조의 예시다.
+  - 플러그인 작업별로 다양한 `eventId` 값과 그에 대응하는 `meta` 필드(예: `queryType`, `actionType`)를 자세히 적는 방법을 보여 준다.
 
-These examples provide both a code-level demonstration and a documentation guideline for effectively utilizing the `AuditorService` to manage audit events within your Backstage plugins.
+이 예시는 Backstage 플러그인에서 `AuditorService`로 감사 이벤트를 효과적으로 관리하는 방법을 코드 수준의 시연과 문서화 지침 양쪽으로 보여 준다.
 
-## Severity Log Level Mappings
+## 심각도와 로그 수준 매핑
 
-The Auditor Service provides a way for plugins to log significant events, categorized by their severity. The `severityLogLevelMappings` configuration option enables you to customize how these severity levels are mapped to actual log levels within your Backstage backend, giving you precise control over the verbosity of your audit logs.
+Auditor 서비스는 플러그인이 중요한 이벤트를 심각도별로 분류해 기록할 수 있게 한다. `severityLogLevelMappings` 설정 옵션으로 이 심각도 수준을 Backstage 백엔드의 실제 로그 수준에 어떻게 매핑할지 사용자 정의할 수 있다. 그래서 감사 로그의 상세도를 정밀하게 제어할 수 있다.
 
-### Configuration
+### 설정
 
-The `severityLogLevelMappings` are configured under the `backend.auditor` section of your `app-config.yaml` file. This structure allows you to specify the log level for each severity level supported by the Auditor Service. You can override individual severity levels without changing the entire mapping.
+`severityLogLevelMappings`는 `app-config.yaml` 파일의 `backend.auditor` 섹션에서 설정한다. 이 구조로 Auditor 서비스가 지원하는 심각도 수준마다 로그 수준을 지정할 수 있다. 전체 매핑을 바꾸지 않고 개별 심각도 수준만 오버라이드할 수도 있다.
 
-Example configuration:
+설정 예시:
 
 ```yaml
 backend:
@@ -172,29 +172,31 @@ backend:
       critical: error
 ```
 
-### Severity Levels and Default Mappings
+<a id="severity-levels-and-default-mappings"></a>
 
-The Auditor Service supports the following severity levels:
+### 심각도 수준과 기본 매핑
 
-- `low`: Represents low-importance events, typically informational or debug-level.
-- `medium`: Represents events of moderate importance, requiring some attention.
-- `high`: Represents high-importance events, potentially indicating a problem or security issue.
-- `critical`: Represents critical events, requiring immediate attention.
+Auditor 서비스는 다음 심각도 수준을 지원한다.
 
-By default, these severity levels are mapped to the following log levels:
+- `low`: 중요도가 낮은 이벤트. 보통 정보성 또는 디버그 수준이다.
+- `medium`: 어느 정도 주의가 필요한, 중간 중요도의 이벤트.
+- `high`: 문제나 보안 이슈를 나타낼 수 있는, 중요도가 높은 이벤트.
+- `critical`: 즉각적인 주의가 필요한 치명적인 이벤트.
+
+기본적으로 이 심각도 수준은 다음 로그 수준에 매핑된다.
 
 - `low`: `debug`
 - `medium`: `info`
 - `high`: `info`
 - `critical`: `info`
 
-As a result, medium, high, and critical events are logged as info-level events by default, while low-level events are treated as debug.
+그래서 기본적으로 medium, high, critical 이벤트는 info 수준으로 기록되고, low 수준 이벤트는 debug로 취급된다.
 
-## Separate audit log output
+## 감사 로그 출력 분리하기
 
-By default, audit events use the backend logger. To configure a separate output,
-use `DefaultRootAuditorService` from `@backstage/backend-defaults/auditor` in a
-custom auditor service factory:
+기본적으로 감사 이벤트는 백엔드 로거를 쓴다. 출력을 따로 설정하려면 사용자 정의
+auditor 서비스 팩토리에서 `@backstage/backend-defaults/auditor`의
+`DefaultRootAuditorService`를 쓴다.
 
 ```ts
 import {
@@ -224,12 +226,12 @@ backend.add(
 );
 ```
 
-The separate output uses JSON with timestamps and the `isAuditEvent` field.
-You can provide a custom `format` or `transports`, including Winston 3 formats
-and transports, in the options passed to `create`. Install any dependencies
-needed by your custom formats and transports in your backend package.
+분리된 출력은 타임스탬프와 `isAuditEvent` 필드가 포함된 JSON을 쓴다.
+`create`에 넘기는 옵션에서 Winston 3 형식과 트랜스포트를 포함해 사용자 정의
+`format`이나 `transports`를 지정할 수 있다. 사용자 정의 형식과 트랜스포트에 필요한
+의존성은 백엔드 패키지에 설치한다.
 
-`WinstonRootAuditorService` is a deprecated alias for
-`DefaultRootAuditorService`. The deprecated `WinstonRootAuditorServiceOptions`
-type retains Winston transport members for existing code that inspects or wraps
-transports. Use `DefaultRootAuditorServiceOptions` for new implementations.
+`WinstonRootAuditorService`는 `DefaultRootAuditorService`의 사용 중단된 별칭이다.
+사용 중단된 `WinstonRootAuditorServiceOptions` 타입은 트랜스포트를 검사하거나 감싸는
+기존 코드를 위해 Winston 트랜스포트 멤버를 유지한다. 새 구현에는
+`DefaultRootAuditorServiceOptions`를 쓴다.

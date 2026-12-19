@@ -1,20 +1,20 @@
 ---
-title: Backend Plugin Extension Points
+title: 백엔드 플러그인 익스텐션 포인트
 slug: docs/backend-system/architecture/extension-points
-description: Extension points of backend plugins
+description: 백엔드 플러그인의 익스텐션 포인트
 sidebar:
-  label: Extension Points
+  label: 익스텐션 포인트
 ---
 
-While plugins are able to use static configuration for lightweight forms of customization, you can quickly hit a limit where you need something more powerful to allow users to extend your plugin. For this purpose, the backend system provides a mechanism for plugins to provide extension points, which can be used to expose deeper customizations for your plugin. Extension points are used by modules, which are installed in the backend adjacent to plugins. Modules are covered more in-depth in the [next section](./06-modules.md).
+플러그인은 정적 설정으로 가벼운 수준의 사용자 정의를 지원할 수 있지만, 사용자가 플러그인을 확장할 수 있게 하려면 금방 한계에 부딪힌다. 이럴 때를 위해 백엔드 시스템은 플러그인이 익스텐션 포인트를 제공하는 메커니즘을 갖추고 있다. 익스텐션 포인트로 플러그인의 더 깊은 사용자 정의를 노출할 수 있다. 익스텐션 포인트는 모듈이 사용하며, 모듈은 백엔드에서 플러그인 곁에 설치된다. 모듈은 [다음 절](./06-modules.md)에서 자세히 다룬다.
 
-Extension points are quite similar to services, in that they both encapsulate an interface in a reference object. The key difference is that extension points are registered and provided by plugins themselves, and do not have any factory associated with them. Extension points for a given plugin are also only accessible to modules that extend that same plugin.
+익스텐션 포인트는 서비스와 꽤 비슷하다. 둘 다 참조 오브젝트 안에 인터페이스를 캡슐화한다. 핵심 차이는 익스텐션 포인트는 플러그인 자신이 등록하고 제공하며, 연결된 팩토리가 없다는 점이다. 또한 특정 플러그인의 익스텐션 포인트는 같은 플러그인을 확장하는 모듈만 접근할 수 있다.
 
-Plugin extension points should always be exported from a plugin node library package, for example `@backstage/plugin-catalog-node`. This is to allow for modules to avoid a direct dependency on the plugin, and make it easier to evolve extension points over time. You can export as many different extension points as you want, just be mindful of the complexity of the API surface. It is however often better to export multiple extension points with few methods, rather than few extension points with many methods, as that tends to be easier to maintain.
+플러그인 익스텐션 포인트는 항상 플러그인 node 라이브러리 패키지(예: `@backstage/plugin-catalog-node`)에서 내보내야 한다. 이렇게 하면 모듈이 플러그인에 직접 의존하지 않아도 되고, 익스텐션 포인트를 시간이 지나면서 발전시키기도 쉬워진다. 익스텐션 포인트는 원하는 만큼 내보낼 수 있지만, API 표면의 복잡도는 염두에 두어야 한다. 다만 메서드가 많은 익스텐션 포인트 몇 개보다 메서드가 적은 익스텐션 포인트 여러 개를 내보내는 편이 유지 보수하기 쉬워서 대체로 더 낫다.
 
-## Defining an Extension Point
+## 익스텐션 포인트 정의하기
 
-Extension points are created using the `createExtensionPoint` method from `@backstage/backend-plugin-api`. You need to provide the type, as well as an ID.
+익스텐션 포인트는 `@backstage/backend-plugin-api`의 `createExtensionPoint` 메서드로 만든다. 타입과 ID를 함께 지정해야 한다.
 
 ```ts
 import { createExtensionPoint } from '@backstage/backend-plugin-api';
@@ -29,9 +29,9 @@ export const scaffolderActionsExtensionPoint =
   });
 ```
 
-## Registering an Extension Point
+## 익스텐션 포인트 등록하기
 
-For modules to be able to use your extension point, an implementation of it must be registered by the plugin. This is done using the `registerExtensionPoint` method in the `register` callback of the plugin definition.
+모듈이 익스텐션 포인트를 사용하려면 플러그인이 그 구현을 등록해야 한다. 플러그인 정의의 `register` 콜백에서 `registerExtensionPoint` 메서드로 등록한다.
 
 ```ts
 export const scaffolderPlugin = createBackendPlugin(
@@ -55,7 +55,7 @@ export const scaffolderPlugin = createBackendPlugin(
       env.registerInit({
         deps: { ... },
         async init({ ... }) {
-          // Use the registered actions when setting up the scaffolder ...
+          // 스캐폴더를 설정할 때 등록된 액션을 사용한다 ...
           const installedActions = Array.from(actions.values());
         },
       });
@@ -64,13 +64,13 @@ export const scaffolderPlugin = createBackendPlugin(
 );
 ```
 
-Note that we create a closure that adds to a shared `actions` structure when `addAction` is called by users of your extension point. It is safe for us to then access our `actions` in the `init` method of our plugin, since all modules that extend our plugin will be completely initialized before our plugin gets initialized. That means that at the point where our `init` method is called, all actions have been added and can be accessed.
+익스텐션 포인트 사용자가 `addAction`을 호출하면 공유된 `actions` 구조에 추가하는 클로저를 만들었다는 점에 주목하자. 플러그인을 확장하는 모든 모듈은 플러그인이 초기화되기 전에 완전히 초기화되므로, 플러그인의 `init` 메서드에서 `actions`에 접근해도 안전하다. 즉 `init` 메서드가 호출되는 시점에는 모든 액션이 추가되어 있어 접근할 수 있다.
 
-## Factory-Based Extension Points
+## 팩토리 기반 익스텐션 포인트
 
-In some cases, you may want to be able to attribute startup failures to modules that provided an extension, rather than failing the plugin startup entirely. To do this, you can use a variant of `registerExtensionPoint` that instead of providing a direct implementation, registers a factory function that produces the implementation. This factory receives an `ExtensionPointFactoryContext` with a `reportModuleStartupFailure` method that lets you report startup failures and attribute them to the module.
+경우에 따라 시작 실패가 났을 때 플러그인 시작 전체를 실패시키기보다 익스텐션을 제공한 모듈의 실패로 돌리고 싶을 수 있다. 이때는 구현을 직접 제공하는 대신 구현을 만들어 내는 팩토리 함수를 등록하는 `registerExtensionPoint`의 변형을 쓰면 된다. 이 팩토리는 `ExtensionPointFactoryContext`를 받는데, 여기 있는 `reportModuleStartupFailure` 메서드로 시작 실패를 보고하고 그 원인을 모듈로 돌릴 수 있다.
 
-Here's an example of registering an extension point using a factory:
+다음은 팩토리로 익스텐션 포인트를 등록하는 예다.
 
 ```ts
 import {
@@ -90,13 +90,13 @@ export const examplePlugin = createBackendPlugin({
   register(env) {
     const providers: ProviderEntry[] = [];
 
-    // Using the variant of registerExtensionPoint that takes an options object.
+    // 옵션 오브젝트를 받는 registerExtensionPoint 변형을 사용한다.
     env.registerExtensionPoint({
       extensionPoint: exampleProvidersExtensionPoint,
-      // The factory function produces a separate instance for each module.
+      // 팩토리 함수는 모듈마다 별도 인스턴스를 만든다.
       factory: context => ({
         addProvider(provider) {
-          // Store the context together with the provider so we can report failures later
+          // 나중에 실패를 보고할 수 있도록 컨텍스트를 프로바이더와 함께 저장한다
           providers.push({ provider, context });
         },
       }),
@@ -108,10 +108,10 @@ export const examplePlugin = createBackendPlugin({
         for (const { provider, context } of providers) {
           const connection = await createProviderConnection(provider, database);
           try {
-            // This connects each provider that was installed by a module
+            // 모듈이 설치한 각 프로바이더를 연결한다
             await provider.connect(connection);
           } catch (error: unknown) {
-            // If the connection fails, we can report this as a failure of the module rather than the plugin
+            // 연결에 실패하면 플러그인이 아니라 모듈의 실패로 보고할 수 있다
             assertError(error);
             context.reportModuleStartupFailure({
               error: new ForwardedError('Failed to connect provider', error),
@@ -124,15 +124,17 @@ export const examplePlugin = createBackendPlugin({
 });
 ```
 
-## Module Extension Points
+## 모듈 익스텐션 포인트
 
-Just like plugins, modules can also provide their own extension points. The API for registering and using extension points is the same as for plugins. However, modules should typically only use extension points to allow for complex internal customizations by users of the plugin module. It is therefore preferred to export the extension point directly from the module package, rather than creating a separate node library for that purpose. Extension points exported by a module are used the same way as extension points exported by a plugin, you create your own separate module and declare a dependency on the extension point that you want to interact with.
+플러그인처럼 모듈도 자신만의 익스텐션 포인트를 제공할 수 있다. 익스텐션 포인트를 등록하고 사용하는 API는 플러그인과 같다. 다만 모듈은 보통 플러그인 모듈 사용자가 복잡한 내부 사용자 정의를 할 수 있게 하는 용도로만 익스텐션 포인트를 써야 한다. 그래서 이를 위해 별도의 node 라이브러리를 만들기보다 모듈 패키지에서 익스텐션 포인트를 바로 내보내는 방식을 권장한다. 모듈이 내보낸 익스텐션 포인트도 플러그인이 내보낸 익스텐션 포인트와 같은 방식으로 사용한다. 별도의 모듈을 만들고, 상호 작용할 익스텐션 포인트에 대한 의존성을 선언하면 된다.
 
-## Extension Point Design
+<a id="extension-point-design"></a>
 
-Designing the extension point interface requires careful consideration. It is a public API surface that your plugin will need to maintain over time. Keep in mind that the installation of modules is an intentional action by the user, meaning you can always design an extension point interface for additions only. For example, there is no need for the `scaffolderActionsExtensionPoint` to support removal of actions, since the user can just uninstall the module that added the action.
+## 익스텐션 포인트 설계
 
-Another pattern that can be used is a type of singleton pattern where the extension point is used to add or override some default behavior. For example, let's say the scaffolder wants to expose a way to customize the execution of template tasks. It wouldn't really make sense to allow multiple modules to each add their own task runners, so instead we use a setter to ensure that only one task runner is installed, throwing an error if any other module tries to install another task runner.
+익스텐션 포인트 인터페이스는 신중하게 설계해야 한다. 플러그인이 오랫동안 유지해야 하는 공개 API 표면이기 때문이다. 모듈 설치는 사용자의 의도적인 행동이므로, 익스텐션 포인트 인터페이스는 항상 추가만 하도록 설계해도 된다는 점을 기억하자. 예를 들어 `scaffolderActionsExtensionPoint`는 액션 제거를 지원할 필요가 없다. 사용자가 해당 액션을 추가한 모듈을 제거하면 되기 때문이다.
+
+또 다른 패턴은 일종의 싱글턴 패턴으로, 익스텐션 포인트를 기본 동작을 추가하거나 오버라이드하는 데 쓰는 방식이다. 예를 들어 스캐폴더(Scaffolder)가 템플릿 태스크 실행을 사용자 정의하는 방법을 노출하려 한다고 하자. 여러 모듈이 각자 태스크 러너를 추가하게 하는 것은 맞지 않으므로, 대신 setter를 써서 태스크 러너가 하나만 설치되게 하고 다른 모듈이 또 설치하려 하면 오류를 던진다.
 
 ```ts
 interface ScaffolderTaskRunnerExtensionPoint {
@@ -140,4 +142,4 @@ interface ScaffolderTaskRunnerExtensionPoint {
 }
 ```
 
-If you want to make breaking changes to an extension point that already has some usage, we recommend that you instead deprecate the existing one and create a new one with a different name. You might want to use a completely new name, but you can also suffix the existing one with a version number, for example `scaffolderActionsV2ExtensionPoint`.
+이미 사용 중인 익스텐션 포인트에 호환성을 깨는 변경을 하려면, 기존 익스텐션 포인트를 사용 중단(deprecated)으로 표시하고 다른 이름으로 새로 만들기를 권장한다. 완전히 새로운 이름을 써도 되고, 기존 이름 끝에 버전 번호를 붙여도 된다. 예: `scaffolderActionsV2ExtensionPoint`.

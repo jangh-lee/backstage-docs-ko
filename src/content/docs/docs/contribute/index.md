@@ -1,12 +1,12 @@
 ---
-title: Contributors
-description: Documentation on how to get set up for doing development on the Backstage repository
+title: 기여자
+description: Backstage 리포지터리에서 개발을 하기 위한 준비 방법 문서
 ---
 
-Our vision for Backstage is for it to become the trusted standard toolbox (read: UX layer) for the open source infrastructure landscape. Think of it like Kubernetes for developer experience. We realize this is an ambitious goal and we can’t do it alone.
+Backstage의 비전은 오픈 소스 인프라 생태계에서 신뢰받는 표준 도구 모음(즉, UX 계층)이 되는 것이다. 개발자 경험을 위한 쿠버네티스라고 생각하면 된다. 야심 찬 목표이고, 혼자서는 이룰 수 없다는 것을 알고 있다.
 
-Therefore, we want to create a strong community of contributors — all working together to create the kind of delightful experience that our developers deserve.
+그래서 개발자가 누려야 할 즐거운 경험을 함께 만들어 가는 탄탄한 기여자 커뮤니티를 만들고자 한다.
 
-Contributions are welcome, and they are greatly appreciated! Every little bit helps, and credit will always be given. ❤️
+기여는 언제나 환영하며 무척 감사하게 생각한다! 작은 기여도 도움이 되고, 기여한 공로는 항상 인정한다. ❤️
 
-To get you started, we've put together a [Contributors Guide in the Backstage GitHub repo](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md) that has all the information you need.
+시작을 돕기 위해 필요한 정보를 모두 담은 [Backstage GitHub 리포지터리의 기여자 가이드](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md)를 마련해 두었다.

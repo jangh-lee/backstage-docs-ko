@@ -1,40 +1,27 @@
 ---
-title: Package Role Migration
-description: Guide for how to migrate packages to use the new role utility
+title: 패키지 역할 마이그레이션
+description: 패키지가 새 역할 유틸리티를 사용하도록 마이그레이션하는 방법을 안내하는 가이드
 ---
 
-The Backstage CLI has introduced the concept of package roles, whose purpose is to
-enable more powerful tooling, optimizations, and leaner package configuration. More background and
-information about the change can be found in the [original RFC](https://github.com/backstage/backstage/issues/8729) and the [FAQ](#faq) on this page.
+Backstage CLI는 패키지 역할(package role)이라는 개념을 도입했다. 더 강력한 도구와 최적화를 가능하게 하고 패키지 설정을 간결하게 만들기 위해서다. 이 변경의 배경과 자세한 내용은 [원본 RFC](https://github.com/backstage/backstage/issues/8729)와 이 페이지의 [FAQ](#faq)에서 볼 수 있다.
 
-Package roles are implemented through a well-known `"backstage"."role"` field in the
-`package.json` of each package. There are a handful of roles defined so far, and it
-is not possible to use values outside the [set of predefined roles](../tooling/cli/02-build-system.md#package-roles).
+패키지 역할은 각 패키지의 `package.json`에 있는 잘 알려진 `"backstage"."role"` 필드로 구현된다. 지금까지 정의된 역할은 몇 가지이며, [미리 정의된 역할 집합](../tooling/cli/02-build-system.md#package-roles) 밖의 값은 쓸 수 없다.
 
-With roles in place in all packages, the Backstage CLI is able to automatically
-determine how to handle each package. For example, the different build commands
-have been replaced by a single one that instead knows how to build each role.
-The test and lint configurations are also selected automatically based on the role, and
-a new category of `repo` commands have been introduced in the CLI, which are able
-to operate across all packages simultaneously.
+모든 패키지에 역할이 있으면 Backstage CLI가 각 패키지를 어떻게 다룰지 자동으로 판단한다. 예를 들어 여러 빌드 명령이 하나로 통합되었고, 이 명령은 각 역할에 맞게 빌드하는 방법을 안다. 테스트와 린트 설정도 역할에 따라 자동으로 선택된다. CLI에는 `repo` 명령이라는 새 범주도 추가되어, 모든 패키지를 한 번에 대상으로 작업할 수 있다.
 
-Package roles have been used in the Backstage main repository for a while, and
-we now recommend that all Backstage projects are migrated to use package roles.
+패키지 역할은 Backstage 메인 리포지터리에서 한동안 사용되어 왔다. 이제 모든 Backstage 프로젝트를 패키지 역할을 사용하도록 마이그레이션하기를 권장한다.
 
-## Migration
+## 마이그레이션
 
-In order to make the migration as smooth as possible `@backstage/cli` provides
-a number of migration utilities. Using these in combination with some manual review
-and optional steps should be all you need to migrate to package roles in most projects.
+마이그레이션이 최대한 매끄럽게 진행되도록 `@backstage/cli`는 여러 마이그레이션 유틸리티를 제공한다. 대부분의 프로젝트에서는 이 유틸리티와 약간의 수동 검토, 선택 단계만 거치면 패키지 역할로 마이그레이션할 수 있다.
 
-Before you begin the migration, make sure you have updated to the most recent version of
-the `@backstage/cli`.
+마이그레이션을 시작하기 전에 `@backstage/cli`를 최신 버전으로 업데이트했는지 확인한다.
 
-### TL;DR, Step 1-4:
+### 요약, 1~4단계
 
-This is a shorter version of all of the steps below, in case you're in a hurry.
+시간이 없을 때를 위해 아래 모든 단계를 짧게 줄인 버전이다.
 
-Run the following commands:
+다음 명령을 실행한다.
 
 ```sh
 yarn backstage-cli migrate package-roles
@@ -42,24 +29,23 @@ yarn backstage-cli migrate package-scripts
 yarn backstage-cli migrate package-lint-configs
 ```
 
-Have a look at the new commands under `yarn backstage-cli repo`, and switch to them wherever you can. They tend to be much faster compared to their `lerna` equivalents.
+`yarn backstage-cli repo` 아래의 새 명령을 살펴보고, 가능한 곳에서는 이 명령으로 바꾼다. 대체하는 `lerna` 명령보다 훨씬 빠른 경우가 많다.
 
-### Step 1 - Add package roles
+### 1단계 - 패키지 역할 추가
 
-The first step is to add the `"backstage"."role"` field to each package. This can of course be done manually, but the following command will attempt to automatically detect the role of each package in your project:
+첫 단계는 각 패키지에 `"backstage"."role"` 필드를 추가하는 것이다. 직접 추가해도 되지만, 다음 명령은 프로젝트의 각 패키지 역할을 자동으로 감지하려고 시도한다.
 
 ```sh
 yarn backstage-cli migrate package-roles
 ```
 
-The automatic detection is not perfect, so it is recommended to manually review the
-roles that were assigned to each package.
-You can use the [package role definitions](../tooling/cli/02-build-system.md#package-roles) as a reference.
+자동 감지가 완벽하지는 않으므로 각 패키지에 할당된 역할을 직접 검토하기를 권장한다.
+[패키지 역할 정의](../tooling/cli/02-build-system.md#package-roles)를 참고할 수 있다.
 
-### Step 2 - Migrate package scripts
+### 2단계 - 패키지 스크립트 마이그레이션
 
-The migration to package roles also introduces a new `package` command category to the CLI.
-Each command under the `package` category is designed to be mapped directly to an entry in `"scripts"` in `package.json`. These commands replace the existing commands like `build`, `app:build`, `lint`, and `test`. They look something like this:
+패키지 역할로 마이그레이션하면 CLI에 `package`라는 새 명령 범주도 생긴다.
+`package` 범주의 각 명령은 `package.json`의 `"scripts"` 항목에 그대로 대응하도록 설계되었다. 이 명령은 `build`, `app:build`, `lint`, `test` 같은 기존 명령을 대체한다. 다음과 같은 모양이다.
 
 ```json
 {
@@ -72,67 +58,67 @@ Each command under the `package` category is designed to be mapped directly to a
 }
 ```
 
-Every package role has a fixed set of recommended scripts. It is strongly recommended that you use these scripts, as it allows for optimizations in other parts of the CLI. You can migrate to using all of these scripts by running the following command:
+패키지 역할마다 권장하는 스크립트 집합이 정해져 있다. 이 스크립트를 쓰면 CLI의 다른 부분에서 최적화가 가능하므로 사용을 강력히 권장한다. 다음 명령을 실행하면 이 스크립트를 모두 사용하도록 마이그레이션할 수 있다.
 
 ```sh
 yarn backstage-cli migrate package-scripts
 ```
 
-The migration command also carries over any existing flags that were being passed in the old scripts.
+마이그레이션 명령은 기존 스크립트에 전달하던 플래그도 그대로 가져온다.
 
-If you in the end do not want to use this exact script setup, it is still recommended to migrate to using the `package` commands, as the top-level commands will be deprecated and removed. If you don't want to use package roles either, you can pass an explicit role to some of the package commands, for example `yarn backstage-cli package build --role web-library`.
+결국 이 스크립트 구성을 그대로 쓰고 싶지 않더라도 `package` 명령으로 마이그레이션하기를 권장한다. 최상위 명령은 사용 중단(deprecated)된 뒤 제거될 예정이기 때문이다. 패키지 역할도 쓰고 싶지 않다면 일부 package 명령에 역할을 명시해서 전달할 수 있다. 예를 들면 `yarn backstage-cli package build --role web-library`다.
 
-### Step 3 - Migrate package ESLint configurations
+### 3단계 - 패키지 ESLint 설정 마이그레이션
 
-An area that has been simplified as part of the move to package roles is the ESLint configuration. Rather than having each package select which configuration they want (and getting it wrong), they now use a shared configuration factory that utilizes the package role. You can read more about the new configuration setup in the [build system documentation](../tooling/cli/02-build-system.md#linting).
+패키지 역할로 옮기면서 단순해진 영역이 ESLint 설정이다. 이전에는 각 패키지가 원하는 설정을 직접 골라야 했고 잘못 고르는 경우도 있었다. 이제는 패키지 역할을 활용하는 공유 설정 팩토리를 쓴다. 새 설정 방식은 [빌드 시스템 문서](../tooling/cli/02-build-system.md#linting)에서 자세히 볼 수 있다.
 
-To migrate the ESLint configuration of all packages in your project, run the following command:
+프로젝트의 모든 패키지의 ESLint 설정을 마이그레이션하려면 다음 명령을 실행한다.
 
 ```sh
 yarn backstage-cli migrate package-lint-configs
 ```
 
-This will migrate all existing `.eslintrc.js` that extend the old configuration from `@backstage/cli`, as well as carry over any additional configuration.
+이 명령은 `@backstage/cli`의 기존 설정을 확장하는 모든 `.eslintrc.js`를 마이그레이션하고, 추가로 둔 설정도 그대로 가져온다.
 
-### Step 4 - Use `backstage-cli repo`
+### 4단계 - `backstage-cli repo` 사용
 
-The Backstage CLI recently introduced a new `repo` command category, which houses commands that operate on an entire monorepo at once. These commands work particularly well once packages have been migrated to use roles, as that allows for some very effective optimizations. It is typically much faster to use these commands compared to using tools like `lerna`, as they're able to avoid the overhead of calling package scripts through `yarn` and can operate on multiple packages at once. You can read more about the `repo` command in the [CLI command documentation](../tooling/cli/module-build.md#repo-build).
+Backstage CLI에는 최근 모노레포 전체를 한 번에 다루는 명령을 모아 둔 `repo` 명령 범주가 새로 생겼다. 패키지를 역할을 쓰도록 마이그레이션하고 나면 매우 효과적인 최적화가 가능해져서 이 명령이 특히 잘 동작한다. 이 명령은 `yarn`을 거쳐 패키지 스크립트를 호출하는 오버헤드를 피하고 여러 패키지를 한 번에 처리할 수 있으므로, 보통 `lerna` 같은 도구보다 훨씬 빠르다. `repo` 명령은 [CLI 명령 문서](../tooling/cli/module-build.md#repo-build)에서 자세히 볼 수 있다.
 
-The way to execute this step of the migration is not as well defined as the previous steps, as it depends on what your development and CI/CD setup looks like. Look for the following patterns to replace in your root `package.json` as well as CI/CD setup:
+이 마이그레이션 단계를 수행하는 방법은 개발 환경과 CI/CD 구성에 따라 달라지므로 앞선 단계만큼 명확하게 정해져 있지 않다. 루트 `package.json`과 CI/CD 구성에서 다음 패턴을 찾아 바꾼다.
 
-- Commands that lint the entire repo should be replaced with `yarn backstage-cli repo lint` along with a `--since` flag if needed. For example this:
+- 리포지터리 전체를 린트하는 명령은 `yarn backstage-cli repo lint`로 바꾸고, 필요하면 `--since` 플래그를 함께 쓴다. 예를 들어 다음 명령은
 
   ```sh
   lerna run lint --since origin/master --
   ```
 
-  would be replaced by the following:
+  다음으로 바꾼다.
 
   ```sh
   backstage-cli repo lint --since origin/master
   ```
 
-- In places where the entire repo is being built, use `yarn backstage-cli repo build`, which also supports the `--since` flag. The migration here is a bit more nuanced as it depends on why you are building all packages.
-  - If you are building all packages to **verify** that you are able to build them, you most likely want `backstage-cli repo build --all`. The `--all` flag signals that bundled packages like `packages/app` and `packages/backend` should be built as well. Pair this up with a `--since` flag in CI to avoid needing to build all packages.
-  - If you are building all packages to **publish** them, then `backstage-cli repo build` is enough, as it builds all published packages.
-  - If you are building all packages to **deploy** them, you likely don't want to use the `repo` command at all, simply call `yarn build` in the packages you want to deploy instead. For example, if you are deploying the backend with a docker host build, it's enough to call `yarn build` inside `packages/backend`. In a standard `@backstage/create-app` there is also a shorthand for building the backend from the root, `yarn build:backend`.
+- 리포지터리 전체를 빌드하는 곳에는 `yarn backstage-cli repo build`를 쓴다. 이 명령도 `--since` 플래그를 지원한다. 모든 패키지를 빌드하는 이유에 따라 마이그레이션 방법이 조금씩 다르다.
+  - 빌드가 되는지 **검증**하려고 모든 패키지를 빌드한다면 `backstage-cli repo build --all`이 알맞을 가능성이 높다. `--all` 플래그는 `packages/app`, `packages/backend` 같은 번들 패키지도 빌드하라는 뜻이다. CI에서는 `--since` 플래그와 함께 써서 모든 패키지를 빌드하지 않아도 되게 한다.
+  - **퍼블리시**하려고 모든 패키지를 빌드한다면 `backstage-cli repo build`로 충분하다. 퍼블리시되는 모든 패키지를 빌드하기 때문이다.
+  - **배포**하려고 모든 패키지를 빌드한다면 `repo` 명령을 쓰지 않는 편이 낫다. 대신 배포할 패키지 안에서 `yarn build`를 호출하면 된다. 예를 들어 도커 호스트 빌드로 백엔드를 배포한다면 `packages/backend` 안에서 `yarn build`를 호출하면 충분하다. 표준 `@backstage/create-app`에는 루트에서 백엔드를 빌드하는 축약 명령 `yarn build:backend`도 있다.
 
 ## FAQ
 
-### Why were package roles introduced?
+### 패키지 역할을 왜 도입했나?
 
-To keep configuration lean, allow for more utilities and tooling, and to enable optimizations in the build system. You can read more about the reasoning in the [original RFC](https://github.com/backstage/backstage/issues/8729).
+설정을 간결하게 유지하고, 더 많은 유틸리티와 도구를 지원하고, 빌드 시스템에서 최적화를 가능하게 하기 위해서다. 이유는 [원본 RFC](https://github.com/backstage/backstage/issues/8729)에서 자세히 볼 수 있다.
 
-### Do I have to migrate to using package roles?
+### 반드시 패키지 역할을 쓰도록 마이그레이션해야 하나?
 
-Short answer - yes.
+짧게 답하면 그렇다.
 
-Longer answer - mostly, you can get around having to declare the role of your packages by instead explicitly declaring the role in the command invocation or configuration. For example, the `app:build` command will go away, but you can replace it with `package build --role frontend` if you don't want to declare the role in `package.json` . It is however strongly recommended to declare the package roles.
+길게 답하면 대부분 그렇다. 명령을 호출하거나 설정할 때 역할을 명시하면 패키지에 역할을 선언하지 않고도 쓸 수 있다. 예를 들어 `app:build` 명령은 없어질 예정이지만, `package.json`에 역할을 선언하고 싶지 않다면 `package build --role frontend`로 대체할 수 있다. 그래도 패키지 역할은 선언하기를 강력히 권장한다.
 
-### I have a package where none of the existing roles apply
+### 기존 역할 중 어느 것도 맞지 않는 패키지가 있다
 
-The `web-library`, `node-library` and `common-library` roles are general purpose roles that should cover most use cases. If you feel like none of those roles work for you, then please open an issue in the [Backstage repo](https://github.com/backstage/backstage) and suggest the addition of a new role.
+`web-library`, `node-library`, `common-library` 역할은 범용 역할이라 대부분의 유스케이스를 포괄한다. 이 중 어느 역할도 맞지 않는다고 생각되면 [Backstage 리포지터리](https://github.com/backstage/backstage)에 이슈를 열고 새 역할 추가를 제안한다.
 
-### Should I include the role in published packages?
+### 퍼블리시하는 패키지에도 역할을 포함해야 하나?
 
-Yes. While there is nothing that will consume the role at the moment, it is likely that future tooling will be able to provide a better experience for users when published packages include the role.
+그렇다. 지금은 이 역할을 사용하는 곳이 없지만, 퍼블리시된 패키지에 역할이 포함되어 있으면 앞으로 도구가 사용자에게 더 나은 경험을 제공할 가능성이 높다.

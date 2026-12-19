@@ -1,26 +1,26 @@
 ---
-title: Persisting your TODOs
+title: 할 일 영속화하기
 slug: docs/golden-path/plugins/backend/persistence
-description: How to add database persistence to your backend plugin
+description: 백엔드 플러그인에 데이터베이스 영속성을 추가하는 방법
 ---
 
-## Saving Plugin State Indefinitely
+## 플러그인 상태를 영구히 저장하기
 
-You may have noticed that your list of TODOs disappears after you restart your Backstage backend. The general flow to restart your backend without having to rerun `yarn start` is to press ENTER on the terminal running `yarn start`. This will force the Backstage backend to restart completely, wiping out any in memory data and starting everything from scratch -- everything except your database.
+Backstage 백엔드를 재시작하면 할 일 목록이 사라지는 것을 봤을 것이다. `yarn start`를 다시 실행하지 않고 백엔드를 재시작하려면 `yarn start`를 실행 중인 터미널에서 ENTER를 누른다. 그러면 Backstage 백엔드가 완전히 재시작되어 메모리에 있던 데이터는 모두 지워지고 모든 것이 처음부터 다시 시작된다. 데이터베이스만은 예외다.
 
-The generated app uses a temporary PostgreSQL database for local development. Once your plugin saves TODOs to this database, they will survive backend reloads within the same `yarn start` session. Starting a new session gives you an empty database.
+생성된 앱은 로컬 개발에 임시 PostgreSQL 데이터베이스를 쓴다. 플러그인이 할 일을 이 데이터베이스에 저장하면, 같은 `yarn start` 세션 안에서는 백엔드를 다시 불러와도 할 일이 남는다. 새 세션을 시작하면 데이터베이스는 비어 있다.
 
-### What does our data look like at rest?
+### 저장된 데이터는 어떤 모양일까?
 
-Writing to a database requires a table, which requires us to chat quickly about what we want to store. Our TODO object with `title`, `id`, `createdBy` and `createdAt` keys is a good fit to map 1:1 with our database schema.
+데이터베이스에 쓰려면 테이블이 필요하고, 그러려면 무엇을 저장할지 먼저 간단히 정해야 한다. `title`, `id`, `createdBy`, `createdAt` 키로 이뤄진 할 일 객체는 데이터베이스 스키마와 1:1로 대응시키기에 알맞다.
 
-## Adding the `databaseService` to your plugin
+## 플러그인에 `databaseService` 추가하기
 
-### The plumbing
+### 기본 배선
 
-To start, let's just plumb through the general `databaseService` usage we expect.
+먼저 `databaseService`를 쓰는 일반적인 흐름을 연결해 두자.
 
-First, add a new service dependency on `databaseService`,
+먼저 `databaseService` 서비스 의존성을 추가한다.
 
 ```diff title="src/services/TodoListService.ts"
 
@@ -41,7 +41,7 @@ export const todoListServiceRef = createServiceRef<Expand<TodoListService>>({
 });
 ```
 
-We then need to add it to our service,
+그다음 이를 서비스에 추가한다.
 
 ```diff title="src/services/TodoListService.ts"
 +import type { Knex } from 'knex';
@@ -80,31 +80,31 @@ export class TodoListService {
   }
 ```
 
-And with that, we have an isolated `knex` client to communicate with our database!
+이제 데이터베이스와 통신할 수 있는, 다른 플러그인과 분리된 `knex` 클라이언트가 생겼다.
 
-### Creating your table
+### 테이블 만들기
 
-Unfortunately, without tables in our database, our `knex` client is not doing much. We need to create a _migration_. Knex stores migrations as JavaScript/TypeScript files that get executed as part of a call to `knex.migrate.latest()`. By default, these are stored in a `migrations/` directory.
+그런데 데이터베이스에 테이블이 없으면 `knex` 클라이언트가 할 수 있는 일이 별로 없다. _마이그레이션_ 을 만들어야 한다. Knex는 마이그레이션을 JavaScript/TypeScript 파일로 저장하고, `knex.migrate.latest()`를 호출할 때 이 파일을 실행한다. 기본적으로 `migrations/` 디렉터리에 저장한다.
 
-Let's get started. First, we need to install `knex` as a dependency so both its CLI and imported `Knex` types are available,
+시작해 보자. 먼저 `knex` CLI와 가져온 `Knex` 타입을 모두 쓸 수 있도록 `knex`를 의존성으로 설치한다.
 
 ```bash
 yarn workspace @internal/backstage-plugin-todo-backend add knex
 ```
 
-Now, running this command will scaffold a file in that `migrations/` directory for us.
+이제 다음 명령을 실행하면 `migrations/` 디렉터리에 파일이 스캐폴딩된다.
 
 ```bash
 yarn workspace @internal/backstage-plugin-todo-backend knex migrate:make init --migrations-directory ./migrations
 ```
 
-This should spit out a message like
+다음과 같은 메시지가 출력된다.
 
 ```bash
 Created Migration: ~/Projects/backstage/backstage/plugins/todo-backend/migrations/20260323130057_init.js
 ```
 
-Let's open that file,
+이 파일을 열어 보자.
 
 ```js
 /**
@@ -124,9 +124,9 @@ exports.down = function down(knex) {
 };
 ```
 
-You can see two functions, `up` and `down`. `up` is called to apply a migration and `down` is used to undo a previous migration. These should be reversible - if you call `up` and then `down` the database should generally be in the same state if those commands hadn't been run.
+`up`과 `down` 두 함수가 있다. `up`은 마이그레이션을 적용할 때 호출하고, `down`은 앞서 적용한 마이그레이션을 되돌릴 때 쓴다. 두 함수는 서로 되돌릴 수 있어야 한다. `up`을 호출한 뒤 `down`을 호출하면 데이터베이스가 대체로 두 명령을 실행하기 전과 같은 상태여야 한다.
 
-Let's create our table,
+테이블을 만들어 보자.
 
 ```diff
 - exports.up = function up(knex) {
@@ -142,9 +142,9 @@ Let's create our table,
 };
 ```
 
-You'll notice that we use `snake_case` instead of `camelCase` - that's how SQL is conventionally written.
+`camelCase`가 아니라 `snake_case`를 쓰는 점에 주목하자. SQL은 관례상 이렇게 쓴다.
 
-Let's make sure that we don't forget to add a `down` migration as well!
+`down` 마이그레이션도 빠뜨리지 말고 추가하자.
 
 ```diff
 /**
@@ -156,7 +156,7 @@ Let's make sure that we don't forget to add a `down` migration as well!
 };
 ```
 
-Now, we need to actually tell our `knex` client to automatically apply these migrations. We'll add the `database` service to our plugin's `init` function.
+이제 `knex` 클라이언트가 이 마이그레이션을 자동으로 적용하도록 해야 한다. 플러그인의 `init` 함수에 `database` 서비스를 추가한다.
 
 ```diff title="src/plugin.ts"
 import {
@@ -204,13 +204,13 @@ createBackendPlugin,
 
 ```
 
-Walking through what we've written -
+작성한 코드를 하나씩 살펴보자.
 
-1. `database.migrations?.skip` - convention for migrations to allow them to be skipped through config.
-1. `const migrationsDir = resolvePackagePath` - ensure the correct migrations directory is passed regardless of environment.
-1. `await knex.migrate.latest(` - actually run the migration, calls our `up` method we wrote above.
+1. `database.migrations?.skip`: 설정으로 마이그레이션을 건너뛸 수 있게 하는 관례다.
+1. `const migrationsDir = resolvePackagePath`: 환경과 관계없이 올바른 마이그레이션 디렉터리를 전달한다.
+1. `await knex.migrate.latest(`: 마이그레이션을 실제로 실행한다. 위에서 작성한 `up` 메서드를 호출한다.
 
-We also need to do 1 more thing
+한 가지 더 해야 한다.
 
 ```diff title="package.json"
 "files": [
@@ -220,13 +220,13 @@ We also need to do 1 more thing
   ],
 ```
 
-This will make sure the migrations in our plugin work for all users.
+이렇게 하면 플러그인의 마이그레이션이 모든 사용자에게서 동작한다.
 
-For those who want more details, the full [Knex migration docs](https://knexjs.org/guide/migrations.html#migration-cli) are very informative!
+자세한 내용이 궁금하다면 [Knex 마이그레이션 문서](https://knexjs.org/guide/migrations.html#migration-cli) 전체를 참고하자.
 
-### Defining our types
+### 타입 정의하기
 
-Now that we have our table, we need to add types for it to protect against runtime incompatibilities. For now, these are hand written.
+테이블이 생겼으니 런타임 비호환을 막도록 이 테이블의 타입을 추가해야 한다. 여기서는 직접 작성한다.
 
 ```diff title="src/services/TodoListService.ts"
 +export interface TodoDatabaseRow {
@@ -244,7 +244,7 @@ export interface TodoItem {
 }
 ```
 
-Notice the change to snake case as it has to match the database schema we have above. Now we need to transform `TodoItem` to `TodoDatabaseRow` for writes and `TodoDatabaseRow` to `TodoItem` for reads.
+위의 데이터베이스 스키마와 맞아야 하므로 스네이크 케이스로 바뀐 점에 주목하자. 이제 쓸 때는 `TodoItem`을 `TodoDatabaseRow`로, 읽을 때는 `TodoDatabaseRow`를 `TodoItem`으로 변환해야 한다.
 
 ```diff title="src/services/TodoListService.ts"
   private constructor(
@@ -276,11 +276,11 @@ Notice the change to snake case as it has to match the database schema we have a
 +  }
 ```
 
-And that's it! You're now set up to actually read from and write to your database.
+이것으로 끝이다. 이제 데이터베이스에서 실제로 읽고 쓸 준비가 됐다.
 
-### Writing to your table
+### 테이블에 쓰기
 
-Creating your table was a solid chunk of work - thankfully, writing to it is going to be much easier!
+테이블을 만드는 일은 꽤 큰 작업이었다. 다행히 테이블에 쓰는 일은 훨씬 쉽다.
 
 ```diff title="src/services/TodoListService.ts"
 
@@ -304,11 +304,11 @@ Creating your table was a solid chunk of work - thankfully, writing to it is goi
   }
 ```
 
-We've basically just updated our service call to use `this.#database` instead of `this.#storedTodos`.
+서비스 호출이 `this.#storedTodos` 대신 `this.#database`를 쓰도록 바꿨을 뿐이다.
 
-### Reading from your table
+### 테이블에서 읽기
 
-Now that we have things in our database, how do we actually get them back out again?
+데이터베이스에 데이터가 들어갔으니, 다시 꺼내려면 어떻게 해야 할까?
 
 ```diff title="src/services/TodoListService.ts"
 
@@ -330,10 +330,10 @@ Now that we have things in our database, how do we actually get them back out ag
   }
 ```
 
-And we're done!
+이것으로 끝이다.
 
-## Testing your changes
+## 변경 사항 테스트하기
 
-To validate this flow, let's use the same commands that we ran in [the last section of this guide](./002-poking-around.md#testing-locally).
+이 흐름을 확인하려면 [이 가이드의 지난 절](./002-poking-around.md#testing-locally)에서 실행한 명령을 그대로 쓴다.
 
-If everything is working correctly, you will see the same response that you did last time.
+모든 것이 올바르게 동작하면 지난번과 같은 응답이 나온다.

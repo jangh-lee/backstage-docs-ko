@@ -1,27 +1,26 @@
 ---
-title: Testing Backend Plugins and Modules
+title: 백엔드 플러그인과 모듈 테스트하기
 slug: docs/backend-system/building-plugins-and-modules/testing
-description: Learn how to test your backend plugins and modules
+description: 백엔드 플러그인과 모듈을 테스트하는 방법을 알아본다
 sidebar:
-  label: Testing
+  label: 테스트
 ---
 
-Utilities for testing backend plugins and modules are available in
-`@backstage/backend-test-utils`. This section describes those facilities.
+백엔드 플러그인과 모듈을 테스트하는 유틸리티는
+`@backstage/backend-test-utils`에 있다. 이 절에서는 그 기능을 설명한다.
 
-## Testing Backend Plugins and Modules
+## 백엔드 플러그인과 모듈 테스트하기
 
-To facilitate testing of backend plugins and modules, the
-`@backstage/backend-test-utils` package provides a `startTestBackend` function
-which starts up an entire backend harness, complete with a number of mock
-services. You can then provide overrides for services whose behavior you need to
-adjust for the test run. The function also accepts a number of _features_ (a
-collective term for backend [plugins](../architecture/04-plugins.md) and
-[modules](../architecture/06-modules.md)), that are the subjects of the test.
+백엔드 플러그인과 모듈을 쉽게 테스트할 수 있도록
+`@backstage/backend-test-utils` 패키지는 `startTestBackend` 함수를 제공한다.
+이 함수는 여러 목(mock) 서비스를 갖춘 백엔드 하네스 전체를 띄운다. 테스트 실행에
+맞게 동작을 바꿔야 하는 서비스가 있으면 오버라이드를 넘기면 된다. 이 함수는
+테스트 대상인 _기능_(백엔드 [플러그인](../architecture/04-plugins.md)과
+[모듈](../architecture/06-modules.md)을 함께 이르는 말)도 여러 개 받는다.
 
-The function returns an HTTP server instance which can be used together with
-e.g. `supertest` to easily test the actual REST service surfaces of plugins who
-register routes with [the HTTP router service API](../core-services/01-index.md).
+이 함수는 HTTP 서버 인스턴스를 반환한다. 이 인스턴스를 `supertest` 등과 함께 쓰면
+[HTTP 라우터 서비스 API](../core-services/01-index.md)로 라우트를 등록한 플러그인의
+실제 REST 서비스 영역을 쉽게 테스트할 수 있다.
 
 ```ts
 import { mockServices, startTestBackend } from '@backstage/backend-test-utils';
@@ -49,32 +48,31 @@ describe('myPlugin', () => {
 });
 ```
 
-This example shows how to access the mock service factories and
-pass options to them, which will override the default mock services.
+이 예시는 목 서비스 팩토리에 접근해 옵션을 넘기는 방법을 보여 준다. 이렇게 하면
+기본 목 서비스를 오버라이드한다.
 
-The returned server also has a `port()` method which returns the dynamically
-bound listening port. You can use this to perform lower level network
-interactions with the running test service.
+반환된 서버에는 동적으로 할당된 수신 포트를 반환하는 `port()` 메서드도 있다.
+실행 중인 테스트 서비스와 더 낮은 수준의 네트워크 상호 작용을 할 때 쓸 수 있다.
 
-### mock services
+### 목 서비스
 
-The [`mockServices`](https://backstage.io/api/stable/modules/_backstage_backend-test-utils.index.mockServices.html) object from `@backstage/backend-test-utils` provides service factory functions, and mocks for all core services that you can use to verify interactions between plugin and services.
+`@backstage/backend-test-utils`의 [`mockServices`](https://backstage.io/api/stable/modules/_backstage_backend-test-utils.index.mockServices.html) 오브젝트는 모든 코어 서비스의 서비스 팩토리 함수와 목을 제공한다. 이것으로 플러그인과 서비스 사이의 상호 작용을 검증할 수 있다.
 
-All mock services provide a factory function that is sufficient for most tests. Here's an example:
+모든 목 서비스는 대부분의 테스트에 충분한 팩토리 함수를 제공한다. 예시는 다음과 같다.
 
 ```ts
 const fakeConfig = { myPlugin: { value: 7 } };
 const { server } = await startTestBackend({
   features: [
-    // Will provide access to the default urlReaders automatically.
+    // 기본 urlReader에 자동으로 접근할 수 있게 한다.
     mockServices.urlReader.factory(),
-    // Some factories accept options, in this example we provide some fake config.
+    // 옵션을 받는 팩토리도 있다. 이 예시에서는 가짜 설정을 넘긴다.
     mockServices.rootConfig.factory({ data: fakeConfig }),
   ],
 });
 ```
 
-There might be situations where you want to mock a service implementation to verify interactions, in those cases you can use the `mock` function to get a mock object that you can interact with. Here's an example:
+상호 작용을 검증하려고 서비스 구현을 목으로 만들어야 할 때가 있다. 그럴 때는 `mock` 함수로 다룰 수 있는 목 오브젝트를 얻는다. 예시는 다음과 같다.
 
 ```ts
 import { mockServices, startTestBackend } from '@backstage/backend-test-utils';
@@ -96,7 +94,7 @@ describe('myPlugin', () => {
     await startTestBackend({
       features: [
         myPlugin(),
-        // You could also supply partial implementations to the mock function.
+        // mock 함수에 부분 구현을 넘길 수도 있다.
         mockServices.urlReader.mock({ readUrl: partialImpl }),
       ],
     });
@@ -105,7 +103,7 @@ describe('myPlugin', () => {
 });
 ```
 
-Available services:
+사용할 수 있는 서비스는 다음과 같다.
 
 - [`auth`](https://backstage.io/api/stable/modules/_backstage_backend-test-utils.index.mockServices.html#auth)
 - [`cache`](https://backstage.io/api/stable/modules/_backstage_backend-test-utils.index.mockServices.html#cache)
@@ -126,21 +124,19 @@ Available services:
 - [`urlReader`](https://backstage.io/api/stable/modules/_backstage_backend-test-utils.index.mockServices.html#urlReader/)
 - [`userInfo`](https://backstage.io/api/stable/modules/_backstage_backend-test-utils.index.mockServices.html#userInfo/)
 
-## Testing Remote Service Interactions
+## 원격 서비스와의 상호 작용 테스트하기
 
-If your backend plugin or service interacts with external services using HTTP
-calls, we recommend leveraging the `msw` package to intercept actual outgoing
-requests and return mock responses. This lets you stub out remote services
-rather than the local clients, leading to more thorough and robust tests. You
-can read more about how it works [in their documentation](https://mswjs.io/).
+백엔드 플러그인이나 서비스가 HTTP 호출로 외부 서비스와 상호 작용한다면
+`msw` 패키지로 실제로 나가는 요청을 가로채 목 응답을 돌려주기를 권장한다.
+이렇게 하면 로컬 클라이언트가 아니라 원격 서비스를 스텁으로 대체하므로 더 철저하고
+견고한 테스트가 된다. 동작 방식은 [msw 문서](https://mswjs.io/)에서 자세히 볼 수 있다.
 
-The `@backstage/backend-test-utils` package exports a `registerMswTestHooks`
-function which ensures that the correct `jest` lifecycle hooks are invoked to
-set up and tear down your `msw` instance, and enables the option that completely
-rejects requests that don't match one of your mock rules. This ensures that your
-tests cannot accidentally leak traffic into production from tests.
+`@backstage/backend-test-utils` 패키지는 `registerMswTestHooks` 함수를 내보낸다.
+이 함수는 `msw` 인스턴스를 준비하고 정리하는 데 필요한 `jest` 라이프사이클 훅이
+제대로 호출되게 하고, 목 규칙에 맞지 않는 요청을 모두 거부하는 옵션을 켠다.
+그래서 테스트 중에 실수로 운영 환경으로 트래픽이 새어 나갈 수 없다.
 
-Example:
+예시:
 
 ```ts
 import { registerMswTestHooks } from '@backstage/backend-test-utils';
@@ -161,18 +157,18 @@ describe('read from remote', () => {
       }),
     );
 
-    // exercise your plugin or service as usual, with real clients
+    // 평소처럼 실제 클라이언트로 플러그인이나 서비스를 실행한다
   });
 });
 ```
 
-## Testing Database Interactions
+## 데이터베이스와의 상호 작용 테스트하기
 
-The `@backstage/backend-test-utils` package includes facilities for testing your
-plugins' interactions with databases, including spinning up `testcontainers`
-powered Docker images with real database engines to connect to.
+`@backstage/backend-test-utils` 패키지에는 플러그인과 데이터베이스의 상호 작용을
+테스트하는 기능이 있다. `testcontainers` 기반 Docker 이미지로 실제 데이터베이스
+엔진을 띄워 접속하는 기능도 포함한다.
 
-The base setup for such a test could look as follows:
+이런 테스트의 기본 구성은 다음과 같다.
 
 ```ts
 // MyDatabaseClass.test.ts
@@ -180,16 +176,15 @@ import { TestDatabaseId, TestDatabases } from '@backstage/backend-test-utils';
 import { MyDatabaseClass, type FooTableRow } from './MyDatabaseClass';
 
 describe('MyDatabaseClass', () => {
-  // Change this to the set of constants that you actually actively intend to
-  // support. This create call must be made inside a describe block. Make sure
-  // to create only one TestDatabases instance per file, since spinning up
-  // "physical" databases to test against is much costlier than creating the
-  // "logical" databases within them that the individual tests use.
+  // 실제로 지원하려는 상수 집합으로 바꾼다. 이 create 호출은 describe 블록
+  // 안에서 해야 한다. 파일마다 TestDatabases 인스턴스를 하나만 만든다.
+  // 테스트 대상인 "물리" 데이터베이스를 띄우는 비용이, 개별 테스트가 쓰는
+  // 그 안의 "논리" 데이터베이스를 만드는 비용보다 훨씬 크기 때문이다.
   const databases = TestDatabases.create({
     ids: ['POSTGRES_18', 'POSTGRES_14', 'SQLITE_3', 'MYSQL_8'],
   });
 
-  // Just an example of how to conveniently bundle up the setup code
+  // 준비 코드를 편하게 묶는 방법의 예시일 뿐이다
   async function createSubject(databaseId: TestDatabaseId) {
     const knex = await databases.init(databaseId);
     const subject = new MyDatabaseClass({ database: knex });
@@ -198,14 +193,14 @@ describe('MyDatabaseClass', () => {
   }
 
   describe('foo', () => {
-    // Easily run the exact same test onto all supported databases
+    // 지원하는 모든 데이터베이스에서 똑같은 테스트를 쉽게 실행한다
     it.each(databases.eachSupportedId())(
       'should run foo on %p',
       async databaseId => {
         const { knex, subject } = await createSubject(databaseId);
-        // raw knex is available for underlying manipulation
+        // 원시 knex로 하위 데이터를 직접 다룰 수 있다
         await knex<FooTableRow>('foo').insert({ value: 2 });
-        // drive your system under test as usual
+        // 테스트 대상 시스템은 평소처럼 실행한다
         await expect(subject.foos()).resolves.toEqual([{ value: 2 }]);
       },
     );
@@ -213,9 +208,8 @@ describe('MyDatabaseClass', () => {
 });
 ```
 
-If you want to pass the test database instance into backend plugins or services,
-you can supply it in the form of a mock instance of `coreServices.database` to
-your test database.
+테스트 데이터베이스 인스턴스를 백엔드 플러그인이나 서비스에 넘기려면
+`coreServices.database`의 목 인스턴스 형태로 테스트 데이터베이스에 제공하면 된다.
 
 ```ts
 const { knex, subject } = await createSubject(databaseId);
@@ -224,32 +218,29 @@ const { server } = await startTestBackend({
 });
 ```
 
-To run PostgreSQL tests without Docker, add `embedded-postgres` as a development
-dependency in the plugin package or at the workspace root.
+Docker 없이 PostgreSQL 테스트를 실행하려면 플러그인 패키지나 워크스페이스 루트에
+`embedded-postgres`를 개발 의존성으로 추가한다.
 
-For each PostgreSQL ID, such as `POSTGRES_18`, `TestDatabases` first uses its
-configured connection string. Otherwise it looks for an installed embedded
-package with the same PostgreSQL major version. If no match is available, the
-tests use Docker when enabled or skip that ID when Docker is disabled. If you
-requested the ID through `ids` or `TestDatabases.setDefaults` and an installed
-embedded package has a different major version, the skip is logged as a
-warning. This can happen after you add a newer ID without installing a matching
-package.
-If a matching package is selected but fails to load or start, the test fails.
-For a missing native binary, check that the package supports your platform and
-its optional dependencies are installed.
+`POSTGRES_18` 같은 PostgreSQL ID마다 `TestDatabases`는 먼저 설정된 커넥션 문자열을
+쓴다. 없으면 PostgreSQL 메이저 버전이 같은 임베디드 패키지가 설치되어 있는지 찾는다.
+맞는 것이 없으면 Docker가 켜져 있을 때는 Docker를 쓰고, 꺼져 있을 때는 그 ID를
+건너뛴다. `ids`나 `TestDatabases.setDefaults`로 그 ID를 요청했는데 설치된 임베디드
+패키지의 메이저 버전이 다르면 건너뛴 사실을 경고로 기록한다. 새 ID를 추가하고 맞는
+패키지를 설치하지 않았을 때 이런 일이 생길 수 있다.
+맞는 패키지를 골랐는데 불러오거나 시작하지 못하면 테스트는 실패한다.
+네이티브 바이너리가 없다면 패키지가 사용 중인 플랫폼을 지원하는지, 선택적 의존성이
+설치되어 있는지 확인한다.
 
-PostgreSQL can't run as root. When tests run as root, for example in a CI
-container, the embedded server runs as the existing `postgres` or `nobody` user
-instead. That user must be able to read Node.js, your checkout and its
-`node_modules`, so keep them outside `/root`. If neither user exists, the test
-fails with an error.
+PostgreSQL은 root로 실행할 수 없다. CI 컨테이너처럼 테스트를 root로 실행하면
+임베디드 서버는 기존 `postgres` 사용자나 `nobody` 사용자로 실행된다. 그 사용자가
+Node.js, 체크아웃한 소스, 그 안의 `node_modules`를 읽을 수 있어야 하므로 이것들은
+`/root` 밖에 둔다. 두 사용자가 모두 없으면 테스트는 오류로 실패한다.
 
-Packages are resolved from the test file. Install `embedded-postgres` at the
-workspace root to manage the version centrally, or in a plugin to override it.
+패키지는 테스트 파일 기준으로 찾는다. 버전을 한곳에서 관리하려면 워크스페이스 루트에,
+버전을 오버라이드하려면 플러그인에 `embedded-postgres`를 설치한다.
 
-To test multiple PostgreSQL versions side by side, install the additional
-versions under npm aliases named `embedded-postgres-<major>`. For example:
+여러 PostgreSQL 버전을 나란히 테스트하려면 추가 버전을 `embedded-postgres-<major>`라는
+npm 별칭으로 설치한다. 예를 들면 다음과 같다.
 
 ```json
 {
@@ -260,8 +251,7 @@ versions under npm aliases named `embedded-postgres-<major>`. For example:
 }
 ```
 
-Select the versions in a test file or set a default for the package in its Jest
-setup file:
+테스트 파일에서 버전을 고르거나, 패키지의 Jest 설정 파일에서 기본값을 정한다.
 
 ```ts
 TestDatabases.setDefaults({
@@ -269,34 +259,30 @@ TestDatabases.setDefaults({
 });
 ```
 
-An explicit `ids` list in `create` overrides `setDefaults`. Without configured
-IDs, tests run against all available databases, including SQLite. Docker is
-enabled by default in CI. For a given PostgreSQL major, a matching
-`embedded-postgres-<major>` alias takes precedence over `embedded-postgres`.
+`create`에 명시한 `ids` 목록은 `setDefaults`보다 우선한다. 설정된 ID가 없으면
+SQLite를 포함해 사용할 수 있는 모든 데이터베이스로 테스트를 실행한다. CI에서는
+Docker가 기본으로 켜져 있다. 같은 PostgreSQL 메이저 버전에서는 맞는
+`embedded-postgres-<major>` 별칭이 `embedded-postgres`보다 우선한다.
 
-If you do not want or are unable to use docker based database engines, e.g. if
-your CI environment is able to supply databases natively, the `TestDatabases`
-support custom connection strings through the use of environment variables that
-it'll take into account when present.
+Docker 기반 데이터베이스 엔진을 쓰고 싶지 않거나 쓸 수 없다면(예: CI 환경이
+데이터베이스를 네이티브로 제공하는 경우), `TestDatabases`는 환경 변수로 사용자 정의
+커넥션 문자열을 지원한다. 이 환경 변수가 있으면 그것을 반영한다.
 
 - `BACKSTAGE_TEST_DATABASE_POSTGRES17_CONNECTION_STRING`
 - `BACKSTAGE_TEST_DATABASE_POSTGRES13_CONNECTION_STRING`
 - `BACKSTAGE_TEST_DATABASE_MYSQL8_CONNECTION_STRING`
 
-`TestDatabases` creates databases as your tests ask for them, and drops them
-when the test file finishes. In PostgreSQL, every `DROP DATABASE` waits for an
-immediate checkpoint, which writes all changed data on the server to disk and
-waits for it to be synced. With many parallel test workers, these checkpoints
-can take tens of seconds each and make the `afterAll` hooks time out. The Docker
-based engines avoid this by keeping their data in memory. If you supply your own
-PostgreSQL server for tests, turn off durability on it, since the data is thrown
-away anyway.
+`TestDatabases`는 테스트가 요청할 때 데이터베이스를 만들고, 테스트 파일이 끝나면
+삭제한다. PostgreSQL에서는 `DROP DATABASE`마다 즉시 체크포인트를 기다린다. 체크포인트는
+서버에서 바뀐 데이터를 모두 디스크에 쓰고 동기화될 때까지 기다린다. 병렬 테스트 워커가
+많으면 이 체크포인트가 하나에 수십 초씩 걸려 `afterAll` 훅이 시간 초과될 수 있다.
+Docker 기반 엔진은 데이터를 메모리에 두어 이 문제를 피한다. 테스트용 PostgreSQL 서버를
+직접 제공한다면 어차피 데이터를 버리므로 그 서버의 내구성(durability) 설정을 끈다.
 
-Only do this on a dedicated PostgreSQL server that holds nothing but disposable
-test data, such as a CI service container. `ALTER SYSTEM` changes the setting
-for every database on the server, and with `fsync` off an operating system
-crash or power failure can corrupt all of them beyond repair. Never use these
-settings on a shared development or production server.
+이 설정은 버려도 되는 테스트 데이터만 담은 전용 PostgreSQL 서버(예: CI 서비스
+컨테이너)에서만 한다. `ALTER SYSTEM`은 서버의 모든 데이터베이스에 설정을 적용하고,
+`fsync`를 끈 상태에서 운영 체제가 멈추거나 전원이 나가면 모든 데이터베이스가 복구할
+수 없게 손상될 수 있다. 공유 개발 서버나 운영 서버에는 절대 이 설정을 쓰지 않는다.
 
 ```sql
 ALTER SYSTEM SET fsync = off;
@@ -305,18 +291,17 @@ ALTER SYSTEM SET full_page_writes = off;
 SELECT pg_reload_conf();
 ```
 
-You could instead keep the data directory on a `tmpfs`, but then the test
-databases use memory, which can run out on CI machines that also run many test
-workers.
+대신 데이터 디렉터리를 `tmpfs`에 둘 수도 있다. 하지만 그러면 테스트 데이터베이스가
+메모리를 쓰므로, 테스트 워커를 많이 함께 돌리는 CI 머신에서는 메모리가 부족할 수 있다.
 
-## Testing Service Factories
+## 서비스 팩토리 테스트하기
 
-To facilitate testing of service factories, the `@backstage/backend-test-utils`
-package provides a `ServiceFactoryTester` helper that lets you instantiate services
-in a controlled context.
+서비스 팩토리를 쉽게 테스트할 수 있도록 `@backstage/backend-test-utils` 패키지는
+`ServiceFactoryTester` 헬퍼를 제공한다. 이 헬퍼로 통제된 컨텍스트에서 서비스를
+인스턴스화할 수 있다.
 
-The following example shows how to test a service factory where we also provide
-a mocked implementation of the `rootConfig` service.
+다음 예시는 `rootConfig` 서비스의 목 구현을 함께 넘기면서 서비스 팩토리를 테스트하는
+방법을 보여 준다.
 
 ```ts
 import {
@@ -340,5 +325,4 @@ describe('myServiceFactory', () => {
 });
 ```
 
-The service factory tester also provides mocked implementations of the majority
-of all core services by default.
+서비스 팩토리 테스터는 대부분의 코어 서비스에 대한 목 구현도 기본으로 제공한다.

@@ -1,38 +1,34 @@
 ---
-title: Using the Backstage Proxy from Within a Plugin
-description: Guide on how to create a set of API bindings that interface with a backend via the backstage proxy
+title: 플러그인 안에서 Backstage 프록시 사용하기
+description: Backstage 프록시를 통해 백엔드와 연동하는 API 바인딩을 만드는 방법을 안내하는 가이드
 ---
 
-This guide walks you through setting up a simple proxy to an existing API that
-is deployed externally to backstage and sending requests to that API from within
-a backstage frontend plugin.
+이 가이드는 Backstage 외부에 배포된 기존 API로 가는 간단한 프록시를 설정하고,
+Backstage 프론트엔드 플러그인 안에서 그 API로 요청을 보내는 방법을 안내한다.
 
-If your plugin requires access to an API, backstage offers
-[3 options](../plugins/call-existing-api.md):
+플러그인에서 API에 접근해야 한다면 Backstage는
+[세 가지 방법](../plugins/call-existing-api.md)을 제공한다.
 
-1. you can
-   [access the API directly](../plugins/call-existing-api.md#issuing-requests-directly),
-1. you can create a [backend plugin](../plugins/backend-plugin.md) if you are
-   implementing the API alongside your frontend plugin
-1. you can configure backstage to proxy to an already existing API.
+1. [API에 직접 접근](../plugins/call-existing-api.md#issuing-requests-directly)할 수 있다.
+1. 프론트엔드 플러그인과 함께 API를 구현한다면 [백엔드 플러그인](../plugins/backend-plugin.md)을 만들 수 있다.
+1. 이미 있는 API로 프록시하도록 Backstage를 설정할 수 있다.
 
-**Table of Contents**
+**목차**
 
-- [Setting up the backstage proxy](#setting-up-the-backstage-proxy)
-- [Calling an API using the backstage proxy](#calling-an-api-using-the-backstage-proxy)
-- [Option 1: Calling the proxy directly from the frontend plugin](#option-1-calling-the-proxy-directly-from-the-frontend-plugin)
-- [Option 2: Defining the API client interface](#option-2-defining-the-api-client-interface)
-  - [Defining the API client interface](#defining-the-api-client-interface)
-  - [Creating the API client](#creating-the-api-client)
-  - [Bundling your ApiRef with your plugin](#bundling-your-apiref-with-your-plugin)
-  - [Using the API in your components](#using-the-api-in-your-components)
+- [Backstage 프록시 설정하기](#backstage-프록시-설정하기)
+- [Backstage 프록시로 API 호출하기](#backstage-프록시로-api-호출하기)
+- [옵션 1: 프론트엔드 플러그인에서 프록시 직접 호출하기](#옵션-1-프론트엔드-플러그인에서-프록시-직접-호출하기)
+- [옵션 2: API 클라이언트 인터페이스 정의하기](#옵션-2-api-클라이언트-인터페이스-정의하기)
+  - [API 클라이언트 인터페이스 정의하기](#api-클라이언트-인터페이스-정의하기)
+  - [API 클라이언트 만들기](#api-클라이언트-만들기)
+  - [플러그인에 ApiRef 함께 묶기](#플러그인에-apiref-함께-묶기)
+  - [컴포넌트에서 API 사용하기](#컴포넌트에서-api-사용하기)
 
-## Setting up the backstage proxy
+## Backstage 프록시 설정하기
 
-Let's say your plugin's API is hosted at _<https://api.myawesomeservice.com/v1>_,
-and you want to be able to access it within backstage at
-`/api/proxy/<your-proxy-uri>`, and add a default header called
-`X-Custom-Source`. You will need to add the following to `app-config.yaml`:
+플러그인의 API가 _<https://api.myawesomeservice.com/v1>_ 에 호스팅되어 있다고 하자.
+이 API를 Backstage 안에서 `/api/proxy/<your-proxy-uri>`로 접근하게 하고,
+`X-Custom-Source`라는 기본 헤더도 추가하려고 한다. `app-config.yaml`에 다음을 추가해야 한다.
 
 ```yaml
 proxy:
@@ -43,26 +39,23 @@ proxy:
         X-Custom-Source: backstage
 ```
 
-You can find more details about the proxy config options in the
-[proxying section](../plugins/proxying.md).
+프록시 설정 옵션에 관한 자세한 내용은
+[프록시 절](../plugins/proxying.md)에서 볼 수 있다.
 
-## Calling an API using the backstage proxy
+## Backstage 프록시로 API 호출하기
 
-If you followed the previous steps, you should now be able to access your API by
-calling `${backend-url}/api/proxy/<your-proxy-uri>`. The reason why
-`backend-url` is referenced is because the backstage backend creates and runs
-the proxy. Backstage is structured in such a way that you could run the
-backstage frontend independently of the backend. So when calling your API you
-need to prepend the backend URL to your http call.
+앞 단계를 따랐다면 이제 `${backend-url}/api/proxy/<your-proxy-uri>`를 호출해 API에 접근할 수 있다.
+`backend-url`을 참조하는 이유는 Backstage 백엔드가 프록시를 만들고 실행하기 때문이다.
+Backstage는 프론트엔드를 백엔드와 독립적으로 실행할 수 있는 구조다. 그래서 API를 호출할 때는
+HTTP 호출 앞에 백엔드 URL을 붙여야 한다.
 
-There are two recommended patterns for calling out to services: using
-`discoveryApi` and
-`fetchApi` directly from your frontend plugin or wrapping your calls in a [Utility API](../api/utility-apis.md).
+서비스를 호출하는 권장 패턴은 두 가지다. 프론트엔드 플러그인에서
+`discoveryApi`와 `fetchApi`를 직접 쓰는 방법과, 호출을 [유틸리티 API](../api/utility-apis.md)로 감싸는 방법이다.
 
-## Option 1: Calling the proxy directly from the frontend plugin
+## 옵션 1: 프론트엔드 플러그인에서 프록시 직접 호출하기
 
-From you frontend plugin use the `fetchApi` and `discoveryApi` to call the proper
-proxy endpoint:
+프론트엔드 플러그인에서 `fetchApi`와 `discoveryApi`를 사용해 알맞은
+프록시 엔드포인트를 호출한다.
 
 ```tsx title="plugins/my-awesome-plugin/src/components/AwesomeUsersTable.tsx"
 import {
@@ -80,7 +73,7 @@ export const AwesomeUsersTable = () => {
 
   const [{ status, result, error }, { execute }] = useAsync(async () => {
     const baseUrl = await discoveryApi.getBaseUrl('proxy');
-    // As configured previously for the backend proxy
+    // 앞서 백엔드 프록시에 설정한 대로
     const resp = await fetchApi.fetch(`${baseUrl}/<your-proxy-uri>`);
     if (!resp.ok) throw new Error(resp.statusText);
     return resp.json();
@@ -92,32 +85,30 @@ export const AwesomeUsersTable = () => {
 };
 ```
 
-## Option 2: Defining the API client interface
+## 옵션 2: API 클라이언트 인터페이스 정의하기
 
-This section describes the steps to wrap your API client in a [Utility API](../api/utility-apis.md), which are:
+이 절에서는 API 클라이언트를 [유틸리티 API](../api/utility-apis.md)로 감싸는 단계를 설명한다.
 
-- use [`createApiRef`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.createApiRef.html) to create a
-  new [`ApiRef`](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.ApiRef.html)
-- register an [`ApiFactory`](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.ApiFactory.html) with
-  your plugin using
-  [`createApiFactory`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.createApiFactory.html). This
-  will wrap your API implementation, associate your `ApiRef` with your
-  implementation and tell backstage how to instantiate it
-- finally, you can use your API in your components by calling
-  [`useApi`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.useApi.html)
+- [`createApiRef`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.createApiRef.html)로
+  새 [`ApiRef`](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.ApiRef.html)를 만든다.
+- [`createApiFactory`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.createApiFactory.html)로
+  플러그인에 [`ApiFactory`](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.ApiFactory.html)를 등록한다.
+  이 팩토리는 API 구현을 감싸고, `ApiRef`를 그 구현에 연결하며,
+  Backstage에 인스턴스를 만드는 방법을 알려 준다.
+- 마지막으로 [`useApi`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.useApi.html)를 호출해
+  컴포넌트에서 API를 사용한다.
 
-### Defining the API client interface
+### API 클라이언트 인터페이스 정의하기
 
-Continuing from the previous example, let's assume that
-_<https://api.myawesomeservice.com/v1>_ has the following endpoints:
+앞의 예제에 이어, _<https://api.myawesomeservice.com/v1>_ 에 다음 엔드포인트가 있다고 가정한다.
 
-| Method                   | Description             |
+| 메서드                   | 설명                    |
 | :----------------------- | :---------------------- |
-| `GET /users`             | Returns a list of users |
-| `GET /users/{userId}`    | Returns a single user   |
-| `DELETE /users/{userId}` | Deletes a user          |
+| `GET /users`             | 사용자 목록을 반환한다  |
+| `GET /users/{userId}`    | 사용자 한 명을 반환한다 |
+| `DELETE /users/{userId}` | 사용자를 삭제한다       |
 
-Here is an example definition for this API following backstage's `apiRef` style:
+다음은 Backstage의 `apiRef` 스타일에 맞춘 이 API의 정의 예제다.
 
 ```ts
 /* src/api.ts */
@@ -140,12 +131,11 @@ export const myAwesomeApiRef = createApiRef<MyAwesomeApi>({
 });
 ```
 
-### Creating the API client
+### API 클라이언트 만들기
 
-The `myAwesomeApiRef` is what you will use within backstage to reference the API
-client in your plugin. The API ref itself is a global singleton object that
-allows you to reference your instantiated API. The actual implementation would
-look something like this:
+`myAwesomeApiRef`는 Backstage 안에서 플러그인의 API 클라이언트를 참조할 때 쓰는 값이다.
+API 참조 자체는 전역 싱글턴 객체이며, 인스턴스화된 API를 참조할 수 있게 해 준다.
+실제 구현은 다음과 비슷하다.
 
 ```ts
 /* src/api.ts */
@@ -164,7 +154,7 @@ export class MyAwesomeApiClient implements MyAwesomeApi {
   }
 
   private async fetch<T = any>(input: string, init?: RequestInit): Promise<T> {
-    // As configured previously for the backend proxy
+    // 앞서 백엔드 프록시에 설정한 대로
     const proxyUri = `${await this.discoveryApi.getBaseUrl('proxy')}/<your-proxy-uri>`;
 
     const resp = await this.fetchApi.fetch(`${proxyUri}${input}`, init);
@@ -188,16 +178,14 @@ export class MyAwesomeApiClient implements MyAwesomeApi {
   }
 ```
 
-> Check out the docs for more information on the
-> [DiscoveryApi](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.DiscoveryApi.html) or the
-> [FetchApi](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.FetchApi.html)
+> 자세한 내용은 [DiscoveryApi](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.DiscoveryApi.html)
+> 또는 [FetchApi](https://backstage.io/api/stable/types/_backstage_frontend-plugin-api.index.FetchApi.html) 문서를 참고한다.
 
-### Bundling your ApiRef with your plugin
+### 플러그인에 ApiRef 함께 묶기
 
-The final piece in the puzzle is bundling the `myAwesomeApiRef` with a factory
-for `MyAwesomeApiClient` objects. This is usually done in the `plugin.ts` file
-inside the plugin's `src` directory. This is an example of what it'd look like,
-assuming you added the previous code in a file called `api.ts`:
+마지막 조각은 `myAwesomeApiRef`를 `MyAwesomeApiClient` 객체의 팩토리와 함께 묶는 것이다.
+보통 플러그인의 `src` 디렉터리 안에 있는 `plugin.ts` 파일에서 한다. 앞의 코드를
+`api.ts` 파일에 추가했다고 가정하면 다음과 같다.
 
 ```ts
 /* src/plugin.ts */
@@ -217,7 +205,7 @@ import {
 export const myCustomPlugin = createPlugin({
   id: '<your-plugin-name>',
 
-  // Configure a factory for myAwesomeApiRef
+  // myAwesomeApiRef용 팩토리를 설정한다
   apis: [
     createApiFactory({
       api: myAwesomeApiRef,
@@ -232,10 +220,10 @@ export const myCustomPlugin = createPlugin({
 });
 ```
 
-### Using the API in your components
+### 컴포넌트에서 API 사용하기
 
-Now you should be able to access your API using the backstage hook
-[`useApi`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.useApi.html) from within your plugin code.
+이제 플러그인 코드 안에서 Backstage 훅
+[`useApi`](https://backstage.io/api/stable/functions/_backstage_frontend-plugin-api.index.useApi.html)로 API에 접근할 수 있다.
 
 ```ts title="plugins/my-awesome-plugin/src/components/AwesomeUsersTable.tsx"
 import { useApi } from '@backstage/core-plugin-api';

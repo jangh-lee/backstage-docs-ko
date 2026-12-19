@@ -1,37 +1,37 @@
 ---
-title: __meta__
+title: 메타
 ---
 
 <!-- THIS FILE IS NOT INTENDED TO BE DISPLAYED ON THE DOCSITE -->
 
-# Sections
+# 섹션
 
-## Creating your first plugin
+## 첫 플러그인 만들기
 
-This section should be extremely deliberate in showing readers every step of the way to create a plugin using Backstage's best practices. A reader that finishes this section should feel extremely comfortable creating new plugins and how to install and use plugins regardless of their experience with JS/TS and Backstage.
+이 섹션은 Backstage 모범 사례에 따라 플러그인을 만드는 모든 단계를 매우 신중하게 하나하나 보여 줘야 한다. 이 섹션을 마친 독자는 JS/TS와 Backstage 경험에 상관없이 새 플러그인을 만드는 일과 플러그인을 설치하고 사용하는 방법에 아주 익숙해져야 한다.
 
-### Setting up your environment
+### 환경 설정
 
-This can point to the getting started section for setting everything up. Users should have NodeJS and yarn installed. They should also already have a scaffolded app.
+모든 설정은 시작하기 섹션을 가리켜도 된다. 사용자는 NodeJS와 yarn을 설치해 두어야 한다. 스캐폴딩된 앱도 이미 있어야 한다.
 
-### Scaffolding a new plugin
+### 새 플러그인 스캐폴딩
 
-Talk through how to run the `backstage-cli create` command as well as what the output it creates is. This should touch on why we install this into `packages/backend`.
+`backstage-cli create` 명령을 실행하는 방법과 그 명령이 만드는 결과물을 설명한다. 왜 `packages/backend`에 설치하는지도 다룬다.
 
-### Debugging
+### 디버깅
 
-How to handle common errors like,
+다음과 같은 흔한 오류를 처리하는 방법.
 
-- Declaration error, `export default` missing
-- Startup error, `httpRouter` failed to start
+- 선언 오류, `export default` 누락
+- 시작 오류, `httpRouter` 시작 실패
 
-## First steps with the new plugin
+## 새 플러그인으로 첫걸음 떼기
 
-### Creating a todo plugin
+### 할 일 플러그인 만들기
 
-We're going to be creating the backend for a todo list plugin. We want the user to be able to create todos for themselves and show the user their current list of todos.
+할 일 목록 플러그인의 백엔드를 만든다. 사용자가 자기 할 일을 만들고, 현재 할 일 목록을 볼 수 있게 하려 한다.
 
-To start, we will use an in-memory solution that naively writes to an array.
+먼저 배열에 단순하게 쓰는 인메모리 방식을 사용한다.
 
 ```ts
 const todos = [];
@@ -41,7 +41,7 @@ console.log(todos);
 
 ### HTTP API
 
-We want our todo plugin to be externally accessible - in Backstage, the way we do that is through an HTTP API.
+할 일 플러그인을 외부에서 접근할 수 있게 하려 한다. Backstage에서는 HTTP API로 이를 구현한다.
 
 ```ts
 app.post('/create', async (req, res) => {
@@ -53,14 +53,14 @@ app.get('/list', async (req, res) => {
 });
 ```
 
-### Persistence
+### 영속성
 
-Saving values to the database. Writing a migrations file. Plumbing through the database service.
+데이터베이스에 값을 저장한다. 마이그레이션 파일을 작성한다. 데이터베이스 서비스를 연결한다.
 
-## SCM Integrations
+## SCM 통합
 
-Our users love the new plugin, and now they want it to automatically fetch todos from their source code.
+사용자들이 새 플러그인을 아주 좋아하고, 이제 소스 코드에서 할 일을 자동으로 가져오길 원한다.
 
-### Testing
+### 테스트
 
-Let's write a unit test using `supertest` to make sure that everything is working as expected.
+`supertest`로 단위 테스트를 작성해 모든 것이 예상대로 동작하는지 확인하자.

@@ -1,27 +1,27 @@
 ---
-title: Catalog Customization (Old Frontend System)
-description: How to add custom filters or interface elements to the Backstage software catalog
+title: 카탈로그 사용자 정의(기존 프론트엔드 시스템)
+description: Backstage 소프트웨어 카탈로그에 사용자 정의 필터나 인터페이스 요소를 추가하는 방법
 ---
 
 ::::note
-This documentation is for Backstage apps that still use the old frontend
-system. If your app uses the new frontend system, read the
-[current guide](./catalog-customization.md) instead.
+이 문서는 아직 기존 프론트엔드 시스템을 쓰는 Backstage 앱을 위한 것이다.
+앱이 새 프론트엔드 시스템을 쓴다면
+[현재 가이드](./catalog-customization.md)를 읽는다.
 ::::
 
-The Backstage software catalog comes with a default `CatalogIndexPage` to filter and find catalog entities. This is already set up by default by `@backstage/create-app`. If you want to change the default index page - to set the initially selected filter, adjust columns, add actions, or to add a custom filter to the catalog - the following sections will show you how.
+Backstage 소프트웨어 카탈로그에는 카탈로그 엔티티를 필터링하고 찾는 기본 `CatalogIndexPage`가 들어 있다. 이 페이지는 `@backstage/create-app`이 기본으로 설정해 둔다. 처음 선택되는 필터를 정하거나, 열을 조정하거나, 액션을 추가하거나, 카탈로그에 사용자 정의 필터를 추가하는 등 기본 인덱스 페이지를 바꾸고 싶다면 아래 절에서 방법을 설명한다.
 
-## Pagination
+## 페이지네이션
 
-Initial support for pagination of the `CatalogIndexPage` was added in v1.21.0 of Backstage, so make sure you are on that version or newer to use this feature. To enable pagination you simply need to pass in the `pagination` prop like this:
+`CatalogIndexPage`의 페이지네이션 초기 지원은 Backstage v1.21.0에서 추가되었다. 이 기능을 쓰려면 그 버전 이상인지 확인한다. 페이지네이션을 켜려면 다음처럼 `pagination` prop만 넘기면 된다.
 
 ```tsx title="packages/app/src/App.tsx"
 <Route path="/catalog" element={<CatalogIndexPage pagination />} />
 ```
 
-## Export
+## 내보내기
 
-To enable the catalog export you need to pass in the `exportSettings` prop with `enabled: true`:
+카탈로그 내보내기를 켜려면 `exportSettings` prop에 `enabled: true`를 넘긴다.
 
 ```tsx title="packages/app/src/App.tsx"
 <Route
@@ -30,46 +30,46 @@ To enable the catalog export you need to pass in the `exportSettings` prop with 
 />
 ```
 
-This will enable a button, which by default contains options to export data from the catalog table in CSV and JSON format. When exporting, a dialog opens that lets the user choose the export format and select which columns to include.
+이렇게 하면 버튼이 생기고, 기본적으로 카탈로그 표의 데이터를 CSV와 JSON 형식으로 내보내는 옵션이 들어 있다. 내보낼 때는 대화상자가 열려 사용자가 내보내기 형식과 포함할 열을 고를 수 있다.
 
-### Customizing export
+### 내보내기 사용자 정의
 
-You can customize the export behavior by configuring the `exportSettings` prop with various options via the `CatalogExportSettings` interface:
+`CatalogExportSettings` 인터페이스의 여러 옵션으로 `exportSettings` prop을 설정해 내보내기 동작을 사용자 정의할 수 있다.
 
 ```tsx
 export interface CatalogExportSettings {
   enabled?: boolean;
   /**
-   * Array of columns to include in the export.
+   * 내보내기에 포함할 열의 배열.
    *
-   * Each column requires an `entityFilterKey` (dot-separated path into the entity object that is returned by the catalog api) and an optional `title` for display.
-   * When `title` is omitted, `entityFilterKey` is used as the display title.
+   * 각 열에는 `entityFilterKey`(카탈로그 API가 반환하는 엔티티 객체 안을 가리키는 점으로 구분된 경로)가 필요하고, 표시용 `title`은 선택 사항이다.
+   * `title`을 생략하면 `entityFilterKey`를 표시 제목으로 쓴다.
    *
-   * Default columns are: name, type, owner and description.
+   * 기본 열은 name, type, owner, description이다.
    **/
   columns?: CatalogExportSettingsColumn[];
   /**
-   * Map of custom export format handlers.
+   * 사용자 정의 내보내기 형식 핸들러의 맵.
    *
-   * Each map entry provides an exporter function and an optional display label.
-   * Custom formats appear in the export dialog alongside built-in CSV and JSON options.
+   * 각 맵 항목은 내보내기 함수와 선택적 표시 레이블을 제공한다.
+   * 사용자 정의 형식은 내보내기 대화상자에 내장 CSV·JSON 옵션과 함께 나타난다.
    **/
   exporters?: Record<string, CatalogExporterConfig>;
-  /** Callback function invoked after successful export completion. Useful for displaying notifications or triggering post-export actions. */
+  /** 내보내기가 성공적으로 끝난 뒤 호출되는 콜백 함수. 알림을 표시하거나 내보내기 후 작업을 실행할 때 유용하다. */
   onSuccess?: () => void;
-  /** Callback function invoked if export fails. Receives an object containing the Error for error handling and user notification. */
+  /** 내보내기가 실패하면 호출되는 콜백 함수. 오류 처리와 사용자 알림을 위해 Error를 담은 객체를 받는다. */
   onError?: (options: { error: Error }) => void;
-  /** When true, hides the built-in CSV and JSON export options. Useful when only custom exporters should be available. */
+  /** true이면 내장 CSV·JSON 내보내기 옵션을 숨긴다. 사용자 정의 내보내기만 쓰게 할 때 유용하다. */
   disableBuiltinExporters?: boolean;
 }
 ```
 
-#### Custom export columns
+#### 사용자 정의 내보내기 열
 
-By default, the export includes name, type, owner and description columns.
-When the export dialog opens, all configured columns are shown as checkboxes and pre-selected.
-The user can deselect any columns they want to exclude before confirming the export.
-You can customize the available columns:
+기본적으로 내보내기에는 name, type, owner, description 열이 들어간다.
+내보내기 대화상자가 열리면 설정된 모든 열이 체크박스로 표시되고 미리 선택되어 있다.
+사용자는 내보내기를 확정하기 전에 빼고 싶은 열의 선택을 해제할 수 있다.
+사용할 수 있는 열은 다음처럼 사용자 정의할 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { CatalogIndexPage } from '@backstage/plugin-catalog';
@@ -88,11 +88,11 @@ const customColumns = [
 />;
 ```
 
-#### Custom export formats
+#### 사용자 정의 내보내기 형식
 
-You can add custom export format types beyond CSV and JSON by providing custom exporter functions.
-Custom exporters use **async generators** to enable streaming downloads.
-The data is written to disk as it's generated, without buffering the entire export in memory in supported browsers.
+사용자 정의 내보내기 함수를 제공하면 CSV와 JSON 외의 내보내기 형식을 추가할 수 있다.
+사용자 정의 내보내기 함수는 스트리밍 다운로드를 위해 **비동기 제너레이터(async generator)**를 쓴다.
+지원하는 브라우저에서는 데이터가 생성되는 대로 디스크에 기록되므로 내보낼 전체 데이터를 메모리에 버퍼링하지 않는다.
 
 ```tsx title="packages/app/src/App.tsx"
 import {
@@ -102,17 +102,17 @@ import {
 } from '@backstage/plugin-catalog';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
 
-// Custom exporter using async generator for streaming
+// 스트리밍을 위해 비동기 제너레이터를 쓰는 사용자 정의 내보내기 함수
 const xmlExporter: CatalogExporter = ({ apis, columns, streamRequest }) => {
   const catalogApi = apis.get(catalogApiRef);
 
-  // Return an async generator that yields XML chunks
+  // XML 조각을 내보내는 비동기 제너레이터를 반환한다
   async function* generateXml() {
     yield '<?xml version="1.0" encoding="UTF-8"?>\n<entities>\n';
 
     for await (const page of catalogApi.streamEntities(streamRequest)) {
       for (const entity of page) {
-        // Serialize each entity to XML and yield immediately
+        // 각 엔티티를 XML로 직렬화해 바로 내보낸다
         yield serializeEntityToXml(entity, columns);
       }
     }
@@ -133,7 +133,7 @@ const yamlExporter: CatalogExporter = ({ apis, columns, streamRequest }) => {
     for await (const page of catalogApi.streamEntities(streamRequest)) {
       for (const entity of page) {
         yield serializeEntityToYaml(entity, columns);
-        yield '---\n'; // YAML document separator
+        yield '---\n'; // YAML 문서 구분자
       }
     }
   }
@@ -157,22 +157,22 @@ const exporters: Record<string, CatalogExporterConfig> = {
 />;
 ```
 
-When custom export formats are provided, they will appear in the export dialog alongside the built-in CSV and JSON options.
+사용자 정의 내보내기 형식을 제공하면 내보내기 대화상자에 내장 CSV·JSON 옵션과 함께 나타난다.
 
-#### Success/Error callbacks
+#### 성공·오류 콜백
 
-You can also provide callbacks to handle successful or failed exports:
+내보내기 성공이나 실패를 처리하는 콜백도 제공할 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 <CatalogIndexPage
   exportSettings={{
     enabled: true,
     onSuccess: () => {
-      // Handle successful export
+      // 내보내기 성공 처리
       notificationApi.success({ message: 'Export completed!' });
     },
     onError: ({ error }) => {
-      // Handle export error
+      // 내보내기 오류 처리
       notificationApi.error({
         message: `Export failed: ${error.message}`,
       });
@@ -181,9 +181,9 @@ You can also provide callbacks to handle successful or failed exports:
 />
 ```
 
-#### Combined example
+#### 종합 예시
 
-Here's an example combining all customization options:
+다음은 모든 사용자 정의 옵션을 함께 쓰는 예시다.
 
 ```tsx title="packages/app/src/App.tsx"
 <CatalogIndexPage
@@ -211,9 +211,9 @@ Here's an example combining all customization options:
 />
 ```
 
-## Initially Selected Filter
+## 처음 선택되는 필터
 
-By default, the initially selected filter defaults to Owned. If you are still building up your catalog this may show an empty list to start. If you would prefer this to show All as the default, here's how you can make that change:
+기본적으로 처음 선택되는 필터는 Owned다. 카탈로그를 아직 채우는 중이라면 처음에 빈 목록이 보일 수 있다. 기본값을 All로 바꾸고 싶다면 다음처럼 한다.
 
 ```tsx title="packages/app/src/App.tsx"
 <Route
@@ -222,31 +222,31 @@ By default, the initially selected filter defaults to Owned. If you are still bu
 />
 ```
 
-Possible options are: owned, starred, or all
+가능한 옵션은 owned, starred, all이다.
 
-## Initially Selected Kind
+## 처음 선택되는 kind
 
-By default, the initially selected Kind when viewing the Catalog is Component, but you may have reasons that you want this to be different. Let's say at your Organization they would like it to always default to Domain, here's how you would do that:
+카탈로그를 볼 때 처음 선택되는 `kind`는 기본적으로 Component지만, 다르게 하고 싶은 이유가 있을 수 있다. 조직에서 항상 Domain을 기본으로 하고 싶다면 다음처럼 한다.
 
 ```tsx title="packages/app/src/App.tsx"
 <Route path="/catalog" element={<CatalogIndexPage initialKind="domain" />} />
 ```
 
-Possible options are all the [default Kinds](system-model.md) as well as any custom Kinds that you have added.
+가능한 옵션은 모든 [기본 `kind`](system-model.md)와 직접 추가한 사용자 정의 `kind`다.
 
-## Owner Picker Mode
+## 소유자 선택기 모드
 
-The Owner filter by default will only contain a list of Users and/or Groups that actually own an entity in the Catalog, now you may have reason to change this. Here's how:
+소유자(Owner) 필터에는 기본적으로 카탈로그에서 실제로 엔티티를 소유한 User와 Group만 목록에 나온다. 이를 바꿀 이유가 있다면 다음처럼 한다.
 
 ```tsx title="packages/app/src/App.tsx"
 <Route path="/catalog" element={<CatalogIndexPage ownerPickerMode="all" />} />
 ```
 
-Possible options are: owners-only or all
+가능한 옵션은 owners-only, all이다.
 
-## Table Options
+## 표 옵션
 
-The tables used within Backstage are built on top of [`@material-table/core`](https://material-table-core.github.io/) and the `CatalogIndexPage` has a `tableOptions` prop that allows you to customize the underlying table to a certain extent, but there are some hard coded Backstage settings that can't be changed. Here's an example of how to use this prop to disable the search filter field in the table's header:
+Backstage에서 쓰는 표는 [`@material-table/core`](https://material-table-core.github.io/)를 바탕으로 만들어졌다. `CatalogIndexPage`에는 기반 표를 어느 정도 사용자 정의할 수 있는 `tableOptions` prop이 있지만, Backstage에 하드코딩되어 바꿀 수 없는 설정도 있다. 다음은 이 prop으로 표 헤더의 검색 필터 입력란을 끄는 예시다.
 
 ```tsx title="packages/app/src/App.tsx"
 <Route
@@ -255,24 +255,24 @@ The tables used within Backstage are built on top of [`@material-table/core`](ht
 />
 ```
 
-There are many options that can be set using `tableOptions`, the full list of settings can be found in the [`@material-table/core` `Options` interface](https://github.com/material-table-core/core/blob/v3.1.0/types/index.d.ts#L323) (this link goes to `v3.1.0` of `@material-table/core` as that is the version currently used by Backstage).
+`tableOptions`로 설정할 수 있는 옵션은 많다. 전체 설정 목록은 [`@material-table/core` `Options` 인터페이스](https://github.com/material-table-core/core/blob/v3.1.0/types/index.d.ts#L323)에서 볼 수 있다(현재 Backstage가 쓰는 버전이 `v3.1.0`이므로 이 링크는 `@material-table/core`의 `v3.1.0`을 가리킨다).
 
-## Customize Columns
+## 열 사용자 정의
 
-The columns you see in the `CatalogIndexPage` were selected to be a good starting point for most, but there may be cases where you would like to add or remove columns from existing or custom Kinds.
+`CatalogIndexPage`에 보이는 열은 대부분의 경우 좋은 출발점이 되도록 골랐다. 하지만 기존 `kind`나 사용자 정의 `kind`에서 열을 추가하거나 빼고 싶을 때가 있다.
 
-### Adding a column to an existing Kind
+### 기존 kind에 열 추가하기
 
-Suppose we want to add a new User Email column to the `User` kind in the Catalog. We can do this by overriding the `columns` that we pass into the `CatalogIndexPage` component in our `App.tsx`. First, we need to match the entity kind that we want to override, and then define the columns to show:
+카탈로그의 `User` `kind`에 User Email 열을 새로 추가한다고 하자. `App.tsx`에서 `CatalogIndexPage` 컴포넌트에 넘기는 `columns`를 오버라이드하면 된다. 먼저 오버라이드할 엔티티 `kind`를 맞춰 보고, 보여 줄 열을 정의한다.
 
 ```tsx title="packages/app/src/App.tsx"
 {/* prettier-ignore */ /* highlight-add-start */}
 const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
   if (entityListContext.filters.kind?.value === 'user') {
     return [
-      // Render existing columns
+      // 기존 열을 렌더링한다
       ...CatalogTable.defaultColumnsFunc(entityListContext),
-      // Add new columns here
+      // 새 열을 여기에 추가한다
     ];
   }
 
@@ -281,7 +281,7 @@ const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
 {/* prettier-ignore */ /* highlight-add-end */}
 ```
 
-Then, we can implement the `createUserEmailColumn` function and add it to the list of columns. `field` is used to access the data from the entity, while `render` lets us customize how we display the data:
+그다음 `createUserEmailColumn` 함수를 구현해 열 목록에 추가한다. `field`는 엔티티의 데이터에 접근할 때 쓰고, `render`로는 데이터를 표시하는 방식을 사용자 정의한다.
 
 ```tsx title="packages/app/src/App.tsx"
 {/* highlight-add-start */}
@@ -300,9 +300,9 @@ const createUserEmailColumn = (): TableColumn<CatalogTableRow> => ({
 const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
   if (entityListContext.filters.kind?.value === 'user') {
     return [
-      // Render existing columns
+      // 기존 열을 렌더링한다
       ...CatalogTable.defaultColumnsFunc(entityListContext),
-      // Add new columns here
+      // 새 열을 여기에 추가한다
       {/* highlight-add-next-line */}
       createUserEmailColumn(),
     ];
@@ -312,7 +312,7 @@ const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
 };
 ```
 
-Finally, we can pass the `myColumnsFunc` to the `CatalogIndexPage` component:
+마지막으로 `myColumnsFunc`를 `CatalogIndexPage` 컴포넌트에 넘긴다.
 
 ```tsx title="packages/app/src/App.tsx"
 const routes = (
@@ -332,9 +332,9 @@ const routes = (
 )
 ```
 
-### Adding columns to a custom or specific Kind
+### 사용자 정의 kind나 특정 kind에 열 추가하기
 
-Another use case for customization is when adding a custom `Kind`. This feature is available in Backstage >= `v1.23.0`. For example:
+사용자 정의 `Kind`를 추가할 때도 열을 사용자 정의할 수 있다. 이 기능은 Backstage `v1.23.0` 이상에서 쓸 수 있다. 예를 들면 다음과 같다.
 
 ```tsx title="packages/app/src/App.tsx"
 import {
@@ -368,21 +368,21 @@ const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
 
 :::note
 
-In the examples above, the contents of the files have been shortened for simplicity.
+위 예시에서는 간단히 보이려고 파일 내용을 줄였다.
 
 :::
 
-## Customize Actions
+## 액션 사용자 정의
 
-The `CatalogIndexPage` comes with three default actions - view, edit, and star. You might want to add more.
+`CatalogIndexPage`에는 보기(view), 편집(edit), 즐겨찾기(star) 세 가지 기본 액션이 있다. 액션을 더 추가하고 싶을 수 있다.
 
-The existing Material UI v4 components provide screen-reader-only labels. Ensure the component packages are installed in your app:
+기존 Material UI v4 컴포넌트는 스크린 리더 전용 레이블을 제공한다. 앱에 컴포넌트 패키지가 설치되어 있는지 확인한다.
 
 ```sh
 yarn --cwd packages/app add @material-ui/core @material-ui/icons
 ```
 
-Then you'll do the following:
+그다음 아래처럼 한다.
 
 ```tsx title="packages/app/src/App.tsx"
 import {
@@ -438,19 +438,19 @@ const customActions: TableProps<CatalogTableRow>['actions'] = [
 
 :::note
 
-In the example above, the contents of `App.tsx` has been shortened for simplicity.
+위 예시에서는 간단히 보이려고 `App.tsx` 내용을 줄였다.
 
 :::
 
-The above customization will override the existing actions. Currently, the only way to keep them and add your own is to also include the existing actions in your array by copying them from the [`defaultActions`](https://github.com/backstage/backstage/blob/57397e7d6d2d725712c439f4ab93f2ac6aa27bf8/plugins/catalog/src/components/CatalogTable/CatalogTable.tsx#L113-L168).
+위 사용자 정의는 기존 액션을 오버라이드한다. 현재 기존 액션을 유지하면서 직접 만든 액션을 추가하는 유일한 방법은 [`defaultActions`](https://github.com/backstage/backstage/blob/57397e7d6d2d725712c439f4ab93f2ac6aa27bf8/plugins/catalog/src/components/CatalogTable/CatalogTable.tsx#L113-L168)에서 기존 액션을 복사해 배열에 함께 넣는 것이다.
 
-## Customize Filters
+## 필터 사용자 정의
 
-There are various ways to customize filters: adjusting the existing filters with props, adding or removing default filters, creating brand-new custom filters, etc. The following sections cover these cases:
+필터를 사용자 정의하는 방법은 여러 가지다. prop으로 기존 필터를 조정하거나, 기본 필터를 추가하거나 빼거나, 완전히 새로운 사용자 정의 필터를 만들 수 있다. 아래 절에서 이런 경우를 다룬다.
 
-### Default Filter Props
+### 기본 필터 prop
 
-There are a set of default filters that you can use, which surface all the props mentioned earlier in this document. Here's how they can be used:
+사용할 수 있는 기본 필터 묶음이 있고, 이 필터는 이 문서 앞에서 다룬 prop을 모두 노출한다. 다음처럼 쓸 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { DefaultFilters } from '@backstage/plugin-catalog-react';
@@ -473,9 +473,9 @@ import { DefaultFilters } from '@backstage/plugin-catalog-react';
 />;
 ```
 
-### Removing Default Filters
+### 기본 필터 빼기
 
-If you have reasons not to use the Lifecycle, Tag, and Processing Status filters, here's an example of how to remove them:
+라이프사이클(Lifecycle), 태그(Tag), 처리 상태(Processing Status) 필터를 쓰지 않을 이유가 있다면 다음 예시처럼 뺄 수 있다.
 
 ```tsx title="packages/app/src/App.tsx"
 import {
@@ -504,11 +504,11 @@ import {
 />;
 ```
 
-### Custom Filters
+### 사용자 정의 필터
 
-You can add custom filters. For example, suppose that we want to allow filtering by a custom annotation added to entities, `company.com/security-tier`. Here is how we can build a filter to support that need.
+사용자 정의 필터를 추가할 수 있다. 예를 들어 엔티티에 추가한 사용자 정의 어노테이션 `company.com/security-tier`로 필터링하고 싶다고 하자. 이런 요구를 지원하는 필터는 다음처럼 만든다.
 
-First we need to create a new filter that implements the `EntityFilter` interface:
+먼저 `EntityFilter` 인터페이스를 구현하는 새 필터를 만든다.
 
 ```ts
 import { EntityFilter } from '@backstage/plugin-catalog-react';
@@ -523,9 +523,9 @@ class EntitySecurityTierFilter implements EntityFilter {
 }
 ```
 
-The `EntityFilter` interface permits backend filters, which are passed along to the `catalog-backend` - or frontend filters, which are applied after entities are loaded from the backend.
+`EntityFilter` 인터페이스로는 `catalog-backend`에 전달되는 백엔드 필터나, 백엔드에서 엔티티를 불러온 뒤 적용되는 프론트엔드 필터를 만들 수 있다.
 
-We'll use this filter to extend the default filters in a type-safe way. Let's create the custom filter shape extending the default somewhere alongside this filter:
+이 필터로 기본 필터를 타입 안전하게 확장한다. 이 필터 옆 적당한 곳에 기본 필터를 확장하는 사용자 정의 필터 형태를 만든다.
 
 ```ts
 export type CustomFilters = DefaultEntityFilters & {
@@ -533,17 +533,17 @@ export type CustomFilters = DefaultEntityFilters & {
 };
 ```
 
-To control this filter, we can create a React component that shows checkboxes for the security tiers. This component will make use of the `useEntityList` hook, which accepts this extended filter type as a [generic](https://www.typescriptlang.org/docs/handbook/2/generics.html) parameter:
+이 필터를 제어하려면 보안 등급별 체크박스를 보여 주는 React 컴포넌트를 만들면 된다. 이 컴포넌트는 `useEntityList` 훅을 쓰는데, 이 훅은 확장한 필터 타입을 [제네릭](https://www.typescriptlang.org/docs/handbook/2/generics.html) 파라미터로 받는다.
 
 ```tsx
 export const EntitySecurityTierPicker = () => {
-  // The securityTiers key is recognized due to the CustomFilter generic
+  // CustomFilter 제네릭 덕분에 securityTiers 키를 인식한다
   const {
     filters: { securityTiers },
     updateFilters,
   } = useEntityList<CustomFilters>();
 
-  // Toggles the value, depending on whether it's already selected
+  // 이미 선택되어 있는지에 따라 값을 토글한다
   function onChange(value: string) {
     const newTiers = securityTiers?.values.includes(value)
       ? securityTiers.values.filter(tier => tier !== value)
@@ -578,7 +578,7 @@ export const EntitySecurityTierPicker = () => {
 };
 ```
 
-Now we can add the component to `CatalogIndexPage`:
+이제 컴포넌트를 `CatalogIndexPage`에 추가한다.
 
 ```tsx title="packages/app/src/App.tsx"
 {/* prettier-ignore */ /* highlight-add-start */}
@@ -610,11 +610,11 @@ const routes = (
 );
 ```
 
-The same method can be used to customize the _default_ filters with a different interface - for such usage, the generic argument isn't needed since the filter shape remains the same as the default.
+같은 방법으로 _기본_ 필터를 다른 인터페이스로 사용자 정의할 수도 있다. 이때는 필터 형태가 기본값과 같으므로 제네릭 인자가 필요 없다.
 
-## Advanced Customization
+## 고급 사용자 정의
 
-For those where none of the above fits their needs you can take the option of creating a fully custom `CatalogIndexPage`.
+위 방법 중 어느 것도 요구에 맞지 않는다면 `CatalogIndexPage`를 완전히 직접 만드는 방법을 택할 수 있다.
 
 ```tsx title="packages/app/src/components/catalog/CustomCatalogIndex.tsx"
 import {
@@ -671,15 +671,15 @@ export const CustomCatalogPage = () => {
 };
 ```
 
-The above is a very basic version of a fully custom `CatalogIndexPage`, you'll want to explore the various props to see what you can all do with them. This was built off the building blocks seen in the [`DefaultCatalogPage`](https://github.com/backstage/backstage/blob/master/plugins/catalog/src/components/CatalogPage/DefaultCatalogPage.tsx)
+위 코드는 완전히 직접 만든 `CatalogIndexPage`의 아주 기본적인 형태다. 여러 prop으로 무엇을 할 수 있는지 살펴보는 것이 좋다. 이 예시는 [`DefaultCatalogPage`](https://github.com/backstage/backstage/blob/master/plugins/catalog/src/components/CatalogPage/DefaultCatalogPage.tsx)에 쓰인 구성 요소를 바탕으로 만들었다.
 
 :::note
 
-The catalog index page is designed to have a minimal code footprint to support easy customization, but creating a replica does introduce a possibility of drifting out of date over time. Be sure to check the catalog [CHANGELOG](https://github.com/backstage/backstage/blob/master/plugins/catalog/CHANGELOG.md) periodically.
+카탈로그 인덱스 페이지는 쉽게 사용자 정의할 수 있도록 코드를 최소한으로 유지하게 설계되었다. 하지만 복제본을 만들면 시간이 지나면서 원본과 어긋나 뒤처질 수 있다. 카탈로그 [CHANGELOG](https://github.com/backstage/backstage/blob/master/plugins/catalog/CHANGELOG.md)를 주기적으로 확인한다.
 
 :::
 
-To use this custom `CatalogIndexPage` which we called `CustomCatalogPage`, you'll need to make the following change:
+`CustomCatalogPage`라고 이름 붙인 이 사용자 정의 `CatalogIndexPage`를 쓰려면 다음과 같이 바꿔야 한다.
 
 ```tsx title="packages/app/src/App.tsx"
 const routes = (

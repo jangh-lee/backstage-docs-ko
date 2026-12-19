@@ -1,81 +1,78 @@
 ---
-title: "ADR011: Plugin Package Structure"
+title: "ADR011: 플러그인 패키지 구조"
 slug: docs/architecture-decisions/adrs-adr011
-description: Architecture Decision Record (ADR) for Plugin Package Structure
+description: 플러그인 패키지 구조에 관한 아키텍처 결정 기록(ADR)
 ---
 
-## Context
+## 배경
 
-A core feature of Backstage is the extensibility via plugins. Even most of the core features
-are implemented as plugins. A plugin consists of one or multiple packages in the
-`plugins/` directory. Up till now, we have a simple conventions for naming
-plugin packages: Plugins are named `x`, with the option of having a related
-backend plugin called `x-backend` (where `x` is the plugin name, like `catalog`
-or `techdocs`). There is a need for sharing code between the frontend and
-backend of a plugin, between backend plugins, or components and hooks between
-different frontend plugins
-([some examples](https://github.com/backstage/backstage/issues/3655#issuecomment-758166746)).
-This results in emerging plugin packages with shared code, like
-`packages/catalog-client` or `packages/techdocs-common`.
+Backstage의 핵심 특징은 플러그인을 통한 확장성이다. 핵심 기능 대부분도
+플러그인으로 구현되어 있다. 플러그인은 `plugins/` 디렉터리에 있는 하나 이상의
+패키지로 이루어진다. 지금까지 플러그인 패키지 이름에는 단순한 규칙만 있었다.
+플러그인 이름은 `x`이고, 관련 백엔드 플러그인을 두려면 `x-backend`라고
+부른다(`x`는 `catalog`나 `techdocs` 같은 플러그인 이름이다). 그런데 플러그인의
+프론트엔드와 백엔드 사이, 백엔드 플러그인 사이에서 코드를 공유하거나, 여러
+프론트엔드 플러그인 사이에서 컴포넌트와 훅을 공유해야 할
+필요가 생겼다([몇 가지 예](https://github.com/backstage/backstage/issues/3655#issuecomment-758166746)).
+그래서 `packages/catalog-client`나 `packages/techdocs-common`처럼 공유 코드를 담은
+플러그인 패키지가 생겨나고 있다.
 
-> There is a common phrase in software development:
-> [Naming things is hard](https://martinfowler.com/bliki/TwoHardThings.html)
+> 소프트웨어 개발에는 이런 말이 있다.
+> [이름 짓기는 어렵다](https://martinfowler.com/bliki/TwoHardThings.html)
 
-To keep the contributed plugins consistent, this Architecture Decision Record
-provides rules for naming plugin packages.
+기여받은 플러그인을 일관되게 유지하기 위해, 이 아키텍처 결정 기록은 플러그인
+패키지의 이름 규칙을 정한다.
 
-## Decision
+## 결정
 
-We will place all plugin related code in the `plugins/` directory. The
-`packages/` directory is reserved for core package of Backstage.
+플러그인 관련 코드는 모두 `plugins/` 디렉터리에 둔다. `packages/` 디렉터리는
+Backstage 코어 패키지 전용이다.
 
-We follow this structure for plugin packages (where `x` is the plugin name, for
-example `catalog` or `techdocs`):
+플러그인 패키지는 다음 구조를 따른다(`x`는 `catalog`나 `techdocs` 같은 플러그인
+이름이다).
 
-- `x`: Contains the main frontend code of the plugin.
-- `x-module-<name>`: Contains optional modules related to the frontend plugin
-  package.
-- `x-backend`: Contains the main backend code of the plugin.
-- `x-backend-module-<name>`: Contains optional modules related to the backend
-  plugin package.
-- `x-react`: Contains shared widgets, hooks and similar that both the plugin
-  itself (`x`) and third-party frontend plugins can depend on.
-- `x-node`: Contains utilities for backends that both the plugin backend itself
-  (`x-backend`) and third-party backend plugins can depend on.
-- `x-common`: An isomorphic package with platform agnostic models, clients, and
-  utilities that all packages above or any third-party plugin package can depend
-  on.
+- `x`: 플러그인의 주요 프론트엔드 코드를 담는다.
+- `x-module-<name>`: 프론트엔드 플러그인 패키지와 관련된 선택적 모듈을
+  담는다.
+- `x-backend`: 플러그인의 주요 백엔드 코드를 담는다.
+- `x-backend-module-<name>`: 백엔드 플러그인 패키지와 관련된 선택적 모듈을
+  담는다.
+- `x-react`: 플러그인 자체(`x`)와 서드파티 프론트엔드 플러그인이 모두 의존할 수
+  있는 공유 위젯, 훅 등을 담는다.
+- `x-node`: 플러그인 백엔드 자체(`x-backend`)와 서드파티 백엔드 플러그인이 모두
+  의존할 수 있는 백엔드용 유틸리티를 담는다.
+- `x-common`: 플랫폼에 의존하지 않는 모델, 클라이언트, 유틸리티를 담은
+  아이소모픽(isomorphic) 패키지다. 위의 모든 패키지와 서드파티 플러그인 패키지가
+  의존할 수 있다.
 
-We prefix the package names with `@backstage/plugin-`.
+패키지 이름 앞에는 `@backstage/plugin-` 접두사를 붙인다.
 
-This structure is based on a
-[suggestion in issue #3655](https://github.com/backstage/backstage/issues/3655#issuecomment-758166746).
+이 구조는
+[이슈 #3655의 제안](https://github.com/backstage/backstage/issues/3655#issuecomment-758166746)을
+바탕으로 한다.
 
-## Consequences
+## 결과
 
-We will actively migrate existing packages that are part of a plugin to the
-`plugins/` folder. This affects packages like:
+플러그인에 속한 기존 패키지를 적극적으로 `plugins/` 폴더로 마이그레이션한다.
+영향을 받는 패키지는 다음과 같다.
 
-- `packages/techdocs-common` which should be moved to `plugins/techdocs-node`
-  and named `@backstage/plugin-techdocs-node`.
-- `packages/catalog-client` which will be part of a future
-  `plugins/catalog-common` and named `@backstage/plugin-catalog-common`.
-- While the new location of `packages/catalog-model` should be
-  `plugins/catalog-common` we might want to do an exception here, as it's a very
-  central package.
+- `packages/techdocs-common`은 `plugins/techdocs-node`로 옮기고
+  `@backstage/plugin-techdocs-node`로 이름을 바꿔야 한다.
+- `packages/catalog-client`는 앞으로 생길 `plugins/catalog-common`의 일부가 되고
+  `@backstage/plugin-catalog-common`이라는 이름을 갖는다.
+- `packages/catalog-model`의 새 위치는 `plugins/catalog-common`이어야 하지만,
+  매우 핵심적인 패키지이므로 예외로 둘 수도 있다.
 
-We will actively migrate optional features of backend plugins into separate
-`x-backend-module-<name>` packages, for example the more specialized processors
-in the catalog backend.
+백엔드 플러그인의 선택적 기능은 별도의 `x-backend-module-<name>` 패키지로
+적극적으로 마이그레이션한다. 카탈로그 백엔드의 특화된 프로세서가 그 예다.
 
-The limited set of rules might not be sufficient in the future. If additional
-packages are required, we will revisit this decision and extend the pattern.
+이 제한된 규칙만으로는 앞으로 충분하지 않을 수 있다. 추가 패키지가 필요해지면
+이 결정을 다시 검토하고 패턴을 확장한다.
 
-If possible, we will add tools, such as lint rules, to help enforce the package
-names and dependencies between them or CLI commands to generate these packages.
+가능하다면 패키지 이름과 패키지 사이의 의존성을 강제하는 린트 규칙 같은 도구나,
+이런 패키지를 생성하는 CLI 명령을 추가한다.
 
-The distinction between core packages and plugins helps us to setup
-[CODEOWNERS](https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/about-code-owners)
-in the repository. We can set the code owners for the `packages/` folder to the
-core team and create additional rules (like `plugins/x*`) for plugin
-maintainers.
+코어 패키지와 플러그인을 구분해 두면 리포지터리에
+[CODEOWNERS](https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/about-code-owners)를
+설정하기 쉽다. `packages/` 폴더의 코드 소유자는 코어 팀으로 지정하고, 플러그인
+메인테이너를 위한 규칙(`plugins/x*` 등)을 추가로 만들 수 있다.

@@ -1,25 +1,25 @@
 ---
-title: Permissions Registry Service
+title: 권한 레지스트리 서비스
 slug: docs/backend-system/core-services/permissions-registry
-description: Documentation for the Permissions Registry service
+description: 권한 레지스트리(Permissions Registry) 서비스 문서
 sidebar:
-  label: Permissions Registry
+  label: 권한 레지스트리
 ---
 
-This service allows your plugins to register new permissions, rules, and resource types and integrate with [the permissions framework](../../permissions/overview.md).
+이 서비스를 사용하면 플러그인이 새 권한, 규칙, 리소스 유형을 등록하고 [권한 프레임워크](../../permissions/overview.md)와 통합할 수 있다.
 
-## Using the service
+## 서비스 사용하기
 
-For a deep dive into how to use the `permissionsRegistry` service, see the [permission guide for plugin authors](../../permissions/plugin-authors/01-setup.md).
+`permissionsRegistry` 서비스를 사용하는 방법을 깊이 알아보려면 [플러그인 작성자를 위한 권한 가이드](../../permissions/plugin-authors/01-setup.md)를 참고한다.
 
-If all you want to do is add new custom permission rules to an existing plugin, you can instead refer to the [custom permission rules guide](../../permissions/custom-rules.md).
+기존 플러그인에 새 사용자 정의 권한 규칙을 추가하기만 하면 된다면 [사용자 정의 권한 규칙 가이드](../../permissions/custom-rules.md)를 참고한다.
 
-## Migrating from `createPermissionIntegrationRouter`
+## `createPermissionIntegrationRouter`에서 마이그레이션하기
 
-Before this service was introduced, plugins would use
-`createPermissionIntegrationRouter` to implement the same functionality. To
-migrate a plugin, locate the `createPermissionIntegrationRouter` call for your
-router and remove it, but copy all options that are passed to it, for example:
+이 서비스가 나오기 전에는 플러그인이 `createPermissionIntegrationRouter`로 같은
+기능을 구현했다. 플러그인을 마이그레이션하려면 라우터의
+`createPermissionIntegrationRouter` 호출을 찾아 제거하되, 넘기던 옵션은 모두 복사해
+둔다. 예를 들면 다음과 같다.
 
 ```ts
 export async function createRouter() {
@@ -39,8 +39,8 @@ export async function createRouter() {
 }
 ```
 
-Next, add a dependency on the `PermissionsRegistryService` to your plugin,
-and pass it the same options:
+다음으로 플러그인에 `PermissionsRegistryService` 의존성을 추가하고 같은 옵션을
+넘긴다.
 
 ```ts
 export const examplePlugin = createBackendPlugin({
@@ -71,11 +71,8 @@ export const examplePlugin = createBackendPlugin({
 });
 ```
 
-If you only passed the `permissions` option to
-`createPermissionIntegrationRouter`, you will want to use
-`permissionsRegistry.addPermissions` instead.
+`createPermissionIntegrationRouter`에 `permissions` 옵션만 넘겼다면 대신
+`permissionsRegistry.addPermissions`를 사용한다.
 
-If you passed multiple resources types to `createPermissionIntegrationRouter`
-via the `resources` option, you will want to call
-`permissionsRegistry.addResourceType` multiple times for each of those
-resource types.
+`createPermissionIntegrationRouter`에 `resources` 옵션으로 여러 리소스 유형을
+넘겼다면 리소스 유형마다 `permissionsRegistry.addResourceType`을 여러 번 호출한다.

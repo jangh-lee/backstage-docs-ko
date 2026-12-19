@@ -1,31 +1,31 @@
 ---
-title: Guest Authentication Provider
-description: Adding a guest authentication provider in Backstage
+title: 게스트 인증 프로바이더
+description: Backstage에 게스트 인증 프로바이더 추가하기
 sidebar:
-  label: Guest
+  label: 게스트
 ---
 
-Audience: Admins or developers
+대상 독자: 관리자 또는 개발자
 
-## Summary
+## 개요
 
-The goal of this guide is to get you set up with a guest authentication provider that emits tokens. This is different than the old guest authentication that is purely stored on the frontend and does not have tokens. The main reason you'd want to use this provider is to use permissioned plugins.
+이 가이드의 목표는 토큰을 발급하는 게스트 인증 프로바이더를 설정하는 것이다. 이 프로바이더는 프론트엔드에만 저장되고 토큰이 없는 기존 게스트 인증과 다르다. 이 프로바이더를 쓰려는 주된 이유는 권한이 적용된 플러그인을 사용하기 위해서다.
 
 :::caution
-This provider should only ever be enabled for `development`. To prevent unauthorized access to your data, this package is _explicitly_ disabled for non-development environments.
+이 프로바이더는 `development`에서만 활성화해야 한다. 데이터에 대한 무단 접근을 막기 위해 이 패키지는 개발 환경이 아닌 곳에서 _명시적으로_ 비활성화되어 있다.
 :::
 
-## Installation
+## 설치
 
-### Backend
+### 백엔드
 
-Add the `@backstage/plugin-auth-backend-module-guest-provider` to your backend installation.
+백엔드 설치에 `@backstage/plugin-auth-backend-module-guest-provider`를 추가한다.
 
 ```sh title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-guest-provider
 ```
 
-Then, add it to your backend's source,
+그런 다음 백엔드 소스에 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 const backend = createBackend();
@@ -37,9 +37,9 @@ backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 await backend.start();
 ```
 
-### Frontend
+### 프론트엔드
 
-Add the following to your `SignInPage` providers,
+`SignInPage`의 providers에 다음을 추가한다.
 
 ```ts
 const providers = [
@@ -49,9 +49,9 @@ const providers = [
 ]
 ```
 
-### Config
+### 설정
 
-Similar to the other authentication providers, you have to enable the provider in config. Add the following to your `app-config.local.yaml`,
+다른 인증 프로바이더와 마찬가지로 설정에서 프로바이더를 활성화해야 한다. `app-config.local.yaml`에 다음을 추가한다.
 
 ```yaml title="app-config.local.yaml"
 auth:
@@ -60,7 +60,7 @@ auth:
     guest: {}
 ```
 
-The above is all you need to get working with the guest provider. However, you can also add additional configuration if you need to such as the following:
+게스트 프로바이더를 쓰는 데 필요한 것은 위 내용이 전부다. 다만 필요하다면 다음과 같이 설정을 추가할 수도 있다.
 
 ```yaml title="app-config.local.yaml"
 auth:
@@ -71,8 +71,8 @@ auth:
       dangerouslyAllowOutsideDevelopment: false
 ```
 
-The `userEntityRef` is used as the entity reference for the guest user and the `ownershipEntityRefs` is a list of entity references to use for ownership of the guest user, if the user is not found in the catalog.
+`userEntityRef`는 게스트 사용자의 엔티티 참조로 쓰인다. `ownershipEntityRefs`는 사용자를 카탈로그에서 찾지 못했을 때 게스트 사용자의 소유권에 사용할 엔티티 참조 목록이다.
 
-The `dangerouslyAllowOutsideDevelopment` flag is used to allow users to sign in with the guest provider outside of their development environments, e.g. in production.
+`dangerouslyAllowOutsideDevelopment` 플래그는 프로덕션처럼 개발 환경이 아닌 곳에서도 게스트 프로바이더로 로그인할 수 있게 한다.
 
-You can find this information by looking at the config file [here](https://github.com/backstage/backstage/blob/master/plugins/auth-backend-module-guest-provider/config.d.ts).
+이 정보는 [여기](https://github.com/backstage/backstage/blob/master/plugins/auth-backend-module-guest-provider/config.d.ts)에 있는 설정 파일에서 확인할 수 있다.

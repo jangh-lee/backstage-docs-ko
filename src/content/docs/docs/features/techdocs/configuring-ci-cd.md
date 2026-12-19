@@ -1,117 +1,112 @@
 ---
-title: Configuring CI/CD to generate and publish TechDocs sites
-description: Configuring CI/CD to generate and publish TechDocs sites to cloud storage
+title: TechDocs 사이트를 생성하고 게시하도록 CI/CD 설정하기
+description: TechDocs 사이트를 생성해 클라우드 스토리지에 게시하도록 CI/CD 설정하기
 ---
 
-In the [Recommended deployment setup](./architecture.md#recommended-deployment),
-TechDocs reads the static generated documentation files from a cloud storage
-bucket (GCS, AWS S3, etc.). The documentation site is generated on the CI/CD
-workflow associated with the repository containing the documentation files. This
-document explains the steps needed to generate docs on CI and publish to a cloud
-storage using [`techdocs-cli`](./cli.md).
+[권장 배포 구성](./architecture.md#recommended-deployment)에서 TechDocs는 클라우드
+스토리지 버킷(GCS, AWS S3 등)에서 정적으로 생성된 문서 파일을 읽는다. 문서
+사이트는 문서 파일이 들어 있는 리포지터리와 연결된 CI/CD 워크플로에서 생성된다.
+이 문서는 [`techdocs-cli`](./cli.md)로 CI에서 문서를 생성하고 클라우드 스토리지에
+게시하는 단계를 설명한다.
 
-The steps here target all kinds of CI providers (GitHub Actions, CircleCI,
-Jenkins, etc.). Specific tools for individual providers will also be made
-available here for simplicity (e.g. a GitHub Actions runner, CircleCI orb,
-etc.).
+여기서 설명하는 단계는 모든 종류의 CI 프로바이더(GitHub Actions, CircleCI, Jenkins
+등)를 대상으로 한다. 편의를 위해 프로바이더별 전용 도구(예: GitHub Actions 러너,
+CircleCI orb 등)도 이곳에서 제공할 예정이다.
 
-A summary of the instructions below looks like this -
+아래 안내를 요약하면 다음과 같다.
 
 ```sh
-# This is an example script
+# 예제 스크립트
 
-# Prepare
+# 준비
 REPOSITORY_URL='https://github.com/org/repo'
 git clone $REPOSITORY_URL
 cd repo
 
-# Install @techdocs/cli, mkdocs and mkdocs plugins
+# @techdocs/cli, mkdocs, mkdocs 플러그인 설치
 npm install -g @techdocs/cli
 pip install "mkdocs-techdocs-core==1.*"
 
-# Generate (automatically computes a content hash for change detection)
+# 생성(변경 감지를 위한 콘텐츠 해시를 자동으로 계산한다)
 techdocs-cli generate --no-docker
 
-# Publish (use --skip-if-unchanged to skip uploading when docs haven't changed)
+# 게시(문서가 바뀌지 않았으면 --skip-if-unchanged로 업로드를 건너뛴다)
 techdocs-cli publish --publisher-type awsS3 --storage-name <bucket/container> --entity <Namespace/Kind/Name> --skip-if-unchanged
 ```
 
-That's it!
+이게 전부다!
 
-> **Tip:** The `generate` step automatically computes a content hash (etag) of
-> the generated site output. When `--skip-if-unchanged` is passed to `publish`, it
-> compares this etag against the previously published version and skips the
-> upload if they match — saving time and bandwidth in CI pipelines.
+> **팁:** `generate` 단계는 생성된 사이트 출력의 콘텐츠 해시(etag)를 자동으로
+> 계산한다. `publish`에 `--skip-if-unchanged`를 넘기면 이 etag를 이전에 게시한
+> 버전과 비교해 같으면 업로드를 건너뛴다. 그만큼 CI 파이프라인의 시간과 대역폭을
+> 아낄 수 있다.
 
-Take a look at [`techdocs-cli`](./cli.md) for the complete command reference,
-details, and options.
+전체 명령 참조와 세부 사항, 옵션은 [`techdocs-cli`](./cli.md)를 참고한다.
 
-## Steps
+## 단계
 
-### 1. Setup a workflow
+### 1. 워크플로 구성
 
-The TechDocs workflow should trigger on CI when any changes are made in the
-repository containing the documentation files. You can be specific and configure
-the workflow to be triggered only when files inside the `docs/` directory or
-`mkdocs.yml` are changed.
+TechDocs 워크플로는 문서 파일이 있는 리포지터리에 변경이 생기면 CI에서 실행되어야
+한다. 범위를 좁혀 `docs/` 디렉터리 안의 파일이나 `mkdocs.yml`이 바뀔 때만
+워크플로가 실행되도록 설정할 수도 있다.
 
-### 2. Prepare step
+### 2. 준비 단계
 
-The first step on the CI is to clone your documentation source repository in a
-working directory. This is almost always the first step in most CI workflows.
+CI의 첫 단계는 문서 소스 리포지터리를 작업 디렉터리에 클론하는 것이다. 대부분의
+CI 워크플로에서 거의 항상 첫 단계다.
 
-On GitHub Actions, you can add a step
+GitHub Actions에서는 다음 단계를 추가할 수 있다.
 
 [`- uses: actions@checkout@v3`](https://github.com/actions/checkout).
 
-On CircleCI, you can add a special
+CircleCI에서는 특별한
 [`checkout`](https://circleci.com/docs/2.0/configuration-reference/#checkout)
-step.
+단계를 추가할 수 있다.
 
-Eventually we are trying to do a `git clone <https://path/to/docs-repository/>`.
+결국 하려는 일은 `git clone <https://path/to/docs-repository/>`이다.
 
-### 3. Generate step
+### 3. 생성 단계
 
-Install [`npx`](https://www.npmjs.com/package/npx) to use it for running
-`techdocs-cli`. Or you can install using `npm install -g @techdocs/cli`.
+`techdocs-cli`를 실행하는 데 쓸 [`npx`](https://www.npmjs.com/package/npx)를
+설치한다. 또는 `npm install -g @techdocs/cli`로 설치할 수 있다.
 
-We are going to use the
+이 단계에서는
 [`techdocs-cli generate`](./cli.md#generate-techdocs-site-from-a-documentation-project)
-command in this step.
+명령을 사용한다.
 
 ```sh
 npx @techdocs/cli generate --no-docker --source-dir PATH_TO_REPO --output-dir ./site
 ```
 
-`PATH_TO_REPO` should be the location in the file path where the prepare step
-above clones the repository.
+`PATH_TO_REPO`는 위 준비 단계에서 리포지터리를 클론한 파일 경로여야 한다.
 
-### 4. Publish step
+### 4. 게시 단계
 
-Depending on your cloud storage provider (AWS, Google Cloud, or Azure), set the
-necessary authentication environment variables.
+클라우드 스토리지 프로바이더(AWS, Google Cloud, Azure)에 따라 필요한 인증 환경
+변수를 설정한다.
 
-- [Google Cloud authentication](https://cloud.google.com/storage/docs/authentication#libauth)
-- [AWS authentication](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/loading-node-credentials-environment.html)
+- [Google Cloud 인증](https://cloud.google.com/storage/docs/authentication#libauth)
+- [AWS 인증](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/loading-node-credentials-environment.html)
 
-And then run the
-[`techdocs-cli publish`](./cli.md#publish-generated-techdocs-sites) command.
+그런 다음
+[`techdocs-cli publish`](./cli.md#publish-generated-techdocs-sites) 명령을 실행한다.
 
 ```sh
 npx @techdocs/cli publish --publisher-type <awsS3|googleGcs> --storage-name <bucket/container> --entity <namespace/kind/name> --directory ./site
 ```
 
-The updated TechDocs site built in this workflow is now ready to be served by
-the TechDocs plugin in your Backstage app.
+이제 이 워크플로에서 빌드한 최신 TechDocs 사이트를 Backstage 앱의 TechDocs
+플러그인이 제공할 수 있다.
 
-## Example: GitHub Actions CI and AWS S3
+## 예: GitHub Actions CI와 AWS S3
 
-Here is an example workflow using GitHub Actions CI and AWS S3 storage. You can
-use any CI and any other
-[TechDocs supported cloud storage providers](README.md#supported).
+다음은 GitHub Actions CI와 AWS S3 스토리지를 쓰는 워크플로 예다. 다른 CI나
+[TechDocs가 지원하는 다른 클라우드 스토리지 프로바이더](README.md#supported)를 써도
+된다.
 
-Add a `.github/workflows/techdocs.yml` file in your
-[Software Template(s)](../software-templates/index.md) like this -
+[소프트웨어 템플릿](../software-templates/index.md)에 다음과 같이
+`.github/workflows/techdocs.yml` 파일을 추가한다.
 
 ```yaml
 name: Publish TechDocs Site
@@ -119,7 +114,7 @@ name: Publish TechDocs Site
 on:
   push:
     branches: [main]
-    # You can even set it to run only when TechDocs related files are updated.
+    # TechDocs 관련 파일이 바뀔 때만 실행되도록 설정할 수도 있다.
     # paths:
     #   - "docs/**"
     #   - "mkdocs.yml"
@@ -128,8 +123,8 @@ jobs:
   publish-techdocs-site:
     runs-on: ubuntu-latest
 
-    # The following secrets are required in your CI environment for publishing files to AWS S3.
-    # e.g. You can use GitHub Organization secrets to set them for all existing and new repositories.
+    # AWS S3에 파일을 게시하려면 CI 환경에 다음 시크릿이 필요하다.
+    # 예: GitHub Organization 시크릿을 쓰면 기존 리포지터리와 새 리포지터리 모두에 설정할 수 있다.
     env:
       TECHDOCS_S3_BUCKET_NAME: ${{ secrets.TECHDOCS_S3_BUCKET_NAME }}
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -138,8 +133,8 @@ jobs:
       ENTITY_NAMESPACE: 'default'
       ENTITY_KIND: 'Component'
       ENTITY_NAME: 'my-doc-entity'
-      # In a Software template, Scaffolder will replace {{cookiecutter.component_id | jsonify}}
-      # with the correct entity name. This is same as metadata.name in the entity's catalog-info.yaml
+      # 소프트웨어 템플릿에서는 스캐폴더가 {{cookiecutter.component_id | jsonify}}를
+      # 올바른 엔티티 이름으로 바꾼다. 엔티티 catalog-info.yaml의 metadata.name과 같다.
       # ENTITY_NAME: '{{ cookiecutter.component_id | jsonify }}'
 
     steps:
@@ -151,7 +146,7 @@ jobs:
         with:
           python-version: '3.9'
 
-      # the 2 steps below can be removed if you aren't using plantuml in your documentation
+      # 문서에서 plantuml을 쓰지 않으면 아래 두 단계를 지워도 된다
       - name: setup java
         uses: actions/setup-java@v3
         with:
@@ -181,6 +176,5 @@ jobs:
         run: techdocs-cli publish --publisher-type awsS3 --storage-name $TECHDOCS_S3_BUCKET_NAME --entity $ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME
 ```
 
-When the new repository is scaffolded or new documentation updates are
-committed, the GitHub Action workflow will publish the TechDocs site, which can
-be viewed in your Backstage app.
+새 리포지터리를 스캐폴딩하거나 문서 업데이트를 커밋하면 GitHub Action 워크플로가
+TechDocs 사이트를 게시하고, Backstage 앱에서 이를 볼 수 있다.

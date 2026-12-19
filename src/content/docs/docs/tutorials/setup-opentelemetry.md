@@ -1,19 +1,19 @@
 ---
-title: Setup OpenTelemetry
-description: Tutorial to setup OpenTelemetry metrics and traces exporters in Backstage
+title: OpenTelemetry 설정하기
+description: Backstage에 OpenTelemetry 메트릭과 트레이스 익스포터를 설정하는 튜토리얼
 ---
 
-Backstage uses [OpenTelemetry](https://opentelemetry.io/) to instrument its components by reporting traces and metrics.
+Backstage는 [OpenTelemetry](https://opentelemetry.io/)로 컴포넌트를 계측해 트레이스와 메트릭을 보고한다.
 
-This tutorial shows how to setup exporters in your Backstage backend package. For demonstration purposes we will use a Prometheus exporter, but you can adjust your solution to use another one that suits your needs; see for example the article on [OTLP exporters](https://opentelemetry.io/docs/instrumentation/js/exporters/). This tutorial also includes exporting traces using the JSON/HTTP exporter with Jaeger being the ideal target, but this too can be adjusted to fit your needs by seeing the supported tooling in the [OTLP exporters](https://opentelemetry.io/docs/instrumentation/js/exporters/) documentation.
+이 튜토리얼은 Backstage 백엔드 패키지에 익스포터를 설정하는 방법을 보여 준다. 시연을 위해 Prometheus 익스포터를 쓰지만, 필요에 맞는 다른 익스포터로 바꿔 쓸 수 있다. 예를 들어 [OTLP 익스포터](https://opentelemetry.io/docs/instrumentation/js/exporters/)에 관한 글을 참고한다. 이 튜토리얼에는 JSON/HTTP 익스포터로 트레이스를 내보내는 방법도 포함되어 있으며, 대상으로는 Jaeger가 이상적이다. 이 역시 [OTLP 익스포터](https://opentelemetry.io/docs/instrumentation/js/exporters/) 문서에서 지원하는 도구를 확인해 필요에 맞게 바꿀 수 있다.
 
-## Install dependencies
+## 의존성 설치
 
-We will use the OpenTelemetry Node SDK and the `auto-instrumentations-node` packages.
+OpenTelemetry Node SDK와 `auto-instrumentations-node` 패키지를 사용한다.
 
-Backstage packages, such as the catalog, use the OpenTelemetry API to send custom traces and metrics.
-The `auto-instrumentations-node` will automatically create spans for code called in libraries like Express.
-Adding `@opentelemetry/api` directly to your backend makes sure that the SDK and the Backstage packages share a single version of the API that the SDK supports.
+카탈로그 같은 Backstage 패키지는 OpenTelemetry API를 사용해 사용자 정의 트레이스와 메트릭을 보낸다.
+`auto-instrumentations-node`는 Express 같은 라이브러리에서 호출되는 코드의 스팬(span)을 자동으로 만든다.
+`@opentelemetry/api`를 백엔드에 직접 추가하면 SDK와 Backstage 패키지가 SDK가 지원하는 하나의 API 버전을 공유하게 된다.
 
 ```bash
 yarn --cwd packages/backend add \
@@ -24,12 +24,12 @@ yarn --cwd packages/backend add \
     @opentelemetry/exporter-trace-otlp-http
 ```
 
-## Configure
+## 설정
 
-In your `packages/backend/src` folder, create an `instrumentation.js` file.
+`packages/backend/src` 폴더에 `instrumentation.js` 파일을 만든다.
 
 ```js title="in packages/backend/src/instrumentation.js"
-// Prevent from running more than once (due to worker threads)
+// 워커 스레드 때문에 두 번 이상 실행되지 않도록 방지
 const { isMainThread } = require('node:worker_threads');
 
 if (isMainThread) {
@@ -42,11 +42,11 @@ if (isMainThread) {
     OTLPTraceExporter,
   } = require('@opentelemetry/exporter-trace-otlp-http');
 
-  // Exports the metrics on port 9464 at /metrics, on all network interfaces
+  // 모든 네트워크 인터페이스의 9464 포트, /metrics 경로로 메트릭을 내보낸다
   const prometheusExporter = new PrometheusExporter({ host: '0.0.0.0' });
-  // We post the traces to localhost:4318/v1/traces
+  // 트레이스를 localhost:4318/v1/traces로 전송한다
   const otlpTraceExporter = new OTLPTraceExporter({
-    // Default Jaeger URL trace endpoint.
+    // Jaeger의 기본 트레이스 엔드포인트 URL
     url: 'http://localhost:4318/v1/traces',
   });
   const sdk = new NodeSDK({
@@ -59,16 +59,15 @@ if (isMainThread) {
 }
 ```
 
-The Prometheus exporter only listens on `localhost` by default. This prevents a Prometheus server running in another container or on another host from scraping it, which is why the example sets `host` to `0.0.0.0`. Leave out the `host` option if the metrics should only be reachable from the local machine.
+Prometheus 익스포터는 기본적으로 `localhost`에서만 연결을 받는다. 그러면 다른 컨테이너나 다른 호스트에서 실행 중인 Prometheus 서버가 메트릭을 수집(scrape)할 수 없다. 그래서 예제에서는 `host`를 `0.0.0.0`으로 설정했다. 메트릭에 로컬 머신에서만 접근하게 하려면 `host` 옵션을 생략한다.
 
-You probably won't need all of the instrumentation inside `getNodeAutoInstrumentations()` so make sure to
-check the [documentation](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-node) and tweak it properly.
+`getNodeAutoInstrumentations()`에 들어 있는 계측을 모두 쓸 필요는 없을 가능성이 높다. [문서](https://www.npmjs.com/package/@opentelemetry/auto-instrumentations-node)를 확인해 알맞게 조정한다.
 
-### Views
+### 뷰
 
-The default histogram buckets for OpenTelemetry are in milliseconds, but the histograms that are created for Catalog processing emit metrics in second. You might want to adjust this to what fits your need. To do this you can use the [Views feature](https://opentelemetry.io/docs/concepts/signals/metrics/#views) like this:
+OpenTelemetry의 기본 히스토그램 버킷은 밀리초 단위지만, 카탈로그 처리에서 만드는 히스토그램은 초 단위로 메트릭을 내보낸다. 필요에 맞게 이를 조정할 수 있다. 다음과 같이 [뷰(Views) 기능](https://opentelemetry.io/docs/concepts/signals/metrics/#views)을 쓰면 된다.
 
-This uses `AggregationType` from the `@opentelemetry/sdk-metrics` package, which you need to add to your backend:
+이 예제는 `@opentelemetry/sdk-metrics` 패키지의 `AggregationType`을 사용하므로, 이 패키지를 백엔드에 추가해야 한다.
 
 ```bash
 yarn --cwd packages/backend add @opentelemetry/sdk-metrics
@@ -94,7 +93,7 @@ const sdk = new NodeSDK({
 });
 ```
 
-The above will make all the histogram buckets use the same config. If you would like to take a more targeted approach you can do this:
+위 설정은 모든 히스토그램 버킷이 같은 설정을 쓰게 한다. 더 구체적으로 지정하려면 다음과 같이 한다.
 
 ```js
 const prometheus = new PrometheusExporter({ host: '0.0.0.0' });
@@ -116,14 +115,13 @@ const sdk = new NodeSDK({
 });
 ```
 
-## Local Development Setup
+## 로컬 개발 환경 설정
 
-It's important to setup the NodeSDK and the automatic instrumentation **before**
-importing any library. This is why we will use the nodejs
-[`--require`](https://nodejs.org/api/cli.html#-r---require-module) flag when we
-start up the application.
+NodeSDK와 자동 계측은 어떤 라이브러리를 가져오기(import) **전에** 설정해야 한다.
+그래서 애플리케이션을 시작할 때 Node.js의
+[`--require`](https://nodejs.org/api/cli.html#-r---require-module) 플래그를 사용한다.
 
-For local development, you can add the required flag in your `packages/backend/package.json`.
+로컬 개발에서는 `packages/backend/package.json`에 필요한 플래그를 추가하면 된다.
 
 ```json title="packages/backend/package.json"
 "scripts": {
@@ -131,13 +129,13 @@ For local development, you can add the required flag in your `packages/backend/p
   ...
 ```
 
-You can now start your Backstage instance as usual, using `yarn start` and you'll be able to see your metrics at: <http://localhost:9464/metrics>
+이제 `yarn start`로 평소처럼 Backstage 인스턴스를 시작하면 <http://localhost:9464/metrics>에서 메트릭을 볼 수 있다.
 
-### Troubleshooting
+### 문제 해결
 
-If you are having issues getting metrics or traces working there are some helpful diagnostic tools from OpenTelemetry you can use that can help.
+메트릭이나 트레이스가 동작하지 않는다면 OpenTelemetry가 제공하는 진단 도구를 활용할 수 있다.
 
-Add the following snippet before the `sdk.start()` call:
+`sdk.start()` 호출 전에 다음 코드를 추가한다.
 
 ```js
 const { diag, DiagConsoleLogger, DiagLogLevel } = require('@opentelemetry/api');
@@ -145,27 +143,27 @@ const { diag, DiagConsoleLogger, DiagLogLevel } = require('@opentelemetry/api');
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
 ```
 
-This will then add OpenTelemetry debug logs that you can then look at to help get a better idea of why something may not be working as expected.
+이렇게 하면 OpenTelemetry 디버그 로그가 추가된다. 이 로그를 보면 무언가 기대한 대로 동작하지 않는 이유를 더 잘 파악할 수 있다.
 
-We don't recommend shipping this in production because of the log density.
+로그 양이 많으므로 프로덕션에는 적용하지 않기를 권장한다.
 
-## Production Setup
+## 프로덕션 환경 설정
 
-In your `.dockerignore`, add this line:
+`.dockerignore`에 다음 줄을 추가한다.
 
 ```text
 !packages/backend/src/instrumentation.js
 ```
 
-This ensures that Docker build will not ignore the instrumentation file if you are following the recommended `.dockerignore` setup.
+권장하는 `.dockerignore` 설정을 따르고 있다면, 이 줄이 있어야 Docker 빌드가 계측 파일을 무시하지 않는다.
 
-In your `Dockerfile`, copy `instrumentation.js` file into the root of the working directory.
+`Dockerfile`에서 `instrumentation.js` 파일을 작업 디렉터리 루트로 복사한다.
 
 ```dockerfile
 COPY --chown=${NOT_ROOT_USER}:${NOT_ROOT_USER} packages/backend/src/instrumentation.js ./
 ```
 
-And then add the `--require` flag that points to the file to the CMD array.
+그런 다음 이 파일을 가리키는 `--require` 플래그를 CMD 배열에 추가한다.
 
 ```dockerfile
 // highlight-remove-next-line
@@ -174,33 +172,33 @@ CMD ["node", "packages/backend", "--config", "app-config.yaml"]
 CMD ["node", "--require", "./instrumentation.js", "packages/backend", "--config", "app-config.yaml"]
 ```
 
-If you need to disable/configure some OpenTelemetry feature there are lots of [environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) which you can tweak.
+OpenTelemetry 기능을 비활성화하거나 설정해야 한다면 조정할 수 있는 [환경 변수](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/)가 많이 있다.
 
-### Available Metrics
+### 사용 가능한 메트릭
 
-The following metrics are available:
+다음 메트릭을 사용할 수 있다.
 
-- `catalog_entities_count`: Total amount of entities in the catalog
-- `catalog_registered_locations_count`: Total amount of registered locations in the catalog
-- `catalog_relations_count`: Total amount of relations between entities
-- `catalog.processed.entities.count`: Amount of entities processed
-- `catalog.processing.duration`: Time spent executing the full processing flow
-- `catalog.processors.duration`: Time spent executing catalog processors
-- `catalog.processing.queue.delay`: The amount of delay between being scheduled for processing, and the start of actually being processed
-- `catalog.stitched.entities.count`: Amount of entities stitched
-- `catalog.stitching.duration`: Time spent executing the full stitching flow
-- `catalog.stitching.queue.length`: Number of entities currently in the stitching queue
-- `catalog.stitching.queue.delay`: The amount of delay between being scheduled for stitching, and the start of actually being stitched
-- `scaffolder.task.count`: Count of task runs
-- `scaffolder.task.duration`: Duration of a task run
-- `scaffolder.step.count`: Count of step runs
-- `scaffolder.step.duration`: Duration of a step runs
-- `backend_tasks.task.runs.count`: Total number of times a task has been run. The `result` label is `started` when a run begins, and `completed`, `failed` or `aborted` when it ends. `aborted` means that the run was stopped by a cancellation or a shutdown
-- `backend_tasks.task.runs.duration`: Histogram of task run durations
-- `backend_tasks.task.runs.started`: Gauge recording the Unix epoch time (seconds) when each task (`taskId` label) was last started
-- `backend_tasks.task.runs.completed`: Gauge recording the Unix epoch time (seconds) when each task (`taskId` label) was last completed
+- `catalog_entities_count`: 카탈로그에 있는 전체 엔티티 수
+- `catalog_registered_locations_count`: 카탈로그에 등록된 전체 로케이션 수
+- `catalog_relations_count`: 엔티티 간 전체 관계 수
+- `catalog.processed.entities.count`: 처리된 엔티티 수
+- `catalog.processing.duration`: 전체 처리 흐름을 실행하는 데 걸린 시간
+- `catalog.processors.duration`: 카탈로그 프로세서를 실행하는 데 걸린 시간
+- `catalog.processing.queue.delay`: 처리 대상으로 예약된 시점부터 실제로 처리를 시작하기까지의 지연 시간
+- `catalog.stitched.entities.count`: 스티칭된 엔티티 수
+- `catalog.stitching.duration`: 전체 스티칭 흐름을 실행하는 데 걸린 시간
+- `catalog.stitching.queue.length`: 현재 스티칭 큐에 있는 엔티티 수
+- `catalog.stitching.queue.delay`: 스티칭 대상으로 예약된 시점부터 실제로 스티칭을 시작하기까지의 지연 시간
+- `scaffolder.task.count`: 태스크 실행 횟수
+- `scaffolder.task.duration`: 태스크 실행 시간
+- `scaffolder.step.count`: 단계 실행 횟수
+- `scaffolder.step.duration`: 단계 실행 시간
+- `backend_tasks.task.runs.count`: 태스크가 실행된 전체 횟수. `result` 레이블은 실행이 시작될 때 `started`, 끝날 때 `completed`, `failed`, `aborted` 중 하나다. `aborted`는 취소나 종료로 실행이 중단되었다는 뜻이다
+- `backend_tasks.task.runs.duration`: 태스크 실행 시간의 히스토그램
+- `backend_tasks.task.runs.started`: 각 태스크(`taskId` 레이블)가 마지막으로 시작된 Unix epoch 시간(초)을 기록하는 게이지
+- `backend_tasks.task.runs.completed`: 각 태스크(`taskId` 레이블)가 마지막으로 완료된 Unix epoch 시간(초)을 기록하는 게이지
 
-## References
+## 참고 자료
 
-- [Getting started with OpenTelemetry Node.js](https://opentelemetry.io/docs/instrumentation/js/getting-started/nodejs/)
+- [OpenTelemetry Node.js 시작하기](https://opentelemetry.io/docs/instrumentation/js/getting-started/nodejs/)
 - [OpenTelemetry NodeSDK API](https://open-telemetry.github.io/opentelemetry-js/classes/_opentelemetry_sdk_node.NodeSDK.html)

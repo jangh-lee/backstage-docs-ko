@@ -1,8 +1,8 @@
 ---
-title: Token Manager Service
-description: Documentation for the Token Manager service
+title: 토큰 관리자 서비스
+description: 토큰 관리자(Token Manager) 서비스 문서
 sidebar:
-  label: Token Manager
+  label: 토큰 관리자
 ---
 
 TODO

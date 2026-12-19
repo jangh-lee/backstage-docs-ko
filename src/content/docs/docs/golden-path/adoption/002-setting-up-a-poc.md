@@ -1,87 +1,80 @@
 ---
-title: Build a focused PoC
+title: 범위를 좁힌 PoC 만들기
 slug: docs/golden-path/adoption/setting-up-a-poc
-description: Create a small Backstage experiment that can produce useful evidence
+description: 쓸 만한 근거를 낼 수 있는 작은 Backstage 실험을 만든다
 ---
 
-A proof of concept (PoC) tests whether Backstage can improve the problem defined
-in the previous stage. It is not a production launch or a demonstration of
-every Backstage feature.
+개념 증명(PoC)은 앞 단계에서 정의한 문제를 Backstage로 개선할 수 있는지
+시험한다. 프로덕션 출시도 아니고 Backstage의 모든 기능을 보여 주는 시연도
+아니다.
 
-**Decision prompt:** Can this experiment produce useful evidence?
+**판단 질문:** 이 실험으로 쓸 만한 근거를 얻을 수 있는가?
 
-## Define the experiment
+## 실험 정의하기
 
-Before implementation starts, agree on:
+구현을 시작하기 전에 다음을 합의한다.
 
-- **Problem:** The developer or platform-team problem being tested.
-- **Cohort:** A small group that experiences the problem and can participate in
-  the review.
-- **Baseline:** What happens today, measured through time, completion, support
-  demand, observation, or repeated feedback.
-- **Expected result:** The change that would make the experiment informative.
-- **Scope:** The smallest catalog content, integration, or workflow needed to
-  test the idea.
-- **Review date:** When the group will compare the result with the baseline.
+- **문제:** 시험할 개발자 또는 플랫폼 팀의 문제.
+- **대상 집단:** 그 문제를 겪고 검토에 참여할 수 있는 작은 그룹.
+- **기준선:** 현재 상황. 소요 시간, 완료 여부, 지원 요청량, 관찰, 반복되는
+  피드백으로 측정한다.
+- **기대 결과:** 실험이 의미 있는 정보를 주었다고 볼 수 있는 변화.
+- **범위:** 아이디어를 시험하는 데 필요한 최소한의 카탈로그 콘텐츠, 통합,
+  워크플로.
+- **검토일:** 그룹이 결과를 기준선과 비교할 날짜.
 
-Choose participants who will challenge the idea constructively. Early
-enthusiasts make collaboration easier, but the cohort should still represent
-constraints that a wider group would face.
+아이디어에 건설적으로 이의를 제기할 참여자를 고른다. 초기 열성 지지자가 있으면
+협업은 쉬워지지만, 대상 집단은 더 넓은 그룹이 마주할 제약도 대표해야 한다.
 
-## Separate product and technical responsibilities
+## 제품 책임과 기술 책임 나누기
 
-The adoption lead defines the problem, cohort, evidence, and review process. The
-technical partner decides how to implement the smallest useful experiment.
+도입 리더는 문제, 대상 집단, 근거, 검토 과정을 정한다. 기술 파트너는 쓸모
+있는 최소한의 실험을 어떻게 구현할지 정한다.
 
-For the technical work, follow the
-[Create App Golden Path](../create-app/index.md). Add only the organizational
-data and integrations needed by the experiment. A few catalog entries may be
-enough to test ownership discovery; a service-creation problem may require one
-Software Template and its essential integrations.
+기술 작업은 [앱 생성 골든 패스](../create-app/index.md)를 따른다. 실험에
+필요한 조직 데이터와 통합만 추가한다. 소유권 파악을 시험하는 데는 카탈로그
+항목 몇 개로 충분할 수 있다. 서비스 생성 문제라면 소프트웨어 템플릿 하나와
+꼭 필요한 통합이 있어야 할 수 있다.
 
-Run the PoC locally when the cohort can evaluate it through a guided session.
-Use a shared environment only when participants must return independently or
-when the experiment depends on shared access. Production authentication,
-reliability, broad data migration, branding, and a plugin program belong in
-later stages unless they are essential to the hypothesis.
+대상 집단이 안내 세션에서 평가할 수 있다면 PoC를 로컬에서 실행한다. 참여자가
+따로 다시 접속해야 하거나 실험에 공유 접근이 필요할 때만 공유 환경을 쓴다.
+프로덕션 인증, 안정성, 대규모 데이터 마이그레이션, 브랜딩, 플러그인 프로그램은
+가설에 꼭 필요하지 않다면 이후 단계에서 다룬다.
 
-## Worked example
+## 예시
 
-The adoption group chooses ten on-call developers and 20 production services.
-The technical partner creates a local Backstage app and registers each service
-with its owner and runbook. During a guided session, each participant will try
-to find both pieces of information for an unfamiliar service.
+도입 그룹은 온콜 개발자 10명과 프로덕션 서비스 20개를 고른다. 기술 파트너는
+로컬 Backstage 앱을 만들고 각 서비스를 소유자, 런북과 함께 등록한다. 안내
+세션에서 참여자는 각자 익숙하지 않은 서비스의 두 정보를 찾아본다.
 
-The baseline is three of ten participants succeeding in under five minutes,
-with a median time of 15 minutes. The group would consider eight of ten
-participants succeeding in under five minutes a useful result. It schedules the
-review for the end of the week.
+기준선은 참여자 10명 중 3명이 5분 안에 성공하고 중앙값이 15분인 상태다.
+그룹은 10명 중 8명이 5분 안에 성공하면 쓸 만한 결과로 본다. 검토는 그 주
+말로 잡는다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now have a small cohort, a measurable baseline and expected result,
-and a scope that is safe to change or discard. The adoption lead and technical
-partner should agree on what is out of scope and when they will review the
-evidence.
+이제 작은 대상 집단, 측정 가능한 기준선과 기대 결과, 바꾸거나 버려도 안전한
+범위가 있어야 한다. 도입 리더와 기술 파트너는 무엇이 범위 밖인지, 언제 근거를
+검토할지 합의해야 한다.
 
-Next, [evaluate the PoC](./003-evaluate-poc.md).
+다음으로 [PoC를 평가한다](./003-evaluate-poc.md).
 
-## Learn from adopters
+## 도입 조직의 사례
 
 ### [Growing pains: Taming the post-startup stage with Backstage](https://www.youtube.com/watch?v=T1NSkvus6Mc)
 
-_BackstageCon North America, 2025 · 23:55 video_
+_BackstageCon North America, 2025 · 23:55 영상_
 
-- Make catalog quality the first objective instead of starting with themes,
-  custom plugins, or a broad integration program.
-- Use Software Templates to make an initial standard accessible, then let
-  subject-matter experts own the parts they understand.
+- 테마, 사용자 정의 플러그인, 대규모 통합 프로그램부터 시작하지 말고 카탈로그
+  품질을 첫 번째 목표로 삼는다.
+- 소프트웨어 템플릿으로 초기 표준을 쉽게 쓸 수 있게 하고, 각 분야 전문가가
+  자신이 잘 아는 부분을 맡게 한다.
 
 ### [Backstage adoption deep dive: Navigating the pitfalls](https://www.youtube.com/watch?v=FACtDHQvNf0)
 
-_BackstageCon North America, 2024 · 30:54 video_
+_BackstageCon North America, 2024 · 30:54 영상_
 
-- Sequence the first month deliberately instead of importing everything or
-  integrating every system at once.
-- Use known success patterns and failure signals to decide what the PoC should
-  demonstrate before it expands.
+- 모든 것을 한꺼번에 가져오거나 모든 시스템을 한 번에 통합하지 말고, 첫 달의
+  순서를 의도적으로 정한다.
+- 알려진 성공 패턴과 실패 신호를 바탕으로, PoC를 확장하기 전에 무엇을 보여
+  줘야 할지 정한다.

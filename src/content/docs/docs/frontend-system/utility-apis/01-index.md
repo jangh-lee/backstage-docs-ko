@@ -1,49 +1,49 @@
 ---
-title: Utility APIs
+title: 유틸리티 API
 slug: docs/frontend-system/utility-apis
-description: Working with Utility APIs in the New Frontend System
+description: 새 프론트엔드 시스템에서 유틸리티 API 다루기
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
-As described [in the architecture section](../architecture/33-utility-apis.md), utility APIs are pieces of shared functionality - interfaces that can be requested by plugins to use. They are defined by a TypeScript interface as well as a reference (an "API ref") used to access its implementation. They can be provided both by plugins and the core framework, and are themselves [extensions](../architecture/20-extensions.md) that can accept inputs, be declaratively configured in your app-config, or transparently be replaced entirely with custom implementations that fulfill the same contract.
+[아키텍처 절](../architecture/33-utility-apis.md)에서 설명했듯이 유틸리티 API는 공유 기능 조각, 즉 플러그인이 요청해서 쓸 수 있는 인터페이스다. 유틸리티 API는 TypeScript 인터페이스와, 구현에 접근할 때 쓰는 참조("API 참조")로 정의한다. 플러그인과 코어 프레임워크 모두 유틸리티 API를 제공할 수 있다. 유틸리티 API 자체도 [익스텐션](../architecture/20-extensions.md)이므로 입력을 받을 수 있고, app-config에서 선언적으로 설정할 수 있으며, 같은 계약을 만족하는 사용자 정의 구현으로 통째로 투명하게 교체할 수도 있다.
 
-## Creating utility APIs
+## 유틸리티 API 만들기
 
-> For details, [see the main article](./02-creating.md).
+> 자세한 내용은 [본문 문서](./02-creating.md)를 참고한다.
 
-Backstage apps, plugins, and the core Backstage framework can all expose utility APIs for general use.
+Backstage 앱, 플러그인, 코어 Backstage 프레임워크 모두 범용으로 쓸 유틸리티 API를 노출할 수 있다.
 
-Some are available out of the box, such as the API for reading app configuration. Some are provided by third party plugins, such as the catalog client API that both the catalog itself and your own code can leverage to talk to the catalog backend. Some, you may create yourself and make available inside your Backstage instance for use within your private ecosystem of plugins.
+앱 설정을 읽는 API처럼 기본으로 제공되는 것이 있다. 서드파티 플러그인이 제공하는 것도 있다. 예를 들어 카탈로그 클라이언트 API는 카탈로그 자신과 여러분의 코드가 카탈로그 백엔드와 통신할 때 쓴다. 직접 만들어 Backstage 인스턴스 안에서 사내 플러그인 생태계가 쓰도록 제공하는 것도 있다.
 
-[The main article](./02-creating.md) describes the process of creating and exposing utility APIs of your own, for sharing functionality or configurability across plugins and apps.
+[본문 문서](./02-creating.md)에서는 플러그인과 앱 사이에 기능이나 설정 가능성을 공유하려고 직접 유틸리티 API를 만들고 노출하는 과정을 설명한다.
 
-## Consuming utility APIs
+## 유틸리티 API 사용하기
 
-> For details, [see the main article](./03-consuming.md).
+> 자세한 내용은 [본문 문서](./03-consuming.md)를 참고한다.
 
-Once utility APIs are created, there are a few ways that they can be accessed to be consumed.
+유틸리티 API를 만든 뒤에는 몇 가지 방법으로 접근해 사용할 수 있다.
 
-Some utility APIs in turn depend on other utility APIs. This powerful composability lets you leverage already-written reusable pieces. In particular, you may want to rely on Backstage's framework-provided APIs e.g. for reading app configuration and many other use cases. Sometimes you request utility APIs inside your React components, e.g. for accessing i18n strings, or emitting analytics events.
+어떤 유틸리티 API는 다른 유틸리티 API에 의존한다. 이렇게 조합할 수 있으므로 이미 작성된 재사용 가능한 조각을 활용할 수 있다. 특히 앱 설정 읽기를 비롯한 여러 유스케이스에서 Backstage 프레임워크가 제공하는 API에 기대고 싶을 것이다. React 컴포넌트 안에서 유틸리티 API를 요청하기도 한다. 예를 들어 i18n 문자열에 접근하거나 분석 이벤트를 보낼 때다.
 
-These are described in detail in [the main article](./03-consuming.md)
+자세한 설명은 [본문 문서](./03-consuming.md)에 있다.
 
-## Configuring utility APIs
+## 유틸리티 API 설정하기
 
-> For details, [see the main article](./04-configuring.md).
+> 자세한 내용은 [본문 문서](./04-configuring.md)를 참고한다.
 
-Most utility APIs are usable directly without any configuration. But they are proper extensions, and can therefore have their implementations entirely swapped out by your app for advanced use cases. They can also be built with the ability to configured in your app-config, or to have inputs that extend their functionality.
+대부분의 유틸리티 API는 설정 없이 바로 쓸 수 있다. 하지만 유틸리티 API는 엄연한 익스텐션이므로, 고급 유스케이스에서는 앱이 구현을 통째로 바꿀 수 있다. app-config에서 설정할 수 있게 만들거나, 기능을 확장하는 입력을 받도록 만들 수도 있다.
 
-These cases are all described in [the main article](./04-configuring.md).
+이 경우는 모두 [본문 문서](./04-configuring.md)에서 설명한다.
 
-## Testing with utility APIs
+## 유틸리티 API로 테스트하기
 
-> For details, [see the main article](./05-testing.md).
+> 자세한 내용은 [본문 문서](./05-testing.md)를 참고한다.
 
-When testing frontend components and extensions, you often need to provide mock implementations of the utility APIs they depend on. The `@backstage/frontend-test-utils` package provides the `mockApis` namespace with ready-made mocks for all core utility APIs, which can be passed to test utilities like `renderInTestApp` and `TestApiProvider`.
+프론트엔드 컴포넌트와 익스텐션을 테스트할 때는 의존하는 유틸리티 API의 목(mock) 구현을 제공해야 할 때가 많다. `@backstage/frontend-test-utils` 패키지는 모든 코어 유틸리티 API의 미리 만들어 둔 목을 담은 `mockApis` 네임스페이스를 제공한다. 이 목은 `renderInTestApp`, `TestApiProvider` 같은 테스트 유틸리티에 넘길 수 있다.
 
-These are described in detail in [the main article](./05-testing.md).
+자세한 설명은 [본문 문서](./05-testing.md)에 있다.
 
-## Migrating from the old frontend system
+## 기존 프론트엔드 시스템에서 마이그레이션하기
 
-If you want to learn how to migrate your own utility APIs from the old frontend system to the new one, that's described in the [Migrating APIs guide](../building-plugins/05-migrating.md#migrating-apis).
+직접 만든 유틸리티 API를 기존 프론트엔드 시스템에서 새 시스템으로 마이그레이션하는 방법은 [API 마이그레이션 가이드](../building-plugins/05-migrating.md#migrating-apis)에서 설명한다.

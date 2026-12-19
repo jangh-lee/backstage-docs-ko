@@ -1,20 +1,19 @@
 ---
-title: Writing Templates
-description: Details around creating your own custom Software Templates
+title: 템플릿 작성하기
+description: 사용자 정의 소프트웨어 템플릿을 만드는 방법을 자세히 설명한다
 ---
 
-You can create your own templates with a small `yaml` definition which describes the
-template and its metadata, along with some input variables that your template
-will need, and then a list of actions which are then executed by the scaffolding
-service.
+간단한 `yaml` 정의로 나만의 템플릿을 만들 수 있다. 이 정의에는 템플릿과 그
+메타데이터를 설명하는 내용, 템플릿에 필요한 입력 변수, 그리고 스캐폴딩 서비스가
+실행할 액션 목록이 들어간다.
 
-Let's take a look at a simple example:
+간단한 예시를 살펴보자.
 
 ```yaml
-# Notice the v1beta3 version
+# v1beta3 버전에 주목한다
 apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
-# some metadata about the template itself
+# 템플릿 자체에 대한 메타데이터
 metadata:
   name: v1beta3-demo
   title: Test Action template
@@ -23,7 +22,7 @@ spec:
   owner: backstage/techdocs-core
   type: service
 
-  # these are the steps which are rendered in the frontend with the form input
+  # 프론트엔드에서 폼 입력과 함께 렌더링되는 단계
   parameters:
     - title: Fill in some steps
       required:
@@ -56,7 +55,7 @@ spec:
             allowedHosts:
               - github.com
 
-  # here's the steps that are executed in series in the scaffolder backend
+  # 스캐폴더 백엔드에서 차례로 실행되는 단계
   steps:
     - id: fetchBase
       name: Fetch Base
@@ -89,7 +88,7 @@ spec:
         repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
         catalogInfoPath: '/catalog-info.yaml'
 
-  # some outputs which are saved along with the job for use in the frontend
+  # 프론트엔드에서 쓰도록 잡과 함께 저장되는 출력
   output:
     links:
       - title: Repository
@@ -99,30 +98,26 @@ spec:
         entityRef: ${{ steps['register'].output.entityRef }}
 ```
 
-Let's dive in and pick apart what each of these sections do and what they are.
+이제 각 섹션이 무엇이고 어떤 일을 하는지 하나씩 뜯어보자.
 
 ## `spec.parameters` - `FormStep | FormStep[]`
 
-These `parameters` are template variables which can be modified in the frontend
-as a sequence. It can either be one `Step` if you just want one big list of
-different fields in the frontend, or it can be broken up into multiple different
-steps which would be rendered as different steps in the scaffolder plugin
-frontend.
+`parameters`는 프론트엔드에서 순서대로 수정할 수 있는 템플릿 변수다. 프론트엔드에
+여러 필드를 큰 목록 하나로 보여 주고 싶다면 `Step` 하나로 두면 되고, 스캐폴더
+플러그인 프론트엔드에서 서로 다른 단계로 렌더링되도록 여러 단계로 나눌 수도 있다.
 
-Each `Step` is `JSONSchema` with some extra goodies for styling what it might
-look like in the frontend. For these steps we rely very heavily on this
-[library](https://github.com/rjsf-team/react-jsonschema-form). They have some
-[great docs](https://rjsf-team.github.io/react-jsonschema-form/docs/) and a
-[playground](https://rjsf-team.github.io/react-jsonschema-form) where you can
-play around with some examples.
+각 `Step`은 프론트엔드에서 어떻게 보일지 꾸밀 수 있는 몇 가지 기능이 더해진
+`JSONSchema`다. 이 단계들은 이
+[라이브러리](https://github.com/rjsf-team/react-jsonschema-form)에 크게 의존한다.
+이 라이브러리에는 [훌륭한 문서](https://rjsf-team.github.io/react-jsonschema-form/docs/)와
+예시를 직접 만져 볼 수 있는
+[플레이그라운드](https://rjsf-team.github.io/react-jsonschema-form)가 있다.
 
-There's another option for that library called `uiSchema` which we've taken
-advantage of, and we've merged it with the existing `JSONSchema` that you
-provide to the library. These are the little `ui:*` properties that you can see
-in the step definitions.
+이 라이브러리에는 `uiSchema`라는 옵션도 있는데, 우리는 이를 활용해 라이브러리에
+전달하는 기존 `JSONSchema`와 합쳤다. 단계 정의에서 볼 수 있는 작은 `ui:*` 속성이
+바로 그것이다.
 
-For example if we take the **simple** example from the playground it looks like
-this:
+예를 들어 플레이그라운드의 **simple** 예시는 다음과 같다.
 
 ```json
 // jsonSchema:
@@ -182,7 +177,7 @@ this:
 }
 ```
 
-It would look something like the following in a template:
+템플릿에서는 대략 다음과 같다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -229,12 +224,11 @@ spec:
             inputType: tel
 ```
 
-### Array item headings in the BUI theme
+### BUI 테마의 배열 항목 제목
 
-When using the experimental BUI form theme, array cards use the `title` from the item
-schema followed by its position, such as **Service 1**. Without a title, the
-heading is **Item 1**. Set `ui:title` within `items` to supply an exact
-heading without a position suffix:
+실험적 기능인 BUI 폼 테마를 사용하면 배열 카드는 항목 스키마의 `title` 뒤에 위치
+번호를 붙여 **Service 1**처럼 제목을 만든다. 제목이 없으면 **Item 1**이 된다.
+위치 번호 없이 정확한 제목을 쓰려면 `items` 안에 `ui:title`을 지정한다.
 
 ```yaml
 services:
@@ -248,15 +242,15 @@ services:
         type: string
 ```
 
-This heading changes presentation only; it does not change submitted values.
+이 제목은 표시 방식만 바꾸며, 제출되는 값은 바꾸지 않는다.
 
-### Using Secrets
+### 시크릿 사용하기
 
-You may want to mark things as secret and make sure that these values are protected and not available through REST endpoints. You can do this by using the built in `ui:field: Secret`.
+어떤 값을 시크릿으로 표시해 보호하고 REST 엔드포인트로 노출되지 않게 하고 싶을 수 있다. 내장된 `ui:field: Secret`을 사용하면 된다.
 
-You can define this property as any normal parameter, however the consumption of this parameter will not be available through `${{ parameters.myKey }}` you will instead need to use `${{ secrets.myKey }}` in your `template.yaml`.
+이 속성은 일반 파라미터처럼 정의할 수 있다. 다만 이 파라미터는 `${{ parameters.myKey }}`로 사용할 수 없고, 대신 `template.yaml`에서 `${{ secrets.myKey }}`를 사용해야 한다.
 
-Parameters will be automatically masked in the review step.
+검토 단계에서 이 파라미터는 자동으로 가려진다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -278,7 +272,7 @@ spec:
       properties:
         username:
           type: string
-          # use the built in Secret field extension
+          # 내장 Secret 필드 익스텐션을 사용한다
           ui:field: Secret
         password:
           type: string
@@ -288,12 +282,12 @@ spec:
     - id: setupAuthentication
       action: auth:create
       input:
-        # make sure to use ${{ secrets.parameterName }} to reference these values
+        # 이 값들을 참조할 때는 반드시 ${{ secrets.parameterName }}을 사용한다
         username: ${{ secrets.username }}
         password: ${{ secrets.password }}
 ```
 
-You can also consume secrets within `each` step of the template.
+템플릿의 `each` 단계 안에서도 시크릿을 사용할 수 있다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -345,9 +339,9 @@ spec:
         token: ${{ each.value.token }}
 ```
 
-### Defining a Secrets Schema
+### 시크릿 스키마 정의하기
 
-You can define a JSON Schema for secrets that will be validated when a task is created. This is useful when secrets are passed programmatically (e.g., via CI/CD pipelines or API calls) rather than through the UI form. The schema ensures that required secrets are provided before task execution begins.
+태스크를 만들 때 검증할 시크릿용 JSON Schema를 정의할 수 있다. UI 폼이 아니라 프로그래밍 방식으로(예: CI/CD 파이프라인이나 API 호출로) 시크릿을 전달할 때 유용하다. 이 스키마는 태스크 실행이 시작되기 전에 필수 시크릿이 제공되었는지 확인한다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -359,7 +353,7 @@ spec:
   owner: backstage/techdocs-core
   type: service
 
-  # Define required secrets with a JSON Schema
+  # JSON Schema로 필수 시크릿을 정의한다
   secrets:
     schema:
       required:
@@ -384,7 +378,7 @@ spec:
         token: ${{ secrets.NPM_TOKEN }}
 ```
 
-When a task is created without the required secrets, the API returns a `400` error with a descriptive message:
+필수 시크릿 없이 태스크를 만들면 API는 내용을 설명하는 메시지와 함께 `400` 오류를 반환한다.
 
 ```json
 {
@@ -396,15 +390,17 @@ When a task is created without the required secrets, the API returns a `400` err
 }
 ```
 
-### Custom step layouts
+### 사용자 정의 단계 레이아웃
 
-If you find that the default layout of the form used in a particular step does not meet your needs then you can supply your own [custom step layout](./writing-custom-step-layouts.md).
+특정 단계에서 쓰는 폼의 기본 레이아웃이 요구에 맞지 않으면 직접 [사용자 정의 단계 레이아웃](./writing-custom-step-layouts.md)을 제공할 수 있다.
 
-### Remove sections or fields based on feature flags
+<a id="remove-sections-or-fields-based-on-feature-flags"></a>
 
-Based on feature flags you can hide sections or even only fields of your
-template. This is a good use case if you want to test experimental parameters in
-a production environment. To use it let's look at the following template:
+### 기능 플래그에 따라 섹션이나 필드 제거하기
+
+기능 플래그에 따라 템플릿의 섹션이나 개별 필드만 숨길 수 있다. 프로덕션 환경에서
+실험적인 파라미터를 테스트하고 싶을 때 좋은 유스케이스다. 사용법을 보기 위해 다음
+템플릿을 살펴보자.
 
 ```yaml
 spec:
@@ -432,12 +428,11 @@ spec:
               title: second
 ```
 
-If you have a feature flag `experimental-feature` active then
-your first set of parameter fields would be shown. The same goes for the nested properties in the
-spec. Make sure to use the key `backstage:featureFlag` in your templates if
-you want to use this functionality.
+`experimental-feature` 기능 플래그가 활성화되어 있으면 첫 번째 파라미터 필드 묶음이
+표시된다. 스펙의 중첩된 속성도 마찬가지다. 이 기능을 쓰려면 템플릿에서
+`backstage:featureFlag` 키를 사용해야 한다.
 
-Feature Flags cannot be used in `spec.steps[].if`(the conditional on whether to execute a step/action). But you can use feature flags to display parameters that allow for skipping steps.
+기능 플래그는 `spec.steps[].if`(단계/액션을 실행할지 정하는 조건)에서 사용할 수 없다. 대신 기능 플래그로 단계를 건너뛸 수 있게 하는 파라미터를 표시할 수 있다.
 
 ```yaml
 spec:
@@ -464,11 +459,11 @@ spec:
         ...
 ```
 
-### Conditionally showing parameter steps
+### 파라미터 단계를 조건부로 표시하기
 
-When `spec.parameters` is an array of steps, you can use the `when` field to conditionally show or hide entire steps based on values from earlier steps. This is useful when different inputs require different follow-up configuration, such as cloud-provider-specific settings.
+`spec.parameters`가 단계 배열이면 `when` 필드를 사용해 앞 단계의 값에 따라 단계 전체를 조건부로 표시하거나 숨길 수 있다. 클라우드 프로바이더별 설정처럼 입력에 따라 후속 설정이 달라질 때 유용하다.
 
-The frontend wizard and backend validation use Nunjitsu to evaluate `when` conditions. The field uses the `${{ }}` delimiter syntax and supports expressions for comparing parameter values:
+프론트엔드 마법사와 백엔드 검증은 Nunjitsu로 `when` 조건을 평가한다. 이 필드는 `${{ }}` 구분자 문법을 사용하며 파라미터 값을 비교하는 표현식을 지원한다.
 
 ```yaml
 spec:
@@ -498,35 +493,36 @@ spec:
           type: string
 ```
 
-In this example, only the step matching the selected provider is shown in the wizard. The other steps are hidden, and their fields are excluded from the submitted parameters.
+이 예시에서는 마법사에 선택한 프로바이더에 맞는 단계만 표시된다. 나머지 단계는 숨겨지고, 그 필드는 제출되는 파라미터에서 제외된다.
 
-The `when` field supports:
+`when` 필드는 다음을 지원한다.
 
-- **Equality:** `${{ parameters.field === 'value' }}` and `${{ parameters.field !== 'value' }}`
-- **Truthiness checks:** `${{ parameters.field }}` follows the same rules as the `if` field on `spec.steps`. Empty strings, `0`, `false`, empty arrays, and missing values are false. Objects are always true, even when empty, so use `${{ parameters.field | length }}` or check a specific property instead
-- **Negation:** `${{ not parameters.field }}`
-- **Combined conditions:** `${{ parameters.enabled and parameters.count > 1 }}`
-- **Membership and built-in filters:** `${{ parameters.provider | lower in ["aws", "gcp"] }}`
-- **Boolean values:** `when: true` or `when: false`
+- **동등 비교:** `${{ parameters.field === 'value' }}`와 `${{ parameters.field !== 'value' }}`
+- **참/거짓 판정:** `${{ parameters.field }}`는 `spec.steps`의 `if` 필드와 같은 규칙을 따른다. 빈 문자열, `0`, `false`, 빈 배열, 값이 없는 경우는 거짓이다. 객체는 비어 있어도 항상 참이므로, 대신 `${{ parameters.field | length }}`를 쓰거나 특정 속성을 확인한다
+- **부정:** `${{ not parameters.field }}`
+- **조건 결합:** `${{ parameters.enabled and parameters.count > 1 }}`
+- **포함 여부와 내장 필터:** `${{ parameters.provider | lower in ["aws", "gcp"] }}`
+- **불리언 값:** `when: true` 또는 `when: false`
 
-Custom templating filters and globals are not available in parameter step conditions. Invalid conditions keep the step visible and its parameter validation enabled.
+파라미터 단계 조건에서는 사용자 정의 템플릿 필터와 전역 값을 쓸 수 없다. 조건이 유효하지 않으면 해당 단계는 계속 표시되고 파라미터 검증도 그대로 적용된다.
 
-When a step becomes hidden because its condition evaluates to false, any values previously entered in that step are preserved but excluded from the final parameters passed to `spec.steps`. If the user goes back and changes an earlier answer so that the step becomes visible again, their previously entered values are restored. Filtering follows nested fields and array items, so a hidden field can be removed without removing visible fields in the same object. Fields shared with a visible step are retained, including values explicitly allowed by `additionalProperties`. Local `$ref` references are resolved within each parameter step schema. If a reference can't be resolved, the values are kept rather than filtered. Any field referenced in a `when` condition should be validated by an earlier unconditional step — because `when` conditions also control which steps are validated on the backend, a field that is not itself validated could allow users to skip conditional steps unexpectedly.
+조건이 거짓으로 평가되어 단계가 숨겨지면, 그 단계에 이미 입력한 값은 보존되지만 `spec.steps`로 전달되는 최종 파라미터에서는 제외된다. 사용자가 돌아가서 앞의 답을 바꿔 단계가 다시 표시되면 이전에 입력한 값이 복원된다. 필터링은 중첩 필드와 배열 항목까지 따라가므로, 같은 객체 안의 표시되는 필드는 남겨 둔 채 숨겨진 필드만 제거할 수 있다. 표시되는 단계와 공유하는 필드는 유지되며, `additionalProperties`로 명시적으로 허용한 값도 마찬가지다. 로컬 `$ref` 참조는 각 파라미터 단계 스키마 안에서 해석된다. 참조를 해석할 수 없으면 값을 걸러 내지 않고 유지한다. `when` 조건에서 참조하는 필드는 앞쪽의 조건 없는 단계에서 검증해야 한다. `when` 조건은 백엔드에서 어떤 단계를 검증할지도 결정하므로, 그 필드 자체가 검증되지 않으면 사용자가 예상치 못하게 조건부 단계를 건너뛸 수 있다.
 
 :::note
-The `when` field controls the visibility of wizard steps in the frontend. It uses a different keyword from the `if` field on `spec.steps` to avoid colliding with the `if`/`then`/`else` keywords in JSON Schema.
+`when` 필드는 프론트엔드 마법사 단계의 표시 여부를 제어한다. JSON Schema의 `if`/`then`/`else` 키워드와 충돌하지 않도록 `spec.steps`의 `if` 필드와 다른 키워드를 사용한다.
 :::
 
-### The Repository Picker
+<a id="the-repository-picker"></a>
 
-In order to make working with repository providers easier, we've built a custom
-picker that can be used by overriding the `ui:field` option in the `uiSchema`
-for a `string` field. Instead of displaying a text input block it will render
-our custom component that we've built which makes it easy to select a repository
-provider, and insert a project or owner, and repository name.
+### 리포지터리 선택기
 
-You can see it in the above full example which is a separate step and it looks a
-little like this:
+리포지터리 프로바이더를 더 쉽게 다룰 수 있도록 사용자 정의 선택기를 만들었다.
+`string` 필드의 `uiSchema`에서 `ui:field` 옵션을 재정의해 사용한다. 이 선택기는
+텍스트 입력 상자 대신 우리가 만든 사용자 정의 컴포넌트를 렌더링한다. 이 컴포넌트로
+리포지터리 프로바이더를 고르고 프로젝트나 소유자, 리포지터리 이름을 쉽게 입력할 수
+있다.
+
+위의 전체 예시에서 별도 단계로 들어가 있으며, 대략 다음과 같다.
 
 ```yaml
 - title: Choose a location
@@ -542,14 +538,12 @@ little like this:
           - github.com
 ```
 
-The `allowedHosts` part should be set to where you wish to enable this template
-to publish to. And it can be any host that is listed in your `integrations`
-config in `app-config.yaml`.
+`allowedHosts`에는 이 템플릿이 게시할 수 있도록 허용할 곳을 설정해야 한다.
+`app-config.yaml`의 `integrations` 설정에 나열된 호스트라면 어느 것이든 된다.
 
-Besides specifying `allowedHosts` you can also restrict the template to publish to
-repositories owned by specific users/groups/namespaces by setting the `allowedOwners`
-option. With the `allowedRepos` option you are able to narrow it down further to a
-specific set of repository names. A full example could look like this:
+`allowedHosts` 외에 `allowedOwners` 옵션을 설정하면 특정 사용자/그룹/네임스페이스가
+소유한 리포지터리에만 게시하도록 템플릿을 제한할 수 있다. `allowedRepos` 옵션으로는
+특정 리포지터리 이름 집합으로 범위를 더 좁힐 수 있다. 전체 예시는 다음과 같다.
 
 ```yaml
 - title: Choose a location
@@ -570,23 +564,23 @@ specific set of repository names. A full example could look like this:
           - backstage
 ```
 
-For a list of all possible `ui:options` input props for `RepoUrlPicker`, please visit [here](./ui-options-examples.md#repourlpicker).
+`RepoUrlPicker`에서 쓸 수 있는 모든 `ui:options` 입력 prop 목록은 [여기](./ui-options-examples.md#repourlpicker)를 참고한다.
 
-The `RepoUrlPicker` is a custom field that we provide part of the
-`plugin-scaffolder`. You can provide your own custom fields by
-[writing your own Custom Field Extensions](./writing-custom-field-extensions.md)
+`RepoUrlPicker`는 `plugin-scaffolder`의 일부로 제공하는 사용자 정의 필드다.
+[사용자 정의 필드 익스텐션 작성하기](./writing-custom-field-extensions.md)를 참고해
+직접 사용자 정의 필드를 제공할 수도 있다.
 
-#### Using the Users `oauth` token
+<a id="using-the-users-oauth-token"></a>
 
-There's a little bit of extra magic that you get out of the box when using the
-`RepoUrlPicker` as a field input. You can provide some additional options under
-`ui:options` to allow the `RepoUrlPicker` to grab an `oauth` token for the user
-for the required `repository`.
+#### 사용자의 `oauth` 토큰 사용하기
 
-This is great for when you are wanting to create a new repository, or wanting to
-perform operations on top of an existing repository.
+`RepoUrlPicker`를 필드 입력으로 쓰면 별도 설정 없이 얻는 편리한 기능이 하나 더 있다.
+`ui:options` 아래에 몇 가지 옵션을 추가하면 `RepoUrlPicker`가 필요한 `repository`에
+대한 사용자의 `oauth` 토큰을 가져오게 할 수 있다.
 
-A sample template that takes advantage of this is like so:
+새 리포지터리를 만들거나 기존 리포지터리에서 작업을 수행하려 할 때 유용하다.
+
+이 기능을 활용하는 샘플 템플릿은 다음과 같다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -611,7 +605,7 @@ spec:
           type: string
           ui:field: RepoUrlPicker
           ui:options:
-            # Here's the option you can pass to the RepoUrlPicker
+            # RepoUrlPicker에 전달할 수 있는 옵션이다
             requestUserCredentials:
               secretsKey: USER_OAUTH_TOKEN
               additionalScopes:
@@ -630,30 +624,27 @@ spec:
       input:
         description: This is ${{ parameters.name }}
         repoUrl: ${{ parameters.repoUrl }}
-        # here's where the secret can be used
+        # 여기서 시크릿을 사용할 수 있다
         token: ${{ secrets.USER_OAUTH_TOKEN }}
 
     ...
 ```
 
-You will see from above that there is an additional `requestUserCredentials`
-object that is passed to the `RepoUrlPicker`. This object defines what the
-returned `secret` should be stored as when accessing using
-`${{ secrets.secretName }}`, in this case it is `USER_OAUTH_TOKEN`. And then you
-will see that there is an additional `input` field into the `publish:github`
-action called `token`, in which you can use the `secret` like so:
-`token: ${{ secrets.USER_OAUTH_TOKEN }}`.
+위에서 보듯 `RepoUrlPicker`에 `requestUserCredentials` 객체가 추가로 전달된다. 이
+객체는 반환된 `secret`을 `${{ secrets.secretName }}`으로 접근할 때 어떤 이름으로
+저장할지 정의하며, 이 예시에서는 `USER_OAUTH_TOKEN`이다. 그리고 `publish:github`
+액션에 `token`이라는 `input` 필드가 추가되어 있고, 여기서
+`token: ${{ secrets.USER_OAUTH_TOKEN }}`처럼 `secret`을 사용할 수 있다.
 
-There's also the ability to pass additional scopes when requesting the `oauth`
-token from the user, which you can do on a per-provider basis, in case your
-template can be published to multiple providers.
+사용자에게 `oauth` 토큰을 요청할 때 추가 스코프를 전달할 수도 있다. 템플릿을 여러
+프로바이더에 게시할 수 있는 경우에 대비해 프로바이더별로 지정한다.
 
-Note, that you will need to configure an [authentication provider](../../auth/index.md#configuring-authentication-providers), alongside the
-[`ScmAuthApi`](../../auth/index.md#custom-scmauthapi-implementation) for your source code management (SCM) service to make this feature work.
+이 기능을 사용하려면 소스 코드 관리(SCM) 서비스에 맞는 [인증 프로바이더](../../auth/index.md#configuring-authentication-providers)와
+[`ScmAuthApi`](../../auth/index.md#custom-scmauthapi-implementation)를 함께 설정해야 한다.
 
-### The Repository Branch Picker
+### 리포지터리 브랜치 선택기
 
-Similar to the repository picker, there is a picker for branches to support autocompletion. A full example could look like this:
+리포지터리 선택기와 비슷하게, 자동 완성을 지원하는 브랜치 선택기가 있다. 전체 예시는 다음과 같다.
 
 ```yaml
 - title: Choose a branch
@@ -669,19 +660,19 @@ Similar to the repository picker, there is a picker for branches to support auto
           secretsKey: USER_OAUTH_TOKEN
 ```
 
-Passing the `requestUserCredentials` object is required for autocompletion to work.
-If you're also using the repository picker, you should simply duplicate this part from there.
-For more information regarding the `requestUserCredentials` object, please refer to the [Using the Users `oauth` token](#using-the-users-oauth-token) section under [The Repository Picker](#the-repository-picker).
+자동 완성이 동작하려면 `requestUserCredentials` 객체를 전달해야 한다.
+리포지터리 선택기도 사용 중이라면 그쪽의 이 부분을 그대로 복사하면 된다.
+`requestUserCredentials` 객체의 자세한 내용은 [리포지터리 선택기](#the-repository-picker) 아래의 [사용자의 `oauth` 토큰 사용하기](#using-the-users-oauth-token) 절을 참고한다.
 
-For a list of all possible `ui:options` input props for `RepoBranchPicker`, please visit [here](./ui-options-examples.md#repobranchpicker).
+`RepoBranchPicker`에서 쓸 수 있는 모든 `ui:options` 입력 prop 목록은 [여기](./ui-options-examples.md#repobranchpicker)를 참고한다.
 
-The `RepoBranchPicker` is a custom field that we provide part of the
-`plugin-scaffolder`. You can provide your own custom fields by
-[writing your own Custom Field Extensions](./writing-custom-field-extensions.md)
+`RepoBranchPicker`는 `plugin-scaffolder`의 일부로 제공하는 사용자 정의 필드다.
+[사용자 정의 필드 익스텐션 작성하기](./writing-custom-field-extensions.md)를 참고해
+직접 사용자 정의 필드를 제공할 수도 있다.
 
-### The Repository Owner Picker
+### 리포지터리 소유자 선택기
 
-Similar to the repository picker, there is a picker for owners to support autocompletion. A full example could look like this:
+리포지터리 선택기와 비슷하게, 자동 완성을 지원하는 소유자 선택기가 있다. 전체 예시는 다음과 같다.
 
 ```yaml
 - title: Choose an owner
@@ -700,21 +691,21 @@ Similar to the repository picker, there is a picker for owners to support autoco
           secretsKey: USER_OAUTH_TOKEN
 ```
 
-Passing the `requestUserCredentials` and `host` properties is required for autocompletion to work. For more information regarding the `requestUserCredentials` object, please refer to the [Using the Users `oauth` token](#using-the-users-oauth-token) section under [The Repository Picker](#the-repository-picker).
+자동 완성이 동작하려면 `requestUserCredentials`와 `host` 속성을 전달해야 한다. `requestUserCredentials` 객체의 자세한 내용은 [리포지터리 선택기](#the-repository-picker) 아래의 [사용자의 `oauth` 토큰 사용하기](#using-the-users-oauth-token) 절을 참고한다.
 
-For a list of all possible `ui:options` input props for `RepoOwnerPicker`, please visit [here](./ui-options-examples.md#repoownerpicker).
+`RepoOwnerPicker`에서 쓸 수 있는 모든 `ui:options` 입력 prop 목록은 [여기](./ui-options-examples.md#repoownerpicker)를 참고한다.
 
-The `RepoOwnerPicker` is a custom field that we provide part of the
-`plugin-scaffolder`. You can provide your own custom fields by
-[writing your own Custom Field Extensions](./writing-custom-field-extensions.md)
+`RepoOwnerPicker`는 `plugin-scaffolder`의 일부로 제공하는 사용자 정의 필드다.
+[사용자 정의 필드 익스텐션 작성하기](./writing-custom-field-extensions.md)를 참고해
+직접 사용자 정의 필드를 제공할 수도 있다.
 
-### Accessing the signed-in users details
+### 로그인한 사용자 정보에 접근하기
 
-Sometimes when authoring templates, you'll want to access the user that is running the template, and get details from the profile or the users `Entity` in the Catalog.
+템플릿을 작성하다 보면 템플릿을 실행하는 사용자에 접근해 프로필이나 카탈로그에 있는 사용자의 `Entity`에서 정보를 가져오고 싶을 때가 있다.
 
-If you have enabled a sign in provider and have a [sign in resolver](../../auth/identity-resolver.md) that points to a user in the Catalog, then you can use the `${{ user.entity }}` templating expression to access the raw entity from the Catalog.
+로그인 프로바이더를 활성화했고 카탈로그의 사용자를 가리키는 [로그인 리졸버](../../auth/identity-resolver.md)가 있다면 `${{ user.entity }}` 템플릿 표현식으로 카탈로그의 원본 엔티티에 접근할 수 있다.
 
-This can be particularly useful if you have processors setup in the Catalog to write `spec.profile.email` of the `User Entities` to reference them and pass them into actions like below:
+카탈로그에 `User Entities`의 `spec.profile.email`을 기록하는 프로세서를 설정해 두었다면 특히 유용하다. 아래처럼 이 값을 참조해 액션에 전달할 수 있다.
 
 ```yaml
   steps:
@@ -726,16 +717,15 @@ This can be particularly useful if you have processors setup in the Catalog to w
         gitAuthorEmail: ${{ user.entity.spec.profile.email }}
 ```
 
-You also have access to `user.entity.metadata.annotations` too, so if you have some other additional information stored in there, you reference those too.
+`user.entity.metadata.annotations`에도 접근할 수 있으므로, 그 안에 다른 추가 정보를 저장해 두었다면 그것도 참조할 수 있다.
 
-### The Owner Picker
+### 소유자 선택기
 
-When the scaffolder needs to add new components to the catalog, it needs to have
-an owner for them. Ideally, users should be able to select an owner when they go
-through the scaffolder form from the users and groups already known to
-Backstage. The `OwnerPicker` is a custom field that generates a searchable list
-of groups and/or users already in the catalog to pick an owner from. You can
-specify which of the two kinds (or both) are listed in the `catalogFilter.kind` option:
+스캐폴더가 카탈로그에 새 컴포넌트를 추가하려면 그 컴포넌트의 소유자가 있어야 한다.
+사용자가 스캐폴더 폼을 진행할 때 Backstage가 이미 알고 있는 사용자와 그룹 중에서
+소유자를 고를 수 있으면 가장 좋다. `OwnerPicker`는 카탈로그에 이미 있는 그룹 및/또는
+사용자 중에서 소유자를 고를 수 있도록 검색 가능한 목록을 만드는 사용자 정의 필드다.
+두 `kind` 중 어느 것을(또는 둘 다) 나열할지는 `catalogFilter.kind` 옵션으로 지정한다.
 
 ```yaml
 owner:
@@ -748,13 +738,13 @@ owner:
       kind: [Group, User]
 ```
 
-For a list of all possible `ui:options` input props for `OwnerPicker`, please visit [here](./ui-options-examples.md#ownerpicker).
+`OwnerPicker`에서 쓸 수 있는 모든 `ui:options` 입력 prop 목록은 [여기](./ui-options-examples.md#ownerpicker)를 참고한다.
 
 #### `catalogFilter`
 
-The `catalogFilter` allow you to filter the list entities using any of the [catalog api filters](https://backstage.io/docs/features/software-catalog/software-catalog-api#filtering):
+`catalogFilter`를 사용하면 [카탈로그 API 필터](https://backstage.io/docs/features/software-catalog/software-catalog-api#filtering)를 무엇이든 사용해 엔티티 목록을 거를 수 있다.
 
-For example, if you want to show users in the `default` namespace, and groups with the `github.com/team-slug` annotation, you can do the following:
+예를 들어 `default` 네임스페이스의 사용자와 `github.com/team-slug` 어노테이션이 있는 그룹을 보여 주려면 다음과 같이 한다.
 
 ```yaml
 catalogFilter:
@@ -764,10 +754,10 @@ catalogFilter:
     metadata.annotations.github.com/team-slug: { exists: true }
 ```
 
-### Custom validation messages
+### 사용자 정의 검증 메시지
 
-You can set custom validation messages with the `errorMessage` keyword, using the same format as the
-[ajv-errors](https://github.com/ajv-validator/ajv-errors) library. All of its message forms are supported. Messages can insert the value of a field with a JSON pointer from the root of the form data, such as `${/name}`, while relative pointers such as `${0}` are not supported.
+`errorMessage` 키워드로 사용자 정의 검증 메시지를 설정할 수 있으며, 형식은
+[ajv-errors](https://github.com/ajv-validator/ajv-errors) 라이브러리와 같다. 이 라이브러리의 메시지 형식을 모두 지원한다. 메시지에는 `${/name}`처럼 폼 데이터 루트에서 시작하는 JSON 포인터로 필드 값을 넣을 수 있지만, `${0}` 같은 상대 포인터는 지원하지 않는다.
 
 ```yaml
 parameters:
@@ -787,37 +777,35 @@ parameters:
 
 ## `spec.steps` - `Action[]`
 
-The `steps` is an array of the things that you want to happen part of this
-template. These follow the same standard format:
+`steps`는 이 템플릿에서 일어나게 할 작업의 배열이다. 모두 같은 표준 형식을 따른다.
 
 ```yaml
-- id: fetchBase # A unique id for the step
-  name: Fetch Base # A title displayed in the frontend
-  if: ${{ parameters.name }} # Optional condition, skip the step if not truthy
-  each: ${{ parameters.iterable }} # Optional iterable, run the same step multiple times
-  action: fetch:template # An action to call
-  input: # Input that is passed as arguments to the action handler
+- id: fetchBase # 단계의 고유 id
+  name: Fetch Base # 프론트엔드에 표시할 제목
+  if: ${{ parameters.name }} # 선택 조건. 참이 아니면 이 단계를 건너뛴다
+  each: ${{ parameters.iterable }} # 선택 반복 대상. 같은 단계를 여러 번 실행한다
+  action: fetch:template # 호출할 액션
+  input: # 액션 핸들러에 인자로 넘기는 입력
     url: ./template
     values:
       name: ${{ parameters.name }}
 ```
 
-:::caution[Action ID Naming]
+:::caution[액션 ID 이름 짓기]
 
-When using custom actions, **use camelCase for action IDs** to avoid issues with template expressions. Action IDs with dashes will cause expressions like `${{ steps.my-action.output.value }}` to return `NaN` instead of the expected value.
+사용자 정의 액션을 사용할 때는 템플릿 표현식 문제를 피하기 위해 **액션 ID에 camelCase를 사용한다**. 액션 ID에 대시가 있으면 `${{ steps.my-action.output.value }}` 같은 표현식이 기대한 값 대신 `NaN`을 반환한다.
 
-Use `myAction` instead of `my-action`, or access outputs with bracket notation: `${{ steps['my-action'].output.value }}`.
+`my-action` 대신 `myAction`을 쓰거나, 대괄호 표기법으로 출력에 접근한다. `${{ steps['my-action'].output.value }}`
 
 :::
 
-By default we ship some [built in actions](./builtin-actions.md) that you can
-take a look at, or you can
-[create your own custom actions](./writing-custom-actions.md).
+기본으로 제공하는 [내장 액션](./builtin-actions.md)을 살펴보거나,
+[직접 사용자 정의 액션을 만들 수](./writing-custom-actions.md) 있다.
 
-The `each` value must resolve to an array or object. The current iteration value
-is available in the `${{ each }}` input.
+`each` 값은 배열이나 객체로 해석되어야 한다. 현재 반복 값은 `${{ each }}` 입력에서
+사용할 수 있다.
 
-Examples:
+예시:
 
 ```yaml
 each: ['apples', 'oranges']
@@ -834,24 +822,24 @@ input:
     count: ${{ each.value.count }}
 ```
 
-When `each` is used, the outputs of a repeated step are returned as an array of outputs from each iteration.
+`each`를 사용하면 반복된 단계의 출력은 각 반복의 출력을 모은 배열로 반환된다.
 
-### Status Check Functions - `always()` and `failure()`
+### 상태 확인 함수 - `always()`와 `failure()`
 
-By default, when a step fails during a scaffolder run, all subsequent steps are skipped and the task is marked as failed. This can be problematic when your template creates external resources (repositories, cloud infrastructure, deployments) that need to be cleaned up if a later step fails.
+기본적으로 스캐폴더 실행 중 한 단계가 실패하면 이후 단계는 모두 건너뛰고 태스크는 실패로 표시된다. 템플릿이 외부 리소스(리포지터리, 클라우드 인프라, 배포)를 만든 뒤 나중 단계가 실패하면 그 리소스를 정리해야 하는 경우에는 이것이 문제가 될 수 있다.
 
-Status check functions give you control over which steps run even after a failure. You use them inside a `${{ ... }}` template expression in the `if` field of a step.
+상태 확인 함수를 쓰면 실패 후에도 어떤 단계를 실행할지 제어할 수 있다. 단계의 `if` 필드에서 `${{ ... }}` 템플릿 표현식 안에 사용한다.
 
-| Function    | Description                                                                  |
+| 함수    | 설명                                                                  |
 | ----------- | ---------------------------------------------------------------------------- |
-| `always()`  | Always runs the step, regardless of whether previous steps passed or failed. |
-| `failure()` | Runs the step only when a previous step has failed.                          |
+| `always()`  | 이전 단계의 성공이나 실패와 관계없이 항상 단계를 실행한다. |
+| `failure()` | 이전 단계가 실패했을 때만 단계를 실행한다.                          |
 
-These functions must be used as template expressions such as `${{ always() }}` or `${{ failure() }}`.
+이 함수들은 `${{ always() }}`나 `${{ failure() }}` 같은 템플릿 표현식으로 사용해야 한다.
 
-After a step has failed, the scaffolder only attempts later steps whose `if` expression invokes one of these status check functions.
+어떤 단계가 실패한 뒤에는 스캐폴더가 `if` 표현식에서 이 상태 확인 함수 중 하나를 호출하는 이후 단계만 실행을 시도한다.
 
-#### Usage
+#### 사용법
 
 ```yaml
 steps:
@@ -861,10 +849,10 @@ steps:
     if: ${{ always() }}
 ```
 
-#### Example: Cleanup on failure
+#### 예시: 실패 시 정리
 
-A common pattern is to create resources in early steps and add cleanup steps
-that only run if something goes wrong:
+흔히 쓰는 패턴은 앞 단계에서 리소스를 만들고, 문제가 생겼을 때만 실행되는 정리
+단계를 추가하는 것이다.
 
 ```yaml
 steps:
@@ -880,7 +868,7 @@ steps:
     input:
       manifest: ./k8s/deployment.yaml
 
-  # Only runs when a previous step failed — cleans up the repository
+  # 이전 단계가 실패했을 때만 실행된다. 리포지터리를 정리한다
   - id: cleanup-repo
     name: Delete Repository
     action: github:repo:delete
@@ -888,7 +876,7 @@ steps:
     input:
       repoUrl: ${{ parameters.repoUrl }}
 
-  # Always runs — post an audit event regardless of outcome
+  # 항상 실행된다. 결과와 관계없이 감사 이벤트를 남긴다
   - id: audit
     name: Post Audit Event
     action: debug:log
@@ -896,7 +884,7 @@ steps:
     input:
       message: 'Scaffolder run completed for ${{ parameters.repoUrl }}'
 
-  # Does not run after a failure, because it does not invoke a status check function
+  # 상태 확인 함수를 호출하지 않으므로 실패 후에는 실행되지 않는다
   - id: plain-truthy-condition
     name: Plain Truthy Condition
     action: debug:log
@@ -905,28 +893,27 @@ steps:
       message: 'This step is skipped after a previous failure'
 ```
 
-## Outputs
+## 출력
 
-Each individual step can output some variables that can be used in the
-scaffolder frontend for after the job is finished. This is useful for things
-like linking to the entity that has been created with the backend, linking
-to the created repository, or showing Markdown text blobs.
+각 단계는 잡이 끝난 뒤 스캐폴더 프론트엔드에서 쓸 수 있는 변수를 출력할 수 있다.
+백엔드에서 생성된 엔티티로 가는 링크, 생성된 리포지터리로 가는 링크, Markdown 텍스트
+블록 표시 같은 데 유용하다.
 
 ```yaml
 output:
   links:
     - title: Repository
-      url: ${{ steps['publish'].output.remoteUrl }} # link to the remote repository
+      url: ${{ steps['publish'].output.remoteUrl }} # 원격 리포지터리 링크
     - title: Open in catalog
       icon: catalog
-      entityRef: ${{ steps['register'].output.entityRef }} # link to the entity that has been ingested to the catalog
+      entityRef: ${{ steps['register'].output.entityRef }} # 카탈로그에 수집된 엔티티 링크
   text:
     - title: More information
       content: |
         **Entity URL:** `${{ steps['publish'].output.remoteUrl }}`
 ```
 
-Output `links` and `text` items support an optional `if` condition, using the same syntax as step conditions. Items where the condition evaluates to false are excluded from the output:
+출력의 `links`와 `text` 항목은 단계 조건과 같은 문법의 선택적 `if` 조건을 지원한다. 조건이 거짓으로 평가된 항목은 출력에서 제외된다.
 
 ```yaml
 output:
@@ -946,20 +933,17 @@ output:
         **CI enabled:** ${{ parameters.enableCI }}
 ```
 
-## The templating syntax
+## 템플릿 문법
 
-You might have noticed expressions wrapped in `${{ }}` in the examples. These are
-template strings for linking and gluing the different parts of the template
-together. All the form inputs from the `parameters` section will be available by
-using this template syntax (for example, `${{ parameters.firstName }}` inserts
-the value of `firstName` from the parameters). This is great for passing the
-values from the form into different steps and reusing these input variables.
-These template strings preserve the type of the parameter.
+예시에서 `${{ }}`로 감싼 표현식을 보았을 것이다. 이는 템플릿의 여러 부분을 서로
+연결하고 이어 붙이는 템플릿 문자열이다. `parameters` 섹션의 모든 폼 입력은 이 템플릿
+문법으로 사용할 수 있다(예를 들어 `${{ parameters.firstName }}`은 파라미터의
+`firstName` 값을 넣는다). 폼의 값을 여러 단계에 전달하고 입력 변수를 재사용할 때
+아주 편리하다. 이 템플릿 문자열은 파라미터의 타입을 유지한다.
 
-The `${{ parameters.firstName }}` pattern will work only in the template file.
-If you want to start using values provided from the UI in your code, you will have to use
-the `${{ values.firstName }}` pattern. Additionally, you have to pass
-the parameters from the UI to the input of the `fetch:template` step.
+`${{ parameters.firstName }}` 패턴은 템플릿 파일 안에서만 동작한다.
+UI에서 제공한 값을 코드에서 쓰려면 `${{ values.firstName }}` 패턴을 사용해야 한다.
+또한 UI의 파라미터를 `fetch:template` 단계의 입력으로 전달해야 한다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -1002,11 +986,11 @@ spec:
           enabledDB: ${{ parameters.enabledDB }}
 ```
 
-Afterwards, if you are using the builtin templating action, you can start using
-the variables in your code. You can also use the template tags and functions
-supported by [Nunjitsu](https://github.com/Rugvip/nunjitsu). Check the
-[Nunjitsu compatibility guide](https://github.com/Rugvip/nunjitsu/blob/main/docs/compatibility.md)
-before using syntax from the Nunjucks documentation.
+그다음 내장 템플릿 액션을 사용한다면 코드에서 변수를 쓰기 시작할 수 있다.
+[Nunjitsu](https://github.com/Rugvip/nunjitsu)가 지원하는 템플릿 태그와 함수도
+사용할 수 있다. Nunjucks 문서의 문법을 쓰기 전에
+[Nunjitsu 호환성 가이드](https://github.com/Rugvip/nunjitsu/blob/main/docs/compatibility.md)를
+확인한다.
 
 ```bash
 #!/bin/bash
@@ -1016,83 +1000,81 @@ echo "You have enabled your database!"
 {% endif %}
 ```
 
-As you can see above in the `Outputs` section, `actions` and `steps` can also
-output things. You can grab that output using `steps.$stepId.output.$property`.
+위의 `출력` 섹션에서 보았듯이 `actions`와 `steps`도 무언가를 출력할 수 있다. 그
+출력은 `steps.$stepId.output.$property`로 가져올 수 있다.
 
-You can read more about all the `inputs` and `outputs` defined in the actions in
-code part of the `JSONSchema`, or you can read more about our
-[built in actions](./builtin-actions.md).
+액션에 정의된 모든 `inputs`와 `outputs`는 코드의 `JSONSchema` 부분에서 자세히 볼 수
+있고, [내장 액션](./builtin-actions.md) 문서에서도 확인할 수 있다.
 
-### More about expressions
+### 표현식 더 알아보기
 
-The `${{ }}` constructs in your template are evaluated using the
-[Nunjitsu template engine](https://github.com/Rugvip/nunjitsu), which supports a
-focused subset of Nunjucks syntax. Use the
-[Nunjucks templating documentation](https://mozilla.github.io/nunjucks/templating.html)
-as a general syntax reference, and check the
-[Nunjitsu compatibility guide](https://github.com/Rugvip/nunjitsu/blob/main/docs/compatibility.md)
-for the supported features.
+템플릿의 `${{ }}` 구문은
+[Nunjitsu 템플릿 엔진](https://github.com/Rugvip/nunjitsu)으로 평가된다. 이 엔진은
+Nunjucks 문법의 일부를 집중적으로 지원한다. 일반적인 문법 참고 자료로는
+[Nunjucks 템플릿 문서](https://mozilla.github.io/nunjucks/templating.html)를 보고,
+지원하는 기능은
+[Nunjitsu 호환성 가이드](https://github.com/Rugvip/nunjitsu/blob/main/docs/compatibility.md)에서
+확인한다.
 
-#### How step values are typed
+#### 단계 값의 타입이 정해지는 방식
 
-The type of a templated value in `spec.steps` depends on how you write it:
+`spec.steps`에서 템플릿 값의 타입은 작성 방식에 따라 달라진다.
 
-- **A single `${{ }}` expression** keeps the type of its result. For example, `${{ parameters.enabledDB }}` passes a boolean, and `${{ parameters.tags }}` passes an array.
-- **A single `{% %}` block** passes a boolean, number, `null`, array or object if it outputs one, and a string otherwise. For example, the following `if` gets the boolean `true` or `false`, so the step is skipped as expected:
+- **`${{ }}` 표현식 하나**는 결과의 타입을 유지한다. 예를 들어 `${{ parameters.enabledDB }}`는 불리언을, `${{ parameters.tags }}`는 배열을 전달한다.
+- **`{% %}` 블록 하나**는 불리언, 숫자, `null`, 배열, 객체를 출력하면 그대로 전달하고, 그 밖에는 문자열을 전달한다. 예를 들어 다음 `if`는 불리언 `true` 또는 `false`를 받으므로 단계가 예상대로 건너뛰어진다.
 
   ```yaml
   if: "{% if parameters.selection == 'new' %}true{% else %}false{% endif %}"
   ```
 
-  Expressions inside the block keep the type of their result, so `{% if parameters.enabled %}${{ parameters.count }}{% endif %}` passes a number. If the block outputs nothing, the value is left out, as if it wasn't set.
+  블록 안의 표현식은 결과의 타입을 유지하므로 `{% if parameters.enabled %}${{ parameters.count }}{% endif %}`는 숫자를 전달한다. 블록이 아무것도 출력하지 않으면 값이 설정되지 않은 것처럼 생략된다.
 
-- **Anything else**, such as text combined with an expression (`v${{ parameters.version }}`), or whitespace around a block, passes a string.
+- **그 밖의 경우**, 예를 들어 텍스트와 표현식을 섞은 경우(`v${{ parameters.version }}`)나 블록 앞뒤에 공백이 있는 경우는 문자열을 전달한다.
 
-A `{% %}` block that outputs a number doesn't keep its formatting, so `1.10` becomes `1.1`. To pass a value such as a version number as a string, use a `${{ }}` expression instead.
+숫자를 출력하는 `{% %}` 블록은 형식을 유지하지 않으므로 `1.10`은 `1.1`이 된다. 버전 번호 같은 값을 문자열로 전달하려면 대신 `${{ }}` 표현식을 사용한다.
 
-Information about Backstage's built-in templating extensions, as well as how to
-create your own customizations, may be found at
-[Templating Extensions](./templating-extensions.md).
+Backstage의 내장 템플릿 확장과 직접 사용자 정의 확장을 만드는 방법은
+[템플릿 확장](./templating-extensions.md)에서 볼 수 있다.
 
-## Template Editor
+## 템플릿 편집기
 
-Writing template is most of the times an iterative process. You will need to test your template to make sure it has a good user experience and that it works as expected. To help on this process the scaffolder comes with a build in template editor that allows you to test your template in a real environment for querying data and execute the actions on dry-run mode to see the results of those one.
+템플릿 작성은 대부분 반복적인 과정이다. 템플릿이 좋은 사용자 경험을 주고 예상대로 동작하는지 테스트해야 한다. 이 과정을 돕기 위해 스캐폴더에는 템플릿 편집기가 내장되어 있다. 실제 환경에서 데이터를 조회하며 템플릿을 테스트하고, 액션을 드라이 런(dry run) 모드로 실행해 결과를 확인할 수 있다.
 
-To access to the template editor you can go to the templates page and select "Template Editor" from the context menu or navigate to the `{scaffolder-path}/edit` url. (i.e. the default route would be `/create/edit`)
+템플릿 편집기에 접근하려면 템플릿 페이지의 컨텍스트 메뉴에서 "Template Editor"를 선택하거나 `{scaffolder-path}/edit` URL로 이동한다(예: 기본 라우트는 `/create/edit`).
 
-![Context menu](../../assets/software-templates/context-menu.png)
+![컨텍스트 메뉴](../../assets/software-templates/context-menu.png)
 
-The template editor has 3 main sections:
+템플릿 편집기는 크게 세 부분으로 이루어진다.
 
-1. **Load Template Directory**: Load a local template directory, allowing you to both edit and try executing your own template.
-2. **Edit Template Form**: Preview and edit a template form, either using a sample template or by loading a template from the catalog.
-3. **Custom Field Explorer**: View and play around with available installed custom field extensions.
+1. **템플릿 디렉터리 불러오기**: 로컬 템플릿 디렉터리를 불러와 템플릿을 편집하고 실행해 볼 수 있다.
+2. **템플릿 폼 편집**: 샘플 템플릿을 쓰거나 카탈로그에서 템플릿을 불러와 템플릿 폼을 미리 보고 편집한다.
+3. **사용자 정의 필드 탐색기**: 설치된 사용자 정의 필드 익스텐션을 살펴보고 직접 써 본다.
 
-### Load Template Directory
+### 템플릿 디렉터리 불러오기
 
-Allow to load a directory on your local file system that contains a template and editing the files in it while previewing the form and executing the template.
+로컬 파일 시스템에서 템플릿이 들어 있는 디렉터리를 불러와, 폼을 미리 보고 템플릿을 실행하면서 그 안의 파일을 편집할 수 있다.
 
-![template editor load dir](../../assets/software-templates/template-editor-load-dir.png)
+![템플릿 편집기 디렉터리 불러오기](../../assets/software-templates/template-editor-load-dir.png)
 
-If you complete the form in the right side and click on `Create` button, the template will be executed in dry-run mode and the result will be shown in the `Dry-run result` drawer that will pop-up at the bottom of the screen.
+오른쪽 폼을 채우고 `Create` 버튼을 누르면 템플릿이 드라이 런 모드로 실행되고, 결과는 화면 아래쪽에 나타나는 `Dry-run result` 서랍에 표시된다.
 
-Here we could find all the file system results of the template execution as well as the logs of each action that was executed.
+여기서 템플릿 실행으로 생긴 파일 시스템 결과와 실행된 각 액션의 로그를 모두 볼 수 있다.
 
-![dry run drawer example](../../assets/software-templates/template-editor-dry-run.png)
+![드라이 런 서랍 예시](../../assets/software-templates/template-editor-dry-run.png)
 
-### Edit Template Form
+### 템플릿 폼 편집
 
-This is a reduced version of the template editor that allows you to select any template from the catalog and do some modifications on the form presented to the user to test some changes.
+템플릿 편집기의 축소판으로, 카탈로그에서 아무 템플릿이나 골라 사용자에게 보이는 폼을 조금 수정하며 변경 사항을 테스트할 수 있다.
 
-Have in mind that changes in this form will not be saved on the template and is meant to test out changes to replicate them manually on the template file after.
+이 폼에서 바꾼 내용은 템플릿에 저장되지 않는다는 점을 기억하자. 변경 사항을 테스트한 뒤 나중에 템플릿 파일에 직접 반영하기 위한 용도다.
 
-### Custom Field Explorer
+### 사용자 정의 필드 탐색기
 
-The custom field explorer allows you to select any custom field loaded on the backstage instance and test different values and configurations.
+사용자 정의 필드 탐색기에서는 Backstage 인스턴스에 로드된 사용자 정의 필드를 골라 다양한 값과 설정을 테스트할 수 있다.
 
-## Presentation
+## 표시 설정
 
-You can configure the text of the "Back", "Review", and "Create" buttons using the `spec.presentation` field of your Software Template. You might want have a Template that doesn't "Create" something but rather "Updates" it. This feature will allow you to change it as needed. Here's an example of how to use this:
+소프트웨어 템플릿의 `spec.presentation` 필드로 "Back", "Review", "Create" 버튼의 텍스트를 설정할 수 있다. 무언가를 "생성(Create)"하는 대신 "업데이트(Update)"하는 템플릿이 있을 수도 있다. 이 기능으로 필요에 맞게 버튼 텍스트를 바꿀 수 있다. 사용 예시는 다음과 같다.
 
 ```yaml
 ---

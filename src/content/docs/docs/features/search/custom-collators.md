@@ -1,33 +1,31 @@
 ---
-title: Writing Custom Collators
-description: How to create your own search collator for Backstage
+title: 사용자 정의 콜레이터 작성하기
+description: Backstage용 검색 콜레이터를 직접 만드는 방법
 ---
 
-You can create your own collator to index any data source and make it
-searchable in Backstage. The recommended approach is to use the built-in
-template to scaffold a collator module, then implement your data fetching
-logic.
+콜레이터(collator)를 직접 만들어 어떤 데이터 소스든 인덱싱하고 Backstage에서
+검색할 수 있게 만들 수 있다. 권장하는 방법은 내장 템플릿으로 콜레이터 모듈의
+뼈대를 만든 다음 데이터를 가져오는 로직을 구현하는 것이다.
 
-## Scaffolding a collator module
+## 콜레이터 모듈 뼈대 만들기
 
-Run the following command from your Backstage root directory:
+Backstage 루트 디렉터리에서 다음 명령을 실행한다.
 
 ```bash title="From your Backstage root directory"
 yarn new --select search-collator-module
 ```
 
-You are prompted for a module ID, which is used to name the package and the
-generated collator class. For this example, enter `blog-posts`.
+모듈 ID를 묻는 프롬프트가 나온다. 이 ID는 패키지와 생성되는 콜레이터 클래스의
+이름에 쓰인다. 이 예시에서는 `blog-posts`를 입력한다.
 
-The template creates a new package at
-`plugins/search-backend-module-blog-posts/` with the following structure and
-automatically adds the module to your backend:
+템플릿은 `plugins/search-backend-module-blog-posts/`에 다음 구조로 새 패키지를
+만들고, 백엔드에 모듈을 자동으로 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@internal/plugin-search-backend-module-blog-posts'));
 ```
 
-The generated package contains these files:
+생성된 패키지에는 다음 파일이 들어 있다.
 
 ```text
 plugins/search-backend-module-blog-posts/
@@ -41,17 +39,15 @@ plugins/search-backend-module-blog-posts/
     └── module.ts
 ```
 
-## Understanding the generated code
+## 생성된 코드 이해하기
 
-The template generates two files worth noting: the backend module that wires the
-collator into the search system, and the collator factory that fetches and
-yields documents.
+템플릿이 생성하는 파일 중 눈여겨볼 것은 두 가지다. 콜레이터를 검색 시스템에
+연결하는 백엔드 모듈과, 문서를 가져와 내보내는 콜레이터 팩토리다.
 
-### The backend module
+### 백엔드 모듈
 
-The `src/module.ts` file creates a backend module that registers the collator
-with the search index. It reads an optional schedule from configuration and
-falls back to a default schedule of every 10 minutes:
+`src/module.ts` 파일은 콜레이터를 검색 인덱스에 등록하는 백엔드 모듈을 만든다.
+설정에서 선택 사항인 일정을 읽고, 없으면 10분마다 실행하는 기본 일정을 쓴다.
 
 ```ts title="plugins/search-backend-module-blog-posts/src/module.ts"
 import {
@@ -98,12 +94,12 @@ export const searchModuleBlogPosts = createBackendModule({
 });
 ```
 
-### The collator factory
+### 콜레이터 팩토리
 
-The `src/collator/BlogPostsCollatorFactory.ts` file implements the
-`DocumentCollatorFactory` interface. The `execute()` method is an async
-generator that yields `IndexableDocument` objects. Each document must include
-`title`, `text`, and `location` fields:
+`src/collator/BlogPostsCollatorFactory.ts` 파일은 `DocumentCollatorFactory`
+인터페이스를 구현한다. `execute()` 메서드는 `IndexableDocument` 오브젝트를
+내보내는 비동기 제너레이터다. 각 문서에는 `title`, `text`, `location` 필드가
+반드시 있어야 한다.
 
 ```ts title="plugins/search-backend-module-blog-posts/src/collator/BlogPostsCollatorFactory.ts"
 import { LoggerService } from '@backstage/backend-plugin-api';
@@ -141,19 +137,19 @@ export class BlogPostsCollatorFactory implements DocumentCollatorFactory {
   private async *execute(): AsyncGenerator<IndexableDocument> {
     this.logger.info('Collating documents for blog-posts');
 
-    // TODO: Replace with your data fetching logic
+    // TODO: 데이터를 가져오는 로직으로 바꾼다
     yield* [];
   }
 }
 ```
 
-## Implementing the collator
+## 콜레이터 구현하기
 
-To make the collator useful, replace the placeholder `execute()` method with
-your data fetching logic. Each yielded object must include at minimum a
-`title`, `text`, and `location`.
+콜레이터가 실제로 쓸모 있으려면 자리표시자인 `execute()` 메서드를 데이터를
+가져오는 로직으로 바꾼다. 내보내는 각 오브젝트에는 최소한 `title`, `text`,
+`location`이 있어야 한다.
 
-The following example fetches blog posts from an internal API:
+다음 예시는 내부 API에서 블로그 게시물을 가져온다.
 
 ```ts title="plugins/search-backend-module-blog-posts/src/collator/BlogPostsCollatorFactory.ts"
 import { LoggerService } from '@backstage/backend-plugin-api';
@@ -220,8 +216,8 @@ export class BlogPostsCollatorFactory implements DocumentCollatorFactory {
 
 :::tip
 
-For large data sets, use cursor-based pagination in the `execute()` method to
-avoid loading all records into memory at once:
+데이터가 많다면 모든 레코드를 한꺼번에 메모리에 올리지 않도록 `execute()`
+메서드에서 커서 기반 페이지네이션을 사용한다.
 
 ```ts
 private async *execute(): AsyncGenerator<IndexableDocument> {
@@ -249,12 +245,11 @@ private async *execute(): AsyncGenerator<IndexableDocument> {
 
 :::
 
-## Testing the collator
+## 콜레이터 테스트하기
 
-The generated test file at
-`src/collator/BlogPostsCollatorFactory.test.ts` uses `TestPipeline` from
-`@backstage/plugin-search-backend-node` to run the collator and verify its
-output. Update the tests to match your implementation:
+생성된 테스트 파일 `src/collator/BlogPostsCollatorFactory.test.ts`는
+`@backstage/plugin-search-backend-node`의 `TestPipeline`으로 콜레이터를 실행하고
+출력을 검증한다. 구현에 맞게 테스트를 고친다.
 
 ```ts title="plugins/search-backend-module-blog-posts/src/collator/BlogPostsCollatorFactory.test.ts"
 import { BlogPostsCollatorFactory } from './BlogPostsCollatorFactory';
@@ -318,49 +313,47 @@ describe('BlogPostsCollatorFactory', () => {
 });
 ```
 
-## Configuring the schedule
+## 일정 설정하기
 
-The generated module reads an optional schedule from `app-config.yaml`.
-Without configuration, the collator runs every 10 minutes. To customize the
-schedule:
+생성된 모듈은 `app-config.yaml`에서 선택 사항인 일정을 읽는다. 설정이 없으면
+콜레이터는 10분마다 실행된다. 일정을 바꾸려면 다음과 같이 한다.
 
 ```yaml title="app-config.yaml"
 search:
   collators:
     blogPosts:
-      schedule: # same options as in SchedulerServiceTaskScheduleDefinition
-        # supports cron, ISO duration, "human duration" as used in code
+      schedule: # SchedulerServiceTaskScheduleDefinition과 같은 옵션
+        # 코드에서 쓰는 것처럼 cron, ISO 기간, "사람이 읽는 기간"을 지원한다
         initialDelay: { seconds: 90 }
-        # supports cron, ISO duration, "human duration" as used in code
+        # 코드에서 쓰는 것처럼 cron, ISO 기간, "사람이 읽는 기간"을 지원한다
         frequency: { hours: 6 }
-        # supports ISO duration, "human duration" as used in code
+        # 코드에서 쓰는 것처럼 ISO 기간, "사람이 읽는 기간"을 지원한다
         timeout: { minutes: 3 }
 ```
 
-## Customizing search result presentation
+## 검색 결과 표시 방식 바꾸기
 
-Search results from a custom collator appear automatically using the default
-result list item. To customize how results are presented, create a frontend
-module that extends the search plugin with a custom result list item.
+사용자 정의 콜레이터의 검색 결과는 기본 결과 목록 항목으로 자동으로 나타난다.
+결과를 표시하는 방식을 바꾸려면 사용자 정의 결과 목록 항목으로 검색 플러그인을
+확장하는 프론트엔드 모듈을 만든다.
 
-### Scaffolding a frontend module
+### 프론트엔드 모듈 뼈대 만들기
 
-Run the following command from your Backstage root directory:
+Backstage 루트 디렉터리에서 다음 명령을 실행한다.
 
 ```bash title="From your Backstage root directory"
 yarn new --select frontend-plugin-module
 ```
 
-When prompted, enter `search` for the plugin ID and `blog-posts` for the
-module ID. The template creates a new package at
-`plugins/search-module-blog-posts/` and adds it as a dependency in
-`packages/app/package.json`. The new frontend system auto-discovers the
-module from there.
+프롬프트가 나오면 플러그인 ID에 `search`, 모듈 ID에 `blog-posts`를 입력한다.
+템플릿은 `plugins/search-module-blog-posts/`에 새 패키지를 만들고
+`packages/app/package.json`에 의존성으로 추가한다. 새 프론트엔드 시스템은 거기서
+모듈을 자동으로 찾는다.
 
-### Creating the result list item component
+### 결과 목록 항목 컴포넌트 만들기
 
-Add a component that renders a single search result. Each result includes
-`title`, `text`, and `location` fields from the collator:
+검색 결과 하나를 렌더링하는 컴포넌트를 추가한다. 각 결과에는 콜레이터가 채운
+`title`, `text`, `location` 필드가 있다.
 
 ```tsx title="plugins/search-module-blog-posts/src/components/BlogPostSearchResultListItem.tsx"
 import { Link } from '@backstage/core-components';
@@ -399,13 +392,12 @@ export function BlogPostSearchResultListItem(
 }
 ```
 
-### Registering the result list item
+### 결과 목록 항목 등록하기
 
-Update the generated `src/module.tsx` to register a
-`SearchResultListItemBlueprint` with a `predicate` that matches results from
-your collator. The `predicate` checks the result `type` field, which must
-match the `type` property set in your collator factory — in this example,
-`blog-posts`:
+생성된 `src/module.tsx`를 고쳐, 콜레이터의 결과와 일치하는 `predicate`를 가진
+`SearchResultListItemBlueprint`를 등록한다. `predicate`는 결과의 `type` 필드를
+확인하며, 이 값은 콜레이터 팩토리에 설정한 `type` 속성과 같아야 한다. 이
+예시에서는 `blog-posts`다.
 
 ```tsx title="plugins/search-module-blog-posts/src/module.tsx"
 import { createFrontendModule } from '@backstage/frontend-plugin-api';

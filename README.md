@@ -14,8 +14,12 @@
 | 번역문 | `src/content/docs/docs/` (원문과 같은 상대 경로) |
 | 원문 대조본 | `upstream/docs/` (md만, 빌드 대상 아님) |
 | 배치 목록 | `scripts/files.json` (경로·바이트 469개, 3,672,126 bytes) |
+| 상태 | 469개 모두 번역 완료(번역기준일 2026-12-20) |
+| 검사 | `check-translation.py` 469개 통과, 빌드 465페이지, 깨진 내부 링크·앵커 0개 |
 
 - 사이트에 나오지 않는 파일: `__meta__.md` 6개(밑줄로 시작), `.release-notes-template.md`(`draft: true`). 나머지 462개가 페이지가 됩니다.
+- 번역 대상: 본문, 제목, frontmatter `title`·`description`·`sidebar.label`, 표, 이미지 대체 텍스트, 코드 블록 안 설명 주석. 코드, 설정 키, 링크 대상, 오류 메시지 원문은 그대로 둡니다.
+- 번역한 제목 때문에 사라진 영어 앵커 중 다른 문서가 쓰는 것은 `<a id="영어-앵커"></a>`로 보존합니다.
 - 원문 주소를 그대로 씁니다. 예: `/docs/features/software-catalog/`, `/docs/backend-system/architecture/`(원문 `/docs/backend-system/architecture/index`).
 
 ## 구조
@@ -32,6 +36,8 @@
 | `scripts/convert.mjs` | Docusaurus → Starlight 변환 |
 | `scripts/sidebar-labels.mjs` | 사이드바 카테고리 한국어 라벨 |
 | `scripts/check-links.mjs` | 빌드 결과 내부 링크·앵커 검사 |
+| `scripts/check-translation.py` | 원문 대비 번역 구조 검사(코드·링크·aside·제목 수, 영어 잔존) |
+| `scripts/check-translation-ignore.txt` | 검사에서 뺄 의도된 영어 줄(고유명사 제목, 오류 메시지 원문) |
 | `upstream/` | 원문 md, `microsite/sidebars.ts`, `microsite/docusaurus.config.ts`, `COMMIT` |
 
 ## Docusaurus → Starlight 변환
@@ -75,11 +81,12 @@ npm install
 npm run dev
 ```
 
-빌드와 링크 검사:
+빌드와 검사:
 
 ```bash
 npm run build
 node scripts/check-links.mjs
+python3 -I scripts/check-translation.py $(node -e "console.log(require('./scripts/files.json').map(f=>'src/content/docs/'+f.path).join(' '))")
 ```
 
 ## 배포

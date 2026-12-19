@@ -1,33 +1,30 @@
 ---
-title: Auth Module
-description: CLI commands for authenticating with Backstage instances.
+title: 인증 모듈
+description: Backstage 인스턴스에 인증하는 CLI 명령.
 ---
 
-The auth module (`@backstage/cli-module-auth`) provides commands for
-authenticating the CLI with Backstage instances. It uses OAuth 2.0 with PKCE to
-obtain access tokens, which are then used by other CLI commands such as
-[actions](./module-actions.md).
+인증 모듈(`@backstage/cli-module-auth`)은 CLI가 Backstage 인스턴스에 인증하는 명령을 제공한다.
+PKCE를 적용한 OAuth 2.0으로 액세스 토큰을 받고, 이 토큰을 [actions](./module-actions.md) 같은
+다른 CLI 명령이 사용한다.
 
-## Prerequisites
+## 사전 요건
 
-The Backstage instance you are connecting to must have CLI authentication
-support enabled. The CLI checks for this by fetching the OAuth client metadata
-from the instance's well-known endpoint at
-`/api/auth/.well-known/oauth-client/cli.json`.
+연결하려는 Backstage 인스턴스에서 CLI 인증 지원이 활성화되어 있어야 한다. CLI는 인스턴스의
+잘 알려진 엔드포인트 `/api/auth/.well-known/oauth-client/cli.json`에서 OAuth 클라이언트
+메타데이터를 가져와 이를 확인한다.
 
-## Instance names
+<a id="instance-names"></a>
 
-Each authenticated Backstage instance is stored under a name that you choose.
-This name is a short label used to refer to the instance in other commands (for
-example `--instance production`). If you do not provide a name when logging in,
-the CLI derives one from the backend URL's hostname (for example
-`backstage.example.com`).
+## 인스턴스 이름
+
+인증한 Backstage 인스턴스는 직접 정한 이름으로 저장된다. 이 이름은 다른 명령에서 인스턴스를
+가리키는 짧은 레이블이다(예: `--instance production`). 로그인할 때 이름을 지정하지 않으면
+CLI가 백엔드 URL의 호스트 이름(예: `backstage.example.com`)에서 이름을 만든다.
 
 ## auth login
 
-Log in the CLI to a Backstage instance. This starts an OAuth authorization flow
-that opens your browser to authenticate and then stores the resulting credentials
-locally.
+CLI를 Backstage 인스턴스에 로그인한다. OAuth 인가 흐름이 시작되어 브라우저가 열리고, 인증을
+마치면 발급된 자격 증명을 로컬에 저장한다.
 
 ```text
 Usage: backstage-cli auth login [options]
@@ -41,34 +38,32 @@ Options:
                        other auth commands. Defaults to the backend URL hostname.
 ```
 
-When run without any flags the command prompts you interactively. It scans local
-`app-config.yaml` files to discover backend URLs, lets you pick one or enter a
-URL manually, and derives an instance name from the URL host.
+플래그 없이 실행하면 대화형으로 묻는다. 로컬 `app-config.yaml` 파일을 검색해 백엔드 URL을
+찾고, 그중 하나를 고르거나 URL을 직접 입력할 수 있으며, URL 호스트에서 인스턴스 이름을 만든다.
 
-If `--noBrowser` is set, the authorization URL is printed to the terminal so you
-can open it manually.
+`--noBrowser`를 지정하면 인가 URL을 터미널에 출력하므로 직접 열면 된다.
 
-### Examples
+### 예시
 
-Log in interactively:
+대화형으로 로그인한다.
 
 ```bash
 yarn backstage-cli auth login
 ```
 
-Log in to a specific backend URL:
+특정 백엔드 URL에 로그인한다.
 
 ```bash
 yarn backstage-cli auth login --backendUrl https://backstage.example.com
 ```
 
-Log in and name the instance for later reference:
+로그인하면서 나중에 참조할 인스턴스 이름을 정한다.
 
 ```bash
 yarn backstage-cli auth login --backendUrl https://backstage.example.com --instance production
 ```
 
-Log in without automatically opening a browser:
+브라우저를 자동으로 열지 않고 로그인한다.
 
 ```bash
 yarn backstage-cli auth login --backendUrl https://backstage.example.com --noBrowser
@@ -76,9 +71,8 @@ yarn backstage-cli auth login --backendUrl https://backstage.example.com --noBro
 
 ## auth logout
 
-Log out of a Backstage instance and clear stored credentials. The command
-revokes the refresh token with the server (best-effort) and removes both tokens
-and instance metadata from local storage.
+Backstage 인스턴스에서 로그아웃하고 저장된 자격 증명을 지운다. 서버에서 리프레시 토큰을 폐기하고
+(최선을 다해 시도한다) 로컬 저장소에서 토큰과 인스턴스 메타데이터를 모두 제거한다.
 
 ```text
 Usage: backstage-cli auth logout [options]
@@ -89,18 +83,17 @@ Options:
   --instance <name>    Name of the instance to log out
 ```
 
-If `--instance` is not provided, an interactive prompt lets you pick from the
-list of authenticated instances.
+`--instance`를 지정하지 않으면 대화형 프롬프트에서 인증된 인스턴스 목록 중 하나를 고른다.
 
-### Examples
+### 예시
 
-Log out of a specific instance:
+특정 인스턴스에서 로그아웃한다.
 
 ```bash
 yarn backstage-cli auth logout --instance production
 ```
 
-Log out interactively:
+대화형으로 로그아웃한다.
 
 ```bash
 yarn backstage-cli auth logout
@@ -108,8 +101,7 @@ yarn backstage-cli auth logout
 
 ## auth show
 
-Show details of an authenticated instance, including the current user identity
-and ownership entity references.
+인증된 인스턴스의 상세 정보를 보여 준다. 현재 사용자 아이덴티티와 소유권 엔티티 참조도 포함한다.
 
 ```text
 Usage: backstage-cli auth show [options]
@@ -120,18 +112,18 @@ Options:
   --instance <name>    Name of the instance to show
 ```
 
-The command fetches user information from the instance's `/api/auth/v1/userinfo`
-endpoint and refreshes the access token if needed.
+이 명령은 인스턴스의 `/api/auth/v1/userinfo` 엔드포인트에서 사용자 정보를 가져오고, 필요하면
+액세스 토큰을 갱신한다.
 
-### Examples
+### 예시
 
-Show details for the default instance:
+기본 인스턴스의 상세 정보를 본다.
 
 ```bash
 yarn backstage-cli auth show
 ```
 
-Show details for a named instance:
+이름을 지정한 인스턴스의 상세 정보를 본다.
 
 ```bash
 yarn backstage-cli auth show --instance production
@@ -139,8 +131,7 @@ yarn backstage-cli auth show --instance production
 
 ## auth list
 
-List all authenticated instances. The selected default instance is marked with
-an asterisk (`*`).
+인증된 인스턴스를 모두 나열한다. 선택된 기본 인스턴스에는 별표(`*`)가 붙는다.
 
 ```text
 Usage: backstage-cli auth list
@@ -148,13 +139,13 @@ Usage: backstage-cli auth list
 List authenticated instances
 ```
 
-### Examples
+### 예시
 
 ```bash
 yarn backstage-cli auth list
 ```
 
-Example output:
+출력 예시:
 
 ```text
 * production - https://backstage.example.com
@@ -163,9 +154,8 @@ Example output:
 
 ## auth print-token
 
-Print an access token to stdout. If the token has expired or is about to expire,
-it is refreshed automatically before printing. Useful for scripting and
-pipelines.
+액세스 토큰을 표준 출력에 출력한다. 토큰이 만료되었거나 곧 만료되면 출력하기 전에 자동으로
+갱신한다. 스크립트와 파이프라인에서 유용하다.
 
 ```text
 Usage: backstage-cli auth print-token [options]
@@ -176,22 +166,22 @@ Options:
   --instance <name>    Name of the instance to use
 ```
 
-### Examples
+### 예시
 
-Print the access token for the default instance:
+기본 인스턴스의 액세스 토큰을 출력한다.
 
 ```bash
 yarn backstage-cli auth print-token
 ```
 
-Use the token in a curl command:
+curl 명령에서 토큰을 사용한다.
 
 ```bash
 curl -H "Authorization: Bearer $(yarn backstage-cli auth print-token)" \
   https://backstage.example.com/api/catalog/entities
 ```
 
-Print the token for a named instance:
+이름을 지정한 인스턴스의 토큰을 출력한다.
 
 ```bash
 yarn backstage-cli auth print-token --instance staging
@@ -199,8 +189,7 @@ yarn backstage-cli auth print-token --instance staging
 
 ## auth select
 
-Select the default instance. Other auth commands use the default instance when
-no `--instance` flag is provided.
+기본 인스턴스를 선택한다. 다른 인증 명령은 `--instance` 플래그가 없으면 기본 인스턴스를 사용한다.
 
 ```text
 Usage: backstage-cli auth select [options]
@@ -211,30 +200,27 @@ Options:
   --instance <name>    Name of the instance to select
 ```
 
-If `--instance` is not provided, an interactive prompt lets you pick from the
-list of authenticated instances.
+`--instance`를 지정하지 않으면 대화형 프롬프트에서 인증된 인스턴스 목록 중 하나를 고른다.
 
-### Examples
+### 예시
 
-Select a specific instance as the default:
+특정 인스턴스를 기본으로 선택한다.
 
 ```bash
 yarn backstage-cli auth select --instance production
 ```
 
-Select interactively:
+대화형으로 선택한다.
 
 ```bash
 yarn backstage-cli auth select
 ```
 
-## Instance storage
+## 인스턴스 저장소
 
-Authentication state is stored in two places:
+인증 상태는 두 곳에 저장된다.
 
-- **Instance metadata** is stored in a YAML file at
-  `~/.config/backstage-cli/auth-instances.yaml` (or the platform-appropriate
-  equivalent using the XDG config directory). This file contains instance names,
-  backend URLs, token expiration timestamps, and which instance is selected.
-- **Tokens** (access tokens and refresh tokens) are stored in the system secret
-  store, separate from the YAML file.
+- **인스턴스 메타데이터**는 `~/.config/backstage-cli/auth-instances.yaml` YAML 파일에 저장된다
+  (플랫폼에 맞게 XDG 설정 디렉터리를 쓰는 동등한 경로일 수 있다). 이 파일에는 인스턴스 이름,
+  백엔드 URL, 토큰 만료 시각, 선택된 인스턴스가 들어 있다.
+- **토큰**(액세스 토큰과 리프레시 토큰)은 YAML 파일과 별도로 시스템 시크릿 저장소에 저장된다.

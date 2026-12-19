@@ -1,43 +1,42 @@
 ---
-title: GitLab Organizational Data
-description: Importing users and groups from GitLab into Backstage
+title: GitLab 조직 데이터
+description: GitLab의 사용자와 그룹을 Backstage로 가져오기
 sidebar:
-  label: Org Data
+  label: 조직 데이터
 ---
 
-The Backstage catalog can be set up to ingest organizational data -- users and
-groups -- directly from GitLab. The result is a hierarchy of
-[`User`](../../features/software-catalog/descriptor-format.md#kind-user) and
+Backstage 카탈로그는 GitLab에서 사용자와 그룹 같은 조직 데이터를 직접 수집하도록 설정할 수 있다. 수집하면 조직 구성을 그대로 반영한
+[`User`](../../features/software-catalog/descriptor-format.md#kind-user)와
 [`Group`](../../features/software-catalog/descriptor-format.md#kind-group)
-entities that mirrors your org setup.
+엔티티 계층이 만들어진다.
 
-## Installation
+## 설치
 
-As this provider is not one of the default providers, you will first need to install the Gitlab provider plugin:
+이 프로바이더는 기본 프로바이더가 아니므로 먼저 GitLab 프로바이더 플러그인을 설치해야 한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-gitlab @backstage/plugin-catalog-backend-module-gitlab-org
 ```
 
-Then add the following to your backend initialization:
+그런 다음 백엔드 초기화 코드에 다음을 추가한다.
 
 ```ts title="packages/backend/src/index.ts"
-// optional if you want HTTP endpoints to receive external events
+// 외부 이벤트를 받을 HTTP 엔드포인트가 필요하면 추가한다(선택)
 // backend.add(import('@backstage/plugin-events-backend'));
-// optional if you want to use AWS SQS instead of HTTP endpoints to receive external events
+// HTTP 엔드포인트 대신 AWS SQS로 외부 이벤트를 받으려면 추가한다(선택)
 // backend.add(import('@backstage/plugin-events-backend-module-aws-sqs'));
-// optional - event router for gitlab. See.: https://github.com/backstage/backstage/blob/master/plugins/events-backend-module-gitlab/README.md
+// 선택 - gitlab 이벤트 라우터. 참고: https://github.com/backstage/backstage/blob/master/plugins/events-backend-module-gitlab/README.md
 // backend.add(eventsModuleGitlabEventRouter);
-// optional - token validator for the gitlab topic
+// 선택 - gitlab 토픽의 토큰 검증기
 // backend.add(eventsModuleGitlabWebhook);
 backend.add(import('@backstage/plugin-catalog-backend-module-gitlab-org'));
 ```
 
-## Events Support
+## 이벤트 지원
 
-The catalog module for GitLab Org comes with events support enabled. This will make it subscribe to its relevant topics and expects these events to be published via the `EventsService`.
+GitLab Org 카탈로그 모듈은 이벤트 지원이 켜진 채로 제공된다. 모듈이 관련 토픽을 구독하며, 이 이벤트가 `EventsService`로 발행되기를 기대한다.
 
-The provider subscribes to the following topics:
+프로바이더는 다음 토픽을 구독한다.
 
 - `gitlab.group_create`
 - `gitlab.group_destroy`
@@ -47,35 +46,35 @@ The provider subscribes to the following topics:
 - `gitlab.user_add_to_group`
 - `gitlab.user_remove_from_group`
 
-### Prerequisites
+### 사전 요구 사항
 
-There are two prerequisites to use the builtin events support:
+내장 이벤트 지원을 쓰려면 두 가지가 필요하다.
 
-1. Creating a system hook in GitLab
-2. Installing and configuring `@backstage/plugin-events-backend-module-gitlab`
+1. GitLab에서 시스템 훅 만들기
+2. 다음 모듈 설치와 설정: `@backstage/plugin-events-backend-module-gitlab`
 
-#### Configure a system hook in GitLab
+#### GitLab에서 시스템 훅 설정하기
 
-Refer to the official docs to [configure system hooks](https://docs.gitlab.com/ee/administration/system_hooks.html).
+[시스템 훅 설정](https://docs.gitlab.com/ee/administration/system_hooks.html)은 공식 문서를 참고한다.
 
-The webhook(s) will need to be configured to react to `group_create`, `group_destroy`, `group_rename`, `user_create`, `user_destroy`, `user_add_to_group`, and `user_remove_from_group` events.
+웹훅은 `group_create`, `group_destroy`, `group_rename`, `user_create`, `user_destroy`, `user_add_to_group`, `user_remove_from_group` 이벤트에 반응하도록 설정해야 한다.
 
-#### Install and Configure GitLab Events Module
+#### GitLab 이벤트 모듈 설치와 설정
 
-Install and configure `@backstage/plugin-events-backend-module-gitlab` as described in [GitLab Discovery — Install and Configure GitLab Events Module](./discovery.md#install-and-configure-gitlab-events-module). The [gitlab events module](https://github.com/backstage/backstage/tree/master/plugins/events-backend-module-gitlab/README.md) routes received events from the generic topic `gitlab` to more specific ones based on the event type (for example, `gitlab.user_add_to_group`). These more specific events are what the builtin org events support expects.
+[GitLab 디스커버리 — GitLab 이벤트 모듈 설치와 설정](./discovery.md#install-and-configure-gitlab-events-module)에 설명된 대로 `@backstage/plugin-events-backend-module-gitlab`을 설치하고 설정한다. [gitlab 이벤트 모듈](https://github.com/backstage/backstage/tree/master/plugins/events-backend-module-gitlab/README.md)은 일반 토픽 `gitlab`으로 받은 이벤트를 이벤트 유형에 따라 더 구체적인 토픽(예: `gitlab.user_add_to_group`)으로 전달한다. 내장 조직 이벤트 지원이 기대하는 것은 이렇게 구체화된 이벤트이다.
 
-### Receiving events in Backstage
+### Backstage에서 이벤트 받기
 
-Set up how your Backstage instance receives these events using one of the options below:
+아래 옵션 중 하나로 Backstage 인스턴스가 이 이벤트를 받는 방법을 설정한다.
 
-- [Events Setup using HTTP endpoint](./discovery.md#events-setup-using-http-endpoint)
-- [Events Setup using AWS SQS module](./discovery.md#events-setup-using-aws-sqs-module)
-- [Events Setup using Google Pub/Sub module](./discovery.md#events-setup-using-google-pubsub-module)
-- [Events Setup using Kafka module](./discovery.md#events-setup-using-kafka-module)
+- [HTTP 엔드포인트로 이벤트 설정하기](./discovery.md#events-setup-using-http-endpoint)
+- [AWS SQS 모듈로 이벤트 설정하기](./discovery.md#events-setup-using-aws-sqs-module)
+- [Google Pub/Sub 모듈로 이벤트 설정하기](./discovery.md#events-setup-using-google-pubsub-module)
+- [Kafka 모듈로 이벤트 설정하기](./discovery.md#events-setup-using-kafka-module)
 
-## Configuration
+## 설정
 
-To use the entity provider, you'll need a [Gitlab integration set up](https://backstage.io/docs/integrations/gitlab/locations).
+엔티티 프로바이더를 쓰려면 [GitLab 통합을 설정](https://backstage.io/docs/integrations/gitlab/locations)해야 한다.
 
 ```yaml
 integrations:
@@ -84,15 +83,13 @@ integrations:
       token: ${GITLAB_TOKEN}
 ```
 
-This will query all users and groups from your GitLab instance. Depending on the
-amount of data, this can take significant time and resources.
+이 설정은 GitLab 인스턴스의 모든 사용자와 그룹을 조회한다. 데이터 양에 따라 상당한 시간과 리소스가 들 수 있다.
 
-The token used must have the `read_api` scope, and the Users and Groups fetched
-will be those visible to the account which provisioned the token.
+사용하는 토큰에는 `read_api` 스코프가 있어야 하며, 가져오는 User와 Group은 토큰을 발급한 계정에서 볼 수 있는 것들이다.
 
 :::note
 
-The `schedule` has to be setup in the config, as shown below.
+`schedule`은 아래 예시처럼 설정에 반드시 지정해야 한다.
 
 :::
 
@@ -103,44 +100,37 @@ catalog:
       yourProviderId:
         host: gitlab.com
         orgEnabled: true
-        group: org/teams # Required for gitlab.com when `orgEnabled: true`. Optional for self managed. Must not end with slash. Accepts only this group and groups under the provided path (which will be stripped)
+        group: org/teams # `orgEnabled: true`일 때 gitlab.com에서는 필수, 자체 관리형에서는 선택. 슬래시로 끝나면 안 된다. 이 그룹과 주어진 경로 아래 그룹만 받는다(경로는 잘라 낸다)
         relations: # Optional
-          - INHERITED # Optional. Members of any ancestor groups will also be considered members of the current group.
-          - DESCENDANTS # Optional. Members of any descendant groups will also be considered members of the current group.
-          - SHARED_FROM_GROUPS # Optional. Members of any invited groups will also be considered members of the current group.
-        groupPattern: '[\s\S]*' # Optional. Filters found groups based on provided pattern. Defaults to `[\s\S]*`, which means to not filter anything
-        schedule: # Same options as in SchedulerServiceTaskScheduleDefinition. Optional for the Legacy Backend System.
-          # supports cron, ISO duration, "human duration" as used in code
+          - INHERITED # 선택. 상위 그룹의 구성원도 현재 그룹의 구성원으로 본다.
+          - DESCENDANTS # 선택. 하위 그룹의 구성원도 현재 그룹의 구성원으로 본다.
+          - SHARED_FROM_GROUPS # 선택. 초대된 그룹의 구성원도 현재 그룹의 구성원으로 본다.
+        groupPattern: '[\s\S]*' # 선택. 찾은 그룹을 주어진 패턴으로 거른다. 기본값 `[\s\S]*`는 아무것도 거르지 않는다는 뜻이다
+        schedule: # SchedulerServiceTaskScheduleDefinition과 같은 옵션. 레거시 백엔드 시스템에서는 선택.
+          # cron, ISO 기간, 코드에서 쓰는 "사람이 읽는 기간"을 지원한다
           frequency: { minutes: 30 }
-          # supports ISO duration, "human duration" as used in code
+          # ISO 기간, 코드에서 쓰는 "사람이 읽는 기간"을 지원한다
           timeout: { minutes: 3 }
 ```
 
-### Groups
+### 그룹
 
-When the `group` parameter is provided, the corresponding path prefix will be
-stripped out from each matching group when computing the unique entity name.
-e.g. If `group` is `org/teams`, the name for `org/teams/avengers/gotg` will be
-`avengers-gotg`.
+`group` 파라미터를 지정하면 고유한 엔티티 이름을 계산할 때 일치하는 각 그룹에서 해당 경로 접두사를 제거한다. 예를 들어 `group`이 `org/teams`이면 `org/teams/avengers/gotg`의 이름은 `avengers-gotg`가 된다.
 
-For gitlab.com, when `orgEnabled: true`, the `group` parameter is required in
-order to limit the ingestion to a group within your organisation. `Group`
-entities will only be ingested for the configured group, or its descendant groups,
-but not any ancestor groups higher than the configured group path. Only groups
-which contain members will be ingested.
+gitlab.com에서 `orgEnabled: true`이면 수집 범위를 조직 안의 그룹으로 제한하기 위해 `group` 파라미터가 필수이다. `Group` 엔티티는 설정한 그룹과 그 하위 그룹만 수집하며, 설정한 그룹 경로보다 위에 있는 상위 그룹은 수집하지 않는다. 멤버가 있는 그룹만 수집한다.
 
-### Subgroup Membership
+### 하위 그룹 멤버십
 
-GitLab groups and subgroups provide a hierarchical structure for organizing projects and users. Membership in a parent group extends automatically to its subgroups, ensuring consistent permissions at all levels. Additionally, membership can be managed using invited groups, where one group can be added to another. For Backstage users integrating with GitLab, understanding this [inheritance model](https://docs.gitlab.co.jp/ee/user/group/subgroups/#subgroup-membership) and the concept of invited groups is crucial for accurately mapping and managing group and user entities.
+GitLab 그룹과 하위 그룹은 프로젝트와 사용자를 조직하는 계층 구조를 제공한다. 상위 그룹의 멤버십은 하위 그룹으로 자동으로 확장되므로 모든 수준에서 일관된 권한이 유지된다. 한 그룹을 다른 그룹에 추가하는 초대된 그룹으로도 멤버십을 관리할 수 있다. GitLab과 통합하는 Backstage 사용자는 이 [상속 모델](https://docs.gitlab.co.jp/ee/user/group/subgroups/#subgroup-membership)과 초대된 그룹의 개념을 이해해야 그룹 엔티티와 사용자 엔티티를 정확히 매핑하고 관리할 수 있다.
 
-The `GitLabOrgDiscoveryEntityProvider` mirrors GitLab's membership behavior as follows:
+`GitLabOrgDiscoveryEntityProvider`는 GitLab의 멤버십 동작을 다음과 같이 반영한다.
 
-- By default, every direct member of a GitLab group is also a member of the corresponding group in Backstage.
-- To include members of subgroups as members of the parent group, configure the `relations` array with the `DESCENDANTS` option.
-- To include members of parent groups as members of their subgroups, configure the `relations` array with the `INHERITED` option. This also has the effect that subgroups with no direct members will not be skipped in the group ingestion process and will be added as a group entity in Backstage;
-- To include members of invited groups as members of the inviting group, configure the `relations` array with the `SHARED_FROM_GROUPS` option.
+- 기본적으로 GitLab 그룹의 모든 직접 멤버는 Backstage의 해당 그룹에서도 멤버이다.
+- 하위 그룹의 멤버를 상위 그룹의 멤버로 포함하려면 `relations` 배열에 `DESCENDANTS` 옵션을 설정한다.
+- 상위 그룹의 멤버를 하위 그룹의 멤버로 포함하려면 `relations` 배열에 `INHERITED` 옵션을 설정한다. 이렇게 하면 직접 멤버가 없는 하위 그룹도 그룹 수집 과정에서 건너뛰지 않고 Backstage에 그룹 엔티티로 추가된다.
+- 초대된 그룹의 멤버를 초대한 그룹의 멤버로 포함하려면 `relations` 배열에 `SHARED_FROM_GROUPS` 옵션을 설정한다.
 
-The previous `allowInherited` will be deprecated in future versions. Use the `relations` array with the `INHERITED` option instead.
+이전의 `allowInherited`는 이후 버전에서 사용 중단(deprecated)될 예정이다. 대신 `relations` 배열에 `INHERITED` 옵션을 쓴다.
 
 ```yaml
 catalog:
@@ -153,18 +143,17 @@ catalog:
           - SHARED_FROM_GROUPS
 ```
 
-Refer to the [GitLab Group Member Relation](https://docs.gitlab.com/ee/api/graphql/reference/#groupmemberrelation) documentation for more information.
+자세한 내용은 [GitLab Group Member Relation](https://docs.gitlab.com/ee/api/graphql/reference/#groupmemberrelation) 문서를 참고한다.
 
-### Users
+### 사용자
 
-For self hosted, all `User` entities are ingested from the entire instance by default.
+셀프 호스팅에서는 기본적으로 인스턴스 전체의 모든 `User` 엔티티를 수집한다.
 
-For gitlab.com `User` entities for users who have [direct or inherited membership](https://docs.gitlab.com/ee/user/project/members/index.html#membership-types)
-of the top-level group for the configured group path will be ingested.
+gitlab.com에서는 설정한 그룹 경로의 최상위 그룹에 [직접 또는 상속 멤버십](https://docs.gitlab.com/ee/user/project/members/index.html#membership-types)이 있는 사용자의 `User` 엔티티를 수집한다.
 
-In both cases (SaaS & self hosted), you can limit the ingested users to users directly assigned to the group defined in your `app-config.yaml` by setting the configuration key `restrictUsersToGroup: true`. This is especially useful when you have a large user base that you don't want to import by default.
+SaaS와 셀프 호스팅 두 경우 모두 설정 키 `restrictUsersToGroup: true`를 지정하면 수집하는 사용자를 `app-config.yaml`에 정의한 그룹에 직접 할당된 사용자로 제한할 수 있다. 사용자 수가 많아 기본으로 모두 가져오고 싶지 않을 때 특히 유용하다.
 
-On SaaS, you can choose to include users to be ingested that do not have a paid seat. This can be useful when using a free version of Gitlab, or when you use Guest Users on Gitlab Ultimate. Unfortunately, this will also lead to some technical users that might be imported into your user base. While project & group access tokens are filtered, service accounts will remain. [Learn more about Billable Users](https://docs.gitlab.com/ee/subscriptions/self_managed/index.html#billable-users).
+SaaS에서는 유료 시트가 없는 사용자도 수집 대상에 포함하도록 선택할 수 있다. GitLab 무료 버전을 쓰거나 GitLab Ultimate에서 게스트 사용자를 쓸 때 유용하다. 다만 일부 기술 계정이 사용자 목록에 함께 들어올 수 있다. 프로젝트·그룹 액세스 토큰은 걸러지지만 서비스 계정은 남는다. [과금 대상 사용자 자세히 알아보기](https://docs.gitlab.com/ee/subscriptions/self_managed/index.html#billable-users).
 
 ```yaml
 catalog:
@@ -173,16 +162,14 @@ catalog:
       yourProviderId:
         host: gitlab.com ## Could also be self hosted.
         orgEnabled: true
-        group: org/teams # Required for gitlab.com when `orgEnabled: true`. Optional for self managed. Must not end with slash. Accepts only this group and groups under the provided path (which will be stripped)
-        restrictUsersToGroup: true # Optional: Backstage will ingest only users directly assigned to org/teams.
-        includeUsersWithoutSeat: false # Optional: Set to true to include users without paid seat, only applicable for SaaS
+        group: org/teams # `orgEnabled: true`일 때 gitlab.com에서는 필수, 자체 관리형에서는 선택. 슬래시로 끝나면 안 된다. 이 그룹과 주어진 경로 아래 그룹만 받는다(경로는 잘라 낸다)
+        restrictUsersToGroup: true # 선택: Backstage는 org/teams에 직접 배정된 사용자만 수집한다.
+        includeUsersWithoutSeat: false # 선택: true면 유료 시트가 없는 사용자도 넣는다. SaaS에만 해당
 ```
 
-### Limiting `User` and `Group` entity ingestion in the provider
+### 프로바이더에서 `User`와 `Group` 엔티티 수집 제한하기
 
-Optionally, you can limit the entity types ingested by the provider when using
-`orgEnabled: true` with the following `rules` configuration to limit it to only
-`User` and `Group` entities.
+`orgEnabled: true`를 쓸 때 다음 `rules` 설정으로 프로바이더가 수집하는 엔티티 유형을 `User`와 `Group` 엔티티로만 제한할 수 있다(선택).
 
 ```yaml
 catalog:
@@ -196,17 +183,13 @@ catalog:
           - allow: [Group, User]
 ```
 
-### Custom Transformers
+### 사용자 정의 트랜스포머
 
-You can inject your own transformation logic to help map GitLab API responses
-into Backstage entities. You can do this on the user and group requests to
-enable you to do further processing or updates to these entities.
+GitLab API 응답을 Backstage 엔티티로 매핑하는 변환 로직을 직접 넣을 수 있다. 사용자 요청과 그룹 요청에 적용해 이 엔티티를 추가로 처리하거나 수정할 수 있다.
 
-To enable this you pass a function into the `GitlabOrgDiscoveryEntityProvider`. You can
-pass a `UserTransformer`, a `GroupEntitiesTransformer` or a `GroupNameTransformer` (or all of them)). The function is invoked
-for each item (user or group) that is returned from the API.
+이렇게 하려면 `GitlabOrgDiscoveryEntityProvider`에 함수를 전달한다. `UserTransformer`, `GroupEntitiesTransformer`, `GroupNameTransformer` 중 하나 또는 모두 전달할 수 있다. 이 함수는 API가 반환한 항목(사용자 또는 그룹)마다 호출된다.
 
-The example below uses the groupNameTransformer option to change the metadata.name property of the Backstage Group Entity. Instead of populating it with the usual `group.full_path` data that comes from GitLab, it uses the `group.id`:
+아래 예시는 groupNameTransformer 옵션으로 Backstage Group 엔티티의 metadata.name 속성을 바꾼다. GitLab에서 오는 일반적인 `group.full_path` 데이터 대신 `group.id`를 쓴다.
 
 ```ts
 import { loggerToWinstonLogger } from '@backstage/backend-common';
@@ -231,7 +214,7 @@ function customGroupNameTransformer(
 /* highlight-add-end */
 
 /**
- * Registers the GitlabDiscoveryEntityProvider with the catalog processing extension point.
+ * GitlabDiscoveryEntityProvider를 카탈로그 처리 익스텐션 포인트에 등록한다.
  *
  * @alpha
  */
@@ -264,10 +247,6 @@ export const catalogModuleGitlabOrgDiscoveryEntityProvider =
   });
 ```
 
-## Troubleshooting
+## 문제 해결
 
-**NOTE**: If any groups that are being ingested are empty groups (i.e. do not
-contain any projects) and the user which provisioned the token is shared with a
-higher level group via [group sharing](https://docs.gitlab.com/ee/user/group/manage.html#share-a-group-with-another-group)
-and you don't see the expected number of `Group` entities in the catalog you may
-be hitting this [Gitlab issue](https://gitlab.com/gitlab-org/gitlab/-/issues/267996).
+**참고**: 수집 대상 그룹 중에 빈 그룹(프로젝트가 없는 그룹)이 있고, 토큰을 발급한 사용자가 [그룹 공유](https://docs.gitlab.com/ee/user/group/manage.html#share-a-group-with-another-group)로 상위 수준 그룹과 공유되어 있는데 카탈로그에서 기대한 수의 `Group` 엔티티가 보이지 않는다면 이 [GitLab 이슈](https://gitlab.com/gitlab-org/gitlab/-/issues/267996)에 해당할 수 있다.

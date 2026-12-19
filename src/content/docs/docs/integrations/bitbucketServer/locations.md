@@ -1,19 +1,19 @@
 ---
-title: Bitbucket Server Locations
+title: Bitbucket Server 로케이션
 slug: docs/integrations/bitbucketServer/locations
-description: Integrating source code stored in Bitbucket Server into the Backstage catalog
+description: Bitbucket Server에 저장된 소스 코드를 Backstage 카탈로그에 통합하기
 sidebar:
-  label: Locations
+  label: 로케이션
 ---
 
-The Bitbucket Server integration supports loading catalog entities from Bitbucket Server.
-Entities can be added to
-[static catalog configuration](../../features/software-catalog/configuration.md),
-or registered with the
+Bitbucket Server 통합은 Bitbucket Server에서 카탈로그 엔티티를 불러오는 기능을 지원한다.
+엔티티는
+[정적 카탈로그 설정](../../features/software-catalog/configuration.md)에
+추가하거나
 [catalog-import](https://github.com/backstage/backstage/tree/master/plugins/catalog-import)
-plugin.
+플러그인으로 등록할 수 있다.
 
-## Configuration
+## 설정
 
 ```yaml
 integrations:
@@ -23,7 +23,7 @@ integrations:
       token: ${BITBUCKET_SERVER_TOKEN}
 ```
 
-or with Basic Auth
+기본 인증(Basic Auth)을 쓰는 경우
 
 ```yaml
 integrations:
@@ -34,18 +34,17 @@ integrations:
       password: ${BITBUCKET_SERVER_PASSWORD}
 ```
 
-Directly under the `bitbucketServer` key is a list of provider configurations, where
-you can list the Bitbucket Server providers you want to fetch data from. Each entry is
-a structure with the following elements:
+`bitbucketServer` 키 바로 아래는 프로바이더 설정 목록이다.
+데이터를 가져올 Bitbucket Server 프로바이더를 여기에 나열한다. 각 항목은
+다음 요소로 이루어진 구조다.
 
-- `host`: The host of the Bitbucket Server instance, e.g. `bitbucket.mycompany.com`.
-- `token` (optional):
-  A [personal access token](https://confluence.atlassian.com/bitbucketserver/personal-access-tokens-939515499.html)
-  as expected by Bitbucket Server.
-- `username` (optional):
-  use for [Basic Auth](https://developer.atlassian.com/server/bitbucket/how-tos/command-line-rest/#authentication) for Bitbucket Server.
-- `password` (optional):
-  use for [Basic Auth](https://developer.atlassian.com/server/bitbucket/how-tos/command-line-rest/#authentication) for Bitbucket Server.
-  Note: a token can also be used as a substitute for the password, see [HTTP access tokens](https://confluence.atlassian.com/bitbucketserver/personal-access-tokens-939515499.html).
-- `apiBaseUrl` (optional): The URL of the Bitbucket Server API. For self-hosted
-  installations, it is commonly at `https://<host>/rest/api/1.0`.
+- `host`: Bitbucket Server 인스턴스의 호스트. 예: `bitbucket.mycompany.com`.
+- `token` (선택):
+  Bitbucket Server가 요구하는 [개인 액세스 토큰](https://confluence.atlassian.com/bitbucketserver/personal-access-tokens-939515499.html).
+- `username` (선택):
+  Bitbucket Server의 [기본 인증](https://developer.atlassian.com/server/bitbucket/how-tos/command-line-rest/#authentication)에 사용한다.
+- `password` (선택):
+  Bitbucket Server의 [기본 인증](https://developer.atlassian.com/server/bitbucket/how-tos/command-line-rest/#authentication)에 사용한다.
+  참고: 비밀번호 대신 토큰을 쓸 수도 있다. [HTTP 액세스 토큰](https://confluence.atlassian.com/bitbucketserver/personal-access-tokens-939515499.html)을 참고한다.
+- `apiBaseUrl` (선택): Bitbucket Server API의 URL. 자체 호스팅
+  설치에서는 보통 `https://<host>/rest/api/1.0`이다.

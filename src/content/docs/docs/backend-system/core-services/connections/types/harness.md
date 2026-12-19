@@ -1,13 +1,13 @@
 ---
-title: Harness connections
-description: Configure and consume Harness connections
+title: Harness 커넥션
+description: Harness 커넥션을 설정하고 사용한다
 ---
 
-The `harness` connection type represents a Harness host. It has
-[multiton cardinality](../01-concepts.md#cardinality) and uses the `host`
-[lookup strategy](../01-concepts.md#lookup-strategies).
+`harness` 커넥션 유형은 Harness 호스트를 나타낸다.
+[멀티톤 카디널리티](../01-concepts.md#cardinality)를 가지며 `host`
+[조회 전략](../01-concepts.md#lookup-strategies)을 사용한다.
 
-## Configure Harness
+## Harness 설정
 
 ```yaml title="app-config.yaml"
 connections:
@@ -19,37 +19,36 @@ connections:
         apiKey: ${HARNESS_API_KEY}
 ```
 
-## Connection fields
+## 커넥션 필드
 
-| Field     | Type     | Required | Description                                                    |
-| --------- | -------- | -------- | -------------------------------------------------------------- |
-| `baseUrl` | `string` | Yes      | HTTP(S) base URL of the instance. Its host is used for lookup. |
+| 필드      | 유형     | 필수 | 설명                                                    |
+| --------- | -------- | ---- | ------------------------------------------------------- |
+| `baseUrl` | `string` | 예   | 인스턴스의 HTTP(S) 기본 URL. 이 URL의 호스트로 조회한다. |
 
-## Authentication methods
+## 인증 방식
 
-Harness requires authentication and does not support the `none` method.
+Harness는 인증이 필요하며 `none` 방식을 지원하지 않는다.
 
-| Method  | Field    | Type     | Required | Description                   |
-| ------- | -------- | -------- | -------- | ----------------------------- |
-| `token` | `token`  | `string` | Yes      | Harness authentication token. |
-| `token` | `apiKey` | `string` | No       | Additional Harness API key.   |
+| 방식    | 필드     | 유형     | 필수   | 설명                |
+| ------- | -------- | -------- | ------ | ------------------- |
+| `token` | `token`  | `string` | 예     | Harness 인증 토큰.  |
+| `token` | `apiKey` | `string` | 아니요 | 추가 Harness API 키. |
 
-The optional `apiKey` is returned alongside the token for consumers that need
-both values.
+선택 항목인 `apiKey`는 두 값이 모두 필요한 사용자를 위해 토큰과 함께
+반환된다.
 
-## Lookup and selection
+## 조회와 선택
 
-The consumer supplies a [lookup query](../01-concepts.md#lookup-queries) containing
-a Harness URL. The service selects the connection whose `baseUrl` host matches the
-parsed URL host exactly.
+사용하는 쪽은 Harness URL이 담긴 [조회 쿼리](../01-concepts.md#lookup-queries)를
+넘긴다. 서비스는 `baseUrl`의 호스트가 파싱한 URL의 호스트와 정확히 일치하는
+커넥션을 선택한다.
 
-When more than one token entry is visible to the calling plugin, the first
-visible entry is selected. Use
-[plugin scoping](../01-concepts.md#plugin-scoping) to supply different credentials
-to a specific plugin; otherwise, configuration order determines which entry is
-selected.
+호출한 플러그인이 볼 수 있는 토큰 항목이 둘 이상이면 처음 보이는 항목을
+선택한다. 특정 플러그인에 다른 자격 증명을 주려면
+[플러그인 범위 지정](../01-concepts.md#plugin-scoping)을 사용한다. 그렇지 않으면
+설정 순서에 따라 선택할 항목이 정해진다.
 
-## Consume a Harness connection
+## Harness 커넥션 사용
 
 ```ts
 const connection = await connections.find({
@@ -64,4 +63,4 @@ connection.auth.token; // string
 connection.auth.apiKey; // string | undefined
 ```
 
-Return to the [built-in connection type index](../04-built-in-connection-types.md).
+[내장 커넥션 유형 목록](../04-built-in-connection-types.md)으로 돌아간다.

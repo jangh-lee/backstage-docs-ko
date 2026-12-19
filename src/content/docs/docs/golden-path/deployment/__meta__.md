@@ -1,88 +1,88 @@
 ---
-title: __meta__
+title: 메타
 ---
 
-<!-- THIS FILE IS NOT INTENDED TO BE DISPLAYED ON THE DOCSITE -->
+<!-- 이 파일은 문서 사이트에 표시하지 않는다 -->
 
-# Glossary
+# 용어
 
-- Page: A single `md` file.
-- Guide: A number of pages grouped under the same folder.
+- 페이지: `md` 파일 하나.
+- 가이드: 같은 폴더에 묶인 여러 페이지.
 
-# Overall Writing Guidelines
+# 전체 작성 지침
 
-The goal of these docs is to provide a comprehensive set of guides that developers + admins can use to quickly get a Backstage instance into production and can refer to over time as their instance gain maturity.
+이 문서의 목표는 개발자와 관리자가 Backstage 인스턴스를 빠르게 프로덕션에 올리고, 인스턴스가 성숙해지는 동안 계속 참고할 수 있는 포괄적인 가이드 모음을 제공하는 것이다.
 
-A user that finishes all of these guides will feel comfortable running a Backstage deployment in production. That will include building the Docker image, monitoring the deployment, and keeping Backstage updated.
+이 가이드를 모두 마친 사용자는 프로덕션에서 Backstage 배포를 운영하는 데 자신감을 갖게 된다. 여기에는 Docker 이미지 빌드, 배포 모니터링, Backstage를 최신 상태로 유지하는 일이 포함된다.
 
-At the same time, not all users will finish the docs or they may come back to them as required. Individual guides should have strong "abstracts" (what will I learn by reading this guide), table of contents, and "next steps" (what do I need to do next) to guide users to read the most important pieces for their work.
+동시에 모든 사용자가 문서를 끝까지 읽지는 않으며, 필요할 때마다 다시 찾아볼 수도 있다. 개별 가이드는 탄탄한 "개요"(이 가이드를 읽으면 무엇을 배우는가), 목차, "다음 단계"(다음에 무엇을 해야 하는가)를 갖추어, 사용자가 자기 업무에 가장 중요한 부분을 읽도록 이끌어야 한다.
 
-When writing guide pages, keep it light! These should be instructional docs, and at the same time conversational and a joy to read. Guides should build on each other, when reading through a progression, the reader should feel more comfortable and confident with concepts as they pop up across progression levels. Guides should be standalone but can link across.
+가이드 페이지를 쓸 때는 가볍게 쓴다. 가르치는 문서이면서 동시에 대화하듯 읽는 즐거움이 있어야 한다. 가이드는 서로 이어져야 한다. 단계를 따라 읽는 동안 독자는 여러 수준에서 반복해 나오는 개념에 점점 더 익숙해지고 자신감을 얻어야 한다. 가이드는 각각 독립적으로 읽을 수 있어야 하되 서로 링크할 수 있다.
 
-# Sections
+# 섹션
 
-Users are expected to already have created a Backstage application, but we have no expectations that they've customized anything.
+사용자가 이미 Backstage 애플리케이션을 만들었다고 가정하지만, 무엇이든 사용자 정의했으리라고는 기대하지 않는다.
 
-## Prerequisites
+## 사전 준비
 
-The user should already have created a Backstage application (`create-app`) and pushed their code to an origin in a source control management system (GitHub, Gitlab, etc). They should have a handle on how their company builds and deploys code.
+사용자는 이미 Backstage 애플리케이션(`create-app`)을 만들고, 소스 관리 시스템(GitHub, Gitlab 등)의 원격 리포지터리에 코드를 푸시한 상태여야 한다. 회사가 코드를 어떻게 빌드하고 배포하는지도 파악하고 있어야 한다.
 
-## Deploying Backstage
+## Backstage 배포
 
-Backstage should be deployed in the same way as other software at your company. Show common examples that may be useful when deploying Backstage for the first time, or for those without established deployment practices.
+Backstage는 회사의 다른 소프트웨어와 같은 방식으로 배포해야 한다. Backstage를 처음 배포하는 사용자나 배포 방식이 정립되지 않은 사용자에게 도움이 될 만한 일반적인 예를 보여 준다.
 
 ## Docker
 
-### What's in the docker image?
+### Docker 이미지에는 무엇이 들어 있는가?
 
-Talk through the build process for the backend image and how we layer both the frontend and backend into the image.
+백엔드 이미지의 빌드 과정과, 프론트엔드와 백엔드를 이미지에 어떻게 계층화하는지 설명한다.
 
-### Running in CI
+### CI에서 실행
 
-While you can run this build locally, we generally expect that you will run this as part of your CI build. Show the command that is needed and some context on what it does.
+이 빌드를 로컬에서 실행할 수도 있지만, 보통은 CI 빌드의 일부로 실행하리라고 예상한다. 필요한 명령과 그 명령이 하는 일에 대한 배경을 보여 준다.
 
-## Pre-deploy dependencies
+## 배포 전 의존성
 
-### Database
+### 데이터베이스
 
-New apps use temporary PostgreSQL for local development and need a dedicated database for production.
+새 앱은 로컬 개발에 임시 PostgreSQL을 쓰며, 프로덕션에는 전용 데이터베이스가 필요하다.
 
-Use this section to walk through database options, talk through why Postgres is generally the best option and what config is needed to connect to common providers.
+이 섹션에서는 데이터베이스 선택지를 안내하고, 일반적으로 Postgres가 가장 좋은 이유와 주요 제공업체에 연결하는 데 필요한 설정을 설명한다.
 
-### Authentication
+### 인증
 
-By default, Backstage lets users login through a guest user. While that's a good fit for a solid developer experience locally, it can open up security holes when it's deployed to production. For that reason, you should configure a different authentication provider. See the docs at `auth/*`. A solid choice is GitHub authentication - your target audience with a developer portal should already have access to GitHub.
+기본적으로 Backstage는 사용자가 게스트 사용자로 로그인하게 한다. 로컬에서는 개발자 경험에 좋지만, 프로덕션에 배포하면 보안 허점이 생길 수 있다. 그러므로 다른 인증 프로바이더를 설정해야 한다. `auth/*` 문서를 참고한다. GitHub 인증이 좋은 선택이다. 개발자 포털의 대상 사용자는 이미 GitHub에 접근할 수 있을 것이다.
 
-## Deployment Guides
+## 배포 가이드
 
 ### ECS
 
 ### K8s
 
-### Other
+### 그 밖의 환경
 
-See `contrib/` section in the repo.
+리포지터리의 `contrib/` 섹션을 참고한다.
 
-## Config-first Development
+## 설정 우선 개발
 
-Making configuration the primary way to impact application behavior simplifies the deploy process and makes managing your Backstage instance much easier.
+설정을 애플리케이션 동작에 영향을 주는 주된 수단으로 삼으면 배포 과정이 단순해지고 Backstage 인스턴스를 관리하기가 훨씬 쉬워진다.
 
-## Monitoring
+## 모니터링
 
 ### OpenTelemetry
 
-Backstage provides a set of OpenTelemetry metrics by default. This guide will walk you through how to set those up, what to monitor for, and what good alarms look like.
+Backstage는 기본으로 OpenTelemetry 메트릭을 제공한다. 이 가이드는 메트릭을 설정하는 방법, 모니터링할 대상, 좋은 알람의 모습을 안내한다.
 
-### Frontend Analytics
+### 프론트엔드 분석
 
-Backstage also provides a frontend analytics API that can integrate with various vendors like Google Analytics for tracking user behavior on the frontend.
+Backstage는 프론트엔드 분석 API도 제공한다. 이 API는 Google Analytics 같은 여러 벤더와 연동해 프론트엔드에서 사용자 행동을 추적할 수 있다.
 
-For frontend error reporting, you should consider integrating with something like CloudWatch RUM, Sentry or Cloudflare RUM.
+프론트엔드 오류 보고는 CloudWatch RUM, Sentry, Cloudflare RUM 같은 서비스와 연동하는 방안을 고려한다.
 
-## How to handle scale as usage grows
+## 사용량이 늘 때 규모 처리
 
-Talk about horizontal scaling, either by just increasing pod count or targeting specific expensive plugins and moving those to their own deployments.
+파드 수를 늘리는 방식, 또는 비용이 큰 특정 플러그인만 골라 별도 배포로 옮기는 방식의 수평 확장을 설명한다.
 
-### Separate frontend and backend
+### 프론트엔드와 백엔드 분리
 
-By default, the frontend is served from your deployment using the `@backstage/plugin-app-backend` plugin. If you need to split out the frontend and deploy it to a CDN, this section would show you how to do that.
+기본적으로 프론트엔드는 `@backstage/plugin-app-backend` 플러그인을 통해 배포 환경에서 제공된다. 프론트엔드를 분리해 CDN에 배포해야 한다면, 이 섹션에서 그 방법을 보여 준다.

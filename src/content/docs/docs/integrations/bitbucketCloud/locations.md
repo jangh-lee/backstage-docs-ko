@@ -1,30 +1,30 @@
 ---
-title: Bitbucket Cloud Locations
+title: Bitbucket Cloud 로케이션
 slug: docs/integrations/bitbucketCloud/locations
-description: Integrating source code stored in Bitbucket Cloud into the Backstage catalog
+description: Bitbucket Cloud에 저장된 소스 코드를 Backstage 카탈로그에 통합하기
 sidebar:
-  label: Locations
+  label: 로케이션
 ---
 
-The Bitbucket Cloud integration supports loading catalog entities from [bitbucket.org](https://bitbucket.org).
-Entities can be added to
-[static catalog configuration](../../features/software-catalog/configuration.md),
-or registered with the
+Bitbucket Cloud 통합은 [bitbucket.org](https://bitbucket.org)에서 카탈로그 엔티티를 불러오는 기능을 지원한다.
+엔티티는
+[정적 카탈로그 설정](../../features/software-catalog/configuration.md)에
+추가하거나
 [catalog-import](https://github.com/backstage/backstage/tree/master/plugins/catalog-import)
-plugin.
+플러그인으로 등록할 수 있다.
 
-## Configuration
+## 설정
 
-API token usage example (recommended):
+API 토큰 사용 예시(권장):
 
 ```yaml
 integrations:
   bitbucketCloud:
-    - username: user@domain.com # username -> user email
+    - username: user@domain.com # username -> 사용자 이메일
       token: my-token
 ```
 
-Using Bearer authentication:
+Bearer 인증 사용:
 
 ```yaml
 integrations:
@@ -32,7 +32,7 @@ integrations:
     - token: my-token
 ```
 
-OAuth 2.0 client credentials flow:
+OAuth 2.0 클라이언트 자격 증명 흐름:
 
 ```yaml
 integrations:
@@ -43,26 +43,26 @@ integrations:
 
 :::note
 
-A public Bitbucket Cloud provider is added automatically at startup for
-convenience, so you only need to list it if you want to supply credentials.
+편의를 위해 공개 Bitbucket Cloud 프로바이더가 시작할 때 자동으로 추가된다.
+따라서 자격 증명을 제공하려는 경우에만 목록에 넣으면 된다.
 
 :::
 
 :::note
 
-The credential required for this type is either an [Api token](https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/), an [App Password](https://support.atlassian.com/bitbucket-cloud/docs/app-passwords/) or an [OAuth 2.0 client credentials](https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/). An Atlassian Account API key will not work.
+이 유형에 필요한 자격 증명은 [API 토큰](https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/), [앱 비밀번호](https://support.atlassian.com/bitbucket-cloud/docs/app-passwords/), [OAuth 2.0 클라이언트 자격 증명](https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/) 중 하나다. Atlassian 계정 API 키는 사용할 수 없다.
 
 :::
 
-Directly under the `bitbucketCloud` key is a list of provider configurations, where
-you can list the Bitbucket Cloud providers you want to fetch data from.
-In the case of Bitbucket Cloud, you will have up to one entry.
+`bitbucketCloud` 키 바로 아래는 프로바이더 설정 목록이다.
+데이터를 가져올 Bitbucket Cloud 프로바이더를 여기에 나열한다.
+Bitbucket Cloud는 항목이 최대 하나다.
 
-This one entry will have the following elements:
+이 항목에는 다음 요소가 있다.
 
-- `username`: The Bitbucket Cloud username to use in API requests. If
-  neither a username nor token are supplied, anonymous access will be used.
-- `token`: The token used to authenticate requests.
-- `appPassword`: The app password for the Bitbucket Cloud user.
-- `clientId`: The OAuth client ID for Bitbucket Cloud (used with `clientSecret` for OAuth 2.0 client credentials flow).
-- `clientSecret`: The OAuth client secret for Bitbucket Cloud (used with `clientId` for OAuth 2.0 client credentials flow).
+- `username`: API 요청에 사용할 Bitbucket Cloud 사용자 이름. 사용자 이름과
+  토큰을 모두 제공하지 않으면 익명으로 접근한다.
+- `token`: 요청 인증에 사용하는 토큰.
+- `appPassword`: Bitbucket Cloud 사용자의 앱 비밀번호.
+- `clientId`: Bitbucket Cloud의 OAuth 클라이언트 ID(OAuth 2.0 클라이언트 자격 증명 흐름에서 `clientSecret`과 함께 사용).
+- `clientSecret`: Bitbucket Cloud의 OAuth 클라이언트 시크릿(OAuth 2.0 클라이언트 자격 증명 흐름에서 `clientId`와 함께 사용).

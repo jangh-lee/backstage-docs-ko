@@ -1,40 +1,40 @@
 ---
-title: Core Backend Service APIs
+title: 코어 백엔드 서비스 API
 slug: docs/backend-system/core-services
-description: Core backend service APIs
+description: 코어 백엔드 서비스 API
 sidebar:
-  label: Overview
+  label: 개요
 ---
 
-The default backend provides several [core services](https://github.com/backstage/backstage/blob/master/packages/backend-plugin-api/src/services/definitions/coreServices.ts) out of the box which includes access to configuration, logging, URL Readers, databases and more.
+기본 백엔드는 여러 [코어 서비스](https://github.com/backstage/backstage/blob/master/packages/backend-plugin-api/src/services/definitions/coreServices.ts)를 기본으로 제공한다. 설정, 로깅, URL 리더, 데이터베이스 등에 접근하는 서비스가 여기에 포함된다.
 
-All core services are available through the `coreServices` namespace in the `@backstage/backend-plugin-api` package:
+모든 코어 서비스는 `@backstage/backend-plugin-api` 패키지의 `coreServices` 네임스페이스로 쓸 수 있다.
 
 ```ts
 import { coreServices } from '@backstage/backend-plugin-api';
 ```
 
-## Service Documentation Index
+## 서비스 문서 목록
 
-- [Auth Service](./auth.md) - Token authentication and credentials management.
-- [Cache Service](./cache.md) - Key-value store for caching data.
-- [Database Service](./database.md) - Database access and management via [knex](https://knexjs.org/).
-- [Discovery Service](./discovery.md) - Service discovery for inter-plugin communication.
-- [Http Auth Service](./http-auth.md) - Authentication of HTTP requests.
-- [Http Router Service](./http-router.md) - HTTP route registration for plugins.
-- [Identity Service](./identity.md) - Deprecated user authentication service, use the [Auth Service](./auth.md) instead.
-- [Lifecycle Service](./lifecycle.md) - Registration of plugin startup and shutdown lifecycle hooks.
-- [Logger Service](./logger.md) - Plugin-level logging.
-- [Metrics Service](./metrics.md) - Plugin-scoped metrics instrumentation (alpha).
-- [Permissions Service](./permissions.md) - Permission system integration for authorization of user actions.
-- [Plugin Metadata Service](./plugin-metadata.md) - Built-in service for accessing metadata about the current plugin.
-- [Root Config Service](./root-config.md) - Access to static configuration.
-- [Root Health Service](./root-health.md) - Health check endpoints for the backend.
-- [Root Http Router Service](./root-http-router.md) - HTTP route registration for root services.
-- [Root Lifecycle Service](./root-lifecycle.md) - Registration of backend startup and shutdown lifecycle hooks.
-- [Root Logger Service](./root-logger.md) - Root-level logging.
-- [Scheduler Service](./scheduler.md) - Scheduling of distributed background tasks.
-- [Token Manager Service](./token-manager.md) - Deprecated service authentication service, use the [Auth Service](./auth.md) instead.
-- [Tracing Service](./tracing.md) - Plugin-scoped trace span emission with built-in principal enrichment (alpha).
-- [Url Reader Service](./url-reader.md) - Reading content from external systems.
-- [User Info Service](./user-info.md) - Authenticated user information retrieval.
+- [Auth 서비스](./auth.md) - 토큰 인증과 자격 증명 관리.
+- [Cache 서비스](./cache.md) - 데이터 캐싱용 키-값 저장소.
+- [Database 서비스](./database.md) - [knex](https://knexjs.org/)를 이용한 데이터베이스 접근과 관리.
+- [Discovery 서비스](./discovery.md) - 플러그인 간 통신을 위한 서비스 디스커버리.
+- [Http Auth 서비스](./http-auth.md) - HTTP 요청 인증.
+- [Http Router 서비스](./http-router.md) - 플러그인의 HTTP 라우트 등록.
+- [Identity 서비스](./identity.md) - 사용 중단된 사용자 인증 서비스. 대신 [Auth 서비스](./auth.md)를 쓴다.
+- [Lifecycle 서비스](./lifecycle.md) - 플러그인 시작·종료 라이프사이클 훅 등록.
+- [Logger 서비스](./logger.md) - 플러그인 수준 로깅.
+- [Metrics 서비스](./metrics.md) - 플러그인 범위 메트릭 계측(알파).
+- [Permissions 서비스](./permissions.md) - 사용자 동작 인가를 위한 권한 시스템 통합.
+- [Plugin Metadata 서비스](./plugin-metadata.md) - 현재 플러그인의 메타데이터에 접근하는 내장 서비스.
+- [Root Config 서비스](./root-config.md) - 정적 설정 접근.
+- [Root Health 서비스](./root-health.md) - 백엔드 헬스 체크 엔드포인트.
+- [Root Http Router 서비스](./root-http-router.md) - 루트 서비스의 HTTP 라우트 등록.
+- [Root Lifecycle 서비스](./root-lifecycle.md) - 백엔드 시작·종료 라이프사이클 훅 등록.
+- [Root Logger 서비스](./root-logger.md) - 루트 수준 로깅.
+- [Scheduler 서비스](./scheduler.md) - 분산 백그라운드 태스크 스케줄링.
+- [Token Manager 서비스](./token-manager.md) - 사용 중단된 서비스 인증 서비스. 대신 [Auth 서비스](./auth.md)를 쓴다.
+- [Tracing 서비스](./tracing.md) - 주체(principal) 정보를 자동으로 붙이는 플러그인 범위 트레이스 스팬 발행(알파).
+- [Url Reader 서비스](./url-reader.md) - 외부 시스템의 콘텐츠 읽기.
+- [User Info 서비스](./user-info.md) - 인증된 사용자 정보 조회.

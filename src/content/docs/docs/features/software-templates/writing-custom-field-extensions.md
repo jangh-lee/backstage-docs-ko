@@ -1,39 +1,37 @@
 ---
-title: Writing Custom Field Extensions
-description: How to write your own field extensions
+title: 사용자 정의 필드 익스텐션 작성
+description: 직접 필드 익스텐션을 작성하는 방법
 ---
 
 ::::note
-This documentation is written for the new frontend system, which is the default
-in new Backstage apps. If your Backstage app still uses the old frontend system,
-read the [old frontend system version of this guide](./writing-custom-field-extensions--old.md)
-instead.
+이 문서는 새 Backstage 앱의 기본값인 새 프론트엔드 시스템을 기준으로 작성했다.
+Backstage 앱이 아직 기존 프론트엔드 시스템을 쓴다면
+[이 가이드의 기존 프론트엔드 시스템 버전](./writing-custom-field-extensions--old.md)을
+읽는다.
 ::::
 
-Collecting input from the user is a very large part of the scaffolding process
-and Software Templates as a whole. Sometimes the built in components and fields
-just aren't good enough, and sometimes you want to enrich the form that the
-users sees with better inputs that fit better.
+사용자에게서 입력을 받는 일은 스캐폴딩 과정과 소프트웨어 템플릿 전체에서
+아주 큰 부분을 차지한다. 내장 컴포넌트와 필드만으로는 부족할 때가 있고,
+사용자가 보는 폼을 상황에 더 잘 맞는 입력으로 풍부하게 만들고 싶을 때도 있다.
 
-This is where `Custom Field Extensions` come in.
+이럴 때 `Custom Field Extensions`를 쓴다.
 
-With them you can show your own `React` Components and use them to control the
-state of the JSON schema, as well as provide your own validation functions to
-validate the data too.
+사용자 정의 필드 익스텐션을 쓰면 직접 만든 `React` 컴포넌트를 보여 주고 이를 이용해
+JSON 스키마의 상태를 제어할 수 있으며, 데이터를 검증하는 검증 함수도 직접 제공할 수 있다.
 
-## Creating a Field Extension
+## 필드 익스텐션 만들기
 
-Field extensions are a way to combine an ID, a `React` Component and a
-`validation` function together in a modular way that you can then register as
-an extension in your Backstage app.
+필드 익스텐션은 ID, `React` 컴포넌트, `validation` 함수를 모듈 방식으로
+하나로 묶는 수단이며, 이렇게 묶은 것을 Backstage 앱에 익스텐션으로
+등록할 수 있다.
 
-You can create your own field extension by using the `FormFieldBlueprint` from
-`@backstage/plugin-scaffolder-react/alpha` together with `createFormField`, which
-types the component, validation, and optional schema.
+`@backstage/plugin-scaffolder-react/alpha`의 `FormFieldBlueprint`와
+`createFormField`를 함께 써서 필드 익스텐션을 직접 만들 수 있다. `createFormField`는
+컴포넌트, 검증, 선택적 스키마의 타입을 지정한다.
 
-As an example, we will create a component that validates whether a string is in the `Kebab-case` pattern.
+예시로 문자열이 `Kebab-case` 패턴인지 검증하는 컴포넌트를 만들어 보자.
 
-First, create the component and validation function:
+먼저 컴포넌트와 검증 함수를 만든다.
 
 ```tsx
 // packages/app/src/scaffolder/ValidateKebabCase/ValidateKebabCaseExtension.tsx
@@ -83,7 +81,7 @@ export const validateKebabCaseValidation = (
 };
 ```
 
-Then, create the extension using `FormFieldBlueprint` and `createFormField`:
+그다음 `FormFieldBlueprint`와 `createFormField`로 익스텐션을 만든다.
 
 ```tsx
 // packages/app/src/scaffolder/ValidateKebabCase/extensions.ts
@@ -114,7 +112,7 @@ export const ValidateKebabCaseFieldExtension = FormFieldBlueprint.make({
 export { ValidateKebabCaseFieldExtension } from './extensions';
 ```
 
-Once the extension is created, install it in your app by wrapping it in a frontend module and passing it to `createApp`:
+익스텐션을 만들었으면 프론트엔드 모듈로 감싸 `createApp`에 전달해 앱에 설치한다.
 
 ```tsx title="packages/app/src/scaffolder/scaffolderModule.ts"
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
@@ -137,9 +135,9 @@ const app = createApp({
 export default app.createRoot();
 ```
 
-### Async Validation Function
+### 비동기 검증 함수
 
-A validation function can be asynchronous and use [Utility APIs](https://backstage.io/docs/api/utility-apis/) via the `ApiHolder` in the [field validation context](https://backstage.io/api/stable/types/_backstage_plugin-scaffolder-react.index.CustomFieldValidator.html). The example below uses the `catalogApiRef` to check if the submitted value (in this scenario an entity ref) exists in the catalog.
+검증 함수는 비동기일 수 있으며, [필드 검증 컨텍스트](https://backstage.io/api/stable/types/_backstage_plugin-scaffolder-react.index.CustomFieldValidator.html)의 `ApiHolder`로 [유틸리티 API](https://backstage.io/docs/api/utility-apis/)를 쓸 수 있다. 다음 예시는 `catalogApiRef`로 제출된 값(이 시나리오에서는 엔티티 참조)이 카탈로그에 있는지 확인한다.
 
 ```tsx
 import { FieldValidation } from '@rjsf/utils';
@@ -159,10 +157,10 @@ export const customFieldExtensionValidator = async (
 };
 ```
 
-## Using the Custom Field Extension
+## 사용자 정의 필드 익스텐션 사용하기
 
-Once registered, you can use the `ui:field` property in your templates to
-reference the name of the custom field extension:
+등록하고 나면 템플릿에서 `ui:field` 속성으로 사용자 정의 필드 익스텐션의
+이름을 참조할 수 있다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -186,11 +184,11 @@ spec:
   [...]
 ```
 
-## Access Data from other Fields
+## 다른 필드의 데이터에 접근하기
 
-Custom fields extensions can read data from other fields in the form via the form context. This
-is something that we discourage due to the coupling that it creates, but is sometimes still
-the most sensible solution.
+사용자 정의 필드 익스텐션은 폼 컨텍스트로 폼의 다른 필드 데이터를 읽을 수 있다. 결합도가
+높아지므로 권장하지 않지만, 그래도 가장 합리적인 해결책일 때가
+있다.
 
 ```tsx
 import {
@@ -217,15 +215,15 @@ const CustomFieldExtension = FormFieldBlueprint.make({
 });
 ```
 
-## Previewing Custom Field Extensions
+## 사용자 정의 필드 익스텐션 미리 보기
 
-You can preview custom field extensions you write in the Backstage UI using the Custom Field Explorer
-(accessible via the `/create/edit` route by default):
+작성한 사용자 정의 필드 익스텐션은 Backstage UI의 Custom Field Explorer에서 미리 볼 수 있다
+(기본적으로 `/create/edit` 라우트로 접근한다).
 
-![Custom Field Explorer](../../assets/software-templates/custom-field-explorer.png)
+![Custom Field Explorer 화면](../../assets/software-templates/custom-field-explorer.png)
 
-In order to make your new custom field extension available in the explorer you will have to define a
-JSON schema that describes the input/output types on your field like in the following example:
+새 사용자 정의 필드 익스텐션을 탐색기에서 쓸 수 있게 하려면 다음 예시처럼 필드의 입력/출력 타입을
+설명하는 JSON 스키마를 정의해야 한다.
 
 ```tsx
 // packages/app/src/scaffolder/MyCustomExtensionWithOptions/MyCustomExtensionWithOptions.tsx
@@ -291,9 +289,9 @@ export const MyCustomFieldWithOptionsExtension = FormFieldBlueprint.make({
 });
 ```
 
-We recommend using a library like [zod](https://github.com/colinhacks/zod) to define your schema
-and the provided `makeFieldSchemaFromZod` helper utility function to generate both the JSON schema
-and type for your field props to prevent having to duplicate the definitions:
+스키마는 [zod](https://github.com/colinhacks/zod) 같은 라이브러리로 정의하고, 제공되는
+`makeFieldSchemaFromZod` 헬퍼 함수로 JSON 스키마와 필드 props 타입을 함께 생성하기를
+권장한다. 그러면 정의를 중복해서 쓰지 않아도 된다.
 
 ```tsx
 // packages/app/src/scaffolder/MyCustomExtensionWithOptions/MyCustomExtensionWithOptions.tsx

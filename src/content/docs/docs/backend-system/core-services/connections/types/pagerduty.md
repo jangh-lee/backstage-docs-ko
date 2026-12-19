@@ -1,22 +1,22 @@
 ---
-title: PagerDuty connections
-description: Configure and consume PagerDuty connections
+title: PagerDuty 커넥션
+description: PagerDuty 커넥션을 설정하고 사용한다
 ---
 
-Use a `pagerduty` connection to access an account's REST API. Accounts sharing a
-regional API endpoint can keep separate credentials.
+`pagerduty` 커넥션은 계정의 REST API에 접근할 때 사용한다. 같은 리전 API
+엔드포인트를 공유하는 계정도 자격 증명은 따로 둘 수 있다.
 
-## Configuring
+## 설정
 
-### Configure a REST API token
+### REST API 토큰 설정
 
-Create a REST API token for the PagerDuty account your plugin needs to access,
-following the [REST authentication guide](https://docs.pagerduty.com/developer/authentication).
-Configure the token with the account's web address and regional API endpoint.
+[REST 인증 가이드](https://docs.pagerduty.com/developer/authentication)에 따라
+플러그인이 접근해야 하는 PagerDuty 계정의 REST API 토큰을 만든다. 이 토큰을 계정의
+웹 주소, 리전 API 엔드포인트와 함께 설정한다.
 
-Use `token` with a raw, nonempty REST API token without whitespace. Requests send
-it as `Token token=...`. OAuth Bearer tokens and Events API routing keys use
-different authentication and cannot be used here.
+`token`에는 공백 없는 비어 있지 않은 원본 REST API 토큰을 넣는다. 요청은 이 토큰을
+`Token token=...` 형태로 보낸다. OAuth Bearer 토큰과 Events API 라우팅 키는 다른
+인증 방식을 쓰므로 여기에 사용할 수 없다.
 
 ```yaml title="app-config.yaml"
 connections:
@@ -28,35 +28,34 @@ connections:
         token: ${PAGERDUTY_REST_TOKEN}
 ```
 
-### Choose the account and region
+### 계정과 리전 정하기
 
-Set `baseUrl` to the account web address, such as
-`https://example.pagerduty.com/`. Set the required `apiBaseUrl` to
-`https://api.pagerduty.com/` for a US account or `https://api.eu.pagerduty.com/` for
-an EU account. Choose it from your account's
-[service region](https://docs.pagerduty.com/get-started/service-regions);
-the account web address does not tell the connection which region to use.
+`baseUrl`은 `https://example.pagerduty.com/`처럼 계정 웹 주소로 설정한다. 필수인
+`apiBaseUrl`은 미국 계정이면 `https://api.pagerduty.com/`로, EU 계정이면
+`https://api.eu.pagerduty.com/`로 설정한다. 계정의
+[서비스 리전](https://docs.pagerduty.com/get-started/service-regions)을 보고
+고른다. 계정 웹 주소만으로는 커넥션이 어느 리전을 쓸지 알 수 없다.
 
-Both roots accept HTTP or HTTPS without credentials, queries or fragments. Use
-HTTPS over untrusted networks to protect the REST token.
-A proxy root may include a context path. The connection preserves that path and
-encoded characters and adds a trailing slash, so appending `services/...` keeps
-requests under the configured API root.
+두 루트 모두 자격 증명, 쿼리, 프래그먼트가 없는 HTTP 또는 HTTPS 주소를 받는다.
+신뢰할 수 없는 네트워크에서는 REST 토큰을 보호하도록 HTTPS를 사용한다.
+프록시 루트에는 컨텍스트 경로가 들어가도 된다. 커넥션은 그 경로와 인코딩된 문자를
+유지하고 끝에 슬래시를 붙이므로, `services/...`를 덧붙여도 요청이 설정한 API 루트
+아래에 머문다.
 
-Lookup matches the account host and non-default port in `baseUrl`. Several
-accounts can therefore share `apiBaseUrl` while selecting their own tokens.
-Different paths on the same account host cannot identify separate connections.
-For different plugin credentials on one account, use
-[plugin scoping](../01-concepts.md#plugin-scoping).
+조회는 `baseUrl`의 계정 호스트와 기본값이 아닌 포트로 일치 여부를 판단한다. 따라서
+여러 계정이 `apiBaseUrl`을 공유하면서도 각자의 토큰을 선택할 수 있다. 같은 계정
+호스트의 서로 다른 경로로는 커넥션을 따로 식별할 수 없다. 한 계정에 플러그인마다
+다른 자격 증명이 필요하면 [플러그인 범위 지정](../01-concepts.md#plugin-scoping)을
+사용한다.
 
-## Consuming
+## 사용
 
-### Read a service
+### 서비스 읽기
 
-[Declare a connection dependency](../03-consuming-connections.md#declare-and-resolve-the-connection)
-and pass an account resource URL to lookup. Use the account URL even though the
-request goes to the regional API: the shared API host cannot identify an account.
-The example requests `token` authentication and reads a service by its ID.
+[커넥션 의존성을 선언](../03-consuming-connections.md#declare-and-resolve-the-connection)하고
+조회에 계정 리소스 URL을 넘긴다. 요청은 리전 API로 가더라도 조회에는 계정 URL을
+쓴다. 공유 API 호스트로는 계정을 식별할 수 없기 때문이다. 예시는 `token` 인증을
+요청하고 ID로 서비스를 읽는다.
 
 ```ts
 import type { ConnectionsService } from '@backstage/connections';
@@ -90,11 +89,11 @@ export async function readPagerDutyService(
 }
 ```
 
-For the configured EU endpoint and service ID `P123456`, the request goes to
-`https://api.eu.pagerduty.com/services/P123456`. Keep the service route relative
-so an API proxy's context path is preserved.
+설정한 EU 엔드포인트와 서비스 ID `P123456`이면 요청은
+`https://api.eu.pagerduty.com/services/P123456`으로 간다. API 프록시의 컨텍스트
+경로가 유지되도록 서비스 라우트는 상대 경로로 둔다.
 
-PagerDuty checks the REST token's validity and permissions. Keep it in the
-backend and send it to the configured regional API. The example rejects
-redirects and checks unsuccessful responses; see the shared
-[credential-handling guidance](../03-consuming-connections.md#keep-connection-data-on-the-backend).
+REST 토큰의 유효성과 권한은 PagerDuty가 검사한다. 토큰은 백엔드에 두고 설정한 리전
+API로만 보낸다. 예시는 리다이렉트를 거부하고 실패한 응답을 확인한다. 공통
+[자격 증명 처리 안내](../03-consuming-connections.md#keep-connection-data-on-the-backend)를
+참고한다.

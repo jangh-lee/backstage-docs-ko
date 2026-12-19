@@ -1,17 +1,17 @@
 ---
-title: Backstage Accessibility
-description: Documentation on Backstage Accessibility
+title: Backstage 접근성
+description: Backstage 접근성 문서
 ---
 
-In an effort to bake accessibility practices further into our process of building features for Backstage, we support automated CI tests for some of our core features in the OSS project: Software Catalog, Software Templates, Search, and TechDocs. As these are just a few of the many plugins out there, we encourage you to consider the accessibility implications of your work on Backstage in order to build a great experience for everyone.
+Backstage 기능을 만드는 과정에 접근성 관행을 더 깊이 녹여 내기 위해, OSS 프로젝트의 일부 핵심 기능인 소프트웨어 카탈로그, 소프트웨어 템플릿, 검색, TechDocs에 자동화된 CI 테스트를 지원한다. 이는 수많은 플러그인 중 일부일 뿐이므로, 모두에게 좋은 경험을 제공할 수 있도록 Backstage에서 작업할 때 접근성에 미치는 영향을 함께 고려하기를 권한다.
 
-## How to contribute
+## 기여하는 방법
 
-There are multiple ways to contribute to making Backstage more accessible, you'll find below a list of examples to help you get started.
+Backstage의 접근성을 높이는 데 기여하는 방법은 여러 가지다. 시작하는 데 도움이 될 예시를 아래에 정리했다.
 
-### Run Lighthouse in CI on your plugin
+### 플러그인의 CI에서 Lighthouse 실행하기
 
-If your plugin lives in the [Backstage main repository](https://github.com/backstage/backstage/) you can modify the [urls in the Lighthouse config](https://github.com/backstage/backstage/blob/39ba2284d73885b7ca8290cb38e2b1e4d983c8d6/lighthouserc.js#L19-L34) to run the Lighthouse checks on urls where your plugin exists as well. E.g.
+플러그인이 [Backstage 메인 리포지터리](https://github.com/backstage/backstage/)에 있다면 [Lighthouse 설정의 url 목록](https://github.com/backstage/backstage/blob/39ba2284d73885b7ca8290cb38e2b1e4d983c8d6/lighthouserc.js#L19-L34)을 수정해 플러그인이 있는 url에서도 Lighthouse 검사를 실행할 수 있다. 예:
 
 ```diff
   ci: {
@@ -36,27 +36,27 @@ If your plugin lives in the [Backstage main repository](https://github.com/backs
    },
 ```
 
-To make sure the [Accessibility GitHub workflow](https://github.com/backstage/backstage/blob/master/.github/workflows/verify_accessibility.yml) is running when changes are made to your plugin folders, modify the [list of paths](https://github.com/backstage/backstage/blob/10759b6ad2561bd86183ad940256f9a309c7a6b0/.github/workflows/verify_accessibility.yml#L7-L16).
+플러그인 폴더가 변경될 때 [접근성 GitHub 워크플로](https://github.com/backstage/backstage/blob/master/.github/workflows/verify_accessibility.yml)가 실행되게 하려면 [경로 목록](https://github.com/backstage/backstage/blob/10759b6ad2561bd86183ad940256f9a309c7a6b0/.github/workflows/verify_accessibility.yml#L7-L16)을 수정한다.
 
-### Run the Lighthouse CLI locally when developing new features
+### 새 기능을 개발할 때 로컬에서 Lighthouse CLI 실행하기
 
-If you want to use the Lighthouse CLI and run the checks based on the config you can use the following command:
+Lighthouse CLI를 사용해 설정에 따라 검사를 실행하려면 다음 명령을 사용한다.
 
 ```shell
 yarn dlx @lhci/cli@0.11.x autorun
 ```
 
 :::note
-Running this command will use the [Lighthouse config](https://github.com/backstage/backstage/blob/39ba2284d73885b7ca8290cb38e2b1e4d983c8d6/lighthouserc.js#L19-L34) so make sure to adjust it to your needs if needed.
+이 명령은 [Lighthouse 설정](https://github.com/backstage/backstage/blob/39ba2284d73885b7ca8290cb38e2b1e4d983c8d6/lighthouserc.js#L19-L34)을 사용하므로 필요하면 상황에 맞게 조정한다.
 
 :::
 
-### Use Lighthouse GitHub Action on your own repo
+### 자체 리포지터리에서 Lighthouse GitHub Action 사용하기
 
-If your Backstage plugin lives outside of the [Backstage main repository](https://github.com/backstage/backstage/), and you use GitHub Actions for continuous integration, we encourage you to add and modify the [Accessibility GitHub workflow](https://github.com/backstage/backstage/blob/master/.github/workflows/verify_accessibility.yml) to your needs.
+Backstage 플러그인이 [Backstage 메인 리포지터리](https://github.com/backstage/backstage/) 밖에 있고 지속적 통합에 GitHub Actions를 사용한다면, [접근성 GitHub 워크플로](https://github.com/backstage/backstage/blob/master/.github/workflows/verify_accessibility.yml)를 추가해 필요에 맞게 수정하기를 권한다.
 
-### Report identified issues
+### 발견한 문제 보고하기
 
-It’s important to remember that automated checks can only catch a small number of accessibility issues, therefore, we also encourage you to conduct manual testing of your plugins using Assistive technology (screen readers, alternative navigation, and screen magnifiers are a few examples).
+자동 검사로 잡아낼 수 있는 접근성 문제는 일부뿐이라는 점을 기억해야 한다. 그러므로 보조 기술(스크린 리더, 대체 내비게이션, 화면 돋보기 등)을 사용해 플러그인을 직접 테스트하기를 권한다.
 
-If you have identified accessibility issues and don’t have time to contribute a fix, please open an issue over at [Backstage Issues](https://github.com/backstage/backstage/issues) to let us know.
+접근성 문제를 발견했지만 수정에 기여할 시간이 없다면 [Backstage Issues](https://github.com/backstage/backstage/issues)에 이슈를 열어 알려 주기 바란다.

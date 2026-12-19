@@ -1,49 +1,45 @@
 ---
-title: Integrations
+title: 통합
 ---
 
-The todo plugin can already save TODOs, find TODO comments in source code, and
-show TODOs in the frontend. The guides in this section connect that plugin to
-other parts of Backstage. Complete them in order because each guide builds on
-the previous one:
+todo 플러그인은 이미 TODO를 저장하고, 소스 코드에서 TODO 주석을 찾고, 프론트엔드에 TODO를 보여줄 수 있다.
+이 섹션의 가이드는 그 플러그인을 Backstage의 다른 부분과 연결한다.
+각 가이드가 앞선 가이드를 바탕으로 하므로 순서대로 진행한다.
 
-1. Connect each TODO to a Component in the Software Catalog.
-2. Let only the Component's owning Group read and create its TODOs.
-3. Let authorized users find those TODOs through Search.
-4. Notify the owning Group when a TODO reminder is due.
+1. 각 TODO를 소프트웨어 카탈로그의 Component와 연결한다.
+2. Component를 소유한 Group만 해당 TODO를 읽고 만들 수 있게 한다.
+3. 권한이 있는 사용자가 검색으로 그 TODO를 찾을 수 있게 한다.
+4. TODO 리마인더 기한이 되면 소유 Group에 알린다.
 
-The TODOs remain in the todo plugin's database. Each TODO stores the Catalog
-reference of the Component it belongs to.
+TODO는 계속 todo 플러그인의 데이터베이스에 남는다.
+각 TODO에는 그 TODO가 속한 Component의 카탈로그 참조가 저장된다.
 
-## Core integrations
+## 핵심 통합
 
-### Catalog
+### 카탈로그
 
-Store `forEntityRef` on each TODO and query the todo backend from the catalog
-entity page.
+각 TODO에 `forEntityRef`를 저장하고, 카탈로그 엔티티 페이지에서 todo 백엔드를 조회한다.
 
-### Permissions
+### 권한
 
-Use the referenced entity's current Catalog ownership to decide which users can
-read each TODO.
+참조된 엔티티의 현재 카탈로그 소유권으로 어떤 사용자가 각 TODO를 읽을 수 있는지 결정한다.
 
-### Search
+### 검색
 
-Index TODOs and apply the same owner-based permission before returning search
-results.
+TODO를 인덱싱하고, 검색 결과를 반환하기 전에 같은 소유자 기반 권한을 적용한다.
 
-### Notifications
+### 알림
 
-Resolve each due TODO's referenced entity and notify its current owning groups.
+기한이 된 각 TODO가 참조하는 엔티티를 확인해 현재 소유 그룹에 알린다.
 
-## Advanced integrations
+## 고급 통합
 
-After completing the core path, continue with two automation workflows:
+핵심 과정을 마친 뒤에는 자동화 워크플로 두 가지를 이어서 진행한다.
 
-### Scaffolder
+### 스캐폴더
 
-Seed onboarding TODOs for an existing Catalog component from a Software Template.
+소프트웨어 템플릿으로 기존 카탈로그 컴포넌트에 온보딩용 TODO를 만든다.
 
-### Actions and MCP
+### 액션과 MCP
 
-Register authorized TODO actions and expose them to MCP clients.
+권한이 있는 TODO 액션을 등록하고 MCP 클라이언트에 노출한다.

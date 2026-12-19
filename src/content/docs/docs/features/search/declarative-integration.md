@@ -1,53 +1,53 @@
 ---
-title: Declarative Integrated Search Plugin
+title: 선언적 통합 검색 플러그인
 ---
 
-> **Disclaimer:**
-> Declarative integration is in an experimental stage and is not recommended for production.
+> **면책 조항:**
+> 선언적 통합은 실험 단계이며 프로덕션 환경에서는 권장하지 않는다.
 
-This is a guide for experimenting with `Search` in a declarative integrated Backstage front-end application.
+선언적으로 통합된 Backstage 프론트엔드 애플리케이션에서 `Search`를 시험해 보는 가이드다.
 
-## Main Concepts
+## 주요 개념
 
-Using declarative integration, you can customize your Backstage instance without writing code, see this [RFC](https://github.com/backstage/backstage/issues/18372) for more information.
+선언적 통합을 사용하면 코드를 작성하지 않고도 Backstage 인스턴스를 원하는 대로 바꿀 수 있다. 자세한 내용은 이 [RFC](https://github.com/backstage/backstage/issues/18372)를 참고한다.
 
-In the new frontend system, everything that extends Backstage's core features is called an extension, so an extension can be anything from an API to a page component.
+새 프론트엔드 시스템에서는 Backstage의 핵심 기능을 확장하는 모든 것을 익스텐션이라고 부른다. 따라서 API부터 페이지 컴포넌트까지 무엇이든 익스텐션이 될 수 있다.
 
-Extensions produces output artifacts and these artifacts are inputs consumed by other extensions:
+익스텐션은 출력 산출물을 만들고, 이 산출물은 다른 익스텐션이 소비하는 입력이 된다.
 
-![search extensions example](../../assets/search/search-extensions-example.drawio.svg)
+![검색 익스텐션 예시](../../assets/search/search-extensions-example.drawio.svg)
 
-In the image above, a `SearchResultItem` extension outputs a component and this component is injected as input to the `SearchPage` "items" attachment point. The `SearchPage` in turn uses the search result items to compose a search page element and outputs a route path and the page element so they are used as inputs attached to the `CoreRoutes` extension. Finally, the `CoreRoutes` renders the page element when the location matches the search page path.
+위 그림에서 `SearchResultItem` 익스텐션은 컴포넌트를 출력하고, 이 컴포넌트는 `SearchPage`의 "items" 연결 지점에 입력으로 주입된다. `SearchPage`는 다시 검색 결과 항목으로 검색 페이지 요소를 구성하고, 라우트 경로와 페이지 요소를 출력해 `CoreRoutes` 익스텐션에 연결되는 입력으로 쓰이게 한다. 마지막으로 `CoreRoutes`는 위치가 검색 페이지 경로와 일치하면 페이지 요소를 렌더링한다.
 
-The basic concepts briefly mentioned are crucial to understanding how the declarative version of the `Search` plugin works.
+여기서 간단히 언급한 기본 개념은 선언적 버전의 `Search` 플러그인이 어떻게 동작하는지 이해하는 데 매우 중요하다.
 
-## Search Plugin
+## 검색 플러그인
 
-The search plugin is a collection of extensions that implement the search feature in Backstage.
+검색 플러그인은 Backstage의 검색 기능을 구현하는 익스텐션의 모음이다.
 
-### Installation
+### 설치
 
-Only one step is required to start using the `Search` plugin within declarative integration, so all you have to do is to install the `@backstage/plugin-catalog` and `@backstage/plugin-search` packages, (e.g., [app](https://github.com/backstage/backstage/tree/master/packages/app)):
+선언적 통합에서 `Search` 플러그인을 쓰기 시작하는 데는 한 단계만 필요하다. `@backstage/plugin-catalog`와 `@backstage/plugin-search` 패키지를 설치하기만 하면 된다(예: [앱](https://github.com/backstage/backstage/tree/master/packages/app)).
 
 ```sh
 yarn add @backstage/plugin-catalog @backstage/plugin-search
 ```
 
-The `Search` plugin depends on the `Catalog API`, that's the reason we have to install the `@backstage/plugin-catalog` package too.
+`Search` 플러그인은 `Catalog API`에 의존하므로 `@backstage/plugin-catalog` 패키지도 설치해야 한다.
 
-### Extensions
+### 익스텐션
 
-The `Search` plugin provides the following [extensions preset](https://github.com/backstage/backstage/blob/3f4a44aef39bd8dbf5098e60b6fdf66fd754c6d9/plugins/search/src/alpha.tsx#L246):
+`Search` 플러그인은 다음 [익스텐션 프리셋](https://github.com/backstage/backstage/blob/3f4a44aef39bd8dbf5098e60b6fdf66fd754c6d9/plugins/search/src/alpha.tsx#L246)을 제공한다.
 
-- **SearchApi**: Outputs a concrete implementation for the `Search API` that is attached as an input to the `Core` apis holder;
-- **SearchPage**: Outputs a component that represents the advanced `Search` page interface, this extension expects `Search` result items components as inputs to use them for rendering results in a custom way;
-- **SearchNavItem**: It is an extension that outputs a data that represents a `Search` item in the main application sidebar, in other words, it inputs a sidebar item to the `Core` nav extension.
+- **SearchApi**: `Search API`의 구체적인 구현을 출력하며, 이 구현은 `Core` API 홀더에 입력으로 연결된다.
+- **SearchPage**: 고급 `Search` 페이지 인터페이스를 나타내는 컴포넌트를 출력한다. 이 익스텐션은 `Search` 결과 항목 컴포넌트를 입력으로 받아 결과를 원하는 방식으로 렌더링한다.
+- **SearchNavItem**: 메인 애플리케이션 사이드바의 `Search` 항목을 나타내는 데이터를 출력하는 익스텐션이다. 즉 `Core` 내비게이션 익스텐션에 사이드바 항목을 입력한다.
 
-### Configurations
+### 설정
 
-The `Search` extensions are configurable via `app-config.yaml` file in the `app.extensions` field using the extension id as the configuration key:
+`Search` 익스텐션은 `app-config.yaml` 파일의 `app.extensions` 필드에서 익스텐션 id를 설정 키로 사용해 설정할 수 있다.
 
-_Example disabling the search page extension_
+_검색 페이지 익스텐션을 비활성화하는 예시_
 
 ```yaml
 # app-config.yaml
@@ -56,7 +56,7 @@ app:
     - page:search: false # ✨
 ```
 
-_Example setting the search page title (used in the sidebar)_
+_검색 페이지 제목(사이드바에 쓰임)을 설정하는 예시_
 
 ```yaml
 # app-config.yaml
@@ -67,14 +67,14 @@ app:
           title: 'Search Page'
 ```
 
-> **Known limitations:**
-> It is currently not possible to open modals in sidebar items and also configure a different icon via configuration file, but it is already on the maintainers' radar.
+> **알려진 제약:**
+> 현재는 사이드바 항목에서 모달을 열 수 없고, 설정 파일로 다른 아이콘을 지정할 수도 없다. 메인테이너가 이미 인지하고 있는 문제다.
 
-### Customizations
+### 사용자 정의
 
-Plugin developers can use the `SearchResultListItemBlueprint` from `@backstage/plugin-search-react/alpha` for building their own custom search result item extensions.
+플러그인 개발자는 `@backstage/plugin-search-react/alpha`의 `SearchResultListItemBlueprint`로 사용자 정의 검색 결과 항목 익스텐션을 직접 만들 수 있다.
 
-_Example creating a custom `TechDocsSearchResultItemExtension`_
+_사용자 정의 `TechDocsSearchResultItemExtension`을 만드는 예시_
 
 ```tsx
 // plugins/techdocs/src/alpha.tsx
@@ -95,9 +95,9 @@ export const TechDocsSearchResultListItemExtension =
   });
 ```
 
-In the snippet above, a plugin developer is providing a custom component for rendering search results of type "techdocs". The custom result item extension will be enabled by default once the `@backstage/plugin-techdocs` package is installed, that means adopters don't have to enable the extension manually via configuration file.
+위 코드 조각에서 플러그인 개발자는 "techdocs" 유형의 검색 결과를 렌더링하는 사용자 정의 컴포넌트를 제공한다. 이 사용자 정의 결과 항목 익스텐션은 `@backstage/plugin-techdocs` 패키지를 설치하면 기본으로 활성화되므로, 도입 조직이 설정 파일에서 익스텐션을 직접 활성화할 필요가 없다.
 
-When a Backstage adopter doesn't want to use the custom `TechDocs` search result item after installing the `TechDocs` plugin, they could disable it via Backstage configuration file:
+Backstage 도입 조직이 `TechDocs` 플러그인을 설치한 뒤 사용자 정의 `TechDocs` 검색 결과 항목을 쓰고 싶지 않다면 Backstage 설정 파일에서 비활성화할 수 있다.
 
 ```yaml
 # app-config.yaml
@@ -106,7 +106,7 @@ app:
     - search-result-list-item:techdocs: false
 ```
 
-The `SearchResultListItemBlueprint` includes a built-in `noTrack` config option that can be used to **disable automatic analytics events tracking**:
+`SearchResultListItemBlueprint`에는 **자동 분석(analytics) 이벤트 추적을 끄는** 데 쓸 수 있는 내장 `noTrack` 설정 옵션이 있다.
 
 ```yaml
 # app-config.yaml
@@ -117,7 +117,7 @@ app:
           noTrack: true
 ```
 
-To complete the development cycle for creating a custom search result item extension, provide the extension via the `TechDocs` plugin. You can also take a look at the [actual implementation](https://github.com/backstage/backstage/blob/master/plugins/techdocs/src/alpha/index.tsx) of a custom `TechDocs` search result item:
+사용자 정의 검색 결과 항목 익스텐션을 만드는 개발 과정을 마무리하려면 `TechDocs` 플러그인으로 익스텐션을 제공한다. 사용자 정의 `TechDocs` 검색 결과 항목의 [실제 구현](https://github.com/backstage/backstage/blob/master/plugins/techdocs/src/alpha/index.tsx)도 살펴볼 수 있다.
 
 ```tsx
 // plugins/techdocs/src/alpha.tsx
@@ -144,8 +144,8 @@ export default createFrontendPlugin({
 });
 ```
 
-### Future Enhancement Opportunities
+### 향후 개선 기회
 
-Backstage maintainers are currently working on the extension replacement feature, and with this release, adopters will also be able to replace extensions provided by plugins, so stay tuned for future updates to this documentation.
+Backstage 메인테이너는 현재 익스텐션 교체 기능을 개발하고 있다. 이 기능이 릴리스되면 도입 조직이 플러그인이 제공하는 익스텐션도 교체할 수 있게 되므로, 이 문서의 향후 업데이트를 기대해 주기 바란다.
 
-The first version of the `SearchPage` extension makes room for the `Search` plugin maintainers to convert filters into extensions as well in the future, if you also would like to collaborate with them on this idea, don't hesitate to open an issue and submit a pull request, your contribution is more than welcome!
+`SearchPage` 익스텐션의 첫 버전은 `Search` 플러그인 메인테이너가 앞으로 필터도 익스텐션으로 바꿀 수 있는 여지를 남겨 두었다. 이 아이디어에 함께하고 싶다면 주저하지 말고 이슈를 열고 풀 리퀘스트를 보내 주기 바란다. 기여는 언제나 환영한다!

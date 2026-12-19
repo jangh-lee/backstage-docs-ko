@@ -1,36 +1,34 @@
 ---
-title: Customizing Icons
-description: Learn how to customize and add icons to your Backstage app.
+title: 아이콘 사용자 정의하기
+description: Backstage 앱에서 아이콘을 사용자 정의하고 추가하는 방법을 알아본다.
 sidebar:
-  label: Icons
+  label: 아이콘
 ---
 
 ::::note
-This documentation is written for the new frontend system, which is the default
-in new Backstage apps. If your Backstage app still uses the old frontend system,
-read the [old frontend system version of this guide](./icons--old.md) instead.
+이 문서는 새 Backstage 앱의 기본값인 새 프론트엔드 시스템을 기준으로 쓴 것이다.
+Backstage 앱이 아직 기존 프론트엔드 시스템을 쓴다면
+[이 가이드의 기존 프론트엔드 시스템 버전](./icons--old.md)을 읽는다.
 ::::
 
-Backstage comes with a set of [default icons](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx) used throughout the app, for example in the sidebar, entity links, and catalog kind badges. You can override any of these icons or register additional ones to match your organization's visual identity.
+Backstage에는 사이드바, 엔티티 링크, 카탈로그 `kind` 배지 등 앱 곳곳에서 쓰는 [기본 아이콘](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx) 세트가 들어 있다. 조직의 시각적 아이덴티티에 맞게 이 아이콘을 덮어쓰거나 아이콘을 더 등록할 수 있다.
 
-## Custom icons
+## 사용자 정의 아이콘
 
-To override a default icon, create an icon bundle extension using
-`IconBundleBlueprint` from `@backstage/plugin-app-react`. Each entry in the
-`icons` object maps an icon key to a JSX element that
-replaces the built-in icon with the same key.
+기본 아이콘을 덮어쓰려면 `@backstage/plugin-app-react`의 `IconBundleBlueprint`로
+아이콘 번들 익스텐션을 만든다. `icons` 객체의 각 항목은 아이콘 키를 JSX 요소에
+대응시키며, 이 요소가 같은 키의 내장 아이콘을 대체한다.
 
-### Requirements
+### 요구 사항
 
-- Files in `.svg` format or any image format that can be rendered as a React
-  component.
-- `IconElement` JSX elements, for example `<MyIcon />`. Set
-  `fontSize="inherit"` when using Material UI icons.
+- `.svg` 형식 파일 또는 React 컴포넌트로 렌더링할 수 있는 이미지 형식의 파일
+- `IconElement` JSX 요소(예: `<MyIcon />`). Material UI 아이콘을 쓸 때는
+  `fontSize="inherit"`를 설정한다.
 
-### Create a React component
+### React 컴포넌트 만들기
 
-In your frontend application, locate the `src` folder. Create an
-`assets/icons` directory and a `customIcons.tsx` file:
+프론트엔드 애플리케이션에서 `src` 폴더를 찾는다. `assets/icons` 디렉터리와
+`customIcons.tsx` 파일을 만든다.
 
 ```tsx title="packages/app/src/assets/icons/customIcons.tsx"
 import { SvgIcon, SvgIconProps } from '@material-ui/core';
@@ -45,10 +43,10 @@ export const ExampleIcon = (props: SvgIconProps) => (
 );
 ```
 
-### Use the custom icon
+### 사용자 정의 아이콘 쓰기
 
-Supply your custom icon in `packages/app/src/App.tsx` by creating an icon
-bundle extension and installing it as a module for the `app` plugin:
+`packages/app/src/App.tsx`에서 아이콘 번들 익스텐션을 만들고 `app` 플러그인의
+모듈로 설치해 사용자 정의 아이콘을 넘긴다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { createApp } from '@backstage/frontend-defaults';
@@ -77,19 +75,18 @@ const app = createApp({
 export default app.createRoot();
 ```
 
-The `icons` object maps icon keys to JSX elements. In this
-example, the built-in `github` icon is replaced with `ExampleIcon`. You can
-override multiple icons at once by adding more entries to the object.
+`icons` 객체는 아이콘 키를 JSX 요소에 대응시킨다. 이 예제에서는 내장 `github`
+아이콘을 `ExampleIcon`으로 바꾼다. 객체에 항목을 더 추가하면 여러 아이콘을
+한 번에 덮어쓸 수 있다.
 
-The module can also be declared in a separate module package if you prefer to
-keep icon customizations separate from your app setup.
+아이콘 사용자 정의를 앱 설정과 분리해 두고 싶다면 모듈을 별도 모듈 패키지에
+선언해도 된다.
 
-## Adding icons
+## 아이콘 추가하기
 
-If the [default icons](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx) do not cover your needs, you can register additional icons so that they
-can be referenced in places like entity links. For this example we use the
-`RiAlarmLine` icon from [Remix Icon](https://remixicon.com/), declared as a JSX
-element:
+[기본 아이콘](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx)으로 부족하면 아이콘을 더 등록해 엔티티 링크 같은 곳에서
+참조할 수 있다. 이 예제에서는
+[Remix Icon](https://remixicon.com/)의 `RiAlarmLine` 아이콘을 JSX 요소로 선언해 쓴다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { createApp } from '@backstage/frontend-defaults';
@@ -118,7 +115,7 @@ const app = createApp({
 export default app.createRoot();
 ```
 
-You can then reference `alert` as the icon in entity links:
+그러면 엔티티 링크에서 `alert`를 아이콘으로 참조할 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -132,13 +129,13 @@ metadata:
       icon: alert
 ```
 
-And this is the result:
+결과는 다음과 같다.
 
-![Example Link with Alert icon](../../assets/getting-started/add-icons-links-example.png)
+![Alert 아이콘이 붙은 링크 예시](../../assets/getting-started/add-icons-links-example.png)
 
-### Using icons in plugin code
+### 플러그인 코드에서 아이콘 쓰기
 
-To look up a registered icon at runtime, use the `IconsApi`:
+런타임에 등록된 아이콘을 찾으려면 `IconsApi`를 쓴다.
 
 ```ts
 import { useApi, iconsApiRef } from '@backstage/frontend-plugin-api';
@@ -147,10 +144,8 @@ const iconsApi = useApi(iconsApiRef);
 const alertIcon = iconsApi.icon('alert');
 ```
 
-This is useful when you have an icon that you want to render in several
-locations within a plugin.
+플러그인 안의 여러 위치에서 같은 아이콘을 렌더링하려 할 때 유용하다.
 
 :::note
-If an icon key is not available as a default icon or one you have added, a
-fallback icon is used instead.
+아이콘 키가 기본 아이콘에도, 직접 추가한 아이콘에도 없으면 대체 아이콘을 쓴다.
 :::

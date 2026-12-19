@@ -1,30 +1,27 @@
 ---
-title: LDAP Organizational Data
-description: Setting up ingestion of organizational data from LDAP
+title: LDAP 조직 데이터
+description: LDAP에서 조직 데이터 수집 설정하기
 sidebar:
-  label: Org Data
+  label: 조직 데이터
 ---
 
-The Backstage catalog can be set up to ingest organizational data - users and
-groups - directly from an LDAP compatible service. The result is a hierarchy of
-[`User`](../../features/software-catalog/descriptor-format.md#kind-user) and
-[`Group`](../../features/software-catalog/descriptor-format.md#kind-group) kind
-entities that mirror your org setup.
+Backstage 카탈로그는 LDAP 호환 서비스에서 사용자와 그룹 같은 조직 데이터를 직접 수집하도록 설정할 수 있다. 수집하면 조직 구성을 그대로 반영한
+[`User`](../../features/software-catalog/descriptor-format.md#kind-user)와
+[`Group`](../../features/software-catalog/descriptor-format.md#kind-group) `kind` 엔티티 계층이 만들어진다.
 
-## Supported vendors
+## 지원하는 벤더
 
-Backstage in general supports OpenLDAP compatible vendors, as well as Active Directory and FreeIPA. If you are using a vendor that does not seem to be supported, please [file an issue](https://github.com/backstage/backstage/issues/new?assignees=&labels=enhancement&template=feature_template.md).
+Backstage는 대체로 OpenLDAP 호환 벤더와 Active Directory, FreeIPA를 지원한다. 지원되지 않는 것으로 보이는 벤더를 쓴다면 [이슈를 등록](https://github.com/backstage/backstage/issues/new?assignees=&labels=enhancement&template=feature_template.md)해 달라.
 
-## Installation
+## 설치
 
-The provider is not installed by default, therefore you have to add a dependency
-to `@backstage/plugin-catalog-backend-module-ldap` to your backend package.
+프로바이더는 기본으로 설치되어 있지 않으므로 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-ldap` 의존성을 추가해야 한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-ldap
 ```
 
-Next add the basic configuration to `app-config.yaml`
+다음으로 `app-config.yaml`에 기본 설정을 추가한다.
 
 ```yaml title="app-config.yaml"
 catalog:
@@ -40,7 +37,7 @@ catalog:
           timeout: PT15M
 ```
 
-Finally, update your backend by adding the following line:
+마지막으로 다음 줄을 추가해 백엔드를 수정한다.
 
 ```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -49,12 +46,11 @@ backend.add(import('@backstage/plugin-catalog-backend-module-ldap'));
 /* highlight-add-end */
 ```
 
-## Configuration
+## 설정
 
-The following configuration is a small example of how a setup could look for
-importing groups and users from a corporate LDAP server.
+다음은 사내 LDAP 서버에서 그룹과 사용자를 가져오도록 설정하는 작은 예시이다.
 
-Users and Groups can be configured for multiple `dn` entries as an array.
+Users와 Groups는 `dn` 항목을 여러 개 배열로 설정할 수 있다.
 
 ```yaml
 catalog:
@@ -83,59 +79,45 @@ catalog:
               metadata.customField: 'hello'
 ```
 
-These config blocks have a lot of options in them, so we will describe each "root" key within the block separately.
+이 설정 블록에는 옵션이 많으므로 블록 안의 "루트" 키를 하나씩 나누어 설명한다.
 
 :::note
 
-If you want to import users and groups from different LDAP servers, you can define multiple providers with different names.
-If they should come from the same server, you can define multiple users and groups blocks within the same provider using an array of users / groups.
-Entries coming from the same block will be able to detect group memberships based on the `memberOf` attribute.
-If you want only to import users or groups, you can omit the groups or users block.
+서로 다른 LDAP 서버에서 사용자와 그룹을 가져오려면 이름이 다른 프로바이더를 여러 개 정의한다.
+같은 서버에서 가져온다면 같은 프로바이더 안에서 users와 groups를 배열로 지정해 여러 블록을 정의할 수 있다.
+같은 블록에서 온 항목은 `memberOf` 어트리뷰트로 그룹 멤버십을 감지할 수 있다.
+사용자나 그룹 중 하나만 가져오려면 groups 또는 users 블록을 생략한다.
 
 :::
 
 ### target
 
-This is the URL of the targeted server, typically on the form
-`ldaps://ds.example.net` for SSL enabled servers or `ldap://ds.example.net`
-without SSL.
+대상 서버의 URL이다. 보통 SSL을 쓰는 서버는 `ldaps://ds.example.net`, SSL이 없으면 `ldap://ds.example.net` 형태이다.
 
 #### target.tls.keys
 
-`keys` in TLS options specifies location of a file, that contains private keys
-to establish connection with your LDAP server, in PEM format. See an example
-for Google Secure LDAP Service below.
+TLS 옵션의 `keys`는 LDAP 서버와 연결을 맺는 데 쓰는 개인 키가 PEM 형식으로 들어 있는 파일의 위치를 지정한다. 아래 Google Secure LDAP Service 예시를 참고한다.
 
 #### target.tls.certs
 
-`certs` in TLS options specifies location of a file, that contains certificate
-chains to establish connection with your LDAP server, in PEM format. See an
-example for Google Secure LDAP Service below.
+TLS 옵션의 `certs`는 LDAP 서버와 연결을 맺는 데 쓰는 인증서 체인이 PEM 형식으로 들어 있는 파일의 위치를 지정한다. 아래 Google Secure LDAP Service 예시를 참고한다.
 
 ### bind
 
-The bind block specifies how the plugin should bind (essentially, to
-authenticate) towards the server. It has the following fields.
+bind 블록은 플러그인이 서버에 바인드(본질적으로 인증)하는 방법을 지정한다. 다음 필드가 있다.
 
 ```yaml
 dn: uid=ldap-reader-user,ou=people,ou=example,dc=example,dc=net
 secret: ${LDAP_SECRET}
 ```
 
-The `dn` is the full LDAP Distinguished Name for the user that the plugin
-authenticates itself as. At this point, only regular user based authentication
-is supported.
+`dn`은 플러그인이 인증할 때 쓰는 사용자의 전체 LDAP 식별 이름(Distinguished Name)이다. 현재는 일반 사용자 기반 인증만 지원한다.
 
-The `secret` is the password of the same user. In this example, it is given in
-the form of an environment variable `LDAP_SECRET`, that has to be set when the
-backend starts.
+`secret`은 같은 사용자의 비밀번호이다. 이 예시에서는 환경 변수 `LDAP_SECRET`으로 지정하며, 백엔드를 시작할 때 이 변수가 설정되어 있어야 한다.
 
-### Parallel read behavior
+### 병렬 읽기 동작
 
-By default, the provider reads users and groups concurrently using separate
-LDAP connections. Set `disableParallelReads` to `true` to use one connection
-and read them sequentially. This can reduce concurrent connection load on the
-LDAP server, at the cost of a longer refresh time.
+기본적으로 프로바이더는 별도의 LDAP 커넥션을 써서 사용자와 그룹을 동시에 읽는다. `disableParallelReads`를 `true`로 설정하면 커넥션 하나로 순차적으로 읽는다. LDAP 서버의 동시 커넥션 부하를 줄일 수 있지만 갱신 시간이 길어진다.
 
 ```yaml
 catalog:
@@ -147,34 +129,29 @@ catalog:
 
 ### users
 
-The `users` block defines the settings that govern the reading and
-interpretation of users. Its fields are explained in separate sections below.
+`users` 블록은 사용자를 읽고 해석하는 방식을 정하는 설정을 정의한다. 각 필드는 아래 절에서 따로 설명한다.
 
 #### users.dn
 
-The DN under which users are stored, e.g.
-`ou=people,ou=example,dc=example,dc=net`.
+사용자가 저장된 DN. 예: `ou=people,ou=example,dc=example,dc=net`
 
 #### users.options
 
-The search options to use when sending the query to the server, when reading all
-users. All the options are shown below, with their default values, but they are
-all optional.
+모든 사용자를 읽을 때 서버에 쿼리를 보내면서 쓰는 검색 옵션이다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
 
 ```yaml
 options:
-  # One of 'base', 'one', or 'sub'.
+  # 'base', 'one', 'sub' 중 하나
   scope: one
-  # The filter is the one that you commonly will want to specify explicitly. It
-  # is a string on the standard LDAP query format. Use it to select out the set
-  # of users that are of actual interest to ingest. For example, you may want
-  # to filter out disabled users.
+  # 보통 직접 지정하게 되는 것이 필터이다. 표준 LDAP 쿼리 형식의 문자열이며,
+  # 실제로 수집하려는 사용자 집합을 골라낼 때 쓴다. 예를 들어
+  # 비활성화된 사용자를 걸러낼 수 있다.
   filter: (uid=*)
-  # The attribute selectors for each item, as passed to the LDAP server.
-  # By default, the base list below is extended with attributes from `map.*`
-  # and the configured vendor. If you set `attributes` explicitly, the list is
-  # used as-is. Include all attributes needed by mappings and transformers, or
-  # set `attributes: ['*', '+']` to load all attributes.
+  # 각 항목마다 LDAP 서버로 전달하는 어트리뷰트 셀렉터.
+  # 기본적으로 아래 기본 목록에 `map.*`의 어트리뷰트와 설정한 벤더의
+  # 어트리뷰트가 더해진다. `attributes`를 직접 지정하면 목록을 그대로 쓴다.
+  # 매핑과 트랜스포머에 필요한 어트리뷰트를 모두 넣거나,
+  # `attributes: ['*', '+']`로 설정해 모든 어트리뷰트를 불러온다.
   attributes:
     - dn
     - entryDN
@@ -185,91 +162,77 @@ options:
     - uid
     - cn
     - mail
-  # This field is either 'false' to disable paging when reading from the
-  # server, or an object on the form '{ pageSize: 100, pagePause: true }' that
-  # specifies the details of how the paging shall work.
+  # 서버에서 읽을 때 페이징을 끄려면 'false'로 지정하고, 페이징 동작을 자세히
+  # 지정하려면 '{ pageSize: 100, pagePause: true }' 형태의 객체로 지정한다.
   paged: false
 ```
 
 #### users.set
 
-This optional piece lets you specify a number of JSON paths (on a.b.c form) and
-hard coded values to set on those paths. This can be useful for example if you
-want to hard code a namespace or similar on the generated entities.
+JSON 경로(a.b.c 형태)와 그 경로에 설정할 고정 값을 여러 개 지정하는 선택 항목이다. 예를 들어 생성된 엔티티에 네임스페이스 등을 고정 값으로 넣고 싶을 때 유용하다.
 
 ```yaml
 set:
-  # Just an example; the key and value can be anything
+  # 예시일 뿐이며 키와 값은 무엇이든 될 수 있다
   metadata.namespace: 'ldap'
 ```
 
 #### users.map
 
-Mappings from well known entity fields, to LDAP attribute names. This is where
-you are able to define how to interpret the attributes of each LDAP result item,
-and to move them into the corresponding entity fields. All the options are shown
-below, with their default values, but they are all optional.
+잘 알려진 엔티티 필드를 LDAP 어트리뷰트 이름에 매핑한다. 각 LDAP 결과 항목의 어트리뷰트를 어떻게 해석해 해당 엔티티 필드로 옮길지 여기서 정의한다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
 
-If you leave out an optional mapping, it will still be copied using that default
-value. For example, even if you do not put in the field `displayName` in your
-config, the provider will still copy the attribute `cn` into the entity field
-`spec.profile.displayName`.
+선택 매핑을 생략해도 기본값으로 복사된다. 예를 들어 설정에 `displayName` 필드를 넣지 않아도 프로바이더는 어트리뷰트 `cn`을 엔티티 필드 `spec.profile.displayName`에 복사한다.
 
 ```yaml
 map:
-  # The name of the attribute that holds the relative
-  # distinguished name of each entry.
+  # 각 항목의 상대 식별 이름(relative distinguished name)을
+  # 담은 어트리뷰트의 이름.
   rdn: uid
-  # The name of the attribute that shall be used for the value of
-  # the metadata.name field of the entity.
+  # 엔티티의 metadata.name 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   name: uid
-  # The name of the attribute that shall be used for the value of
-  # the metadata.description field of the entity.
+  # 엔티티의 metadata.description 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   description: description
-  # The name of the attribute that shall be used for the value of
-  # the spec.profile.displayName field of the entity.
+  # 엔티티의 spec.profile.displayName 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   displayName: cn
-  # The name of the attribute that shall be used for the value of
-  # the spec.profile.email field of the entity.
+  # 엔티티의 spec.profile.email 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   email: mail
-  # The name of the attribute that shall be used for the value of
-  # the spec.profile.picture field of the entity.
+  # 엔티티의 spec.profile.picture 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   picture: <nothing, left out>
-  # The name of the attribute that shall be used for the values of
-  # the spec.memberOf field of the entity.
+  # 엔티티의 spec.memberOf 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   memberOf: memberOf
 ```
 
 ### groups
 
-The `groups` block defines the settings that govern the reading and
-interpretation of groups. Its fields are explained in separate sections below.
+`groups` 블록은 그룹을 읽고 해석하는 방식을 정하는 설정을 정의한다. 각 필드는 아래 절에서 따로 설명한다.
 
 #### groups.dn
 
-The DN under which groups are stored, e.g.
-`ou=people,ou=example,dc=example,dc=net`.
+그룹이 저장된 DN. 예: `ou=people,ou=example,dc=example,dc=net`
 
 #### groups.options
 
-The search options to use when sending the query to the server, when reading all
-groups. All the options are shown below, with their default values, but they are
-all optional.
+모든 그룹을 읽을 때 서버에 쿼리를 보내면서 쓰는 검색 옵션이다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
 
 ```yaml
 options:
-  # One of 'base', 'one', or 'sub'.
+  # 'base', 'one', 'sub' 중 하나
   scope: one
-  # The filter is the one that you commonly will want to specify explicitly. It
-  # is a string on the standard LDAP query format. Use it to select out the set
-  # of groups that are of actual interest to ingest. For example, you may want
-  # to filter out disabled groups.
+  # 보통 직접 지정하게 되는 것이 필터이다. 표준 LDAP 쿼리 형식의 문자열이며,
+  # 실제로 수집하려는 그룹 집합을 골라낼 때 쓴다. 예를 들어
+  # 비활성화된 그룹을 걸러낼 수 있다.
   filter: (&(objectClass=some-group-class)(!(groupType=email)))
-  # The attribute selectors for each item, as passed to the LDAP server.
-  # By default, the base list below is extended with attributes from `map.*`
-  # and the configured vendor. If you set `attributes` explicitly, the list is
-  # used as-is. Include all attributes needed by mappings and transformers, or
-  # set `attributes: ['*', '+']` to load all attributes.
+  # 각 항목마다 LDAP 서버로 전달하는 어트리뷰트 셀렉터.
+  # 기본적으로 아래 기본 목록에 `map.*`의 어트리뷰트와 설정한 벤더의
+  # 어트리뷰트가 더해진다. `attributes`를 직접 지정하면 목록을 그대로 쓴다.
+  # 매핑과 트랜스포머에 필요한 어트리뷰트를 모두 넣거나,
+  # `attributes: ['*', '+']`로 설정해 모든 어트리뷰트를 불러온다.
   attributes:
     - dn
     - entryDN
@@ -281,104 +244,91 @@ options:
     - cn
     - description
     - groupType
-  # This field is either 'false' to disable paging when reading from the
-  # server, or an object on the form '{ pageSize: 100, pagePause: true }' that
-  # specifies the details of how the paging shall work.
+  # 서버에서 읽을 때 페이징을 끄려면 'false'로 지정하고, 페이징 동작을 자세히
+  # 지정하려면 '{ pageSize: 100, pagePause: true }' 형태의 객체로 지정한다.
   paged: false
 ```
 
 #### groups.set
 
-This optional piece lets you specify a number of JSON paths (on a.b.c form) and
-hard coded values to set on those paths. This can be useful for example if you
-want to hard code a namespace or similar on the generated entities.
+JSON 경로(a.b.c 형태)와 그 경로에 설정할 고정 값을 여러 개 지정하는 선택 항목이다. 예를 들어 생성된 엔티티에 네임스페이스 등을 고정 값으로 넣고 싶을 때 유용하다.
 
 ```yaml
 set:
-  # Just an example; the key and value can be anything
+  # 예시일 뿐이며 키와 값은 무엇이든 될 수 있다
   metadata.namespace: 'ldap'
 ```
 
 #### groups.map
 
-Mappings from well known entity fields, to LDAP attribute names. This is where
-you are able to define how to interpret the attributes of each LDAP result item,
-and to move them into the corresponding entity fields. All of the options are
-shown below, with their default values, but they are all optional.
+잘 알려진 엔티티 필드를 LDAP 어트리뷰트 이름에 매핑한다. 각 LDAP 결과 항목의 어트리뷰트를 어떻게 해석해 해당 엔티티 필드로 옮길지 여기서 정의한다. 모든 옵션을 기본값과 함께 아래에 보였으며, 모두 선택 사항이다.
 
-If you leave out an optional mapping, it will still be copied using that default
-value. For example, even if you do not put in the field `displayName` in your
-config, the provider will still copy the attribute `cn` into the entity field
-`spec.profile.displayName`. If the target field is optional, such as the display
-name, the importer will accept missing attributes and just leave the target
-field unset. If the target field is mandatory, such as the name of the entity,
-validation will fail if the source attribute is missing.
+선택 매핑을 생략해도 기본값으로 복사된다. 예를 들어 설정에 `displayName` 필드를 넣지 않아도 프로바이더는 어트리뷰트 `cn`을 엔티티 필드 `spec.profile.displayName`에 복사한다. 표시 이름처럼 대상 필드가 선택 사항이면, 가져오기 과정은 어트리뷰트가 없어도 받아들이고 대상 필드를 비워 둔다. 엔티티 이름처럼 대상 필드가 필수이면, 원본 어트리뷰트가 없을 때 검증에 실패한다.
 
 ```yaml
 map:
-  # The name of the attribute that holds the relative
-  # distinguished name of each entry. This value is copied into a
-  # well known annotation to be able to query by it later.
+  # 각 항목의 상대 식별 이름(relative distinguished name)을
+  # 담은 어트리뷰트의 이름. 이 값은 나중에 조회할 수 있도록
+  # 잘 알려진 어노테이션에 복사된다.
   rdn: cn
-  # The name of the attribute that shall be used for the value of
-  # the metadata.name field of the entity.
+  # 엔티티의 metadata.name 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   name: cn
-  # The name of the attribute that shall be used for the value of
-  # the metadata.description field of the entity.
+  # 엔티티의 metadata.description 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   description: description
-  # The name of the attribute that shall be used for the value of
-  # the spec.type field of the entity.
+  # 엔티티의 spec.type 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   type: groupType
-  # The name of the attribute that shall be used for the value of
-  # the spec.profile.displayName field of the entity.
+  # 엔티티의 spec.profile.displayName 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   displayName: cn
-  # The name of the attribute that shall be used for the value of
-  # the spec.profile.email field of the entity.
+  # 엔티티의 spec.profile.email 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   email: <nothing, left out>
-  # The name of the attribute that shall be used for the value of
-  # the spec.profile.picture field of the entity.
+  # 엔티티의 spec.profile.picture 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   picture: <nothing, left out>
-  # The name of the attribute that shall be used for the values of
-  # the spec.parent field of the entity.
+  # 엔티티의 spec.parent 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   memberOf: memberOf
-  # The name of the attribute that shall be used for the values of
-  # the spec.children field of the entity.
+  # 엔티티의 spec.children 필드 값으로 쓸
+  # 어트리뷰트의 이름.
   members: member
 ```
 
-## Optional Vendor Configuration
+## 벤더 설정(선택)
 
-In case the LDAP vendor isn't automatically detected by the module, an optional `vendor` configuration section is available which allows overriding the location for `dn` and `uuid` settings, and a case sensitivity setting.
+모듈이 LDAP 벤더를 자동으로 감지하지 못하는 경우를 위해 선택 사항인 `vendor` 설정 절이 있다. `dn`과 `uuid` 설정의 위치, 대소문자 구분 설정을 덮어쓸 수 있다.
 
 #### vendor.dnAttributeName
 
-Allows explicitly defining the name of the attribute that stores each entry's DN.
+각 항목의 DN을 저장하는 어트리뷰트의 이름을 명시적으로 정의할 수 있다.
 
 #### vendor.uuidAttributeName
 
-Allows explicitly defining the name of the attribute that stores each entry's UUID.
+각 항목의 UUID를 저장하는 어트리뷰트의 이름을 명시적으로 정의할 수 있다.
 
 #### vendor.dnCaseSensitive
 
-Provides the ability to ignore case sensitivity issues with user/group mappings. If set to true, the ingestion will link user/members to groups whether their `dn`, `member`, or `memberOf` values have the right case or not.
+사용자·그룹 매핑에서 대소문자 구분 문제를 무시할 수 있다. true로 설정하면 `dn`, `member`, `memberOf` 값의 대소문자가 맞든 아니든 수집 과정에서 사용자·멤버를 그룹에 연결한다.
 
 ```yaml
 vendor:
-  # Attribute name override for the distinguished name (DN) of an entry.
+  # 항목의 식별 이름(DN)에 쓸 어트리뷰트 이름을 덮어쓴다.
   dnAttributeName: dn
-  # Attribute name override for the unique identifier (UUID) of an entry.
+  # 항목의 고유 식별자(UUID)에 쓸 어트리뷰트 이름을 덮어쓴다.
   uuidAttributeName: uuid
-  # Attribute to force values provided from dn and members/memberOf values all to lowercase.
-  # This is to resolve potential user/group mapping issues if case differences on dn strings.
+  # dn에서 오는 값과 members/memberOf 값을 모두 소문자로 강제하는 어트리뷰트.
+  # dn 문자열의 대소문자 차이로 생길 수 있는 사용자·그룹 매핑 문제를 해결한다.
   dnCaseSensitive: true
 ```
 
-## Customize the Provider
+## 프로바이더 사용자 정의
 
-In case you want to customize the ingested entities, the provider allows you to pass
-transformers for users and groups.
+수집한 엔티티를 사용자 정의하려면 프로바이더에 사용자와 그룹용 트랜스포머를 전달할 수 있다.
 
-Transformers can be configured by extending `ldapOrgEntityProviderTransformsExtensionPoint`. Here is an example:
+`ldapOrgEntityProviderTransformsExtensionPoint`를 확장해 트랜스포머를 설정한다. 예시는 다음과 같다.
 
 ```ts title="packages/backend/src/index.ts"
 import { createBackendModule } from '@backstage/backend-plugin-api';

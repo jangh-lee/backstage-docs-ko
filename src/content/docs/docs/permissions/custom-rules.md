@@ -1,18 +1,18 @@
 ---
-title: Defining custom permission rules
-description: How to define custom permission rules for existing resources
+title: 사용자 정의 권한 규칙 정의
+description: 기존 리소스에 사용자 정의 권한 규칙을 정의하는 방법
 ---
 
-For some use cases, you may want to define custom [rules](../references/glossary.md#rule-permission-plugin) in addition to the ones provided by a plugin. In the [previous section](./writing-a-policy.md) we used the `isEntityOwner` rule to control access for catalog entities. Let's extend this policy with a custom rule that checks what [system](https://backstage.io/docs/features/software-catalog/system-model#system) an entity is part of.
+유스케이스에 따라 플러그인이 제공하는 [규칙](../references/glossary.md#rule-permission-plugin) 외에 사용자 정의 규칙을 정의해야 할 수 있다. [이전 절](./writing-a-policy.md)에서는 `isEntityOwner` 규칙으로 카탈로그 엔티티 접근을 제어했다. 이 정책을 확장해, 엔티티가 어떤 [시스템](https://backstage.io/docs/features/software-catalog/system-model#system)에 속하는지 확인하는 사용자 정의 규칙을 추가해 보자.
 
-## Define a custom rule
+## 사용자 정의 규칙 정의
 
-Plugins should export a rule factory that provides type-safety that ensures compatibility with the plugin's backend. The catalog plugin exports `createCatalogPermissionRule` from `@backstage/plugin-catalog-backend/alpha` for this purpose. Note: the `/alpha` path segment is temporary until this API is marked as stable. For this example, we'll define the rule and create a condition in a new file called `permissionRules.ts`. Create this file in the `src/` directory of your permission policy module (the package scaffolded by `yarn new` in the [Getting Started](./getting-started.md) section).
+플러그인은 플러그인 백엔드와의 호환성을 보장하는 타입 안전성을 제공하는 규칙 팩토리를 내보내야 한다. 카탈로그 플러그인은 이 용도로 `@backstage/plugin-catalog-backend/alpha`에서 `createCatalogPermissionRule`을 내보낸다. 참고로 `/alpha` 경로는 이 API가 안정 버전으로 표시될 때까지만 쓰는 임시 경로이다. 이 예제에서는 `permissionRules.ts`라는 새 파일에 규칙을 정의하고 조건을 만든다. 이 파일은 권한 정책 모듈([시작하기](./getting-started.md) 절에서 `yarn new`로 뼈대를 만든 패키지)의 `src/` 디렉터리에 만든다.
 
-Permission rule parameter schemas accept libraries that implement Standard
-Schema, validate synchronously, and support JSON Schema conversion. Async
-refinements and transforms are not supported. We use Zod v4 and
-`@backstage/catalog-model` in the example below. To install them, run:
+권한 규칙의 파라미터 스키마에는 Standard Schema를 구현하고, 동기적으로 검증하며,
+JSON Schema 변환을 지원하는 라이브러리를 쓸 수 있다. 비동기 refinement와
+변환(transform)은 지원하지 않는다. 아래 예제에서는 Zod v4와
+`@backstage/catalog-model`을 쓴다. 설치하려면 다음을 실행한다.
 
 ```bash title="from your Backstage root directory"
 yarn --cwd plugins/permission-backend-module-custom add zod@4 @backstage/catalog-model
@@ -56,9 +56,9 @@ const isInSystem = createConditionFactory(isInSystemRule);
 ...
 ```
 
-For a more detailed explanation on defining rules, refer to the [documentation for plugin authors](./plugin-authors/03-adding-a-resource-permission-check.md#adding-support-for-conditional-decisions).
+규칙 정의에 대한 더 자세한 설명은 [플러그인 작성자용 문서](./plugin-authors/03-adding-a-resource-permission-check.md#adding-support-for-conditional-decisions)를 참고한다.
 
-Since we defined the rule in the permission policy module's `src/` directory, we can import the condition directly in our policy class:
+규칙을 권한 정책 모듈의 `src/` 디렉터리에 정의했으므로, 정책 클래스에서 조건을 바로 가져올 수 있다.
 
 ```ts
 ...
@@ -101,19 +101,19 @@ export class CustomPolicy implements PermissionPolicy {
 }
 ```
 
-## Provide the rule during plugin setup
+## 플러그인 설정 때 규칙 제공
 
-Now that we have a custom rule defined and added to our policy, we need provide it to the catalog plugin. This step is important because the catalog plugin will use the rule's `toQuery` and `apply` methods while evaluating conditional authorize results. There's no guarantee that the catalog and permission backends are running on the same server, so we must explicitly link the rule to ensure that it's available at runtime.
+사용자 정의 규칙을 정의해 정책에 추가했으니, 이제 카탈로그 플러그인에 제공해야 한다. 카탈로그 플러그인은 조건부 인가 결과를 평가할 때 규칙의 `toQuery`와 `apply` 메서드를 쓰므로 이 단계가 중요하다. 카탈로그 백엔드와 권한 백엔드가 같은 서버에서 실행된다는 보장이 없으므로, 규칙을 명시적으로 연결해 런타임에 사용할 수 있게 해야 한다.
 
 :::caution
 
-The `PermissionsRegistryService` is a fairly new addition and not yet supported by all plugins as they might still be using the old `createPermissionIntegrationRouter` that cannot be extended. If you encounter errors when installing custom rules for a plugin, the plugin may need to be switched to using the `PermissionsRegistryService` first.
+`PermissionsRegistryService`는 비교적 최근에 추가되어 아직 모든 플러그인이 지원하지는 않는다. 일부 플러그인은 확장할 수 없는 기존 `createPermissionIntegrationRouter`를 여전히 쓸 수 있기 때문이다. 플러그인에 사용자 정의 규칙을 설치할 때 오류가 나면, 그 플러그인을 먼저 `PermissionsRegistryService`를 쓰도록 바꿔야 할 수 있다.
 
 :::
 
-To install custom rules in a plugin, we need to use the [`PermissionsRegistryService`](../backend-system/core-services/permissionsRegistry.md). Here are the steps you'll need to take to add the `isInSystemRule` we created above to the catalog:
+플러그인에 사용자 정의 규칙을 설치하려면 [`PermissionsRegistryService`](../backend-system/core-services/permissionsRegistry.md)를 써야 한다. 위에서 만든 `isInSystemRule`을 카탈로그에 추가하는 단계는 다음과 같다.
 
-1. Export `isInSystemRule` from your permission policy module by adding it to the module's `src/index.ts`:
+1. 권한 정책 모듈의 `src/index.ts`에 추가해 `isInSystemRule`을 모듈에서 내보낸다.
 
    ```ts
    // highlight-add-next-line
@@ -121,7 +121,7 @@ To install custom rules in a plugin, we need to use the [`PermissionsRegistrySer
    export { permissionModuleCustom as default } from './module';
    ```
 
-2. Create a `catalogPermissionRules.ts` file in the `packages/backend/src/extensions` folder with the following content:
+2. `packages/backend/src/extensions` 폴더에 다음 내용으로 `catalogPermissionRules.ts` 파일을 만든다.
 
    ```typescript title="packages/backend/src/extensions/catalogPermissionRules.ts"
    import {
@@ -144,7 +144,7 @@ To install custom rules in a plugin, we need to use the [`PermissionsRegistrySer
    });
    ```
 
-3. Next we need to add this to the backend by adding the following line:
+3. 다음으로 아래 줄을 추가해 이를 백엔드에 추가한다.
 
    ```ts title="packages/backend/src/index.ts"
    // catalog plugin
@@ -156,9 +156,9 @@ To install custom rules in a plugin, we need to use the [`PermissionsRegistrySer
    backend.add(import('./extensions/catalogPermissionRules'));
    ```
 
-4. Now when you run your Backstage instance — `yarn start` — the rule will be added to the catalog plugin.
+4. 이제 Backstage 인스턴스를 `yarn start`로 실행하면 이 규칙이 카탈로그 플러그인에 추가된다.
 
-The updated policy will allow catalog entity resource permissions if any of the following are true:
+수정한 정책은 다음 중 하나라도 참이면 카탈로그 엔티티 리소스 권한을 허용한다.
 
-- User owns the target entity
-- Target entity is part of the 'interviewing' system
+- 사용자가 대상 엔티티를 소유한다
+- 대상 엔티티가 'interviewing' 시스템에 속한다

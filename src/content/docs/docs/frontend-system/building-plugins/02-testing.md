@@ -1,18 +1,18 @@
 ---
-title: Testing Frontend Plugins
+title: 프론트엔드 플러그인 테스트
 slug: docs/frontend-system/building-plugins/testing
-description: Testing plugins in the frontend system
+description: 프론트엔드 시스템에서 플러그인을 테스트하는 방법
 sidebar:
-  label: Testing
+  label: 테스트
 ---
 
-Utilities for testing frontend features and components are available in `@backstage/frontend-test-utils`.
+프론트엔드 기능과 컴포넌트를 테스트하는 유틸리티는 `@backstage/frontend-test-utils`에 있다.
 
-## Testing React components
+## React 컴포넌트 테스트
 
-A component can be used for more than one extension, and it should be tested independently of an extension environment.
+컴포넌트 하나를 여러 익스텐션에서 쓸 수 있으므로, 컴포넌트는 익스텐션 환경과 독립적으로 테스트해야 한다.
 
-Use the `renderInTestApp` helper to render a given component inside a Backstage test app:
+`renderInTestApp` 헬퍼를 사용하면 Backstage 테스트 앱 안에서 컴포넌트를 렌더링할 수 있다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -30,7 +30,7 @@ describe('Entity details component', () => {
 });
 ```
 
-To mock [Utility APIs](../architecture/33-utility-apis.md) that are used by your component, pass API overrides to `renderInTestApp` using the `apis` option. Mock helpers are available from `@backstage/frontend-test-utils` and plugin-specific test utilities. For a deeper look at the available mock APIs and how to create your own, see [Testing with Utility APIs](../utility-apis/05-testing.md).
+컴포넌트가 사용하는 [유틸리티 API](../architecture/33-utility-apis.md)를 목(mock)으로 바꾸려면 `apis` 옵션으로 `renderInTestApp`에 API 오버라이드를 넘긴다. 목 헬퍼는 `@backstage/frontend-test-utils`와 플러그인별 테스트 유틸리티에서 제공한다. 사용할 수 있는 목 API와 직접 만드는 방법은 [유틸리티 API로 테스트하기](../utility-apis/05-testing.md)에서 자세히 다룬다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -71,9 +71,9 @@ describe('MyEntitiesList', () => {
 });
 ```
 
-This approach provides the API overrides at the app level, which is useful when testing components that depend on APIs deep in the component tree.
+이 방식은 API 오버라이드를 앱 수준에서 제공한다. 컴포넌트 트리 깊은 곳에서 API를 사용하는 컴포넌트를 테스트할 때 유용하다.
 
-Both `renderInTestApp` and `renderTestApp` return an `apis` holder alongside the React Testing Library render utilities. Use `apis.get(apiRef)` to access the same API instances used by components in the app, including APIs registered by features and explicit overrides:
+`renderInTestApp`과 `renderTestApp`은 모두 React Testing Library 렌더 유틸리티와 함께 `apis` 홀더를 반환한다. `apis.get(apiRef)`를 사용하면 앱의 컴포넌트가 사용하는 것과 같은 API 인스턴스에 접근할 수 있다. 여기에는 기능이 등록한 API와 명시적 오버라이드도 포함된다.
 
 ```tsx
 import { fireEvent, screen } from '@testing-library/react';
@@ -89,19 +89,19 @@ fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
 expect(storage.snapshot('saved').value).toBe(true);
 ```
 
-API access is available as soon as the render helper returns. Components may still render asynchronously; use React Testing Library queries such as `screen.findByRole` to wait for UI updates before asserting their effects on an API.
+렌더 헬퍼가 반환되는 즉시 API에 접근할 수 있다. 다만 컴포넌트는 여전히 비동기로 렌더링될 수 있다. API에 미친 영향을 검증하기 전에 `screen.findByRole` 같은 React Testing Library 쿼리로 UI 갱신을 기다린다.
 
-The `TestApiProvider` component is also available for standalone rendering scenarios where you're not using `renderInTestApp` or other test utilities. Context providers like `EntityProvider` from `@backstage/plugin-catalog-react` can also be used to provide a mocked entity context to the component.
+`renderInTestApp`이나 다른 테스트 유틸리티를 쓰지 않고 단독으로 렌더링하는 경우에는 `TestApiProvider` 컴포넌트도 사용할 수 있다. `@backstage/plugin-catalog-react`의 `EntityProvider` 같은 컨텍스트 프로바이더로 컴포넌트에 목 엔티티 컨텍스트를 제공할 수도 있다.
 
-## Testing extensions
+## 익스텐션 테스트
 
-To facilitate testing of frontend extensions, the `@backstage/frontend-test-utils` package provides a tester class which starts up an entire frontend harness, complete with a number of default features. You can then provide overrides for extensions whose behavior you need to adjust for the test run.
+`@backstage/frontend-test-utils` 패키지는 프론트엔드 익스텐션 테스트를 돕는 테스터 클래스를 제공한다. 이 클래스는 여러 기본 기능을 갖춘 프론트엔드 하네스 전체를 띄운다. 그런 다음 테스트 실행에 맞게 동작을 조정해야 하는 익스텐션에 오버라이드를 제공하면 된다.
 
-A number of features (frontend extensions and overrides) are also accepted by the tester. Here are some examples of how these facilities can be useful:
+테스터는 여러 기능(프론트엔드 익스텐션과 오버라이드)도 받는다. 다음은 이 기능이 유용하게 쓰이는 예다.
 
-### Single extension
+### 단일 익스텐션
 
-In order to test an extension in isolation, you can use `createExtensionTester` to create a tester instance and access the element that the extension outputs. This element can then be rendered as usual with `renderInTestApp`:
+익스텐션을 따로 떼어 테스트하려면 `createExtensionTester`로 테스터 인스턴스를 만들고 익스텐션이 출력하는 엘리먼트에 접근한다. 이 엘리먼트는 평소처럼 `renderInTestApp`으로 렌더링하면 된다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -119,7 +119,7 @@ describe('Index page', () => {
 });
 ```
 
-You can also provide API overrides directly to `createExtensionTester` using the `apis` option:
+`apis` 옵션으로 `createExtensionTester`에 API 오버라이드를 직접 넘길 수도 있다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -149,11 +149,11 @@ describe('Index page', () => {
 });
 ```
 
-Note that the `.reactElement()` method will look for the `coreExtensionData.reactElement` data in the extension outputs. If that doesn't exist and the extension outputs something else that you want to test, you can access the output data using the `.get(dataRef)` method instead.
+`.reactElement()` 메서드는 익스텐션 출력에서 `coreExtensionData.reactElement` 데이터를 찾는다. 이 데이터가 없고 익스텐션이 테스트하려는 다른 무언가를 출력한다면, 대신 `.get(dataRef)` 메서드로 출력 데이터에 접근할 수 있다.
 
-### Multiple extensions
+### 여러 익스텐션
 
-In some cases you might need to test multiple extensions together, in particular when testing inputs. In this case, you can add more extensions to the tester instance using the `.add(...)` method. It also accepts an optional options object as the second argument, which you can use to provide configuration for the extension instance.
+여러 익스텐션을 함께 테스트해야 할 때가 있다. 특히 입력을 테스트할 때 그렇다. 이 경우 `.add(...)` 메서드로 테스터 인스턴스에 익스텐션을 더 추가할 수 있다. 이 메서드는 두 번째 인자로 선택적인 옵션 객체도 받는데, 이를 사용해 익스텐션 인스턴스의 설정을 제공할 수 있다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -164,7 +164,7 @@ import { indexPageExtension, indexPageHeader } from './plugin';
 describe('Index page', async () => {
   it('should link to the index page with header', async () => {
     const tester = createExtensionTester(indexPageExtension)
-      // Adding the header to be rendered on the index page
+      // 인덱스 페이지에 렌더링할 헤더 추가
       .add(indexPageHeader);
 
     await renderInTestApp(tester.reactElement());
@@ -179,11 +179,11 @@ describe('Index page', async () => {
 });
 ```
 
-When testing multiple extensions you may sometimes want to access the output of other extensions than the main test subject. You can use the `.query(ext)` method to query a different extension that has been added to the tester, by passing the extension used with the `createExtensionTester(...).add(ext)`
+여러 익스텐션을 테스트할 때 주 테스트 대상이 아닌 다른 익스텐션의 출력에 접근하고 싶을 때가 있다. `.query(ext)` 메서드에 `createExtensionTester(...).add(ext)`에서 사용한 익스텐션을 넘기면 테스터에 추가된 다른 익스텐션을 조회할 수 있다.
 
-### Setting configuration
+### 설정 지정
 
-In the case that your extension can be configured, you can test this capability by passing configuration values as follows:
+익스텐션을 설정할 수 있다면, 다음과 같이 설정 값을 넘겨 이 기능을 테스트할 수 있다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -194,15 +194,15 @@ import { indexPageExtension, detailsPageExtension } from './plugin';
 describe('Index page', () => {
   it('should accept a custom title via config', async () => {
     const tester = createExtensionTester(indexPageExtension, {
-      // Extension configuration for the index page
+      // 인덱스 페이지의 익스텐션 설정
       config: { title: 'Custom page' },
     }).add(indexPageHeader, {
-      // Extension configuration for the index page header
+      // 인덱스 페이지 헤더의 익스텐션 설정
       config: { title: 'Custom page header' },
     });
 
     await renderInTestApp(tester.reactElement(), {
-      // Global configuration for the app
+      // 앱의 전역 설정
       config: {
         app: {
           title: 'Custom app',
@@ -217,9 +217,9 @@ describe('Index page', () => {
 });
 ```
 
-## Testing entity extensions
+## 엔티티 익스텐션 테스트
 
-The `createTestEntityPage` utility from `@backstage/plugin-catalog-react/testUtils` simplifies testing entity cards and content extensions. It creates a test page that mounts at `/`, provides an `EntityProvider` context, and picks up entity extensions through input redirects.
+`@backstage/plugin-catalog-react/testUtils`의 `createTestEntityPage` 유틸리티를 사용하면 엔티티 카드와 콘텐츠 익스텐션을 더 쉽게 테스트할 수 있다. 이 유틸리티는 `/`에 마운트되는 테스트 페이지를 만들고, `EntityProvider` 컨텍스트를 제공하며, 입력 리다이렉트로 엔티티 익스텐션을 가져온다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -245,15 +245,15 @@ describe('MyEntityCard', () => {
 });
 ```
 
-Entity content extensions can be tested the exact same way, just pass your content extension instead of a card. The test page also supports entity filters defined on the extensions, so you can test filter behavior by providing different entity kinds. If your extension depends on APIs you can pass mock implementation using the `apis` option `renderTestApp`, or you can pass the API extension directly alongside your content extension.
+엔티티 콘텐츠 익스텐션도 똑같은 방법으로 테스트할 수 있다. 카드 대신 콘텐츠 익스텐션을 넘기기만 하면 된다. 테스트 페이지는 익스텐션에 정의된 엔티티 필터도 지원하므로, 서로 다른 엔티티 `kind`를 제공해 필터 동작을 테스트할 수 있다. 익스텐션이 API에 의존한다면 `renderTestApp`의 `apis` 옵션으로 목 구현을 넘기거나, 콘텐츠 익스텐션과 함께 API 익스텐션을 직접 넘길 수 있다.
 
-Extensions that use `EntityRefLinks` or `useRelatedEntities` may require additional API mocking using the `apis` option on `renderTestApp`.
+`EntityRefLinks`나 `useRelatedEntities`를 사용하는 익스텐션은 `renderTestApp`의 `apis` 옵션으로 API를 추가로 목 처리해야 할 수 있다.
 
-## Mounting routes
+## 라우트 마운트
 
-If your component or extension uses `useRouteRef` to generate links to other routes, you need to mount those routes in the test environment. Both `renderInTestApp` and `renderTestApp` support the `mountedRoutes` option for this purpose.
+컴포넌트나 익스텐션이 `useRouteRef`로 다른 라우트로 가는 링크를 만든다면, 테스트 환경에 해당 라우트를 마운트해야 한다. `renderInTestApp`과 `renderTestApp` 모두 이를 위한 `mountedRoutes` 옵션을 지원한다.
 
-For example, given a component that uses `useRouteRef` to create a link:
+예를 들어 `useRouteRef`로 링크를 만드는 다음 컴포넌트가 있다고 하자.
 
 ```tsx
 import { useRouteRef } from '@backstage/frontend-plugin-api';
@@ -266,7 +266,7 @@ export const MyComponent = () => {
 };
 ```
 
-You can test it by mounting the route ref to a path using the `mountedRoutes` option:
+`mountedRoutes` 옵션으로 라우트 참조를 경로에 마운트해 테스트할 수 있다.
 
 ```tsx
 import { screen } from '@testing-library/react';
@@ -290,11 +290,13 @@ describe('MyComponent', () => {
 });
 ```
 
-## Navigation and app history
+<a id="navigation-and-app-history"></a>
 
-`renderInTestApp` and `renderTestApp` set up an in-memory app history, available
-through `apis.get(coreApis.appHistory)` on the render result. Use it to move
-the test app between locations and to assert on where it ended up:
+## 내비게이션과 앱 히스토리
+
+`renderInTestApp`과 `renderTestApp`은 메모리 내 앱 히스토리를 설정하며, 렌더 결과에서
+`apis.get(coreApis.appHistory)`로 접근할 수 있다. 이를 사용해 테스트 앱을 여러
+로케이션으로 이동시키고, 최종적으로 어디에 도착했는지 검증한다.
 
 ```tsx
 import { coreApis } from '@backstage/frontend-plugin-api';
@@ -321,31 +323,31 @@ describe('Tools page', () => {
 });
 ```
 
-`appHistory.navigate` also takes a number, so `appHistory.navigate(-1)` walks
-back through history the way a browser back button does. The current location is
-readable as `appHistory.getSnapshot().location`, observed through `appHistory.subscribe`, and
-`appHistory.createHref` resolves a path the way a rendered link would.
+`appHistory.navigate`는 숫자도 받는다. 따라서 `appHistory.navigate(-1)`은 브라우저
+뒤로 가기 버튼처럼 히스토리를 거슬러 올라간다. 현재 로케이션은
+`appHistory.getSnapshot().location`으로 읽고 `appHistory.subscribe`로 관찰할 수 있다.
+`appHistory.createHref`는 렌더링된 링크와 같은 방식으로 경로를 해석한다.
 
-Reach for this harness whenever the behavior under test depends on routing. If
-you mock `AppHistoryApi` yourself, keep to its four members: `navigate`,
-`getSnapshot`, `subscribe`, and `createHref`. Subscriptions do not replay the
-initial snapshot; read it explicitly.
+테스트하는 동작이 라우팅에 의존한다면 언제든 이 하네스를 사용한다.
+`AppHistoryApi`를 직접 목으로 만든다면 `navigate`, `getSnapshot`, `subscribe`,
+`createHref` 네 멤버만 구현한다. 구독은 초기 스냅샷을 다시 전달하지 않으므로
+명시적으로 읽어야 한다.
 
-## Routing library context in tests
+## 테스트에서의 라우팅 라이브러리 컨텍스트
 
-`renderInTestApp` renders the element as a **page** at `mountPath`, defaulting
-to the app root. Matching and navigation use the framework routing APIs.
-The helper does not install a page router; wrap the element explicitly
-when its content needs one. The production app root still supplies its React
-Router v6 compatibility context for shared UI.
+`renderInTestApp`은 엘리먼트를 `mountPath`에 **페이지**로 렌더링한다. 기본값은
+앱 루트다. 매칭과 내비게이션에는 프레임워크 라우팅 API를 사용한다.
+이 헬퍼는 페이지 라우터를 설치하지 않으므로, 콘텐츠에 페이지 라우터가 필요하면
+엘리먼트를 명시적으로 감싼다. 프로덕션 앱 루트는 공유 UI를 위해 여전히 React
+Router v6 호환 컨텍스트를 제공한다.
 
-There are three answers, and which one is right depends on what the component
-actually needs.
+답은 세 가지이며, 어느 것이 맞는지는 컴포넌트가 실제로
+무엇을 필요로 하는지에 달려 있다.
 
-**Prefer framework routing.** A component that only reads route parameters and
-builds links is asking for less than a router. `useRouteRef`,
-`useRouteRefParams` and `useAppHref` from `@backstage/frontend-plugin-api` answer
-from the framework and need no page router on any page:
+**프레임워크 라우팅을 우선한다.** 라우트 파라미터를 읽고 링크를 만들기만 하는
+컴포넌트에는 라우터까지 필요하지 않다. `@backstage/frontend-plugin-api`의
+`useRouteRef`, `useRouteRefParams`, `useAppHref`는 프레임워크에서 값을 얻으므로
+어떤 페이지에서도 페이지 라우터가 필요 없다.
 
 ```tsx
 import { useRouteRefParams } from '@backstage/frontend-plugin-api';
@@ -354,9 +356,9 @@ import { detailsRouteRef } from './routes';
 const { name } = useRouteRefParams(detailsRouteRef);
 ```
 
-**Mirror the page's router** when the content genuinely routes with its
-library. Wrap the element in the same component the page renders in its
-`loader`, and set `mountPath` to the pattern the page is registered at:
+콘텐츠가 실제로 라우팅 라이브러리로 라우팅한다면 **페이지의 라우터를 그대로 따른다**.
+페이지가 `loader`에서 렌더링하는 것과 같은 컴포넌트로 엘리먼트를 감싸고,
+`mountPath`를 페이지가 등록된 패턴으로 지정한다.
 
 ```tsx
 import { renderInTestApp } from '@backstage/frontend-test-utils';
@@ -373,19 +375,19 @@ renderInTestApp(
 );
 ```
 
-Without `mountPath` the element is treated as a page mounted at the app root.
-With a page router, library-relative targets and BUI links resolve against the
-pattern as they would in a real app. Framework navigation requires app-absolute
-paths. `useRouteRefParams` binds the parameters the pattern names.
+`mountPath`가 없으면 엘리먼트는 앱 루트에 마운트된 페이지로 취급된다.
+페이지 라우터가 있으면 라이브러리 기준 상대 대상과 BUI 링크가 실제 앱에서처럼
+패턴을 기준으로 해석된다. 프레임워크 내비게이션에는 앱 기준 절대 경로가
+필요하다. `useRouteRefParams`는 패턴에 이름이 지정된 파라미터를 바인딩한다.
 
-A component that declares its own page router needs no additional wrapper in the
-test. In a plain `render()` test the React Router page routers pass their children
-through unchanged. Use `renderInTestApp` for TanStack pages because the router
-renders nothing without a page mount and app history.
+자체 페이지 라우터를 선언하는 컴포넌트는 테스트에서 별도 래퍼가 필요 없다.
+일반 `render()` 테스트에서 React Router 페이지 라우터는 자식을 그대로
+전달한다. TanStack 페이지에는 `renderInTestApp`을 사용한다. 페이지 마운트와
+앱 히스토리가 없으면 라우터가 아무것도 렌더링하지 않기 때문이다.
 
-**Render app chrome as chrome.** A sidebar item, an error page, anything
-attached to `app/root` is not a page: it renders above every page and inside
-the app's own root React Router context, so it keeps one here too.
+**앱 크롬은 크롬으로 렌더링한다.** 사이드바 항목, 오류 페이지 등 `app/root`에
+붙는 것은 페이지가 아니다. 이들은 모든 페이지 위에, 그리고 앱 자체의 루트
+React Router 컨텍스트 안에서 렌더링되므로 여기서도 그 컨텍스트를 유지한다.
 
 ```tsx
 await renderInTestApp(<MySidebarItem />, {
@@ -394,44 +396,42 @@ await renderInTestApp(<MySidebarItem />, {
 });
 ```
 
-`mountPath` does not apply to chrome, since chrome is not mounted at a route.
+크롬은 라우트에 마운트되지 않으므로 `mountPath`가 적용되지 않는다.
 
-### Verify the page's routing behavior
+### 페이지의 라우팅 동작 검증
 
-`renderTestApp` renders the real app wiring and the page routers declared by each
-page. Test a plugin through its production exports at a route below the app
-root. Assert the expected route parameters, relative link destinations and
-content after navigation. These observations can detect a missing page router;
-a test that only asserts that the page rendered cannot establish that routing
-works.
+`renderTestApp`은 실제 앱 연결과 각 페이지가 선언한 페이지 라우터를
+렌더링한다. 플러그인은 프로덕션 익스포트를 통해 앱 루트 아래 라우트에서
+테스트한다. 내비게이션 후 예상 라우트 파라미터, 상대 링크 대상, 콘텐츠를
+검증한다. 이렇게 관찰하면 페이지 라우터 누락을 잡아낼 수 있다. 페이지가
+렌더링되었는지만 검증하는 테스트로는 라우팅이 동작한다고 확신할 수 없다.
 
-For isolated content tests, wrap the element passed to `renderInTestApp` in
-its page router. Keep at least one test of the production page declaration
-when that declaration is responsible for installing the page router.
+콘텐츠를 따로 테스트할 때는 `renderInTestApp`에 넘기는 엘리먼트를
+페이지 라우터로 감싼다. 프로덕션 페이지 선언이 페이지 라우터 설치를 담당한다면
+그 선언에 대한 테스트를 적어도 하나는 유지한다.
 
-Check shared dependencies as well as direct routing-library imports. A
-provider may read location, and a shared link may use React Router's context.
-The root v6 projection supports shared UI, but does not substitute for a
-page's own match.
+라우팅 라이브러리를 직접 임포트하는 곳뿐 아니라 공유 의존성도 확인한다.
+프로바이더가 로케이션을 읽을 수도 있고, 공유 링크가 React Router 컨텍스트를
+사용할 수도 있다. 루트 v6 투영은 공유 UI를 지원하지만 페이지 자체의 매치를
+대신하지는 않는다.
 
-For guidance on navigation that crosses page or plugin boundaries, see
-[App history and framework routing](../architecture/37-app-history.md#absolute-and-cross-plugin-navigation), and
-for the page side of the same decision see
-[Choose a router for a page](./10-page-routers.md).
+페이지나 플러그인 경계를 넘는 내비게이션은
+[앱 히스토리와 프레임워크 라우팅](../architecture/37-app-history.md#absolute-and-cross-plugin-navigation)을,
+같은 결정의 페이지 쪽 내용은
+[페이지 라우터 선택](./10-page-routers.md)을 참고한다.
 
-## Extension tree snapshots
+## 익스텐션 트리 스냅샷
 
-For an isolated page and its attached sub-pages, pass
-`createExtensionTester(page).add(subPage).reactElement()` to `renderInTestApp`.
-The tester uses the same route matching as the app, retaining the extension
-tree's node identities. The URL selects the active sub-page, and navigating to
-the parent index redirects to the first sub-page while preserving the query
-and fragment. Set `mountPath` to test a different mounting pattern; when it is
-omitted, the subject is mounted at the app root. Use `renderTestApp` to test the
-plugin's complete production route registration.
+따로 떼어 낸 페이지와 거기에 붙은 하위 페이지를 테스트하려면
+`createExtensionTester(page).add(subPage).reactElement()`를 `renderInTestApp`에 넘긴다.
+테스터는 앱과 같은 라우트 매칭을 사용하며 익스텐션 트리의 노드 식별자를
+유지한다. URL이 활성 하위 페이지를 선택하며, 부모 인덱스로 이동하면 쿼리와
+프래그먼트를 유지한 채 첫 번째 하위 페이지로 리다이렉트된다. 다른 마운트 패턴을
+테스트하려면 `mountPath`를 지정한다. 생략하면 대상은 앱 루트에 마운트된다.
+플러그인의 전체 프로덕션 라우트 등록을 테스트하려면 `renderTestApp`을 사용한다.
 
-The `snapshot()` method on `ExtensionTester` returns a tree-shaped representation of the resolved extension hierarchy, which is convenient to use with Jest's `toMatchInlineSnapshot()` for verifying extension structure in tests.
+`ExtensionTester`의 `snapshot()` 메서드는 해석된 익스텐션 계층 구조를 트리 형태로 반환한다. Jest의 `toMatchInlineSnapshot()`과 함께 쓰면 테스트에서 익스텐션 구조를 검증하기 편하다.
 
-## Missing something?
+## 빠진 내용이 있다면
 
-If there's anything else you think needs to be covered in the docs or that you think isn't covered by the test utilities, please create an issue in the Backstage repository. You are always welcome to contribute as well!
+문서에서 더 다뤄야 할 내용이 있거나 테스트 유틸리티가 지원하지 않는 부분이 있다고 생각되면 Backstage 리포지터리에 이슈를 만들어 주길 바란다. 기여도 언제나 환영한다!

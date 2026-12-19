@@ -1,28 +1,28 @@
 ---
-title: Plugin Directory Audit
-description: Details about the process for auditing plugins in the directory
+title: 플러그인 디렉터리 감사
+description: 디렉터리의 플러그인을 감사하는 과정 상세 설명
 ---
 
-:::caution[Legacy Documentation]
+:::caution[레거시 문서]
 
-This section is part of the legacy plugins documentation. The audit process described here is still current.
+이 절은 레거시 플러그인 문서에 속한다. 여기서 설명하는 감사 과정은 지금도 유효하다.
 
 :::
 
-## Audit Process
+## 감사 과정
 
-We have a simple process in place to audit the plugins in the Plugin Directory:
+플러그인 디렉터리의 플러그인은 다음 간단한 과정으로 감사한다.
 
-1. On a quarterly basis we run the following script: `node ./scripts/plugin-directory-audit.js --audit`
-2. This script will flag any plugin as `inactive` that has not been updated on NPM in more than 365 days if it was `active`.
-3. It will also flag any plugin that has not been updated on NPM in more than 365 days as `archived` if it was `inactive`.
-4. For any plugin flagged as `inactive` or `archived` and has been updated on NPM in less than 365 days they will be flagged as `active` again.
-5. These changes will then be submitted as a PR, approved and merged.
+1. 분기마다 `node ./scripts/plugin-directory-audit.js --audit` 스크립트를 실행한다.
+2. 이 스크립트는 `active` 상태인 플러그인 중 NPM에서 365일을 넘게 업데이트되지 않은 것을 `inactive`로 표시한다.
+3. `inactive` 상태인 플러그인 중 NPM에서 365일을 넘게 업데이트되지 않은 것은 `archived`로 표시한다.
+4. `inactive` 또는 `archived`로 표시된 플러그인이라도 NPM에서 365일 이내에 업데이트됐다면 다시 `active`로 표시한다.
+5. 이렇게 바뀐 내용을 PR로 제출하고 승인을 받아 머지한다.
 
-The impact of a plugin being set to `inactive` means they will show in the inactive section at the bottom of the Plugin Directory. A plugin that is set to `archived` will **not** show up in the Plugin Directory at all.
+플러그인이 `inactive`로 바뀌면 플러그인 디렉터리 맨 아래의 비활성 섹션에 표시된다. `archived`로 바뀐 플러그인은 플러그인 디렉터리에 **전혀** 표시되지 않는다.
 
 :::tip
 
-If your plugin moved to `inactive` or `archived` and you update it, please submit a PR to update the status to `active`!
+플러그인이 `inactive` 또는 `archived`로 바뀐 뒤 업데이트했다면, 상태를 `active`로 바꾸는 PR을 제출하자.
 
 :::

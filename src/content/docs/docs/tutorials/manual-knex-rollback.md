@@ -1,25 +1,25 @@
 ---
-title: Manual Rollback using Knex
-description: Guide on how to rollback Knex migrations.
+title: Knex로 수동 롤백하기
+description: Knex 마이그레이션을 롤백하는 방법을 안내하는 가이드
 ---
 
-The most common case to use Knex directly is when you want to **rollback a migration** that was applied when you upgraded your Backstage instance and want to downgrade due to some problem. You can use the `migrate:down` command to rollback a specific migration. You can also use the `migrate:rollback` command to rollback the last batch of migrations. This is necessary because Knex will mark migrations as corrupted if you try to downgrade your Backstage instance without the rollback. Be aware to run those commands in the new version of the Backstage instance, so you can avoid the corrupted migrations for lower versions.
+Knex를 직접 사용하는 가장 흔한 경우는 Backstage 인스턴스를 업그레이드할 때 적용된 **마이그레이션을 롤백**하려는 때다. 문제가 생겨 다운그레이드하려는 경우가 여기에 해당한다. `migrate:down` 명령으로 특정 마이그레이션을 롤백할 수 있다. `migrate:rollback` 명령으로는 마지막 배치(batch)의 마이그레이션을 롤백할 수 있다. 롤백하지 않고 Backstage 인스턴스를 다운그레이드하면 Knex가 마이그레이션을 손상된 것으로 표시하므로 롤백이 필요하다. 이 명령은 새 버전의 Backstage 인스턴스에서 실행해야 한다. 그래야 낮은 버전에서 마이그레이션이 손상되는 일을 피할 수 있다.
 
-You are likely to receive a message like this when you try a downgrade without the rollback:
+롤백하지 않고 다운그레이드하면 다음과 같은 메시지가 나올 가능성이 높다.
 
 ```sh
 Backend failed to start up Error: The migration directory is corrupt, the following files are missing: 20230428155633_sessions.js
 ```
 
-Currently, we don't have a simple way to check which migrations and which plugins have been applied in the database, but you can follow this [issue](https://github.com/backstage/backstage/issues/22439) to get more information about this.
-This guide covers a simple way to rollback migrations using Knex. We have plans to support this in Backstage's CLI ([issue](https://github.com/backstage/backstage/issues/6366)), but for now it is possible to use Knex CLI to manage migrations in necessary cases.
+현재는 데이터베이스에 어떤 마이그레이션과 어떤 플러그인이 적용되었는지 확인하는 간단한 방법이 없다. 이에 관한 자세한 내용은 이 [이슈](https://github.com/backstage/backstage/issues/22439)에서 볼 수 있다.
+이 가이드는 Knex로 마이그레이션을 롤백하는 간단한 방법을 다룬다. Backstage CLI에서 이를 지원할 계획이 있지만([이슈](https://github.com/backstage/backstage/issues/6366)), 지금은 필요한 경우 Knex CLI로 마이그레이션을 관리할 수 있다.
 
-To start, you are going to need two things: database access and the plugin migrations directory you want to handle. We are going to use environment variables to access the database and we'll be using the `@backstage/plugin-catalog-backend` plugin as an example. In most cases, there is a `migrations` directory in the root of the plugin package, but you can check the `package.json` file to confirm the directory.
-You can get more information about how Backstage handles Databases in [Configuring Plugin Databases](./configuring-plugin-databases.md). This tutorial follows the information in the [Knex migration guide](https://knexjs.org/guide/migrations.html), so you can get more details about the commands there.
+먼저 데이터베이스 접근 권한과 다루려는 플러그인의 마이그레이션 디렉터리, 두 가지가 필요하다. 데이터베이스에는 환경 변수로 접근하며, `@backstage/plugin-catalog-backend` 플러그인을 예로 든다. 대부분 플러그인 패키지 루트에 `migrations` 디렉터리가 있지만, `package.json` 파일에서 디렉터리를 확인할 수 있다.
+Backstage가 데이터베이스를 다루는 방식은 [플러그인 데이터베이스 설정하기](./configuring-plugin-databases.md)에서 자세히 볼 수 있다. 이 튜토리얼은 [Knex 마이그레이션 가이드](https://knexjs.org/guide/migrations.html)를 따르므로, 명령에 관한 자세한 내용은 그곳에서 확인할 수 있다.
 
-You can interact with Knex running the commands below in the project root:
+프로젝트 루트에서 아래 명령을 실행해 Knex를 사용할 수 있다.
 
-We want to check the migration status:
+먼저 마이그레이션 상태를 확인한다.
 
 ```sh
 $ node_modules/.bin/knex migrate:status --connection "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST/backstage_plugin_catalog" --client pg --migrations-directory node_modules/@backstage/plugin-catalog-backend/migrations/
@@ -30,7 +30,7 @@ Found 2 Completed Migration file/files.
 No Pending Migration files Found.
 ```
 
-Now lets rollback a specific migration called `20240113144027_assets-namespace.js`:
+이제 `20240113144027_assets-namespace.js`라는 특정 마이그레이션을 롤백한다.
 
 ```sh
 $ node_modules/.bin/knex migrate:down 20240113144027_assets-namespace.js --connection "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST/backstage_plugin_catalog" --client pg --migrations-directory node_modules/@backstage/plugin-catalog-backend/migrations/
@@ -39,7 +39,7 @@ Batch 2 rolled back the following migrations:
 20240113144027_assets-namespace.js
 ```
 
-Now we can check the migration status again to confirm the rollback:
+마이그레이션 상태를 다시 확인해 롤백됐는지 확인한다.
 
 ```sh
 $ node_modules/.bin/knex migrate:status --connection "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST/backstage_plugin_catalog" --client pg --migrations-directory node_modules/@backstage/plugin-catalog-backend/migrations/
@@ -50,7 +50,7 @@ Found 1 Pending Migration file/files.
 20240113144027_assets-namespace.js
 ```
 
-Now lets use `migrate:currentVersion` which retrieves the current migration version. If there aren't any migrations run yet, it will return "none".
+이번에는 현재 마이그레이션 버전을 가져오는 `migrate:currentVersion`을 사용한다. 아직 실행된 마이그레이션이 없으면 "none"을 반환한다.
 
 ```sh
 $ node_modules/.bin/knex migrate:currentVersion --connection "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST/backstage_plugin_catalog" --client pg

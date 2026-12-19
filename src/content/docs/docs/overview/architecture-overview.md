@@ -1,224 +1,239 @@
 ---
-title: Architecture overview
-description: Documentation on Architecture overview
+title: 아키텍처 개요
+description: 아키텍처 개요 문서
 ---
 
-## Terminology
+## 용어
 
-Backstage is organized into three main components, each catering to different groups of contributors who interact with Backstage in distinct ways.
+Backstage는 세 가지 주요 구성 요소로 이루어져 있으며, 각 구성 요소는 서로 다른 방식으로 Backstage와 상호작용하는 기여자 그룹을 위한 것이다.
 
-- Core - This includes the base functionality developed by core developers within the open-source project.
-- App - The app represents a deployed instance of a Backstage application, customized and maintained by app developers, typically a productivity team within an organization. It integrates core functionalities with additional plugins.
-- Plugins - These provide additional functionalities to enhance the usefulness of your Backstage app. Plugins can be company-specific or open-sourced and reusable.
+- 코어 - 오픈 소스 프로젝트의 코어 개발자가 개발하는 기본 기능을 포함한다.
+- 앱 - 배포된 Backstage 애플리케이션 인스턴스를 가리키며, 보통 조직 내 생산성 팀인 앱 개발자가 사용자 정의하고 유지한다. 코어 기능과 추가 플러그인을 통합한다.
+- 플러그인 - Backstage 앱의 쓸모를 높이는 추가 기능을 제공한다. 플러그인은 회사 전용일 수도 있고, 오픈 소스로 공개해 재사용할 수도 있다.
 
-## Overview
+## 개요
 
-The following diagram shows a high level view of the overall architecture of Backstage. Running this architecture in a real environment typically involves
-containerizing the components. Various commands are provided for accomplishing this.
+다음 다이어그램은 Backstage 전체 아키텍처를 높은 수준에서 보여 준다. 이 아키텍처를 실제 환경에서 실행하려면 보통 구성 요소를 컨테이너화해야 한다. 이를 위한 여러 명령이 제공된다.
 
-There are 3 main components in this architecture:
+이 아키텍처에는 주요 구성 요소가 세 가지 있다.
 
-- The [frontend](#frontend-building-blocks) includes the core Backstage [UI](#user-interface) which is an [extension](#extensions) that interacts directly with the user to present the information from the integrated core feature plugins, and other plugins added by a user.
-- The [backend](#backend-building-blocks) includes the backend plugins, [core services](https://backstage.io/docs/backend-system/core-services/index), and other services. This is the server-side part of Backstage that is responsible for wiring things together. You can deploy more than one backend, and more than one backend container, depending on your need to scale and isolate individual features.
-- Databases host your Backstage data.
+- [프론트엔드](#frontend-building-blocks)에는 Backstage 코어 [UI](#user-interface)가 포함된다. 이 UI는 [익스텐션](#extensions)으로, 사용자와 직접 상호작용하며 통합된 코어 기능 플러그인과 사용자가 추가한 다른 플러그인의 정보를 보여 준다.
+- [백엔드](#backend-building-blocks)에는 백엔드 플러그인, [코어 서비스](https://backstage.io/docs/backend-system/core-services/index), 그 밖의 서비스가 포함된다. 이는 각 요소를 서로 연결하는 일을 맡은 Backstage의 서버 사이드 부분이다. 스케일 확장이나 개별 기능 격리가 필요한 정도에 따라 백엔드와 백엔드 컨테이너를 둘 이상 배포할 수 있다.
+- 데이터베이스는 Backstage 데이터를 호스팅한다.
 
-![The architecture of a basic Backstage application](../assets/architecture-overview/backstage-front-back-arch.jpeg)
+![기본 Backstage 애플리케이션의 아키텍처](../assets/architecture-overview/backstage-front-back-arch.jpeg)
 
-## Frontend building blocks
+<a id="frontend-building-blocks"></a>
 
-The architectural diagram provides an overview of the different building blocks and the other blocks that each of them interacts with.
+## 프론트엔드 구성 요소
 
-### App
+아키텍처 다이어그램은 여러 구성 요소와 각 구성 요소가 상호작용하는 다른 구성 요소를 한눈에 보여 준다.
 
-This is the app instance itself that you create and use as the root of your Backstage frontend application. It does not have any direct functionality in and of itself, but is simply responsible for wiring things together.
+### 앱
 
-### Extensions
+직접 만들어 Backstage 프론트엔드 애플리케이션의 루트로 사용하는 앱 인스턴스 자체다. 그 자체로는 직접적인 기능이 없고, 각 요소를 서로 연결하는 일만 맡는다.
 
-[Extensions](../frontend-system/architecture/20-extensions.md) are the building blocks that build out both the visual and non-visual structure of the application. There are both built-in extensions provided by the app itself as well as extensions provided by plugins. Each extension is attached to a parent with which it shares data and can have any number of children of its own. It is up to the app to wire together all extensions into a single tree known as the app extension tree. It is from this structure that the entire app can then be instantiated and rendered.
+<a id="extensions"></a>
 
-#### User Interface
+### 익스텐션
 
-The UI is one of the extensions in the frontend. It is a thin, client-side wrapper around a set of plugins. It provides some core UI components and libraries for shared activities such as config management. [[live demo](https://demo.backstage.io/catalog)]
+[익스텐션](../frontend-system/architecture/20-extensions.md)은 애플리케이션의 시각적 구조와 비시각적 구조를 모두 이루는 구성 요소다. 앱 자체가 제공하는 내장 익스텐션도 있고 플러그인이 제공하는 익스텐션도 있다. 각 익스텐션은 부모에 연결되어 부모와 데이터를 공유하며, 자신의 자식을 원하는 만큼 둘 수 있다. 모든 익스텐션을 앱 익스텐션 트리라는 하나의 트리로 연결하는 일은 앱이 맡는다. 앱 전체는 이 구조로부터 인스턴스화되고 렌더링된다.
 
-![UI with different components highlighted](../assets/architecture-overview/core-vs-plugin-components-highlighted.png)
+<a id="user-interface"></a>
 
-Each plugin typically makes itself available in the UI on a dedicated URL. For example, the Service Catalog plugin is registered with the UI on `/catalog`.
+#### 사용자 인터페이스
 
-### Frontend plugins
+UI는 프론트엔드의 익스텐션 중 하나다. 플러그인 집합을 감싸는 얇은 클라이언트 사이드 래퍼로, 설정 관리 같은 공통 작업을 위한 핵심 UI 컴포넌트와 라이브러리를 제공한다. [[라이브 데모](https://demo.backstage.io/catalog)]
 
-Plugins provide the actual features inside an app. The size of a plugin can range from a tiny component to an entire new system in which other plugins can be composed and integrated. Plugins can be completely standalone or built on top of each other to extend existing plugins and augment their features. Plugins can communicate with each other by composing their extensions or by sharing Utility APIs and routes.
+![여러 컴포넌트를 강조한 UI](../assets/architecture-overview/core-vs-plugin-components-highlighted.png)
 
-Backstage includes the following set of core plugins:
+각 플러그인은 보통 전용 URL로 UI에 자신을 노출한다. 예를 들어 Service Catalog 플러그인은 `/catalog`로 UI에 등록된다.
 
-- [Software Catalog](../features/software-catalog/index.md) - A centralized system that contains metadata for all your software, such as services, websites, libraries, ML models, data pipelines, and so on. It can also contain metadata for the physical or virtual infrastructure needed to operate a piece of software. The software catalog can be viewed and searched through a UI.
-- [Software Templates](../features/software-templates/index.md) - A tool to help you create components inside Backstage. A template can load skeletons of code, include some variables, and then publish the template to a location, such as GitHub.
-- [TechDocs](https://backstage.io/docs/features/techdocs/) - A docs-like-code solution built into Backstage. Documentation is written in Markdown files which lives together with the code.
-- [Kubernetes](../features/kubernetes/index.md) - A tool that allows developers to check the health of their services whether it is on a local host or in production.
-- [Search](https://backstage.io/docs/features/search/) - Search for information in the Backstage ecosystem. You can customize the look and feel of each search result and use your own search engine.
+### 프론트엔드 플러그인
 
-[Plugin architecture](#plugin-architecture) provides greater detail about the architecture of the plugins themselves.
+플러그인은 앱 안에서 실제 기능을 제공한다. 플러그인의 규모는 아주 작은 컴포넌트부터 다른 플러그인을 조합하고 통합할 수 있는 완전히 새로운 시스템까지 다양하다. 플러그인은 완전히 독립적일 수도 있고, 서로 위에 쌓아 올려 기존 플러그인을 확장하고 기능을 보강할 수도 있다. 플러그인은 익스텐션을 조합하거나 유틸리티 API와 라우트를 공유해 서로 통신할 수 있다.
 
-### Extension Overrides
+Backstage에는 다음과 같은 코어 플러그인이 있다.
 
-In addition to the built-in extensions and extensions provided by plugins, it is also possible to install [extension overrides](../frontend-system/architecture/25-extension-overrides.md). This is a collection of extensions with high priority that can replace existing extensions. They can for example be used to override an individual extension provided by a plugin, or install a completely new extension, such as a new app theme.
+- [소프트웨어 카탈로그](../features/software-catalog/index.md) - 서비스, 웹사이트, 라이브러리, ML 모델, 데이터 파이프라인 등 모든 소프트웨어의 메타데이터를 담은 중앙화된 시스템. 소프트웨어를 운영하는 데 필요한 물리적·가상 인프라의 메타데이터도 담을 수 있다. 소프트웨어 카탈로그는 UI에서 보고 검색할 수 있다.
+- [소프트웨어 템플릿](../features/software-templates/index.md) - Backstage 안에서 컴포넌트를 만들도록 돕는 도구. 템플릿은 코드 뼈대를 불러오고 몇 가지 변수를 포함한 뒤, 결과를 GitHub 같은 위치에 게시할 수 있다.
+- [TechDocs](https://backstage.io/docs/features/techdocs/) - Backstage에 내장된 docs-like-code 솔루션. 문서는 코드와 함께 있는 Markdown 파일로 작성한다.
+- [쿠버네티스](../features/kubernetes/index.md) - 개발자가 로컬 호스트에 있든 프로덕션에 있든 서비스의 상태를 확인할 수 있게 해 주는 도구.
+- [검색](https://backstage.io/docs/features/search/) - Backstage 생태계에서 정보를 검색한다. 각 검색 결과의 모양과 느낌을 사용자 정의할 수 있고 자체 검색 엔진을 사용할 수도 있다.
 
-### Utility APIs
+플러그인 자체의 아키텍처는 [플러그인 아키텍처](#plugin-architecture)에서 더 자세히 다룬다.
 
-[Utility APIs](../api/utility-apis.md) provide functionality that makes it easier to build plugins, make it possible for plugins to share functionality with other plugins, as well as serve as a customization point for integrators to change the behaviour of the app. Each Utility API is defined by a TypeScript interface as well as a reference used to access the implementations. The implementations of Utility APIs are defined by extensions that are provided and can be overridden the same as any other extension.
+### 익스텐션 오버라이드
 
-### Routes
+내장 익스텐션과 플러그인이 제공하는 익스텐션 외에 [익스텐션 오버라이드](../frontend-system/architecture/25-extension-overrides.md)도 설치할 수 있다. 이는 기존 익스텐션을 대체할 수 있는, 우선순위가 높은 익스텐션 모음이다. 예를 들어 플러그인이 제공하는 개별 익스텐션을 오버라이드하거나, 새 앱 테마 같은 완전히 새로운 익스텐션을 설치하는 데 쓸 수 있다.
 
-The [Backstage routing system](../frontend-system/architecture/36-routes.md) adds a layer of indirection that makes it possible for plugins to route to each other's extensions without explicit knowledge of what URL paths the extensions are rendered at or if they even exist at all. It makes it possible for plugins to share routes with each other and dynamically generate concrete links at runtime. It is the responsibility of the app to resolve these links to actual URLs, but it is also possible for integrators to define their own route bindings that decide how the links should be resolved. The routing system also lets plugins define internal routes, aiding in the linking to different content in the same plugin.
+### 유틸리티 API
 
-## Backend building blocks
+[유틸리티 API](../api/utility-apis.md)는 플러그인을 더 쉽게 만들 수 있게 하고, 플러그인이 다른 플러그인과 기능을 공유할 수 있게 하며, 통합 담당자가 앱의 동작을 바꾸는 사용자 정의 지점 역할도 한다. 각 유틸리티 API는 TypeScript 인터페이스와, 구현에 접근하는 데 쓰는 참조로 정의된다. 유틸리티 API의 구현은 제공되는 익스텐션이 정의하며, 다른 익스텐션과 마찬가지로 오버라이드할 수 있다.
 
-The architectural diagram provides an overview of the different building blocks, and the other blocks that each of them interact with.
+### 라우트
 
-### Backend
+[Backstage 라우팅 시스템](../frontend-system/architecture/36-routes.md)은 간접 계층을 추가해, 플러그인이 서로의 익스텐션이 어떤 URL 경로에 렌더링되는지, 심지어 존재하는지조차 명시적으로 알지 못해도 서로의 익스텐션으로 라우팅할 수 있게 한다. 이로써 플러그인이 서로 라우트를 공유하고 런타임에 구체적인 링크를 동적으로 생성할 수 있다. 이런 링크를 실제 URL로 해석하는 일은 앱이 맡지만, 통합 담당자가 링크를 어떻게 해석할지 결정하는 자체 라우트 바인딩을 정의할 수도 있다. 라우팅 시스템은 플러그인이 내부 라우트를 정의하게 해, 같은 플러그인 안의 다른 콘텐츠로 연결하는 것도 돕는다.
 
-This is the [backend instance](../backend-system/architecture/02-backends.md) itself, which you can think of as the unit of deployment. It does not have any functionality in and of itself, but is simply responsible for wiring things together.
+<a id="backend-building-blocks"></a>
 
-It is up to you to decide how many different backends you want to deploy. You can have all features in a single one, or split things out into multiple smaller deployments, depending on your need to scale and isolate individual features.
+## 백엔드 구성 요소
 
-### Backend plugins
+아키텍처 다이어그램은 여러 구성 요소와 각 구성 요소가 상호작용하는 다른 구성 요소를 한눈에 보여 준다.
 
-[Plugins](../backend-system/architecture/04-plugins.md) provide the actual features. They operate completely independently of each other. If plugins want to communicate with each other, they must do so over the wire. There can be no direct communication between plugins through code. Because of this constraint, each plugin can be considered to be its own microservice.
+### 백엔드
 
-[Plugin architecture](#plugin-architecture) provides greater detail about the architecture of the plugins themselves.
+[백엔드 인스턴스](../backend-system/architecture/02-backends.md) 자체이며, 배포 단위라고 생각하면 된다. 그 자체로는 기능이 없고, 각 요소를 서로 연결하는 일만 맡는다.
 
-### Services
+백엔드를 몇 개 배포할지는 직접 정한다. 모든 기능을 하나에 둘 수도 있고, 스케일 확장이나 개별 기능 격리가 필요한 정도에 따라 여러 개의 더 작은 배포로 나눌 수도 있다.
 
-[Services](../backend-system/architecture/03-services.md) provide utilities to help make it simpler to implement plugins, so that each plugin doesn't need to implement everything from scratch. There are many built-in core services, such as the ones for logging, database access, and reading configuration, but you can also import third-party services, or create your own.
+### 백엔드 플러그인
 
-Services are also a customization point for individual backend installations. You can override services with your own implementations, as well as make smaller customizations to existing services.
+[플러그인](../backend-system/architecture/04-plugins.md)은 실제 기능을 제공한다. 플러그인은 서로 완전히 독립적으로 동작한다. 플러그인이 서로 통신하려면 네트워크를 통해야 한다. 코드로 플러그인 사이에 직접 통신할 수는 없다. 이 제약 때문에 각 플러그인은 그 자체로 하나의 마이크로서비스로 볼 수 있다.
 
-### Extension Points
+플러그인 자체의 아키텍처는 [플러그인 아키텍처](#plugin-architecture)에서 더 자세히 다룬다.
 
-Many plugins have ways in which you can extend them, for example entity providers for the Catalog, or custom actions for the Scaffolder. These extension patterns are now encoded into Extension Points.
+### 서비스
 
-[Extension Points](../backend-system/architecture/05-extension-points.md) look a little bit like services, since you depend on them just like you would a service. A key difference is that extension points are registered and provided by plugins or modules themselves, based on what customizations each of them want to expose.
+[서비스](../backend-system/architecture/03-services.md)는 플러그인 구현을 더 간단하게 해 주는 유틸리티를 제공해, 각 플러그인이 모든 것을 처음부터 구현하지 않아도 되게 한다. 로깅, 데이터베이스 접근, 설정 읽기용처럼 내장 코어 서비스가 많지만, 서드파티 서비스를 가져오거나 직접 만들 수도 있다.
 
-Extension Points are exported separately from the plugin or module instance itself, and it is possible to expose multiple different extension points at once. This makes it easier to evolve and deprecate individual Extension Points over time, rather than dealing with a single large API surface.
+서비스는 개별 백엔드 설치를 위한 사용자 정의 지점이기도 하다. 서비스를 직접 만든 구현으로 오버라이드할 수 있고, 기존 서비스를 작게 사용자 정의할 수도 있다.
 
-### Modules
+### 익스텐션 포인트
 
-[Modules](../backend-system/architecture/06-modules.md) use Extension Points to add new features to other plugins or modules. They might for example add an individual Catalog Entity Provider, or one or more Scaffolder Actions.
+많은 플러그인에는 확장하는 방법이 있다. 예를 들어 카탈로그의 엔티티 프로바이더나 스캐폴더(Scaffolder)의 사용자 정의 액션이 그렇다. 이런 확장 패턴은 이제 익스텐션 포인트로 정립되어 있다.
 
-Each module may only use Extension Points that belong to a single plugin, and the module must be deployed together with that plugin in the same backend instance. Modules may only communicate with their plugin or other modules through the registered extension points.
+[익스텐션 포인트](../backend-system/architecture/05-extension-points.md)는 서비스처럼 의존하므로 서비스와 조금 비슷해 보인다. 핵심 차이는 익스텐션 포인트를 플러그인이나 모듈이 노출하려는 사용자 정의 내용에 따라 직접 등록하고 제공한다는 점이다.
 
-Just like plugins, modules also have access to services and can depend on their own service implementations. They will however share services with the plugin that they extend - there are no module-specific service implementations.
+익스텐션 포인트는 플러그인이나 모듈 인스턴스와 별도로 내보내며, 서로 다른 익스텐션 포인트를 한꺼번에 여러 개 노출할 수 있다. 덕분에 하나의 큰 API 표면을 다루는 대신 개별 익스텐션 포인트를 시간이 지나며 발전시키고 사용 중단하기 쉽다.
 
-## Databases
+### 모듈
 
-The databases host your Backstage data. The Backstage backend and its built-in plugins are based on the [Knex](http://knexjs.org/) library, and set up a separate logical database per plugin. This gives great isolation and lets them perform migrations and evolve separately from each other.
+[모듈](../backend-system/architecture/06-modules.md)은 익스텐션 포인트를 사용해 다른 플러그인이나 모듈에 새 기능을 추가한다. 예를 들어 카탈로그 엔티티 프로바이더 하나, 또는 스캐폴더 액션 하나 이상을 추가할 수 있다.
 
-The Knex library supports a multitude of databases, but Backstage at this time of writing is tested primarily against two of them:
+각 모듈은 단일 플러그인에 속한 익스텐션 포인트만 사용할 수 있고, 같은 백엔드 인스턴스에서 그 플러그인과 함께 배포해야 한다. 모듈은 등록된 익스텐션 포인트를 통해서만 자신의 플러그인이나 다른 모듈과 통신할 수 있다.
 
-- SQLite, which is mainly used as an in-memory mock/test database
-- PostgreSQL, which is the preferred production database.
+플러그인과 마찬가지로 모듈도 서비스에 접근할 수 있고 자체 서비스 구현에 의존할 수 있다. 다만 확장하는 플러그인과 서비스를 공유하며, 모듈 전용 서비스 구현은 없다.
 
-Other databases such as the MySQL variants are reported to work but [aren't fully tested](https://github.com/backstage/backstage/issues/2460) yet.
+## 데이터베이스
 
-You can find instructions on setting up a PostgreSQL for your Backstage instance in [Database](../getting-started/config/database.md). [Configuring Plugin Databases](../tutorials/configuring-plugin-databases.md) provides information on how to configure a database for a plugin.
+데이터베이스는 Backstage 데이터를 호스팅한다. Backstage 백엔드와 내장 플러그인은 [Knex](http://knexjs.org/) 라이브러리를 기반으로 하며, 플러그인마다 별도의 논리 데이터베이스를 설정한다. 덕분에 격리가 잘 되고, 플러그인이 서로 따로 마이그레이션하며 발전할 수 있다.
 
-## Plugin architecture
+Knex 라이브러리는 여러 데이터베이스를 지원하지만, 이 글을 쓰는 시점에 Backstage는 주로 다음 두 가지로 테스트한다.
 
-Architecturally, plugins can take three forms:
+- SQLite - 주로 인메모리 목(mock)/테스트 데이터베이스로 쓴다.
+- PostgreSQL - 프로덕션에 권장하는 데이터베이스다.
 
-- [Standalone](#standalone-plugins)
-- [Service backend](#service-backend-plugins)
-- [Third-party backend](#third-party-backend-plugins)
+MySQL 계열 같은 다른 데이터베이스도 동작한다고 보고되었지만 아직 [충분히 테스트되지 않았다](https://github.com/backstage/backstage/issues/2460).
 
-### Standalone plugins
+Backstage 인스턴스에 PostgreSQL을 설정하는 방법은 [데이터베이스](../getting-started/config/database.md)에서 확인할 수 있다. 플러그인에 데이터베이스를 설정하는 방법은 [플러그인 데이터베이스 설정](../tutorials/configuring-plugin-databases.md)에서 다룬다.
 
-Standalone plugins run entirely in the browser. [The Tech Radar plugin](https://demo.backstage.io/tech-radar), for example, simply renders hard-coded information. It doesn't make any API requests to other services.
+<a id="plugin-architecture"></a>
 
-The architecture of the Tech Radar installed into a Backstage app is very simple. You just need to add Tech Radar as a frontend plugin into your app, as shown in the following diagram.
+## 플러그인 아키텍처
 
-> **NOTE:**  
-> The following diagram does not show the detailed contents of the frontend and backend containers in order to highlight the changes that pertain to the addition of the specified plugin.
+아키텍처 관점에서 플러그인은 세 가지 형태를 취할 수 있다.
 
-![ui and tech radar plugin connected together](../assets/architecture-overview/simplified-standalone-plugin-architecture.jpeg)
+- [독립형](#standalone-plugins)
+- [서비스 백엔드](#service-backend-plugins)
+- [서드파티 백엔드](#third-party-backend-plugins)
 
-Once the plugin has been added, then you can view the Tech Radar information in the Backstage UI.
+<a id="standalone-plugins"></a>
 
-![tech radar plugin ui](../assets/architecture-overview/tech-radar-plugin.png)
+### 독립형 플러그인
 
-### Service backend plugins
+독립형 플러그인은 전적으로 브라우저에서 실행된다. 예를 들어 [Tech Radar 플러그인](https://demo.backstage.io/tech-radar)은 하드코딩된 정보를 렌더링할 뿐이다. 다른 서비스에 API 요청을 보내지 않는다.
 
-Service backend plugins make API requests to a service which is within the purview of the organization running Backstage.
+Backstage 앱에 설치한 Tech Radar의 아키텍처는 매우 단순하다. 다음 다이어그램처럼 Tech Radar를 프론트엔드 플러그인으로 앱에 추가하기만 하면 된다.
 
-The Lighthouse plugin, for example, makes requests to the [lighthouse-audit-service](https://github.com/spotify/lighthouse-audit-service). The `lighthouse-audit-service` is a microservice which runs a copy of Google's [Lighthouse library](https://github.com/GoogleChrome/lighthouse/) and stores the results in a PostgreSQL database.
+> **참고:**  
+> 다음 다이어그램은 지정한 플러그인을 추가하면서 달라지는 부분을 강조하려고 프론트엔드와 백엔드 컨테이너의 상세 내용은 보여 주지 않는다.
 
-The Lighthouse plugin is added to the frontend. The lighthouse-audit-service container is already publicly available in Docker Hub and can be downloaded and run with
+![서로 연결된 UI와 Tech Radar 플러그인](../assets/architecture-overview/simplified-standalone-plugin-architecture.jpeg)
+
+플러그인을 추가하면 Backstage UI에서 Tech Radar 정보를 볼 수 있다.
+
+![Tech Radar 플러그인 UI](../assets/architecture-overview/tech-radar-plugin.png)
+
+<a id="service-backend-plugins"></a>
+
+### 서비스 백엔드 플러그인
+
+서비스 백엔드 플러그인은 Backstage를 운영하는 조직의 관할 안에 있는 서비스에 API 요청을 보낸다.
+
+예를 들어 Lighthouse 플러그인은 [lighthouse-audit-service](https://github.com/spotify/lighthouse-audit-service)에 요청을 보낸다. `lighthouse-audit-service`는 Google의 [Lighthouse 라이브러리](https://github.com/GoogleChrome/lighthouse/) 사본을 실행하고 결과를 PostgreSQL 데이터베이스에 저장하는 마이크로서비스다.
+
+Lighthouse 플러그인은 프론트엔드에 추가한다. lighthouse-audit-service 컨테이너는 이미 Docker Hub에 공개되어 있으며, 다음 명령으로 내려받아 실행할 수 있다.
 
 ```bash
 docker run spotify/lighthouse-audit-service:latest
 ```
 
-> **NOTE:**  
-> The following diagram does not show the detailed contents of the frontend and backend, in order to highlight the changes that pertain to the addition of the specified plugin.
+> **참고:**  
+> 다음 다이어그램은 지정한 플러그인을 추가하면서 달라지는 부분을 강조하려고 프론트엔드와 백엔드의 상세 내용은 보여 주지 않는다.
 
-![lighthouse plugin backend to microservice and database](../assets/architecture-overview/simplified-service-based-plugin-architecture.jpeg)
+![마이크로서비스와 데이터베이스에 연결된 Lighthouse 플러그인 백엔드](../assets/architecture-overview/simplified-service-based-plugin-architecture.jpeg)
 
-The software catalog in Backstage is another example of a service backend plugin. It retrieves a list of services, or "entities", from the Backstage Backend service and renders them in a table for the user.
+Backstage의 소프트웨어 카탈로그도 서비스 백엔드 플러그인의 또 다른 예다. Backstage 백엔드 서비스에서 서비스 목록, 즉 "엔티티"를 가져와 사용자에게 표로 보여 준다.
 
-### Third-party backend plugins
+<a id="third-party-backend-plugins"></a>
 
-Third-party backend plugins are similar to service backend plugins. The main difference is that the service which backs the plugin is hosted outside of the ecosystem of the company hosting Backstage.
+### 서드파티 백엔드 플러그인
 
-The CircleCI plugin is an example of a third-party backend plugin. CircleCI is a SaaS service which can be used without any knowledge of Backstage. It has an API which a Backstage plugin consumes to display content.
+서드파티 백엔드 플러그인은 서비스 백엔드 플러그인과 비슷하다. 주된 차이는 플러그인을 뒷받침하는 서비스가 Backstage를 호스팅하는 회사의 생태계 밖에서 호스팅된다는 점이다.
 
-Requests going to CircleCI from the user's browser are passed through a proxy service that Backstage provides. Without this, the requests would be blocked by Cross Origin Resource Sharing policies which prevent a browser page served at <https://example.com> from serving resources hosted at <https://circleci.com>.
+CircleCI 플러그인이 서드파티 백엔드 플러그인의 예다. CircleCI는 Backstage를 전혀 몰라도 쓸 수 있는 SaaS 서비스다. Backstage 플러그인은 CircleCI의 API를 사용해 콘텐츠를 표시한다.
 
-> **NOTE:**
-> The following diagram does not show the detailed contents of the frontend and backend, in order to highlight the changes that pertain to the addition of the specified plugin.
+사용자의 브라우저에서 CircleCI로 가는 요청은 Backstage가 제공하는 프록시 서비스를 거친다. 그렇지 않으면 <https://example.com>에서 제공되는 브라우저 페이지가 <https://circleci.com>에 호스팅된 리소스를 가져오지 못하게 막는 교차 출처 리소스 공유(CORS) 정책 때문에 요청이 차단된다.
 
-![CircleCI plugin talking to proxy talking to SaaS Circle CI](../assets/architecture-overview/simplified-third-party-plugin-architecture.jpeg)
+> **참고:**
+> 다음 다이어그램은 지정한 플러그인을 추가하면서 달라지는 부분을 강조하려고 프론트엔드와 백엔드의 상세 내용은 보여 주지 않는다.
 
-## Package Architecture
+![프록시를 거쳐 SaaS인 CircleCI와 통신하는 CircleCI 플러그인](../assets/architecture-overview/simplified-third-party-plugin-architecture.jpeg)
 
-Backstage relies heavily on NPM packages, both for distribution of libraries, and structuring of code within projects. While the way you structure your Backstage project is up to you, there is a set of established patterns that we encourage you to follow. These patterns can help set up a sound project structure as well as provide familiarity between different Backstage projects.
+<a id="package-architecture"></a>
 
-The following diagram shows an overview of the package architecture of Backstage. It takes the point of view of an individual plugin and all of the packages that it may contain, indicated by the thicker border and italic text. Surrounding the plugin are different package groups which are the different possible interface points of the plugin. Note that not all library package lists are complete as packages have been omitted for brevity.
+## 패키지 아키텍처
 
-![Package architecture](../assets/architecture-overview/package-architecture.drawio.svg)
+Backstage는 라이브러리 배포와 프로젝트 안의 코드 구조화 모두에서 NPM 패키지에 크게 의존한다. Backstage 프로젝트를 어떻게 구성할지는 직접 정하지만, 따르기를 권장하는 확립된 패턴이 있다. 이 패턴은 탄탄한 프로젝트 구조를 만드는 데 도움이 되고, 서로 다른 Backstage 프로젝트 사이에 익숙함도 준다.
 
-### Overview
+다음 다이어그램은 Backstage의 패키지 아키텍처를 개괄한다. 개별 플러그인과 그 플러그인이 담을 수 있는 모든 패키지의 관점에서 그렸으며, 이는 더 굵은 테두리와 이탤릭체로 표시했다. 플러그인을 둘러싼 것은 플러그인이 가질 수 있는 여러 인터페이스 지점인 서로 다른 패키지 그룹이다. 간결함을 위해 패키지를 생략했으므로 모든 라이브러리 패키지 목록이 완전하지는 않다.
 
-The arrows in the diagram above indicate a runtime dependency on the code of the target package. This strict dependency graph only applies to runtime
-`dependencies`, and there may be `devDependencies` that break the rules of this table for the purpose of testing. While there are some arrows that show a dependency on a collection of frontend, backend and isomorphic packages, those still have to abide by important compatibility rules shown in the bottom left.
+![패키지 아키텍처](../assets/architecture-overview/package-architecture.drawio.svg)
 
-The `app` and `backend` packages are the entry points of a Backstage project. The `app` package is the frontend application that brings together a collection of frontend plugins and customizes them to fit an organization, while the `backend` package is the backend service that powers the Backstage application. Worth noting is that there can be more than one instance of each of these packages within a project. Particularly the `backend` packages can benefit from being split up into smaller deployment units that each serve their own purpose with a smaller collection of plugins.
+### 개요
 
-### Plugin Packages
+위 다이어그램의 화살표는 대상 패키지의 코드에 대한 런타임 의존성을 나타낸다. 이 엄격한 의존성 그래프는 런타임 `dependencies`에만 적용되며, 테스트 목적의 `devDependencies`는 이 표의 규칙을 어길 수 있다. 프론트엔드, 백엔드, 아이소모픽 패키지 모음에 의존함을 보여 주는 화살표도 있지만, 이 의존성 역시 왼쪽 아래에 표시된 중요한 호환성 규칙을 따라야 한다.
 
-A typical plugin consists of up to five packages, two frontend ones, two backend, and one isomorphic package. All packages within the plugin must share a common prefix, typically of the form `@<scope>/plugin-<plugin-id>`, but alternatives like `backstage-plugin-<plugin-id>` or `@<scope>/backstage-plugin-<plugin-id>` are also valid. Along with this prefix, each of the packages have their own unique suffix that denotes their role. In addition to these five plugin packages it's also possible for a plugin to have
-additional frontend and backend modules that can be installed to enable optional features. For a full list of suffixes and their roles, see the [Plugin Package Structure ADR](../architecture-decisions/adr011-plugin-package-structure.md).
+`app`과 `backend` 패키지는 Backstage 프로젝트의 진입점이다. `app` 패키지는 프론트엔드 플러그인 모음을 한데 모아 조직에 맞게 사용자 정의하는 프론트엔드 애플리케이션이고, `backend` 패키지는 Backstage 애플리케이션을 구동하는 백엔드 서비스다. 프로젝트 안에 이 패키지들의 인스턴스가 둘 이상 있을 수 있다는 점도 알아 둘 만하다. 특히 `backend` 패키지는 더 적은 플러그인 모음으로 각자의 목적을 수행하는 더 작은 배포 단위로 나누면 이점이 있다.
 
-The `-react`, `-common`, and `-node` plugin packages together form the external library of a plugin. The plugin library enables other plugins to build on top of and extend a plugin, and likewise allows the plugin to depend on and extend other plugins. Because of this, it is preferable that plugin library packages allow duplicate installations of themselves, as you may end up with a mix of versions being installed as dependencies of various plugins. It is also forbidden for plugins to directly import non-library packages from other plugins, all communication between plugins must be handled through libraries and the application itself.
+### 플러그인 패키지
 
-### Frontend Packages
+일반적인 플러그인은 최대 다섯 개의 패키지, 즉 프론트엔드 패키지 두 개, 백엔드 패키지 두 개, 아이소모픽 패키지 한 개로 이루어진다. 플러그인 안의 모든 패키지는 공통 접두사를 공유해야 한다. 보통 `@<scope>/plugin-<plugin-id>` 형태이지만 `backstage-plugin-<plugin-id>`나 `@<scope>/backstage-plugin-<plugin-id>` 같은 대안도 유효하다. 이 접두사와 함께 각 패키지는 역할을 나타내는 고유한 접미사를 가진다. 이 다섯 개의 플러그인 패키지 외에도 플러그인은 선택 기능을 활성화하려고 설치할 수 있는 프론트엔드·백엔드 모듈을 추가로 둘 수 있다. 접미사와 역할의 전체 목록은 [플러그인 패키지 구조 ADR](../architecture-decisions/adr011-plugin-package-structure.md)을 참고한다.
 
-The frontend packages are grouped into two main groups. The first one is "Frontend App Core", which is the set of packages that are only used by the `app` package itself. These packages help build up the core structure of the app as well as provide a foundation for the plugin libraries to rely upon.
+`-react`, `-common`, `-node` 플러그인 패키지는 함께 플러그인의 외부 라이브러리를 이룬다. 플러그인 라이브러리 덕분에 다른 플러그인이 해당 플러그인 위에 구축하고 확장할 수 있으며, 마찬가지로 해당 플러그인도 다른 플러그인에 의존하고 확장할 수 있다. 따라서 여러 플러그인의 의존성으로 여러 버전이 섞여 설치될 수 있으므로, 플러그인 라이브러리 패키지는 자신의 중복 설치를 허용하는 것이 좋다. 플러그인이 다른 플러그인의 비라이브러리 패키지를 직접 import하는 것도 금지된다. 플러그인 사이의 모든 통신은 라이브러리와 애플리케이션 자체를 통해 처리해야 한다.
 
-The second group is the rest of the shared packages, further divided into "Frontend Plugin Core" and "Frontend Libraries". The core packages are considered particularly stable and form the core of the frontend framework. Their most important role is to form the boundary around each plugin and provide a set of tools that helps you combine a collection of plugins into a running application. The rest of the frontend packages are more traditional libraries that serve as building blocks to create plugins.
+### 프론트엔드 패키지
 
-### Backend Packages
+프론트엔드 패키지는 두 개의 주요 그룹으로 나뉜다. 첫 번째는 "Frontend App Core"로, `app` 패키지만 사용하는 패키지 집합이다. 이 패키지는 앱의 핵심 구조를 세우는 데 도움이 되고, 플러그인 라이브러리가 의존하는 기반도 제공한다.
 
-The backend library packages do not currently share a similar plugin architecture as the frontend packages. They are instead simply a collection of building blocks and patterns that help you build backend services. This is however likely to change in the future.
+두 번째 그룹은 나머지 공유 패키지이며, "Frontend Plugin Core"와 "Frontend Libraries"로 다시 나뉜다. 코어 패키지는 특히 안정적이라고 여겨지며 프론트엔드 프레임워크의 핵심을 이룬다. 가장 중요한 역할은 각 플러그인의 경계를 만들고, 플러그인 모음을 실행 중인 애플리케이션으로 결합하도록 돕는 도구 모음을 제공하는 것이다. 나머지 프론트엔드 패키지는 플러그인을 만드는 구성 요소 역할을 하는, 더 전통적인 라이브러리다.
 
-### Common Packages
+### 백엔드 패키지
 
-The common packages are the packages effectively depended on by all other pages. This is a much smaller set of packages but they are also very pervasive. Because the common packages are isomorphic and must execute both in the frontend and backend, they are never allowed to depend on any of the frontend or backend packages.
+백엔드 라이브러리 패키지는 현재 프론트엔드 패키지와 비슷한 플러그인 아키텍처를 공유하지 않는다. 대신 백엔드 서비스를 만드는 데 도움이 되는 구성 요소와 패턴의 모음일 뿐이다. 다만 앞으로 바뀔 가능성이 높다.
 
-The Backstage CLI is in a category of its own and is depended on by virtually all other packages. It's not a library in itself though, and must always be a development dependency only.
+### 공통 패키지
 
-### Deciding where you place your code
+공통 패키지는 사실상 다른 모든 패키지가 의존하는 패키지다. 훨씬 적은 수의 패키지이지만 매우 널리 퍼져 있다. 공통 패키지는 아이소모픽이어서 프론트엔드와 백엔드 양쪽에서 실행되어야 하므로, 프론트엔드나 백엔드 패키지에 의존하는 것이 절대 허용되지 않는다.
 
-It can sometimes be difficult to decide where to place your plugin code. For example, should it go directly in the `-backend` plugin package or in the `-node` package? As a general guideline you should try to keep the exposure of your code as low as possible. If it doesn't need to be public API, it's best to avoid. If you don't need it to be used by other plugins, then keep it directly in the plugin packages.
+Backstage CLI는 별도의 범주에 속하며 사실상 다른 모든 패키지가 이에 의존한다. 그러나 그 자체로는 라이브러리가 아니며 항상 개발 의존성으로만 사용해야 한다.
 
-Below is a chart to help you decide where to place your code.
+### 코드를 둘 위치 정하기
+
+플러그인 코드를 어디에 둘지 정하기 어려울 때가 있다. 예를 들어 `-backend` 플러그인 패키지에 바로 두어야 할지, `-node` 패키지에 두어야 할지 고민할 수 있다. 일반적인 지침으로, 코드의 노출을 가능한 한 낮게 유지해야 한다. 공개 API일 필요가 없다면 공개하지 않는 것이 가장 좋다. 다른 플러그인이 쓸 필요가 없다면 플러그인 패키지에 그대로 둔다.
+
+다음 차트는 코드를 둘 위치를 정하는 데 도움이 된다.
 
 ```mermaid
 flowchart TD
@@ -233,11 +248,13 @@ flowchart TD
   environments -- Yes --> common["Add it to &lt;plugin&gt;-common, but be sure to support both Node.js and web environments"]
 ```
 
-## Cache
+<a id="cache"></a>
 
-The Backstage backend and its built-in plugins are also able to leverage cache stores as a means of improving performance or reliability. Similar to how databases are supported, plugins receive logically separated cache connections, which are powered by [Keyv](https://github.com/lukechilds/keyv) under the hood.
+## 캐시
 
-At this time of writing, Backstage can be configured to use one of five cache stores:
+Backstage 백엔드와 내장 플러그인은 성능이나 안정성을 높이는 수단으로 캐시 저장소도 활용할 수 있다. 데이터베이스를 지원하는 방식과 비슷하게, 플러그인은 논리적으로 분리된 캐시 커넥션을 받으며 이는 내부적으로 [Keyv](https://github.com/lukechilds/keyv)가 구동한다.
+
+이 글을 쓰는 시점에 Backstage는 다음 다섯 가지 캐시 저장소 중 하나를 사용하도록 설정할 수 있다.
 
 - `memory`
 - `memcache`
@@ -245,9 +262,9 @@ At this time of writing, Backstage can be configured to use one of five cache st
 - `valkey`
 - `infinispan`
 
-`memory` is primarily used for local development, for production deployments, we recommend using one of the other cache stores. The right cache store for your Backstage instance will depend on your own run-time constraints and those required of the plugins you're running.
+`memory`는 주로 로컬 개발에 쓰며, 프로덕션 배포에서는 다른 캐시 저장소 중 하나를 사용하기를 권장한다. Backstage 인스턴스에 맞는 캐시 저장소는 자체 런타임 제약과 실행 중인 플러그인이 요구하는 제약에 따라 달라진다.
 
-### Use memory for cache
+### 캐시에 memory 사용
 
 ```yaml
 backend:
@@ -255,7 +272,7 @@ backend:
     store: memory
 ```
 
-### Use memcache for cache
+### 캐시에 memcache 사용
 
 ```yaml
 backend:
@@ -264,7 +281,7 @@ backend:
     connection: user:pass@cache.example.com:11211
 ```
 
-### Use Redis for cache
+### 캐시에 Redis 사용
 
 ```yaml
 backend:
@@ -273,11 +290,11 @@ backend:
     connection: redis://user:pass@cache.example.com:6379
 ```
 
-### Use Infinispan for cache
+### 캐시에 Infinispan 사용
 
-#### Minimal configuration
+#### 최소 설정
 
-- defaults, no `authentication`, expects cache named `cache` and host `127.0.0.1:11222`)
+- 기본값이며 `authentication`이 없고, 이름이 `cache`인 캐시와 호스트 `127.0.0.1:11222`를 기대한다.
 
 ```yaml
 backend:
@@ -285,10 +302,10 @@ backend:
     store: infinispan
 ```
 
-#### Extended configuration
+#### 확장 설정
 
-- Unlike Redis, Infinispan will **not** create the cache for you. It's expected you've configured the cache in your infinispan server prior to configuration here.
-- A full list of configuration items are available: <https://docs.jboss.org/infinispan/hotrod-clients/javascript/1.0/apidocs/module-infinispan.html> including support for backup clusters.
+- Redis와 달리 Infinispan은 캐시를 대신 만들어 주지 **않는다**. 여기서 설정하기 전에 Infinispan 서버에 캐시를 설정해 두었다고 가정한다.
+- 백업 클러스터 지원을 포함한 전체 설정 항목은 <https://docs.jboss.org/infinispan/hotrod-clients/javascript/1.0/apidocs/module-infinispan.html>에서 볼 수 있다.
 
 ```yaml
 backend:
@@ -307,4 +324,4 @@ backend:
         saslMechanism: PLAIN
 ```
 
-Contributions supporting other cache stores are welcome!
+다른 캐시 저장소를 지원하는 기여를 환영한다!

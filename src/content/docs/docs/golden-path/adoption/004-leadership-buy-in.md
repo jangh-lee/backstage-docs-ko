@@ -1,103 +1,94 @@
 ---
-title: Secure leadership investment
+title: 리더십의 투자 확보하기
 slug: docs/golden-path/adoption/leadership-buy-in
-description: Use PoC evidence to request sponsorship and continued investment in Backstage
+description: PoC 근거로 Backstage에 대한 후원과 지속적인 투자를 요청한다
 ---
 
-Leadership investment should follow evidence, not precede it. Bring the PoC
-results to leaders when the adoption group can explain the problem, what the
-experiment changed, what remains uncertain, and why continued work may be
-valuable.
+리더십의 투자는 근거보다 앞서지 말고 근거를 따라와야 한다. 도입 그룹이 문제,
+실험으로 바뀐 것, 아직 불확실한 것, 작업을 계속할 가치가 있는 이유를 설명할 수
+있을 때 PoC 결과를 리더에게 가져간다.
 
-**Decision prompt:** What continued commitment is justified by the evidence?
+**판단 질문:** 근거에 비추어 어느 정도의 지속적인 투입이 타당한가?
 
-## Make the case from PoC evidence
+## PoC 근거로 설득하기
 
-Start with the outcome rather than the portal. Explain:
+포털이 아니라 성과에서 시작한다. 다음을 설명한다.
 
-- who experiences the problem and how often;
-- the current cost in time, handoffs, support work, or risk;
-- what the PoC changed compared with the baseline;
-- what the PoC did not test;
-- what the next stage is expected to teach the organization.
+- 누가 얼마나 자주 그 문제를 겪는지
+- 시간, 인계, 지원 업무, 위험 측면에서 현재 드는 비용
+- 기준선과 비교해 PoC로 바뀐 것
+- PoC가 시험하지 않은 것
+- 다음 단계에서 조직이 배울 것으로 기대하는 것
 
-Daily active users may show reach, but they do not prove that a portal reduced
-onboarding time or removed toil. Use measures that match the original problem,
-supported by direct feedback from participants.
+일일 활성 사용자 수는 도달 범위를 보여 줄 수는 있지만, 포털이 온보딩 시간을
+줄였거나 수고를 없앴다는 증거는 되지 않는다. 원래 문제에 맞는 지표를 쓰고,
+참여자의 직접 피드백으로 뒷받침한다.
 
-## Describe the commitment
+## 필요한 투입 설명하기
 
-Backstage is a framework used to build an internal product. Continued investment
-may require:
+Backstage는 내부 제품을 만드는 데 쓰는 프레임워크다. 지속적인 투자에는 다음이
+필요할 수 있다.
 
-- an executive sponsor who connects the work to wider priorities and removes
-  cross-team blockers;
-- a product team with capacity to research, build, operate, and lead adoption;
-- a technical partner for the shared environment and its integrations;
-- time from participating developers and teams that own source systems;
-- communication, support, security, and governance partners as the audience
-  expands;
-- any required consultation or notification of affected groups, which
-  leadership should check against organizational and local requirements.
+- 작업을 더 넓은 우선순위와 연결하고 팀 간 걸림돌을 없애 주는 경영진 후원자
+- 조사, 개발, 운영, 도입 주도를 감당할 여력이 있는 제품 팀
+- 공유 환경과 그 통합을 맡을 기술 파트너
+- 참여 개발자와 원본 시스템을 소유한 팀의 시간
+- 대상이 넓어질 때 함께할 커뮤니케이션, 지원, 보안, 거버넌스 파트너
+- 영향을 받는 그룹과 필요한 협의나 통지. 리더십이 조직 및 현지 요구 사항에
+  비추어 확인해야 한다.
 
-Do not present these as universal staffing numbers. Show which responsibilities
-exist, who can own them now, and which commitments remain uncertain.
+이를 보편적인 인력 수치처럼 제시하지 않는다. 어떤 책임이 있는지, 지금 누가
+맡을 수 있는지, 어떤 투입이 아직 불확실한지 보여 준다.
 
-## Agree on the next investment
+## 다음 투자 합의하기
 
-Ask leadership to align on:
+리더십에 다음 항목의 합의를 요청한다.
 
-1. **The outcome:** The behavior or result continued work should improve.
-2. **The sponsor:** The leader accountable for organizational support.
-3. **The product team:** The team accountable for the Backstage experience.
-4. **The pilot:** The users, environment, and workflow the next stage will test.
-5. **The evidence:** The measures and feedback that will guide another decision.
-6. **The cost and risks:** The known demands, uncertainties, and accepted
-   tradeoffs.
-7. **The review date:** When leaders and the product team will revisit the
-   investment.
+1. **성과:** 작업을 계속해서 개선해야 할 행동이나 결과.
+2. **후원자:** 조직 차원의 지원을 책임지는 리더.
+3. **제품 팀:** Backstage 경험을 책임지는 팀.
+4. **파일럿:** 다음 단계에서 시험할 사용자, 환경, 워크플로.
+5. **근거:** 다음 결정의 기준이 될 지표와 피드백.
+6. **비용과 위험:** 알려진 요구 사항, 불확실성, 감수하기로 한 트레이드오프.
+7. **검토일:** 리더와 제품 팀이 투자를 다시 검토할 날짜.
 
-Leadership may approve a narrow pilot, request an adjusted approach, or pause
-continued work. Record the reasoning so that the next review starts from the
-same evidence.
+리더십은 범위가 좁은 파일럿을 승인하거나, 접근 방식 조정을 요청하거나, 작업을
+멈출 수 있다. 다음 검토가 같은 근거에서 시작하도록 판단 이유를 기록한다.
 
-## Worked example
+## 예시
 
-The platform PM presents the ownership-discovery PoC. Eight of ten developers
-completed the task in under five minutes, and the median time fell from 15
-minutes to three. The remaining failures came from missing source documentation.
+플랫폼 PM이 소유권 파악 PoC를 발표한다. 개발자 10명 중 8명이 5분 안에 작업을
+마쳤고 중앙값은 15분에서 3분으로 줄었다. 남은 실패는 원본 문서가 없어서
+생겼다.
 
-Leadership funds a product team to evolve the PoC into a shared pilot for 50
-on-call engineers. A VP of Engineering sponsors the work. The pilot will test
-single sign-on, automated ownership ingestion, support demand, and whether users
-return without a guided session. The investment will be reviewed after six
-weeks.
+리더십은 PoC를 온콜 엔지니어 50명을 위한 공유 파일럿으로 발전시킬 제품 팀에
+예산을 배정한다. 엔지니어링 VP가 작업을 후원한다. 파일럿은 싱글 사인온, 소유권
+자동 수집, 지원 요청량, 사용자가 안내 세션 없이도 다시 찾아오는지를 시험한다.
+투자는 6주 뒤에 검토한다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now have an explicit investment decision that names the sponsor,
-product team, technical partner, participating teams, and the evidence the
-shared pilot must produce. Keep the commitment time-bound so its costs, risks,
-and remaining uncertainty can be reviewed.
+이제 후원자, 제품 팀, 기술 파트너, 참여 팀, 공유 파일럿이 내야 할 근거를
+명시한 투자 결정이 있어야 한다. 비용, 위험, 남은 불확실성을 검토할 수 있도록
+투입 기간을 정해 둔다.
 
-Next, [evolve the PoC into a shared pilot](./005-shared-pilot.md).
+다음으로 [PoC를 공유 파일럿으로 발전시킨다](./005-shared-pilot.md).
 
-## Learn from adopters
+## 도입 조직의 사례
 
 ### [Backstage in the board room](https://www.youtube.com/watch?v=kb3F98fKvaQ)
 
-_BackstageCon North America, 2024 · 32:01 video_
+_BackstageCon North America, 2024 · 32:01 영상_
 
-- Frame the portal in terms of strategic alignment and value delivery, not only
-  platform-team efficiency.
-- Bring executive sponsors questions that the catalog can help answer, then
-  connect continued funding to those outcomes.
+- 포털을 플랫폼 팀의 효율만이 아니라 전략적 정렬과 가치 전달 관점에서
+  설명한다.
+- 카탈로그가 답하는 데 도움이 될 질문을 경영진 후원자에게 가져가고, 지속적인
+  예산을 그 성과와 연결한다.
 
 ### [The journey of deploying Backstage in a large organization](https://www.youtube.com/watch?v=l7OQdrUkoVI)
 
-_KubeCon + CloudNativeCon North America, 2025 · 31:32 video_
+_KubeCon + CloudNativeCon North America, 2025 · 31:32 영상_
 
-- Follow an adopter from initial sponsorship and financing through
-  organization-wide adoption.
-- Position the portal as a response to developer cognitive load, then give the
-  product team time to change how developers deliver and manage software.
+- 초기 후원과 재원 확보부터 조직 전체 도입까지 한 도입 조직의 과정을 따라간다.
+- 포털을 개발자의 인지 부하에 대한 해법으로 자리매김하고, 제품 팀이 개발자의
+  소프트웨어 전달·관리 방식을 바꿀 시간을 준다.

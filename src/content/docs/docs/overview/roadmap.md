@@ -1,57 +1,52 @@
 ---
-title: Roadmap
-description: Roadmap of Backstage
+title: 로드맵
+description: Backstage 로드맵
 ---
 
-## The Backstage Roadmap
+## Backstage 로드맵
 
-Backstage is still under rapid development, and this page details the project's
-public roadmap. This not a complete list of all work happening in and around the
-project, it only highlights the highest priority initiatives worked on by the
-core maintainers.
+Backstage는 아직 빠르게 개발 중이며, 이 페이지는 프로젝트의 공개 로드맵을
+설명한다. 프로젝트 안팎에서 진행되는 모든 작업을 담은 목록은 아니고, 핵심
+메인테이너가 진행하는 우선순위가 가장 높은 이니셔티브만 강조한다.
 
-## 2025 Spring Roadmap
+## 2025년 봄 로드맵
 
-The initiatives listed below are planned for release within the next half-year, starting in November 2024. The roadmap is updated every 6 months, and the next update is planned for April 2024.
+아래 이니셔티브는 2024년 11월부터 향후 반년 안에 릴리스하는 것을 목표로 한다. 로드맵은 6개월마다 갱신하며, 다음 갱신은 2024년 4월로 예정되어 있다.
 
-### New Frontend System - Ready for Adoption
+### 새 프론트엔드 시스템 - 도입 준비
 
-The [new frontend system](../frontend-system/index.md) still needs more work, and
-the next milestone is to improve it to the point where there is enough
-confidence in the design to start encouraging adoption in the community. You can
-follow along with this work in the [meta issue](https://github.com/backstage/backstage/issues/19545).
-This milestone also includes reaching and executing [rollout phase 2](https://github.com/backstage/backstage/issues/19545#issuecomment-1766069146).
+[새 프론트엔드 시스템](../frontend-system/index.md)은 아직 보완할 부분이 많다.
+다음 마일스톤은 설계에 충분한 확신이 생겨 커뮤니티에 도입을 권장할 수 있는
+수준까지 개선하는 것이다. 이 작업은
+[메타 이슈](https://github.com/backstage/backstage/issues/19545)에서 따라갈 수 있다.
+이 마일스톤에는 [롤아웃 2단계](https://github.com/backstage/backstage/issues/19545#issuecomment-1766069146)에 도달하고 실행하는 것도 포함된다.
 
-Once the initial milestone is reached, the goal is to also build out broader
-support for the new frontend system in the core plugins.
+첫 마일스톤에 도달하면 코어 플러그인에서 새 프론트엔드 시스템을 더 폭넓게
+지원하는 것도 목표로 한다.
 
-### Rework Pull Request & Issue Process
+### 풀 리퀘스트와 이슈 프로세스 개편
 
-Our current review and issue triage process is centered around either core- or
-project area maintainers. The goal of this initiative is to make it simpler for
-more members of the community to be involved and contribute to this process.
+현재 리뷰와 이슈 분류(triage) 프로세스는 코어 메인테이너나 프로젝트 영역별
+메인테이너 중심이다. 이 이니셔티브의 목표는 더 많은 커뮤니티 구성원이 이
+프로세스에 참여하고 기여하기 쉽게 만드는 것이다.
 
-### Catalog Performance
+### 카탈로그 성능
 
-The goal of this initiative is to improve the performance of the Software
-Catalog, both in terms of speeding up the read API and improving the ingestion
-process.
+이 이니셔티브의 목표는 읽기 API를 빠르게 하고 수집(ingestion) 프로세스를
+개선해 소프트웨어 카탈로그의 성능을 높이는 것이다.
 
-## How to influence the roadmap
+## 로드맵에 영향을 주는 방법
 
-As we evolve Backstage, we want you to contribute actively in the journey to
-define the most effective developer experience in the world.
+Backstage를 발전시키는 과정에서, 세계에서 가장 효과적인 개발자 경험을 정의하는
+여정에 여러분이 적극적으로 참여하기를 바란다.
 
-A roadmap is only useful if it captures real needs. If you have success stories,
-feedback, or ideas, we want to hear from you! If you plan to work (or are
-already working) on a new or existing feature, please let us know, so that we
-can update the roadmap accordingly. We are also happy to share knowledge and
-context that will help your feature land successfully.
+로드맵은 실제 요구를 담아야 쓸모가 있다. 성공 사례, 피드백, 아이디어가 있다면
+알려 주기 바란다. 새 기능이나 기존 기능을 작업할 계획이거나 이미 작업하고
+있다면 로드맵을 그에 맞게 갱신할 수 있도록 알려 달라. 기능이 성공적으로
+반영되도록 돕는 지식과 컨텍스트도 기꺼이 공유한다.
 
-You can also head over to the
 [CONTRIBUTING](https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md)
-guidelines to get started.
+지침에서 시작할 수도 있다.
 
-If you have specific questions about the roadmap, please create an
-[issue](https://github.com/backstage/backstage/issues/new/choose), ping us on
-[Discord](https://discord.gg/backstage-687207715902193673), or [book time](https://spoti.fi/backstageofficehours) with the Spotify team.
+로드맵에 관해 궁금한 점이 있으면 [이슈](https://github.com/backstage/backstage/issues/new/choose)를
+만들거나, [Discord](https://discord.gg/backstage-687207715902193673)에서 문의하거나, Spotify 팀과 [시간을 예약](https://spoti.fi/backstageofficehours)한다.

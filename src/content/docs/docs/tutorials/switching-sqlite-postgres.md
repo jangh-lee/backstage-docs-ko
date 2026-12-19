@@ -1,26 +1,26 @@
 ---
-title: Switching Backstage from SQLite to PostgreSQL
-description: How to get ready for deploying Backstage to production with PostgreSQL
+title: Backstage를 SQLite에서 PostgreSQL로 전환하기
+description: PostgreSQL로 Backstage를 프로덕션에 배포할 준비를 하는 방법
 ---
 
-If your Backstage app uses SQLite, follow this guide to configure a PostgreSQL
-server for production or persistent local development.
+Backstage 앱이 SQLite를 사용한다면, 이 가이드를 따라 프로덕션이나 데이터를 유지하는
+로컬 개발용 PostgreSQL 서버를 설정한다.
 
-Backstage uses the [Knex](https://knexjs.org/) library, making it fairly easy to
-switch between database backends.
+Backstage는 [Knex](https://knexjs.org/) 라이브러리를 사용하므로 데이터베이스 백엔드를
+비교적 쉽게 바꿀 수 있다.
 
-## Install PostgreSQL
+## PostgreSQL 설치
 
-First, add PostgreSQL to your `backend` package:
+먼저 `backend` 패키지에 PostgreSQL을 추가한다.
 
 ```bash title="From your Backstage root directory"
 yarn --cwd packages/backend add pg
 ```
 
-## Add PostgreSQL configuration
+## PostgreSQL 설정 추가
 
-Next, modify `app-config.yaml` in the root folder to add PostgreSQL
-configuration for the backend:
+다음으로 루트 폴더의 `app-config.yaml`을 수정해 백엔드용 PostgreSQL 설정을
+추가한다.
 
 ```yaml title="app-config.yaml"
 backend:
@@ -30,7 +30,7 @@ backend:
     connection: ':memory:'
     # highlight-remove-end
     # highlight-add-start
-    # config options: https://node-postgres.com/apis/client
+    # 설정 옵션: https://node-postgres.com/apis/client
     client: pg
     connection:
       host: ${POSTGRES_HOST}
@@ -38,24 +38,21 @@ backend:
       user: ${POSTGRES_USER}
       password: ${POSTGRES_PASSWORD}
       # https://node-postgres.com/features/ssl
-      # you can set the sslmode configuration option via the `PGSSLMODE` environment variable
-      # see https://www.postgresql.org/docs/current/libpq-ssl.html Table 33.1. SSL Mode Descriptions (e.g. require)
+      # sslmode 설정 옵션은 `PGSSLMODE` 환경 변수로 정할 수 있다
+      # https://www.postgresql.org/docs/current/libpq-ssl.html 의 Table 33.1. SSL Mode Descriptions를 본다(예: require)
       # ssl:
       #   ca: # if you have a CA file and want to verify it you can uncomment this section
       #     $file: <file-path>/ca/server.crt
     # highlight-add-end
 ```
 
-If you have an `app-config.local.yaml` for local development, a similar update
-should be made there. You can set the `POSTGRES_` environment variables prior to
-launching Backstage, or remove the `${...}` values and simply set actual values
-directly for development.
+로컬 개발용 `app-config.local.yaml`이 있다면 그 파일에도 비슷하게 수정해야 한다. Backstage를 실행하기 전에 `POSTGRES_` 환경 변수를 설정하거나, `${...}` 값을 지우고 개발용 실제 값을 직접 넣어도 된다.
 
-The Backstage App is now ready to start up with a PostgreSQL backing database.
+이제 Backstage 앱을 PostgreSQL을 기반 데이터베이스로 삼아 시작할 준비가 끝났다.
 
-### Override default PostgreSQL Database Pool Configuration
+### 기본 PostgreSQL 데이터베이스 풀 설정 덮어쓰기
 
-If you want to override the default connection pool settings then use the below configuration:
+기본 커넥션 풀 설정을 덮어쓰려면 아래 설정을 사용한다.
 
 ```yaml title="app-config.local.yaml"
 backend:
@@ -65,7 +62,7 @@ backend:
     connection: ':memory:'
     # highlight-remove-end
     # highlight-add-start
-    # config options: https://node-postgres.com/apis/client
+    # 설정 옵션: https://node-postgres.com/apis/client
     client: pg
     connection:
       host: ${POSTGRES_HOST}
@@ -73,12 +70,12 @@ backend:
       user: ${POSTGRES_USER}
       password: ${POSTGRES_PASSWORD}
       # https://node-postgres.com/features/ssl
-      # you can set the sslmode configuration option via the `PGSSLMODE` environment variable
-      # see https://www.postgresql.org/docs/current/libpq-ssl.html Table 33.1. SSL Mode Descriptions (e.g. require)
+      # sslmode 설정 옵션은 `PGSSLMODE` 환경 변수로 정할 수 있다
+      # https://www.postgresql.org/docs/current/libpq-ssl.html 의 Table 33.1. SSL Mode Descriptions를 본다(예: require)
       # ssl:
       #   ca: # if you have a CA file and want to verify it you can uncomment this section
       #     $file: <file-path>/ca/server.crt
-    # Refer to Tarn docs for default values on PostgreSQL pool configuration - https://github.com/Vincit/tarn.js
+    # PostgreSQL 풀 설정 기본값은 Tarn 문서를 본다 - https://github.com/Vincit/tarn.js
     knexConfig:
       pool:
         min: 3
@@ -88,33 +85,33 @@ backend:
       # highlight-add-end
 ```
 
-### Using a single database
+### 단일 데이터베이스 사용
 
-By default, each plugin will get its own logical database, to ensure that there's no conflict in table names throughout the plugins that you install and to keep their concerns separate for other use cases further down the line. If you are limited in that you can only make use of a single database, you can use a special option `pluginDivisionMode` with `client: pg` in the config to create separate [PostgreSQL Schemas](https://www.postgresql.org/docs/current/ddl-schemas.html) instead of creating separate databases.
+기본적으로 각 플러그인은 자체 논리 데이터베이스를 받는다. 설치한 플러그인 사이에서 테이블 이름이 충돌하지 않게 하고, 앞으로 다른 유스케이스에서도 각 플러그인의 관심사를 분리하기 위해서다. 데이터베이스를 하나만 쓸 수 있는 제약이 있다면, 설정에서 `client: pg`와 함께 특별한 옵션 `pluginDivisionMode`를 써서 데이터베이스를 따로 만드는 대신 별도의 [PostgreSQL 스키마](https://www.postgresql.org/docs/current/ddl-schemas.html)를 만들 수 있다.
 
-You can enable this using the following config:
+다음 설정으로 활성화한다.
 
 ```yaml
 backend:
   database:
     client: pg
-    pluginDivisionMode: schema # defaults to database, but changing this to schema means plugins will be given their own schema (in the specified/default database)
+    pluginDivisionMode: schema # 기본값은 database다. schema로 바꾸면 플러그인마다 (지정한 데이터베이스나 기본 데이터베이스 안에) 자기 스키마를 받는다
 ```
 
-If you need to avoid conflicts with existing schemas in your database, you can add a prefix to all plugin schema names:
+데이터베이스에 이미 있는 스키마와 충돌을 피해야 한다면 모든 플러그인 스키마 이름에 접두사를 붙일 수 있다.
 
 ```yaml
 backend:
   database:
     client: pg
     pluginDivisionMode: schema
-    schemaPrefix: 'backstage_' # defaults to empty string
+    schemaPrefix: 'backstage_' # 기본값은 빈 문자열
 ```
 
-This will create schemas named `backstage_catalog`, `backstage_auth`, and so on. The combined schema name must not exceed 63 bytes.
+이렇게 하면 `backstage_catalog`, `backstage_auth` 같은 이름의 스키마가 만들어진다. 접두사를 합친 스키마 이름은 63바이트를 넘으면 안 된다.
 
-:::caution[Existing Deployments]
+:::caution[기존 배포]
 
-Enabling `schemaPrefix` on an existing deployment creates new prefixed schemas and does not migrate data from existing non-prefixed schemas. This configuration is intended for new deployments or to avoid conflicts with existing schemas in your database. If you enable this on an existing Backstage instance, your data will remain in the original non-prefixed schemas while Backstage uses the new prefixed schemas.
+기존 배포에서 `schemaPrefix`를 활성화하면 접두사가 붙은 새 스키마가 만들어지며, 접두사가 없는 기존 스키마의 데이터는 마이그레이션되지 않는다. 이 설정은 새 배포용이거나 데이터베이스의 기존 스키마와 충돌을 피하기 위한 것이다. 기존 Backstage 인스턴스에서 활성화하면 데이터는 접두사 없는 원래 스키마에 그대로 남고, Backstage는 접두사가 붙은 새 스키마를 사용한다.
 
 :::

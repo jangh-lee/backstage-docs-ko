@@ -1,15 +1,15 @@
 ---
-title: Plugin Metadata Service
-description: Documentation for the Plugin Metadata service
+title: 플러그인 메타데이터 서비스
+description: 플러그인 메타데이터(Plugin Metadata) 서비스 문서
 sidebar:
-  label: Plugin Metadata
+  label: 플러그인 메타데이터
 ---
 
-This service allows you to query for metadata about the current plugin. In particular, this service is used by other plugin-scoped services, if they need to know what the ID is of the plugin that they are being instantiated for.
+이 서비스로 현재 플러그인의 메타데이터를 조회할 수 있다. 특히 플러그인 범위의 다른 서비스가 자신을 인스턴스화하는 대상 플러그인의 ID를 알아야 할 때 이 서비스를 사용한다.
 
-## Using the service
+## 서비스 사용하기
 
-The following example shows a fake plugin-scoped service which wants to know what plugin it "belongs" to.
+다음 예시는 자신이 어느 플러그인에 "속하는지" 알고 싶어 하는 가상의 플러그인 범위 서비스를 보여 준다.
 
 ```ts
 import {

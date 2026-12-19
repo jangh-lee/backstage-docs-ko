@@ -1,28 +1,24 @@
 ---
-title: Integrating with Notifications
+title: 알림과 통합
 slug: docs/golden-path/plugins/integrations/notifications
-description: Send TODO reminders to a Component's current owners
+description: Component의 현재 소유자에게 TODO 리마인더 보내기
 sidebar:
-  label: Notifications
+  label: 알림
 ---
 
-## Notifications
+## 알림
 
-### What are Backstage Notifications?
+### Backstage 알림이란?
 
-[Backstage Notifications](../../../notifications/index.md#about-notifications)
-gives each user an in-app inbox. A backend plugin can ask the Notifications
-system to place a message in that inbox.
+[Backstage 알림](../../../notifications/index.md#about-notifications)은 사용자마다 앱 내 받은 편지함을 제공한다.
+백엔드 플러그인은 알림 시스템에 그 받은 편지함에 메시지를 넣어 달라고 요청할 수 있다.
 
-The plugin chooses the message and its
-[recipients](../../../notifications/index.md#about-notifications). A recipient
-can be one person or a Group from the Software Catalog. When a plugin sends a
-notification to a Group, the Notifications system delivers it to the users who
-belong to that Group.
+플러그인이 메시지와 [수신자](../../../notifications/index.md#about-notifications)를 정한다.
+수신자는 한 사람이거나 소프트웨어 카탈로그의 Group일 수 있다.
+플러그인이 Group에 알림을 보내면 알림 시스템이 그 Group에 속한 사용자에게 전달한다.
 
-In this guide, the todo plugin sends a reminder when a TODO reaches its due
-time. It finds the Component named by `todo.forEntityRef`, reads which Groups
-own that Component, and sends the reminder to those Groups:
+이 가이드에서 todo 플러그인은 TODO가 기한이 되면 리마인더를 보낸다.
+`todo.forEntityRef`가 가리키는 Component를 찾고, 그 Component를 소유한 Group을 읽어 그 Group들에 리마인더를 보낸다.
 
 ```text
 TODO reaches its due time
@@ -31,40 +27,39 @@ TODO reaches its due time
   -> send the reminder to those Groups
 ```
 
-The TODO stores the Component reference, but it does not store the Component's
-owner or the Group's members. The todo plugin looks up that information when it
-sends the reminder. If ownership changes, the next reminder goes to the new
-owning Group.
+TODO는 Component 참조를 저장하지만 Component의 소유자나 Group의 구성원은 저장하지 않는다.
+todo 플러그인은 리마인더를 보낼 때 그 정보를 조회한다.
+소유권이 바뀌면 다음 리마인더는 새 소유 Group에 간다.
 
-## Sending owner-group reminders
+## 소유 Group에 리마인더 보내기
 
-### Prerequisites
+### 사전 준비
 
-Before starting:
+시작하기 전에 다음을 확인한다.
 
-- Complete [Search](003-search.md).
-- Have a component with an `ownedBy` relation to a Group.
+- [검색](003-search.md)을 마친다.
+- Group에 대한 `ownedBy` 관계가 있는 컴포넌트를 준비한다.
 
-### What to expect
+### 진행 내용
 
-You will:
+다음 작업을 한다.
 
-1. Add a due time and a "reminder sent" time to each TODO.
-2. Allow callers to provide a due time when they create a TODO.
-3. Run a [scheduled task](../../../backend-system/core-services/scheduler.md) that finds TODOs whose reminders are due.
-4. Ask the Catalog which Groups currently own each TODO's Component.
-5. Send a notification to those Groups.
-6. Check the reminder in the Backstage inbox.
+1. 각 TODO에 기한과 "리마인더 전송" 시각을 추가한다.
+2. TODO를 만들 때 호출자가 기한을 지정할 수 있게 한다.
+3. 리마인더 기한이 된 TODO를 찾는 [스케줄 태스크](../../../backend-system/core-services/scheduler.md)를 실행한다.
+4. 각 TODO의 Component를 현재 어떤 Group이 소유하는지 카탈로그에 묻는다.
+5. 그 Group에 알림을 보낸다.
+6. Backstage 받은 편지함에서 리마인더를 확인한다.
 
-Install the Notifications service package:
+알림 서비스 패키지를 설치한다.
 
 ```shell
 yarn workspace @internal/backstage-plugin-todo-backend add @backstage/plugin-notifications-node
 ```
 
-### Step 1: Persist reminder state
+### 1단계: 리마인더 상태 저장
 
-Add a due time and the time at which the reminder was sent:
+기한과 리마인더를 보낸 시각을 추가한다.
 
 ```js title="plugins/todo-backend/migrations/<timestamp>_todo_reminders.js"
 exports.up = async knex => {
@@ -82,7 +77,7 @@ exports.down = async knex => {
 };
 ```
 
-Carry the fields through the service and database row types:
+서비스와 데이터베이스 행 타입에 필드를 추가한다.
 
 ```diff title="plugins/todo-backend/src/services/TodoListService.ts"
  export interface TodoItem {
@@ -106,7 +101,7 @@ Carry the fields through the service and database row types:
  }
 ```
 
-Update the row mappers in the same file so writes and reads carry both fields:
+같은 파일의 행 매퍼를 갱신해 쓰기와 읽기에서 두 필드를 모두 다루게 한다.
 
 ```diff title="plugins/todo-backend/src/services/TodoListService.ts"
  private toDatabaseRow(todo: TodoItem): TodoDatabaseRow {
@@ -134,8 +129,8 @@ Update the row mappers in the same file so writes and reads carry both fields:
  }
 ```
 
-PostgreSQL returns timestamp columns as `Date` objects, while SQLite returns
-strings. Add a helper next to the mappers that always produces an ISO string:
+PostgreSQL은 타임스탬프 컬럼을 `Date` 객체로, SQLite는 문자열로 반환한다.
+매퍼 옆에 항상 ISO 문자열을 만들어 주는 헬퍼를 추가한다.
 
 ```ts title="plugins/todo-backend/src/services/TodoListService.ts"
 function toIsoString(value: string | Date | null): string | undefined {
@@ -143,12 +138,12 @@ function toIsoString(value: string | Date | null): string | undefined {
 }
 ```
 
-`reminderSentAt` prevents duplicate reminders. It stays empty until
-Notifications accepts the reminder, then records when it was sent.
+`reminderSentAt`은 리마인더가 중복되는 것을 막는다.
+알림이 리마인더를 받아들일 때까지 비어 있다가, 받아들이면 보낸 시각을 기록한다.
 
-### Step 2: Accept a due time
+### 2단계: 기한 받기
 
-Extend the create request and service input:
+생성 요청과 서비스 입력을 확장한다.
 
 ```diff title="plugins/todo-backend/src/router.ts"
  const todoSchema = z.object({
@@ -178,11 +173,11 @@ Extend the create request and service input:
    };
 ```
 
-The TODO frontend remains read-only in this walkthrough. You will send `dueAt`
-to the existing create route from the terminal during verification. Scaffolder
-will become a second caller in the next guide.
+이 따라 하기에서 TODO 프론트엔드는 계속 읽기 전용이다.
+확인 단계에서 터미널로 기존 생성 라우트에 `dueAt`을 보낸다.
+다음 가이드에서는 스캐폴더가 두 번째 호출자가 된다.
 
-Add the queries used by the scheduled task:
+스케줄 태스크가 사용하는 쿼리를 추가한다.
 
 ```ts title="plugins/todo-backend/src/services/TodoListService.ts"
 async findDueReminders(options: { now: Date }): Promise<TodoItem[]> {
@@ -202,16 +197,16 @@ async markReminderSent(request: { id: string; sentAt: Date }): Promise<void> {
 }
 ```
 
-### Step 3: Add the scheduled task
+### 3단계: 스케줄 태스크 추가
 
-Depend on the services needed to find current ownership and send the reminder:
+현재 소유권을 찾고 리마인더를 보내는 데 필요한 서비스에 의존하게 한다.
 
 ```ts title="plugins/todo-backend/src/plugin.ts"
 import { notificationService } from '@backstage/plugin-notifications-node';
 import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { fireDueTodoReminders } from './reminders/fireDueTodoReminders';
 
-// Inside env.registerInit:
+// env.registerInit 안에서:
 deps: {
   auth: coreServices.auth,
   catalog: catalogServiceRef,
@@ -219,7 +214,7 @@ deps: {
   notifications: notificationService,
   scheduler: coreServices.scheduler,
   todoList: todoListServiceRef,
-  // ...existing dependencies
+  // ...기존 의존성
 },
 async init({ auth, catalog, logger, notifications, scheduler, todoList }) {
   await scheduler.scheduleTask({
@@ -236,16 +231,16 @@ async init({ auth, catalog, logger, notifications, scheduler, todoList }) {
       }),
   });
 
-  // ...register the router
+  // ...라우터 등록
 }
 ```
 
-The one-minute interval makes the walkthrough quick to test. A production app
-can run the task less often if reminders do not need to arrive immediately.
+1분 간격은 따라 하기를 빠르게 테스트하기 위한 값이다.
+프로덕션 앱에서 리마인더가 바로 도착할 필요가 없다면 태스크를 더 드물게 실행해도 된다.
 
-### Step 4: Resolve owners and send
+### 4단계: 소유자 확인과 전송
 
-Create the scheduled task implementation:
+스케줄 태스크 구현을 만든다.
 
 ```ts title="plugins/todo-backend/src/reminders/fireDueTodoReminders.ts"
 import type { AuthService, LoggerService } from '@backstage/backend-plugin-api';
@@ -313,24 +308,20 @@ export async function fireDueTodoReminders(options: {
 }
 ```
 
-Add `logger: coreServices.logger` to the plugin dependencies and pass it to
-`fireDueTodoReminders` along with the other services.
+`logger: coreServices.logger`를 플러그인 의존성에 추가하고 다른 서비스와 함께 `fireDueTodoReminders`에 전달한다.
 
-Send the owning Group references directly to Notifications. The todo plugin
-does not need to look up each person in those Groups; Notifications does that
-work. If several owning Groups contain the same person, that person still
-receives the notification only once.
+소유 Group 참조를 알림에 그대로 보낸다.
+todo 플러그인이 그 Group의 구성원을 한 명씩 조회할 필요는 없다.
+그 일은 알림이 한다.
+소유 Group 여러 곳에 같은 사람이 속해 있어도 그 사람은 알림을 한 번만 받는다.
 
-The `scope` value gives this reminder a stable identity. If the scheduled task
-tries to send the same reminder again, Notifications updates the existing
-notification instead of adding a duplicate to the inbox.
+`scope` 값은 이 리마인더에 고정된 식별자를 준다.
+스케줄 태스크가 같은 리마인더를 다시 보내려 하면, 알림은 받은 편지함에 중복 항목을 추가하지 않고 기존 알림을 갱신한다.
 
-### Step 5: Verify the reminder
+### 5단계: 리마인더 확인
 
-1. Configure the owner identity from the Permissions guide and restart
-   Backstage.
-2. Choose a Component owned by that identity, then create a TODO that is due in
-   two minutes:
+1. 권한 가이드의 소유자 아이덴티티를 설정하고 Backstage를 다시 시작한다.
+2. 그 아이덴티티가 소유한 Component를 골라, 2분 뒤가 기한인 TODO를 만든다.
 
    ```shell
    ENTITY_REF=component:default/example-website
@@ -346,36 +337,27 @@ notification instead of adding a duplicate to the inbox.
        '{title: "Review onboarding docs", entityRef: $entityRef, dueAt: $dueAt}')"
    ```
 
-   Replace `ENTITY_REF` with the Component you chose.
+   `ENTITY_REF`를 고른 Component로 바꾼다.
 
-3. Confirm the TODO appears on the Component's **Todos** tab and in Search.
-4. Wait for the scheduled task, then open the Notifications inbox.
-5. Confirm one reminder appears and links back to the Component's **Todos** tab.
-6. Wait through another scheduled run and confirm no duplicate appears.
-7. Switch to the non-owner identity from the Permissions guide and confirm the
-   TODO is not visible through its link.
+3. TODO가 Component의 **Todos** 탭과 검색에 나타나는지 확인한다.
+4. 스케줄 태스크가 실행될 때까지 기다린 뒤 알림 받은 편지함을 연다.
+5. 리마인더가 하나 나타나고 Component의 **Todos** 탭으로 연결되는지 확인한다.
+6. 스케줄 실행이 한 번 더 지나도록 기다려 중복 항목이 생기지 않는지 확인한다.
+7. 권한 가이드의 소유자가 아닌 아이덴티티로 바꿔, 링크로 TODO가 보이지 않는지 확인한다.
 
-To verify current ownership, change the component's owner in its descriptor and
-refresh the Catalog before creating another due TODO. The next reminder should
-go to the new owning Group because no owner ref is stored on the TODO.
+현재 소유권을 확인하려면 컴포넌트의 디스크립터에서 소유자를 바꾸고 카탈로그를 갱신한 뒤 기한이 있는 TODO를 하나 더 만든다.
+TODO에는 소유자 참조가 저장되어 있지 않으므로 다음 리마인더는 새 소유 Group에 가야 한다.
 
-### What you did
+### 정리
 
-You added due times to TODOs and a scheduled task that finds reminders when they
-become due. Before sending a reminder, the task asks the Catalog which Groups
-currently own the Component, then sends one inbox notification that links back
-to the Component's **Todos** tab.
+TODO에 기한을 추가하고, 기한이 된 리마인더를 찾는 스케줄 태스크를 추가했다.
+태스크는 리마인더를 보내기 전에 카탈로그에 Component를 현재 소유한 Group을 묻고, Component의 **Todos** 탭으로 연결되는 받은 편지함 알림을 하나 보낸다.
 
-Future reminders follow Catalog ownership changes, and repeated runs do not
-create duplicate notifications.
+이후 리마인더는 카탈로그의 소유권 변경을 따르고, 반복 실행해도 중복 알림이 생기지 않는다.
 
-## Further reading
+## 더 읽을거리
 
-This guide covers the common case: sending an in-app notification from a
-backend plugin. For email or Slack delivery, notification preferences, and
-messages sent by systems outside Backstage, continue with the specialized
-[Notifications usage](../../../notifications/usage.md) and
-[processor](../../../notifications/processors.md) guides.
+이 가이드는 백엔드 플러그인에서 앱 내 알림을 보내는 일반적인 경우를 다룬다.
+이메일이나 Slack 전달, 알림 설정, Backstage 밖 시스템이 보내는 메시지는 [알림 사용법](../../../notifications/usage.md)과 [프로세서](../../../notifications/processors.md) 가이드에서 이어서 다룬다.
 
-Continue to [Scaffolder](005-scaffolder.md) to seed owner-visible onboarding
-TODOs from a Software Template.
+[스캐폴더](005-scaffolder.md)에서는 소프트웨어 템플릿으로 소유자에게 보이는 온보딩 TODO를 만든다.

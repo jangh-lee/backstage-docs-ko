@@ -1,201 +1,189 @@
 ---
-title: "Release & Versioning Policy"
-description: The process and policy for releasing and versioning Backstage
+title: "릴리스와 버전 관리 정책"
+description: Backstage 릴리스와 버전 관리의 절차와 정책
 ---
 
-The Backstage project is comprised of a set of software components that together
-form the Backstage platform. These components are both plugins as well as core
-platform libraries and tools. Each component is distributed as a collection of
-[packages](<https://en.wikipedia.org/wiki/Npm_(software)>), which in the end is
-what you end up consuming as an adopter of Backstage.
+Backstage 프로젝트는 여러 소프트웨어 컴포넌트로 이루어지며, 이 컴포넌트들이
+함께 Backstage 플랫폼을 구성한다. 컴포넌트에는 플러그인뿐 아니라 핵심 플랫폼
+라이브러리와 도구도 포함된다. 각 컴포넌트는
+[패키지](<https://en.wikipedia.org/wiki/Npm_(software)>) 모음으로 배포되며,
+Backstage를 도입한 조직이 실제로 사용하는 것은 이 패키지이다.
 
-The number of Backstage packages that build up an application can be quite
-large, in the order of hundreds, with just the core platform packages being
-counted in the dozen. This creates a challenge for the integrators of a
-Backstage project, as there are a lot of moving parts and pieces to keep up to
-date.
+애플리케이션을 구성하는 Backstage 패키지는 수백 개에 이를 만큼 많을 수 있고,
+핵심 플랫폼 패키지만 해도 수십 개이다. 따라서 Backstage 프로젝트의 통합 담당자는
+최신 상태로 유지해야 할 요소가 많다는 어려움을 겪는다.
 
-Our solution to this is collecting our most used components and their packages
-into an umbrella version that we call a Backstage release. Each release is a
-collection of packages at specific versions that have been verified to work
-together. Think of it as a toolbox that comes with batteries included, but you
-can always add more plugins and libraries from the open source ecosystem as well
-as build your own.
+이를 해결하려고 가장 많이 쓰는 컴포넌트와 패키지를 모아 Backstage 릴리스라는
+상위 버전으로 묶는다. 각 릴리스는 함께 동작하는 것이 검증된 특정 버전의 패키지
+모음이다. 필요한 것이 다 들어 있는 도구 상자라고 생각하면 된다. 물론 오픈 소스
+생태계의 플러그인과 라이브러리를 더 추가하거나 직접 만들 수도 있다.
 
-## Release Lines
+## 릴리스 라인
 
-The Backstage project is structured around two different release lines, a
-primary "main" release line, and a "next" release line that serves as a preview
-and pre-release of the next main-line release. Each of these release lines have
-their own release cadence and versioning policy.
+Backstage 프로젝트는 두 가지 릴리스 라인으로 운영된다. 하나는 주 릴리스 라인인
+"main"이고, 다른 하나는 다음 main 릴리스의 미리 보기와 사전 릴리스 역할을 하는
+"next" 릴리스 라인이다. 두 릴리스 라인은 각각 고유한 릴리스 주기와 버전 관리
+정책이 있다.
 
-## Main Release Line
+## 메인 릴리스 라인
 
-Release cadence: Monthly, specifically on the Tuesday before the third Wednesday of each month. The first release took place in March 2022.
+릴리스 주기: 매월, 구체적으로 매월 셋째 수요일 전의 화요일. 첫 릴리스는 2022년 3월에 있었다.
 
-The main release line is versioned with a major, minor and patch version but
-does **not** adhere to [semver](https://semver.org). The version format is
-`<major>.<minor>.<patch>`, for example `1.3.0`.
+main 릴리스 라인은 메이저, 마이너, 패치 버전으로 버전을 매기지만
+[semver](https://semver.org)를 따르지 **않는다**. 버전 형식은
+`<major>.<minor>.<patch>`이며, 예를 들면 `1.3.0`이다.
 
-An increment of the major version denotes a significant improvement or change to
-the Backstage platform. It may come with a large new set of features, or a
-switch in the product direction. These will be few and far between, and do not
-have any set cadence. Policy-wise they are no different than a minor release.
+메이저 버전을 올리는 것은 Backstage 플랫폼의 중대한 개선이나 변화를 뜻한다.
+대규모 신규 기능 모음이나 제품 방향의 전환이 따를 수 있다. 메이저 버전 상승은
+드물고 정해진 주기가 없다. 정책상으로는 마이너 릴리스와 다르지 않다.
 
-Each regularly scheduled release will bring an increment to the minor version,
-as long as it is not a major release. Each new minor version can contain new
-functionality, breaking changes, and bug fixes, according the
-[versioning policy](#release-versioning-policy).
+정기 릴리스는 메이저 릴리스가 아닌 한 마이너 버전을 올린다. 새 마이너 버전에는
+[버전 관리 정책](#릴리스-버전-관리-정책)에 따라 새 기능, 호환성을 깨는 변경,
+버그 수정이 들어갈 수 있다.
 
-Patch versions will only be released to address critical bug fixes. They are not
-bound to the regular cadence and are instead released whenever needed.
+패치 버전은 치명적인 버그를 수정할 때만 릴리스한다. 정기 주기에 묶이지 않고
+필요할 때마다 릴리스한다.
 
-## Next Release Line
+## Next 릴리스 라인
 
-Release cadence: Weekly, specifically on Tuesdays.
+릴리스 주기: 매주, 구체적으로 화요일.
 
-The next release line is a weekly release of the project. Consuming these
-releases gives you early access to upcoming functionality in Backstage. There
-are however fewer guarantees around breaking changes in these releases, where
-moving from one release to the next may introduce significant breaking changes.
+next 릴리스 라인은 프로젝트의 주간 릴리스이다. 이 릴리스를 사용하면 Backstage의
+다가오는 기능을 미리 쓸 수 있다. 다만 이 릴리스는 호환성을 깨는 변경에 대한
+보장이 적어서, 한 릴리스에서 다음 릴리스로 옮길 때 호환성을 크게 깨는 변경이
+생길 수 있다.
 
-## Release Versioning Policy
+## 릴리스 버전 관리 정책
 
-The following versioning policy applies to the main-line releases only.
+다음 버전 관리 정책은 main 릴리스에만 적용된다.
 
-- Breaking changes in Packages that have reached version `>=1.0.0` will only be
-  done when necessary and with the goal of having minimal impact. When possible,
-  there will always be a deprecation path for a breaking change.
-- Security fixes **may** be backported to older releases based on the simplicity
-  of the upgrade path, and the severity of the vulnerability. Vulnerabilities
-  with a severity of `high` or `critical` will always be backported to releases
-  for the last 6 months if feasible.
-- Bug reports are valid only if reproducible in the most recent release, and bug
-  fixes are only applied to the next release.
-- We will do our best to adhere to this policy.
+- 버전이 `>=1.0.0`에 이른 패키지의 호환성을 깨는 변경은 필요할 때만 하며, 영향을
+  최소화하는 것을 목표로 한다. 가능하면 호환성을 깨는 변경에는 항상 사용 중단
+  (deprecated) 경로를 둔다.
+- 보안 수정은 업그레이드 경로의 단순함과 취약점의 심각도에 따라 이전 릴리스로
+  백포트**할 수 있다**. 심각도가 `high`나 `critical`인 취약점은 가능하면 항상
+  최근 6개월 동안의 릴리스로 백포트한다.
+- 버그 보고는 가장 최근 릴리스에서 재현될 때만 유효하며, 버그 수정은 다음
+  릴리스에만 적용한다.
+- 이 정책을 지키도록 최선을 다한다.
 
-### Skew Policy
+### 스큐 정책
 
-In order for Backstage to function properly the following versioning rules must
-be followed. The rules are referring to the
-[Package Architecture](https://backstage.io/docs/overview/architecture-overview#package-architecture).
+Backstage가 제대로 동작하려면 다음 버전 규칙을 따라야 한다. 이 규칙은
+[패키지 아키텍처](https://backstage.io/docs/overview/architecture-overview#package-architecture)를
+기준으로 한다.
 
-- The versions of all packages for each of the "App Core" groups must be from the
-  same Backstage release.
-- For each frontend and backend setup, the "App Core" packages must be ahead of or on the same Backstage release as the "Plugin Core" packages, including transitive dependencies of all installed plugins and modules.
-- For any given plugin, the versions of all packages from the "Plugin Core" and
-  "Library" groups must be from the same Backstage release.
-- Frontend plugins with a corresponding backend plugin should be from the same
-  release. The update to the backend plugin **MUST** be deployed before or
-  together with the update to the frontend plugin.
+- 각 "App Core" 그룹에 속한 모든 패키지의 버전은 같은 Backstage 릴리스의 것이어야
+  한다.
+- 프론트엔드와 백엔드 구성마다 "App Core" 패키지는 설치된 모든 플러그인과 모듈의 전이 의존성을 포함해 "Plugin Core" 패키지와 같거나 더 새로운 Backstage 릴리스여야 한다.
+- 어떤 플러그인이든 "Plugin Core"와 "Library" 그룹의 모든 패키지 버전은 같은
+  Backstage 릴리스의 것이어야 한다.
+- 대응하는 백엔드 플러그인이 있는 프론트엔드 플러그인은 같은 릴리스여야 한다.
+  백엔드 플러그인의 업데이트는 프론트엔드 플러그인의 업데이트보다 먼저 또는
+  함께 배포해야 **한다**.
 
-It is allowed and often expected that the "Plugin Core" and "Library" packages
-are from older releases than the "App Core" packages. It is also allowed to have
-duplicate installations of the "Plugin Core" and "Library" packages. This is all
-to make sure that upgrading Backstage is as smooth as possible and allows for
-more flexibility across the entire plugin ecosystem.
+"Plugin Core"와 "Library" 패키지가 "App Core" 패키지보다 이전 릴리스인 것은
+허용되며 흔히 있는 일이다. "Plugin Core"와 "Library" 패키지를 중복 설치하는 것도
+허용된다. 이는 모두 Backstage 업그레이드를 최대한 매끄럽게 하고 플러그인 생태계
+전체에서 유연성을 높이기 위한 것이다.
 
-## Package Versioning Policy
+<a id="package-versioning-policy"></a>
 
-Every individual package is versioned according to [semver](https://semver.org).
-This versioning is completely decoupled from the Backstage release versioning,
-meaning you might for example have `@backstage/core-plugin-api` version `3.1.4`
-be part of the `1.12` Backstage release.
+## 패키지 버전 관리 정책
 
-The following versioning policy applies to all packages:
+개별 패키지는 모두 [semver](https://semver.org)에 따라 버전을 매긴다. 이 버전
+관리는 Backstage 릴리스 버전과 완전히 분리되어 있다. 예를 들어
+`@backstage/core-plugin-api` 버전 `3.1.4`가 Backstage `1.12` 릴리스에 포함될 수
+있다.
 
-- Breaking changes are noted in the changelog, and documentation is updated.
-- Breaking changes are prefixed with `**BREAKING**:` in the changelog.
-- All public exports are considered stable and will have an entry in the
-  changelog.
-- Breaking changes are recommended to document a clear upgrade path in the
-  changelog. This may be omitted for newly introduced or unstable packages.
+다음 버전 관리 정책은 모든 패키지에 적용된다.
 
-For packages at version `1.0.0` or above, the following policy also applies:
+- 호환성을 깨는 변경은 변경 로그에 기록하고 문서를 갱신한다.
+- 호환성을 깨는 변경은 변경 로그에서 `**BREAKING**:` 접두사를 붙인다.
+- 모든 공개 export는 안정적인 것으로 보며 변경 로그에 항목을 둔다.
+- 호환성을 깨는 변경은 변경 로그에 명확한 업그레이드 경로를 문서화하기를
+  권장한다. 새로 도입했거나 안정적이지 않은 패키지는 생략할 수 있다.
 
-- All exports are marked with a [release stage](#release-stages).
-- Breaking changes to stable exports include a deprecation phase if possible.
-  The deprecation must have been released for at least one mainline release
-  before it can be removed.
-- The release of breaking changes document a clear upgrade path in the
-  changelog, both when deprecations are introduced and when they are removed.
-- Breaking changes to `@alpha` or `@beta` exports must result in at least a minor
-  version bump, and may be done without a deprecation period.
+버전이 `1.0.0` 이상인 패키지에는 다음 정책도 적용된다.
 
-### Changes that are Not Considered Breaking
+- 모든 export에는 [릴리스 단계](#릴리스-단계)를 표시한다.
+- 안정적인 export의 호환성을 깨는 변경에는 가능하면 사용 중단 단계를 둔다.
+  사용 중단은 제거하기 전에 최소한 main 릴리스 한 번 동안 릴리스되어야 한다.
+- 호환성을 깨는 변경을 릴리스할 때는 사용 중단을 도입할 때와 제거할 때 모두
+  변경 로그에 명확한 업그레이드 경로를 문서화한다.
+- `@alpha`나 `@beta` export의 호환성을 깨는 변경은 최소한 마이너 버전을 올려야
+  하며, 사용 중단 기간 없이 할 수 있다.
 
-There are a few changes that would typically be considered breaking changes, but
-that we make exceptions for. This is both to be able to evolve the project more
-rapidly, also because the alternative ends up having a bigger impact on users.
+### 호환성을 깨는 변경으로 보지 않는 변경
 
-For all Utility APIs and Backend Services that _have_ a built-in implementation,
-we only consider the API stability for consumers of those interfaces. This means
-that it is not considered a breaking change to break the contract for producers
-of the interface.
+보통은 호환성을 깨는 변경으로 여기지만 예외로 두는 변경이 몇 가지 있다. 프로젝트를
+더 빠르게 발전시키기 위해서이고, 그렇지 않으면 사용자에게 더 큰 영향을 주기
+때문이기도 하다.
 
-Changes that fall under the above rule, must be marked with
-`**BREAKING PRODUCERS**:` in the changelog.
+내장 구현이 _있는_ 모든 유틸리티 API와 백엔드 서비스는 해당 인터페이스를 쓰는
+소비자 기준으로만 API 안정성을 따진다. 즉 인터페이스를 구현하는 생산자의 계약을
+깨는 것은 호환성을 깨는 변경으로 보지 않는다.
 
-For any case of dependency injection, it is not considered a breaking change to
-add a dependency on a Utility API or Backend Service that is provided by the
-framework. This includes any dependency that is provided by the
-`@backstage/app-defaults` and `@backstage/backend-defaults` packages.
+위 규칙에 해당하는 변경은 변경 로그에 `**BREAKING PRODUCERS**:`로 표시해야 한다.
 
-### Release Stages
+의존성 주입의 모든 경우에, 프레임워크가 제공하는 유틸리티 API나 백엔드 서비스에
+대한 의존성을 추가하는 것은 호환성을 깨는 변경으로 보지 않는다. 여기에는
+`@backstage/app-defaults`와 `@backstage/backend-defaults` 패키지가 제공하는 모든
+의존성이 포함된다.
 
-The release stages(`@alpha`, `@beta` `@public`) refers to the
-[TSDoc](https://tsdoc.org/) documentation tag of the export, and are also
-visible in the API report of each package.
+### 릴리스 단계
 
-Backstage uses three stages to indicate the stability for each individual
-package export.
+릴리스 단계(`@alpha`, `@beta`, `@public`)는 export의 [TSDoc](https://tsdoc.org/)
+문서 태그를 가리키며, 각 패키지의 API 리포트에도 나타난다.
 
-- `@public` - considered stable and are available in the main package entry
-  point.
-- `@beta` - Not visible in the main package entry point, beta exports must be
-  accessed via `<package-name>/beta` or `<package-name>/alpha` imports.
-- `@alpha` - here be dragons. Not visible in the main package entry point, alpha
-  exports must be accessed via `<package-name>/alpha` imports.
+Backstage는 패키지의 개별 export마다 안정성을 나타내는 세 단계를 쓴다.
 
-## Node.js Releases
+- `@public` - 안정적인 것으로 보며 패키지의 메인 진입점에서 쓸 수 있다.
+- `@beta` - 패키지의 메인 진입점에는 보이지 않는다. beta export는
+  `<package-name>/beta` 또는 `<package-name>/alpha` import로 접근해야 한다.
+- `@alpha` - 여기부터는 위험하다(here be dragons). 패키지의 메인 진입점에는
+  보이지 않는다. alpha export는 `<package-name>/alpha` import로 접근해야 한다.
 
-The Backstage project uses [Node.js](https://nodejs.org/) for both its development
-tooling and backend runtime. In order for expectations to be clear we use the
-following schedule for determining the [Node.js releases](https://nodejs.org/en/about/previous-releases) that we support:
+<a id="nodejs-releases"></a>
 
-- At any given point in time we support the two most recent Node.js releases
-  that have reached Long Term Support (LTS).
-- Once a new Node.js release enters LTS we switch to support that release and
-  the previous LTS release. The switch is not immediate but done as soon as
-  possible.
-- For each supported release we require a minimum version, which is at least
-  the first LTS version of that release and can be higher when dependencies
-  need it. You can find the minimum versions in the `engines` field in the
-  root `package.json` of a new app, and `@backstage/create-app` checks them
-  before creating an app.
+## Node.js 릴리스
 
-When we say _Supporting_ a Node.js release, that means the following:
+Backstage 프로젝트는 개발 도구와 백엔드 런타임 모두에 [Node.js](https://nodejs.org/)를
+쓴다. 기대 사항을 분명히 하려고, 지원하는 [Node.js 릴리스](https://nodejs.org/en/about/previous-releases)를
+정할 때 다음 일정을 따른다.
 
-- The CI pipeline in the main Backstage repo tests towards the supported releases, and we encourage any other Backstage related projects to do the same.
-- New Backstage projects created with `@backstage/create-app` will have their `engines.node` version set accordingly.
-- Dropping compatibility with unsupported releases is not considered a breaking change. This includes using new syntax or APIs, as well as bumping dependencies that drop support for these versions.
+- 언제든 장기 지원(LTS)에 이른 가장 최근 Node.js 릴리스 두 개를 지원한다.
+- 새 Node.js 릴리스가 LTS에 들어가면 그 릴리스와 이전 LTS 릴리스를 지원하도록
+  바꾼다. 전환은 즉시 이루어지지 않고 가능한 한 빨리 한다.
+- 지원하는 릴리스마다 최소 버전을 요구한다. 최소 버전은 해당 릴리스의 첫 LTS
+  버전 이상이며, 의존성에 필요하면 더 높아질 수 있다. 최소 버전은 새 앱의 루트
+  `package.json`에 있는 `engines` 필드에서 확인할 수 있고, `@backstage/create-app`은
+  앱을 만들기 전에 이를 검사한다.
 
-Based on the above Backstage supports Node.js 24 and 26 as of the `1.57.0` release.
+Node.js 릴리스를 _지원한다_는 것은 다음을 뜻한다.
 
-## TypeScript Releases
+- Backstage 메인 리포지터리의 CI 파이프라인이 지원하는 릴리스를 대상으로 테스트하며, Backstage와 관련된 다른 프로젝트도 똑같이 하기를 권장한다.
+- `@backstage/create-app`으로 만든 새 Backstage 프로젝트는 `engines.node` 버전이 그에 맞게 설정된다.
+- 지원하지 않는 릴리스와의 호환성을 없애는 것은 호환성을 깨는 변경으로 보지 않는다. 새 문법이나 API를 쓰는 것과, 이 버전의 지원을 중단하는 의존성으로 올리는 것도 여기에 포함된다.
 
-The Backstage project uses [TypeScript](https://www.typescriptlang.org/) for type checking within the project, as well as external APIs and documentation. It is important to have a clear policy for which TypeScript versions we support, since we want to be able to adopt new TypeScript features, but at the same time not break existing projects that are using older versions.
+위에 따라 Backstage는 `1.57.0` 릴리스부터 Node.js 24와 26을 지원한다.
 
-The TypeScript release cadence is roughly every three months. An important aspect of the TypeScript versioning is that it does not follow semver. In particular, there is no differentiation between major and minor versions, both of them are breaking. One way to think about it is to merge the two, for example version 4.7 can be considered major version 47, 5.0 is 50, and so on. Within these releases there can be a number of patch releases, which do follow semver.
+## TypeScript 릴리스
 
-Our policy is to support the last 3 TypeScript versions, for example 4.8, 4.9, and 5.0. Converted to time, this means that we typically support the TypeScript version from the last six to nine months, depending on where in the TypeScript release window we are. This policy applies as a snapshot at the time of any given Backstage release, new TypeScript releases only apply to the following Backstage main-line release, not to the current one.
+Backstage 프로젝트는 프로젝트 내부의 타입 검사, 외부 API, 문서에 [TypeScript](https://www.typescriptlang.org/)를 쓴다. 새 TypeScript 기능을 도입하면서도 이전 버전을 쓰는 기존 프로젝트를 깨뜨리지 않으려면, 지원하는 TypeScript 버전에 대한 명확한 정책이 중요하다.
 
-For anyone maintaining their own Backstage project, this means that you should strive to bump to the latest TypeScript version at least every 6 months, or you may encounter breakages as you upgrade Backstage packages. If you encounter any issues in doing so, please [file an issue in the main Backstage repository](https://github.com/backstage/backstage/issues/new/choose), as per this policy we should always support the latest version. In order to ensure that we do not start using new TypeScript features too early, the Backstage project itself uses the version at the beginning of the currently supported window, in the above example that would be version 4.8.
+TypeScript 릴리스 주기는 대략 3개월이다. TypeScript 버전 관리의 중요한 특징은 semver를 따르지 않는다는 점이다. 특히 메이저와 마이너 버전을 구분하지 않으며 둘 다 호환성을 깨뜨린다. 둘을 합쳐서 생각하면 이해하기 쉽다. 예를 들어 버전 4.7은 메이저 버전 47, 5.0은 50으로 볼 수 있다. 이런 릴리스 안에서 여러 패치 릴리스가 나올 수 있고, 패치 릴리스는 semver를 따른다.
 
-## PostgreSQL Releases
+우리 정책은 최근 3개 TypeScript 버전, 예를 들어 4.8, 4.9, 5.0을 지원하는 것이다. 시간으로 환산하면 TypeScript 릴리스 구간의 어디쯤인지에 따라 보통 최근 6~9개월의 TypeScript 버전을 지원한다. 이 정책은 특정 Backstage 릴리스 시점의 스냅샷으로 적용하며, 새 TypeScript 릴리스는 현재 릴리스가 아니라 다음 main 릴리스부터 적용한다.
 
-The Backstage project recommends and supports using PostgreSQL for persistent storage.
+자체 Backstage 프로젝트를 유지 관리한다면 최소 6개월마다 최신 TypeScript 버전으로 올리도록 노력해야 한다. 그렇지 않으면 Backstage 패키지를 업그레이드할 때 문제가 생길 수 있다. 올리는 중에 문제가 생기면 이 정책에 따라 항상 최신 버전을 지원해야 하므로 [Backstage 메인 리포지터리에 이슈를 등록](https://github.com/backstage/backstage/issues/new/choose)해 달라. 새 TypeScript 기능을 너무 일찍 쓰기 시작하지 않도록, Backstage 프로젝트 자체는 현재 지원 구간의 처음에 있는 버전을 쓴다. 위 예에서는 4.8이다.
 
-The PostgreSQL [versioning policy](https://www.postgresql.org/support/versioning/) is to release a new major version every year with new features which is then supported for 5 years after its initial release.
+<a id="postgresql-releases"></a>
 
-Our policy mirrors the PostgreSQL versioning policy - we will support the last 5 major versions. We will also test the newest and oldest versions in that range. For example, if the range we support is currently 14 to 18, then we would only test 14 and 18 explicitly.
+## PostgreSQL 릴리스
+
+Backstage 프로젝트는 영구 저장소로 PostgreSQL을 쓰기를 권장하고 지원한다.
+
+PostgreSQL [버전 관리 정책](https://www.postgresql.org/support/versioning/)은 매년 새 기능이 포함된 새 메이저 버전을 릴리스하고, 최초 릴리스 후 5년 동안 지원하는 것이다.
+
+우리 정책은 PostgreSQL 버전 관리 정책을 그대로 따른다. 최근 5개 메이저 버전을 지원한다. 그 범위에서 가장 새로운 버전과 가장 오래된 버전도 테스트한다. 예를 들어 현재 지원하는 범위가 14에서 18이라면 14와 18만 명시적으로 테스트한다.

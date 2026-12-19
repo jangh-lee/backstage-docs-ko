@@ -1,122 +1,110 @@
 ---
-title: Scale catalog coverage
+title: 카탈로그 범위 확장하기
 slug: docs/golden-path/adoption/full-catalog
-description: Define and maintain useful Software Catalog coverage as Backstage adoption grows
+description: Backstage 도입이 늘어남에 따라 소프트웨어 카탈로그가 유용한 범위를 정하고 유지한다
 ---
 
-As adoption grows, new software may appear without catalog entries and ownership
-data may drift. Treat this as an organizational signal, not merely a missing
-file. Catalog coverage should support a clear outcome rather than pursue an
-arbitrary 100 percent target.
+도입이 늘면 카탈로그에 항목이 없는 새 소프트웨어가 나타나고 소유권 데이터가
+어긋날 수 있다. 이를 단순히 파일이 빠진 문제가 아니라 조직의 신호로 다룬다.
+카탈로그 범위는 임의의 100퍼센트 목표를 쫓기보다 분명한 성과를 뒷받침해야 한다.
 
-**Decision prompt:** What coverage and quality expectations support our
-outcomes?
+**판단 질문:** 어떤 범위와 품질 기대가 우리 성과를 뒷받침하는가?
 
-## Define what should be represented
+## 무엇을 담을지 정하기
 
-A useful catalog does not need every abandoned experiment or archived
-repository. Define the software population that matters to the organization's
-outcomes. Production deployments, active repositories, supported APIs, and
-regulated systems are common starting points.
+유용한 카탈로그에 방치된 실험이나 보관된 리포지터리까지 모두 있을 필요는 없다.
+조직의 성과에 중요한 소프트웨어 집합을 정한다. 프로덕션 배포, 활성 리포지터리,
+지원되는 API, 규제 대상 시스템이 흔한 출발점이다.
 
-Agree on the minimum information needed for that population. Ownership and
-lifecycle are often more valuable than many incomplete fields. Record exceptions
-so that teams can distinguish intentional scope from unknown gaps.
+그 집합에 필요한 최소한의 정보를 합의한다. 소유권과 라이프사이클은 불완전한
+필드 여러 개보다 가치가 큰 경우가 많다. 예외를 기록해 두면 팀이 의도한 범위와
+알 수 없는 공백을 구분할 수 있다.
 
-Measure coverage against another source of truth, such as active repositories
-or production deployments. Review both the percentage represented and the
-quality of the required information.
+활성 리포지터리나 프로덕션 배포 같은 또 다른 신뢰할 만한 출처와 비교해 범위를
+측정한다. 등록된 비율과 필수 정보의 품질을 모두 검토한다.
 
-## Choose an onboarding model
+## 온보딩 모델 고르기
 
-Choose a model that fits how software and ownership are managed:
+소프트웨어와 소유권을 관리하는 방식에 맞는 모델을 고른다.
 
-- **Centralized and automated:** Ingest software from deployment,
-  source-control, or inventory systems, then ask teams to enrich missing
-  context.
-- **Centralized and assisted:** Have the platform team prepare entries or pull
-  requests when automation cannot establish enough context.
-- **Distributed:** Ask product teams to register and maintain software, supported
-  by clear guidance, templates, and follow-up.
+- **중앙 집중식 자동화:** 배포, 소스 관리, 인벤토리 시스템에서 소프트웨어를
+  수집한 뒤, 팀에 빠진 맥락을 보충해 달라고 요청한다.
+- **중앙 집중식 지원:** 자동화로 충분한 맥락을 확보할 수 없을 때 플랫폼 팀이
+  항목이나 풀 리퀘스트를 준비한다.
+- **분산식:** 명확한 안내, 템플릿, 후속 조치의 지원을 받아 제품 팀이 소프트웨어를
+  직접 등록하고 유지하게 한다.
 
-Many organizations combine these models. The adoption lead defines the desired
-ownership behavior and support model. The technical partner evaluates providers,
-automation, and delivery integration.
+많은 조직이 이 모델들을 섞어 쓴다. 도입 리더는 바람직한 소유권 행동과 지원
+모델을 정한다. 기술 파트너는 프로바이더, 자동화, 배포 파이프라인 연동을 평가한다.
 
-## Make the standard easy to meet
+## 기준을 쉽게 충족하게 하기
 
-Before introducing enforcement, provide:
+강제하기 전에 다음을 제공한다.
 
-- a shared definition of which software and information are required;
-- a reliable way to identify an owner;
-- a low-friction registration or correction path;
-- a named support channel and accountable platform owner;
-- an exception process for software that does not fit the standard;
-- a visible measure of coverage and data quality.
+- 어떤 소프트웨어와 정보가 필수인지에 대한 공통된 정의
+- 소유자를 식별하는 신뢰할 만한 방법
+- 마찰이 적은 등록 또는 수정 경로
+- 지정된 지원 채널과 책임 있는 플랫폼 소유자
+- 기준에 맞지 않는 소프트웨어를 위한 예외 절차
+- 범위와 데이터 품질을 보여 주는 측정값
 
-This groundwork turns catalog registration into a supported organizational
-standard rather than an unexplained build failure.
+이런 기반을 마련하면 카탈로그 등록이 설명 없는 빌드 실패가 아니라, 지원을 받는
+조직의 표준이 된다.
 
-## Use enforcement deliberately
+## 신중하게 강제하기
 
-Delivery checks may help once the expectation is understood and the registration
-path works. Start with the software population that matters most, make failures
-actionable, and pair requirements with automation and support.
+기대가 충분히 이해되고 등록 경로가 동작하면 배포 검사가 도움이 될 수 있다. 가장
+중요한 소프트웨어 집합에서 시작하고, 실패했을 때 조치할 수 있게 하며, 요구 사항에
+자동화와 지원을 함께 제공한다.
 
-The technical partner can determine whether an
-[external catalog provider](../../features/software-catalog/external-integrations/entity-providers.md)
-or delivery check establishes data more reliably than asking every team to
-maintain the same file manually. Track exceptions and recurring failures; they
-often reveal a taxonomy, automation, or ownership problem that enforcement alone
-will not fix.
+기술 파트너는 모든 팀이 같은 파일을 수동으로 유지하게 하는 것보다
+[외부 카탈로그 프로바이더](../../features/software-catalog/external-integrations/entity-providers.md)나
+배포 검사가 데이터를 더 안정적으로 확보하는지 판단할 수 있다. 예외와 반복되는
+실패를 추적한다. 이런 신호는 분류 체계, 자동화, 소유권의 문제를 드러내는 경우가
+많고, 강제만으로는 해결되지 않는다.
 
-Leadership involvement is appropriate when catalog quality supports a wider
-outcome such as incident response, security posture, regulatory evidence, or
-software investment decisions. The sponsor should explain the outcome, name
-accountable owners, and revisit requirements that create work without improving
-it.
+카탈로그 품질이 인시던트 대응, 보안 태세, 규제 증빙, 소프트웨어 투자 결정 같은
+더 넓은 성과를 뒷받침한다면 리더십이 관여하는 것이 적절하다. 후원자는 성과를
+설명하고, 책임 있는 소유자를 지명하며, 일만 늘리고 개선은 없는 요구 사항을 다시
+검토해야 한다.
 
-## Worked example
+## 예시
 
-The organization decides that every active production service must have a named
-owning team, lifecycle, repository, and runbook. It measures coverage against
-the deployment inventory and finds that 72 percent of services meet the
-standard.
+조직은 활성 프로덕션 서비스마다 소유 팀, 라이프사이클, 리포지터리, 런북이
+지정되어야 한다고 결정한다. 배포 인벤토리와 비교해 범위를 측정해 보니 서비스의
+72퍼센트가 기준을 충족한다.
 
-The platform team automatically creates basic entries from deployment data and
-asks product teams to confirm ownership and runbook links. Regulated services
-receive the first milestone because accurate ownership supports incident and
-compliance work. Exceptions are recorded rather than hidden in the coverage
-number.
+플랫폼 팀은 배포 데이터로 기본 항목을 자동 생성하고, 제품 팀에 소유권과 런북
+링크를 확인해 달라고 요청한다. 정확한 소유권이 인시던트와 규정 준수 업무를
+뒷받침하므로 규제 대상 서비스를 첫 번째 마일스톤으로 삼는다. 예외는 범위 수치
+속에 숨기지 않고 기록한다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now have a catalog coverage policy tied to an organizational outcome,
-with a clear scope, ownership model, source of truth, and path for registration
-or correction. Review coverage, quality, exceptions, and support needs often
-enough to keep the catalog useful as the organization changes.
+이제 조직의 성과와 연결된 카탈로그 범위 정책이 있어야 한다. 정책에는 분명한 범위,
+소유권 모델, 신뢰할 만한 출처, 등록 또는 수정 경로가 담긴다. 조직이 변해도
+카탈로그가 계속 유용하도록 범위, 품질, 예외, 지원 필요 사항을 충분히 자주
+검토한다.
 
-Catalog completion is not the finish line. Continue using the
-[post-launch operating rhythm](./007-operate-after-launch.md) to determine
-whether developers and leaders can make better decisions and whether ownership
-remains accurate as the organization changes.
+카탈로그를 다 채웠다고 끝이 아니다. [출시 후 운영 리듬](./007-operate-after-launch.md)을
+계속 이어 가면서, 개발자와 리더가 더 나은 결정을 내릴 수 있는지, 조직이 변해도
+소유권이 정확하게 유지되는지 확인한다.
 
-## Learn from adopters
+## 도입 조직의 사례
 
 ### [The ultimate guide to Backstage Software Catalog completeness](https://roadie.io/blog/3-strategies-for-a-complete-software-catalog/)
 
 _Roadie, 2024_
 
-- Define completeness against the software that matters instead of pursuing a
-  noisy 100 percent inventory.
-- Choose centralized, distributed, or mixed onboarding based on source systems
-  and desired ownership behavior.
+- 소란스러운 100퍼센트 인벤토리를 쫓지 말고, 중요한 소프트웨어를 기준으로
+  완전성을 정의한다.
+- 원본 시스템과 바람직한 소유권 행동에 따라 중앙 집중식, 분산식, 혼합식 온보딩
+  중에서 고른다.
 
 ### [Growing pains: Taming the post-startup stage with Backstage](https://www.youtube.com/watch?v=T1NSkvus6Mc)
 
-_BackstageCon North America, 2025 · 23:55 video_
+_BackstageCon North America, 2025 · 23:55 영상_
 
-- Expect voluntary catalog onboarding to plateau; establish ownership, then
-  automate the steady state.
-- Pair organizational expectations with a reversible, supported path to
-  compliance.
+- 자발적인 카탈로그 온보딩은 정체되기 마련이라고 예상한다. 소유권을 먼저
+  확립한 뒤 안정 상태를 자동화한다.
+- 조직의 기대에는 되돌릴 수 있고 지원받는 규정 준수 경로를 짝지어 준다.

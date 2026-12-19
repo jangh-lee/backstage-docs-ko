@@ -1,36 +1,36 @@
 ---
-title: Metrics Service (alpha)
-description: Documentation for the Metrics service
+title: 메트릭 서비스 (alpha)
+description: 메트릭(Metrics) 서비스 문서
 ---
 
-The Metrics Service provides a unified interface for emitting application-level metrics from Backstage backend plugins. It wraps the [OpenTelemetry](https://opentelemetry.io/) Meter API and automatically scopes each plugin's metrics using the OpenTelemetry [Instrumentation Scope](https://opentelemetry.io/docs/concepts/instrumentation-scope/), so telemetry backends can identify which plugin produced each metric.
+메트릭 서비스는 Backstage 백엔드 플러그인에서 애플리케이션 수준 메트릭을 내보내는 통합 인터페이스를 제공한다. [OpenTelemetry](https://opentelemetry.io/) Meter API를 감싸고, OpenTelemetry [계측 범위(Instrumentation Scope)](https://opentelemetry.io/docs/concepts/instrumentation-scope/)로 플러그인마다 메트릭의 범위를 자동으로 지정한다. 그래서 텔레메트리 백엔드는 각 메트릭을 어느 플러그인이 만들었는지 식별할 수 있다.
 
 :::note
-This service is currently in **alpha** and is imported from `@backstage/backend-plugin-api/alpha`. The API may change in future releases.
+이 서비스는 현재 **alpha** 단계이며 `@backstage/backend-plugin-api/alpha`에서 가져온다. 향후 릴리스에서 API가 바뀔 수 있다.
 :::
 
-## Setting up OpenTelemetry
+## OpenTelemetry 설정하기
 
-The Metrics Service does **not** configure the OpenTelemetry SDK itself. You are responsible for initializing the OpenTelemetry Node SDK — including exporters, resource attributes, and views — before starting the Backstage backend. Follow the [tutorial](../../tutorials/setup-opentelemetry.md) for more information.
+메트릭 서비스는 OpenTelemetry SDK 자체를 설정하지 **않는다**. Backstage 백엔드를 시작하기 전에 익스포터, 리소스 속성, 뷰를 포함한 OpenTelemetry Node SDK 초기화를 직접 해야 한다. 자세한 내용은 [튜토리얼](../../tutorials/setup-opentelemetry.md)을 따른다.
 
-## How it Relates to OpenTelemetry Auto-Instrumentation
+## OpenTelemetry 자동 계측과의 관계
 
-The Metrics Service **complements** auto-instrumentation rather than replacing it. Auto-instrumentation captures infrastructure-level signals like HTTP request counts and durations automatically. The Metrics Service is for **application-level metrics** that only your plugin can provide — things like entities processed, tasks completed, or active sessions.
+메트릭 서비스는 자동 계측을 대체하지 않고 **보완한다**. 자동 계측은 HTTP 요청 수와 처리 시간 같은 인프라 수준 신호를 자동으로 수집한다. 메트릭 서비스는 처리된 엔티티, 완료된 태스크, 활성 세션처럼 플러그인만 제공할 수 있는 **애플리케이션 수준 메트릭**을 위한 것이다.
 
 ```ts
-// Auto-instrumentation provides automatically:
+// 자동 계측이 자동으로 제공하는 것:
 //   http.server.request.duration{method="GET", route="/catalog/entities"}
 
-// MetricsService provides manually:
+// MetricsService로 직접 제공하는 것:
 const processed = metrics.createCounter('entities.processed.total', {
   description: 'Total entities processed during refresh',
 });
 processed.add(entities.length, { operation: 'refresh' });
 ```
 
-## Using the Service
+## 서비스 사용하기
 
-Since the Metrics Service is an alpha API, the service reference is imported from `@backstage/backend-plugin-api/alpha` instead of `coreServices`.
+메트릭 서비스는 alpha API이므로 서비스 참조를 `coreServices`가 아니라 `@backstage/backend-plugin-api/alpha`에서 가져온다.
 
 ```ts
 import { createBackendPlugin } from '@backstage/backend-plugin-api';
@@ -48,7 +48,7 @@ createBackendPlugin({
           description: 'Total number of todos',
         });
 
-        // Later, when adding a todo:
+        // 나중에 todo를 추가할 때:
         todoCount.add(1, { 'todo.category': 'personal' });
       },
     });
@@ -56,20 +56,20 @@ createBackendPlugin({
 });
 ```
 
-## Instrument Types
+## 계측기 유형
 
-The service provides both synchronous and observable (asynchronous) instrument types, matching the OpenTelemetry specification.
+이 서비스는 OpenTelemetry 명세에 맞춰 동기 계측기(instrument)와 관찰 가능(observable, 비동기) 계측기를 모두 제공한다.
 
-### Synchronous Instruments
+### 동기 계측기
 
-Synchronous instruments are used inline where the measurement occurs.
+동기 계측기는 측정이 일어나는 곳에서 바로 쓴다.
 
-| Method                | Description                                            | Example Use Case                   |
-| --------------------- | ------------------------------------------------------ | ---------------------------------- |
-| `createCounter`       | Monotonically increasing sum (non-negative increments) | Total requests, entities processed |
-| `createUpDownCounter` | Sum that can increase or decrease                      | Active connections, queue depth    |
-| `createHistogram`     | Distribution of values (e.g. durations, sizes)         | Request latency, payload sizes     |
-| `createGauge`         | Point-in-time value                                    | CPU usage, memory utilization      |
+| 메서드                | 설명                                    | 사용 예                        |
+| --------------------- | --------------------------------------- | ------------------------------ |
+| `createCounter`       | 단조 증가하는 합계(음수가 아닌 증가분)  | 전체 요청 수, 처리된 엔티티 수 |
+| `createUpDownCounter` | 증가하거나 감소할 수 있는 합계          | 활성 커넥션, 큐 깊이           |
+| `createHistogram`     | 값의 분포(예: 처리 시간, 크기)          | 요청 지연 시간, 페이로드 크기  |
+| `createGauge`         | 특정 시점의 값                          | CPU 사용량, 메모리 사용률      |
 
 ```ts
 const counter = metrics.createCounter('todos.completed.total', {
@@ -91,19 +91,19 @@ const upDown = metrics.createUpDownCounter('todos.in_flight', {
   description: 'Number of todos currently in flight',
 });
 upDown.add(1);
-// ... later
+// ... 나중에
 upDown.add(-1);
 ```
 
-### Observable Instruments
+### 관찰 가능 계측기
 
-Observable instruments use callbacks that are invoked when a metric collection occurs. This is useful for metrics that are expensive to compute or that come from external sources like databases.
+관찰 가능 계측기는 메트릭을 수집할 때 호출되는 콜백을 쓴다. 계산 비용이 크거나 데이터베이스 같은 외부 소스에서 오는 메트릭에 유용하다.
 
-| Method                          | Description                                         | Example Use Case                       |
-| ------------------------------- | --------------------------------------------------- | -------------------------------------- |
-| `createObservableCounter`       | Monotonically increasing sum, reported via callback | Total items ingested from external API |
-| `createObservableUpDownCounter` | Sum that can go up or down, reported via callback   | Connection pool size                   |
-| `createObservableGauge`         | Point-in-time value, reported via callback          | Row counts, cache hit ratios           |
+| 메서드                          | 설명                                       | 사용 예                           |
+| ------------------------------- | ------------------------------------------ | --------------------------------- |
+| `createObservableCounter`       | 단조 증가하는 합계. 콜백으로 보고한다      | 외부 API에서 수집한 전체 항목 수  |
+| `createObservableUpDownCounter` | 늘거나 줄 수 있는 합계. 콜백으로 보고한다  | 커넥션 풀 크기                    |
+| `createObservableGauge`         | 특정 시점의 값. 콜백으로 보고한다          | 행 수, 캐시 적중률                |
 
 ```ts
 const entityCount = metrics.createObservableGauge('catalog.entities.count', {
@@ -118,19 +118,19 @@ entityCount.addCallback(async gauge => {
 });
 ```
 
-## Metric Options
+## 메트릭 옵션
 
-All `create*` methods accept an optional `MetricOptions` object:
+모든 `create*` 메서드는 선택 사항인 `MetricOptions` 오브젝트를 받는다.
 
-| Property      | Type     | Description                                                          |
-| ------------- | -------- | -------------------------------------------------------------------- |
-| `description` | `string` | Human-readable description of the metric                             |
-| `unit`        | `string` | Unit of measurement (e.g. `'seconds'`, `'{entity}'`, `'bytes'`)      |
-| `advice`      | `object` | Aggregation hints, such as `explicitBucketBoundaries` for histograms |
+| 속성          | 유형     | 설명                                                        |
+| ------------- | -------- | ----------------------------------------------------------- |
+| `description` | `string` | 사람이 읽을 수 있는 메트릭 설명                             |
+| `unit`        | `string` | 측정 단위(예: `'seconds'`, `'{entity}'`, `'bytes'`)         |
+| `advice`      | `object` | 집계 힌트. 히스토그램의 `explicitBucketBoundaries` 등       |
 
-## Type-Safe Attributes
+## 타입 안전한 속성
 
-Metric instruments accept a generic type parameter that constrains the attributes passed to `add`, `record`, or `observe`:
+메트릭 계측기는 `add`, `record`, `observe`에 넘기는 속성을 제한하는 제네릭 타입 파라미터를 받는다.
 
 ```ts
 interface TodoAttributes {
@@ -143,16 +143,16 @@ const completed = metrics.createCounter<TodoAttributes>(
   { description: 'Total todos completed' },
 );
 
-// Type-safe attributes are enforced
+// 타입 안전한 속성이 강제된다
 completed.add(1, { 'todo.category': 'personal', 'todo.status': 'completed' });
 ```
 
-## Advanced Configuration
+## 고급 설정
 
-The service reads optional configuration from `app-config.yaml` under `backend.metrics.plugin.<pluginId>.meter`. This lets operators override the OpenTelemetry Instrumentation Scope for a specific plugin without code changes.
+이 서비스는 `app-config.yaml`의 `backend.metrics.plugin.<pluginId>.meter` 아래에서 선택적 설정을 읽는다. 운영자는 이 설정으로 코드를 바꾸지 않고 특정 플러그인의 OpenTelemetry 계측 범위를 재정의할 수 있다.
 
 :::tip
-Each plugin automatically receives a meter named `backstage-plugin-<pluginId>`. You typically won't need to configure it.
+각 플러그인은 `backstage-plugin-<pluginId>`라는 이름의 미터(meter)를 자동으로 받는다. 보통은 따로 설정할 필요가 없다.
 :::
 
 ```yaml
@@ -166,8 +166,8 @@ backend:
           schemaUrl: 'https://example.com/schema'
 ```
 
-| Property    | Type     | Default                       | Description                     |
-| ----------- | -------- | ----------------------------- | ------------------------------- |
-| `name`      | `string` | `backstage-plugin-<pluginId>` | Name of the OpenTelemetry meter |
-| `version`   | `string` | —                             | Version string for the meter    |
-| `schemaUrl` | `string` | —                             | Schema URL for the meter        |
+| 속성        | 유형     | 기본값                        | 설명                       |
+| ----------- | -------- | ----------------------------- | -------------------------- |
+| `name`      | `string` | `backstage-plugin-<pluginId>` | OpenTelemetry 미터 이름    |
+| `version`   | `string` | —                             | 미터 버전 문자열           |
+| `schemaUrl` | `string` | —                             | 미터 스키마 URL            |

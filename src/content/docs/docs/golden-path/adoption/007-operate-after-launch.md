@@ -1,111 +1,102 @@
 ---
-title: Operate after launch
+title: 출시 후 운영하기
 slug: docs/golden-path/adoption/operate-after-launch
-description: Establish a product rhythm for feedback, measurement, prioritization, and stakeholder communication
+description: 피드백, 측정, 우선순위 결정, 이해관계자 소통을 위한 제품 운영 주기를 만든다
 ---
 
-GA is not the finish line. After launch, the product team must learn where the
-experience helps, where developers still struggle, and which changes deserve
-investment.
+GA가 끝이 아니다. 출시 후 제품 팀은 경험이 어디에서 도움이 되는지, 개발자가
+여전히 어디에서 어려움을 겪는지, 어떤 변경에 투자할 가치가 있는지 알아내야
+한다.
 
-**Decision prompt:** How will evidence influence priorities?
+**판단 질문:** 근거가 우선순위에 어떻게 반영될 것인가?
 
-## Listen early and often
+## 일찍, 자주 듣기
 
-Make a feedback channel visible from launch. This might be an internal chat
-channel, form, support queue, recurring office hours session, or a combination
-that fits the organization.
+출시 때부터 피드백 채널을 눈에 띄게 둔다. 사내 채팅 채널, 양식, 지원 대기열,
+정기 오피스 아워일 수도 있고, 조직에 맞게 이들을 조합할 수도 있다.
 
-Pay attention to struggles, not only feature requests. A request for another
-integration may reveal missing context, confusing navigation, or a workflow that
-still requires another tool. Schedule direct conversations with developers who
-use Backstage regularly and those who rarely return. Analytics show what
-happened; conversations help explain why.
+기능 요청만이 아니라 사용자가 겪는 어려움에 주목한다. 다른 통합을 요청하는 이면에
+뒤에는 부족한 맥락, 헷갈리는 내비게이션, 여전히 다른 도구가 필요한 워크플로가
+있을 수 있다. Backstage를 자주 쓰는 개발자와 거의 다시 찾지 않는 개발자 모두와
+직접 대화할 시간을 잡는다. 분석 데이터는 무슨 일이 있었는지 보여 주고, 대화는
+왜 그랬는지 설명하는 데 도움이 된다.
 
-Informal feedback gathering can be very useful. Casual conversations in places
-where developers already gather reach people who rarely attend meetings or write
-comments.
+비공식적인 피드백 수집도 아주 쓸모 있다. 개발자가 이미 모이는 곳에서 가볍게
+나누는 대화는 회의에 거의 오지 않거나 의견을 잘 남기지 않는 사람에게도 닿는다.
 
-## Measure the outcome
+## 성과 측정하기
 
-Compare post-launch signals with the baseline and outcome defined before the
-PoC. Reach and usage matter, but they do not prove that the original experience
-improved. Combine signals such as:
+출시 후 신호를 PoC 전에 정한 기준선, 성과와 비교한다. 도달 범위와 사용량도
+중요하지만, 원래 경험이 개선됐다는 증거는 되지 않는다. 다음과 같은 신호를
+함께 본다.
 
-- completion time and success rate for the validated workflow;
-- support demand and repeated sources of confusion;
-- missing, stale, or inaccurate information;
-- direct feedback from different user groups;
-- whether developers return without reminders;
-- use of the specific catalog pages, search results, templates, or plugins that
-  support the workflow.
+- 검증된 워크플로의 완료 시간과 성공률
+- 지원 요청량과 반복되는 혼란의 원인
+- 누락되거나 오래되거나 부정확한 정보
+- 여러 사용자 그룹의 직접 피드백
+- 개발자가 알림 없이도 다시 찾아오는지
+- 워크플로를 뒷받침하는 특정 카탈로그 페이지, 검색 결과, 템플릿, 플러그인의
+  사용량
 
-Backstage does not include a usage analytics provider by default. The technical
-partner can evaluate an integration using the
-[Analytics documentation](../../frontend-system/building-plugins/08-analytics.md). Agree on what the team
-needs to learn before collecting additional data.
+Backstage에는 기본으로 포함된 사용량 분석 프로바이더가 없다. 기술 파트너는
+[분석 문서](../../frontend-system/building-plugins/08-analytics.md)를 참고해
+통합을 검토할 수 있다. 데이터를 더 모으기 전에 팀이 무엇을 알아야 하는지
+합의한다.
 
-## Turn evidence into priorities
+## 근거를 우선순위로 바꾸기
 
-Group feedback and usage patterns around user problems. Favor work that removes
-a repeated barrier or strengthens an important workflow. When evidence is mixed,
-return to users before committing to a larger solution.
+피드백과 사용 패턴을 사용자 문제별로 묶는다. 반복되는 장벽을 없애거나 중요한
+워크플로를 강화하는 작업을 우선한다. 근거가 엇갈리면 더 큰 해결책에 착수하기
+전에 사용자에게 다시 확인한다.
 
-Not every problem requires a product feature. Stale catalog ownership may need a
-better source process; repeated support questions may need clearer guidance;
-low use may reflect discoverability or an audience mismatch. Document decisions
-and their reasoning so that the roadmap does not become an unstructured list of
-requests.
+모든 문제에 제품 기능이 필요한 것은 아니다. 카탈로그 소유권 정보가 오래됐다면
+원본 쪽 프로세스를 개선해야 할 수 있다. 같은 지원 질문이 반복되면 더 명확한
+안내가 필요할 수 있다. 사용량이 낮다면 찾기 어렵거나 대상이 맞지 않아서일 수
+있다. 로드맵이 정리되지 않은 요청 목록이 되지 않도록 결정과 그 이유를 문서로
+남긴다.
 
-## Keep stakeholders informed
+## 이해관계자에게 계속 알리기
 
-Report progress in terms of the outcomes leaders and developers care about:
-reduced toil, faster onboarding, clearer ownership, more reliable workflows, or
-better operational decisions. Share what is working, what is not, what the team
-will try next, and what it has chosen not to pursue.
+리더와 개발자가 중요하게 여기는 성과로 진행 상황을 보고한다. 수고 감소, 더
+빠른 온보딩, 더 분명한 소유권, 더 안정적인 워크플로, 더 나은 운영 결정 같은
+것이다. 잘되는 것, 안 되는 것, 다음에 시도할 것, 하지 않기로 한 것을 공유한다.
 
-Choose a review cadence that fits the organization and maturity of the product.
-The important part is that measures, feedback, roadmap decisions, and risks are
-revisited together.
+조직과 제품의 성숙도에 맞는 검토 주기를 정한다. 중요한 것은 지표, 피드백,
+로드맵 결정, 위험을 함께 다시 살펴보는 것이다.
 
-## Worked example
+## 예시
 
-After launch, successful owner-and-runbook searches remain high, but support
-messages show that developers do not know when catalog information was last
-updated. The product team prioritizes visible freshness information and an
-ownership correction path instead of adding another dashboard.
+출시 후에도 소유자와 런북 검색 성공률은 높게 유지되지만, 지원 메시지를 보면
+개발자는 카탈로그 정보가 언제 마지막으로 갱신됐는지 모른다. 제품 팀은
+대시보드를 하나 더 추가하는 대신 최신성 정보 표시와 소유권 정정 경로를
+우선한다.
 
-At the monthly review, the team shares completion data, repeated feedback, stale
-data trends, and the decision rationale with the sponsor. The original outcome
-remains the anchor for the next iteration.
+월간 검토에서 팀은 완료 데이터, 반복되는 피드백, 오래된 데이터 추이, 결정
+이유를 후원자와 공유한다. 다음 반복에서도 원래 성과가 기준점이 된다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now have a visible way to collect feedback and a recurring review
-where the product team examines outcomes, usage, user feedback, priorities, and
-risks together. Keep decisions in the planning system your team already uses so
-owners and reasoning remain visible.
+이제 피드백을 모으는 눈에 띄는 방법과, 제품 팀이 성과, 사용량, 사용자 피드백,
+우선순위, 위험을 함께 살피는 정기 검토가 있어야 한다. 담당자와 판단 이유가
+계속 보이도록 팀이 이미 쓰는 계획 시스템에 결정을 남긴다.
 
-As more teams contribute capabilities, define how ownership and product
-coherence will be protected. Continue with
-[Govern ownership and contributions](./008-govern-ownership.md).
+더 많은 팀이 기능을 기여하게 되면 소유권과 제품 일관성을 어떻게 지킬지
+정한다. [소유권과 기여 관리하기](./008-govern-ownership.md)로 이어진다.
 
-## Learn from adopters
+## 도입 조직의 사례
 
 ### [Lego bricks for developers: Turning insights into golden paths at Neo4j](https://www.youtube.com/watch?v=IdLXeK8motg)
 
-_BackstageCon North America, 2025 · 27:54 video_
+_BackstageCon North America, 2025 · 27:54 영상_
 
-- Combine page analytics with qualitative feedback to learn what developers use
-  and what they still need.
-- Preserve the parts users value while turning broad guidance into focused,
-  team-owned paths that can improve independently.
+- 페이지 분석과 정성적 피드백을 함께 보고 개발자가 무엇을 쓰고 무엇이 아직
+  필요한지 파악한다.
+- 사용자가 중요하게 여기는 부분은 지키면서, 폭넓은 안내를 팀이 소유하고
+  독립적으로 개선할 수 있는 집중된 경로로 바꾼다.
 
 ### [How Ericsson scaled developer experience with Backstage](https://www.youtube.com/watch?v=1mDEkiN4NTs)
 
-_BackstageCon North America, 2025 · 25:08 video_
+_BackstageCon North America, 2025 · 25:08 영상_
 
-- Connect scale with automation, standardization, and collaboration rather than
-  treating launch as a one-time announcement.
-- Use recurring engagement data alongside evidence of efficiency and developer
-  outcomes.
+- 출시를 일회성 발표로 보지 말고 규모 확장을 자동화, 표준화, 협업과 연결한다.
+- 효율과 개발자 성과에 관한 근거와 함께 정기적인 참여 데이터를 활용한다.

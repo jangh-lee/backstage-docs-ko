@@ -1,18 +1,18 @@
 ---
-title: Frontend Extension Blueprints
+title: 프론트엔드 익스텐션 블루프린트
 slug: docs/frontend-system/architecture/extension-blueprints
-description: Frontend extensions
+description: 프론트엔드 익스텐션
 sidebar:
-  label: Extensions Blueprints
+  label: 익스텐션 블루프린트
 ---
 
-The `createExtension` function and related APIs is considered a low-level building and fairly advanced building block, and is not typically what you would use when building plugins and features. Instead, the core APIs and plugins provide extension blueprints that makes it easier to create extensions for specific usages. These blueprints accept a number of parameters that is up to each blueprint to define, and then creates a new extension using the provided parameters. New blueprints are created using the `createExtensionBlueprint` function, and are by convention exported with the symbol `<Kind>Blueprint`. If you are curious about what blueprints are available from a plugin or package, look for `*Blueprint` exports in the package's API, for plugins these are typically found in the `*-react` package.
+`createExtension` 함수와 관련 API는 저수준이면서 꽤 고급에 속하는 구성 요소로 여겨지며, 플러그인과 기능을 만들 때 보통 쓰는 방법은 아니다. 대신 코어 API와 플러그인은 특정 용도의 익스텐션을 쉽게 만들 수 있게 하는 익스텐션 블루프린트를 제공한다. 블루프린트는 블루프린트마다 정의한 여러 파라미터를 받고, 받은 파라미터로 새 익스텐션을 만든다. 새 블루프린트는 `createExtensionBlueprint` 함수로 만들며, 관례상 `<Kind>Blueprint`라는 심볼로 내보낸다. 어떤 플러그인이나 패키지에서 쓸 수 있는 블루프린트가 궁금하다면 패키지 API에서 `*Blueprint` 내보내기를 찾아보자. 플러그인의 경우 보통 `*-react` 패키지에 있다.
 
-## Creating an extension from a blueprint
+## 블루프린트로 익스텐션 만들기
 
-Every extension blueprint provides a `make` method that can be used to create new extensions. It is a simple way to create a new extension where the base blueprint provides all the necessary functionality. All you need to do is to provide the necessary blueprint parameters, but you also have the ability to provide additional options, for example a `name`, `attachTo`, `disabled`, or `if` predicate for the extension.
+모든 익스텐션 블루프린트는 새 익스텐션을 만드는 데 쓸 수 있는 `make` 메서드를 제공한다. 기본 블루프린트가 필요한 기능을 모두 제공할 때 새 익스텐션을 간단히 만드는 방법이다. 필요한 블루프린트 파라미터만 지정하면 되지만, 익스텐션의 `name`, `attachTo`, `disabled`, `if` 조건식 같은 추가 옵션도 지정할 수 있다.
 
-The following is a simple example of how one might use the blueprint `make` method to create a new extension:
+다음은 블루프린트의 `make` 메서드로 새 익스텐션을 만드는 간단한 예다.
 
 ```tsx
 const myPageExtension = PageBlueprint.make({
@@ -23,40 +23,42 @@ const myPageExtension = PageBlueprint.make({
 });
 ```
 
-The returned `myPageExtension` is an extension which is ready to be used in a plugin. It is the same type of object as is returned by the lower level `createExtension` function.
+반환된 `myPageExtension`은 플러그인에서 바로 쓸 수 있는 익스텐션이다. 저수준 `createExtension` 함수가 반환하는 것과 같은 타입의 객체다.
 
-### Creating an extension from a blueprint with overrides
+<a id="creating-an-extension-from-a-blueprint-with-overrides"></a>
 
-Every extension blueprint also provides a `makeWithOverrides` method. It is useful in cases where you want to provide additional integration points for an extension created with a blueprint. You might for example want to define additional inputs or configuration schema, or use the existing configuration to dynamically compute the parameters passed to the blueprint.
+### 오버라이드와 함께 블루프린트로 익스텐션 만들기
 
-The following is an example of how one might use the blueprint `makeWithOverrides` method to create a new extension:
+모든 익스텐션 블루프린트는 `makeWithOverrides` 메서드도 제공한다. 블루프린트로 만든 익스텐션에 통합 지점을 추가로 제공하고 싶을 때 유용하다. 예를 들어 입력이나 설정 스키마를 추가로 정의하거나, 기존 설정을 이용해 블루프린트에 넘길 파라미터를 동적으로 계산하고 싶을 수 있다.
+
+다음은 블루프린트의 `makeWithOverrides` 메서드로 새 익스텐션을 만드는 예다.
 
 ```tsx
 import { z } from 'zod';
 
 const myPageExtension = PageBlueprint.makeWithOverrides({
-  // This defines additional configuration options for the extension.
+  // 익스텐션의 설정 옵션을 추가로 정의한다.
   configSchema: {
     layout: z.enum(['grid', 'rows']).default('grid'),
   },
-  // This defines additional inputs for the extension.
+  // 익스텐션의 입력을 추가로 정의한다.
   inputs: {
     content: createExtensionInput([coreExtensionData.reactElement], {
       singleton: true,
       optional: true,
     }),
   },
-  // The original blueprint factory is provided as the first argument.
-  // By convention the name is `originalFactory`, but you can also pick a different name.
+  // 원래 블루프린트 팩토리가 첫 번째 인자로 전달된다.
+  // 관례상 이름은 `originalFactory`이지만 다른 이름을 써도 된다.
   factory(originalFactory, { config, inputs }) {
-    // Call and forward the result from the original factory, providing
-    // the blueprint parameters as the first argument.
+    // 블루프린트 파라미터를 첫 번째 인자로 넘겨 원래 팩토리를 호출하고
+    // 그 결과를 그대로 반환한다.
     return originalFactory({
       path: '/my-page',
       loader: () =>
         import('./components/MyPage').then(m => (
-          // We can now access values from the factory context when providing
-          // the blueprint parameters, such as config values and inputs.
+          // 이제 블루프린트 파라미터를 지정할 때 설정 값과 입력 같은
+          // 팩토리 컨텍스트의 값에 접근할 수 있다.
           <m.MyPage
             layout={config.layout}
             content={inputs.content?.get(coreExtensionData.reactElement)}
@@ -67,15 +69,15 @@ const myPageExtension = PageBlueprint.makeWithOverrides({
 });
 ```
 
-When using `makeWithOverrides`, we no longer pass the blueprint parameters directly. Instead, we provide a `factory` function that receives the original blueprint factory as the first argument, and the extension factory context as the second. We can then call the original blueprint factory with the blueprint parameters and forward the result as the return value of out factory. Notice that when passing the blueprint parameters using this pattern we have access to a lot more information than when using the `make` method, at the cost of being more complex.
+`makeWithOverrides`를 쓰면 블루프린트 파라미터를 직접 넘기지 않는다. 대신 원래 블루프린트 팩토리를 첫 번째 인자로, 익스텐션 팩토리 컨텍스트를 두 번째 인자로 받는 `factory` 함수를 지정한다. 그런 다음 블루프린트 파라미터로 원래 블루프린트 팩토리를 호출하고, 그 결과를 우리 팩토리의 반환 값으로 넘긴다. 이 패턴으로 블루프린트 파라미터를 넘기면 `make` 메서드를 쓸 때보다 훨씬 많은 정보에 접근할 수 있지만, 그만큼 더 복잡해진다.
 
-Apart from the addition of the blueprint parameters of the first argument to the original factory function, the `makeWithOverrides` method works the same way as [extension overrides](./25-extension-overrides.md). All the same options and rules apply, including the ability to define additional inputs, override outputs, and so on. For more details and examples on how this works, please refer to the [extension overrides](./25-extension-overrides.md) documentation. The patterns in that section also apply to the creation of extensions with the `makeWithOverrides` method.
+원래 팩토리 함수의 첫 번째 인자로 블루프린트 파라미터를 넘긴다는 점 말고는 `makeWithOverrides` 메서드는 [익스텐션 오버라이드](./25-extension-overrides.md)와 똑같이 동작한다. 입력 추가 정의, 출력 오버라이드 등을 포함해 같은 옵션과 규칙이 모두 적용된다. 동작 방식에 대한 자세한 설명과 예제는 [익스텐션 오버라이드](./25-extension-overrides.md) 문서를 참고한다. 그 절의 패턴은 `makeWithOverrides` 메서드로 익스텐션을 만들 때도 적용된다.
 
-### Creating an extension from a blueprint with advanced parameter types
+### 고급 파라미터 타입을 쓰는 블루프린트로 익스텐션 만들기
 
-Some blueprints may be defined with something known as "advanced parameter types". This is a feature that enables type inference and transform of the blueprint parameters, and the way that you pass the parameters look a little bit different. Rather than passing the parameters directly, they are instead passed as a callback function of the form `defineParams => defineParams(<params>)`.
+어떤 블루프린트는 "고급 파라미터 타입"이라는 것으로 정의되어 있을 수 있다. 이는 블루프린트 파라미터의 타입 추론과 변환을 가능하게 하는 기능이며, 파라미터를 넘기는 방식이 조금 다르다. 파라미터를 직접 넘기지 않고 `defineParams => defineParams(<params>)` 형태의 콜백 함수로 넘긴다.
 
-An example of a blueprint that uses advanced parameter types is the `ApiBlueprint` blueprint. Using it to create a simple implementation for the `AlertApi` might look like this:
+고급 파라미터 타입을 쓰는 블루프린트의 예로 `ApiBlueprint` 블루프린트가 있다. 이를 이용해 `AlertApi`의 간단한 구현을 만들면 다음과 같다.
 
 ```ts
 const alertApiBlueprint = ApiBlueprint.make({
@@ -88,7 +90,7 @@ const alertApiBlueprint = ApiBlueprint.make({
 });
 ```
 
-This also works with `makeWithOverrides`, where the define callback is passed as the first argument to the original factory:
+이 방식은 `makeWithOverrides`에서도 동작하며, 이때는 define 콜백을 원래 팩토리의 첫 번째 인자로 넘긴다.
 
 ```ts
 const alertApiBlueprint = ApiBlueprint.makeWithOverrides({
@@ -104,11 +106,13 @@ const alertApiBlueprint = ApiBlueprint.makeWithOverrides({
 });
 ```
 
-## Creating an extension blueprint
+<a id="creating-an-extension-blueprint"></a>
 
-To create a new extension blueprint, you use the `createExtensionBlueprint` function. At the surface it is very similar to `createExtension`, but with a few key differences. Firstly you must provide a `kind` option, which will be the kind of all extensions created with the blueprint. See the [naming patterns section](./50-naming-patterns.md) for more information about how to select a good extension kind. Secondly, the `factory` function has a new signature where the first parameter is the blueprint parameters, and the second is the factory context. And finally, rather than returning an extension, `createExtensionBlueprint` returns a blueprint object with the `make` method and friends, which is used as is described above.
+## 익스텐션 블루프린트 만들기
 
-The following is an example of how one might create a new extension blueprint:
+새 익스텐션 블루프린트를 만들려면 `createExtensionBlueprint` 함수를 쓴다. 겉보기에는 `createExtension`과 매우 비슷하지만 몇 가지 중요한 차이가 있다. 첫째, `kind` 옵션을 반드시 지정해야 하며, 이것이 블루프린트로 만든 모든 익스텐션의 kind가 된다. 좋은 익스텐션 kind를 고르는 방법은 [명명 패턴 절](./50-naming-patterns.md)을 참고한다. 둘째, `factory` 함수의 시그니처가 바뀌어 첫 번째 파라미터가 블루프린트 파라미터, 두 번째 파라미터가 팩토리 컨텍스트가 된다. 마지막으로 `createExtensionBlueprint`는 익스텐션을 반환하지 않고 `make` 메서드 등이 있는 블루프린트 객체를 반환하며, 이 객체는 위에서 설명한 대로 쓴다.
+
+다음은 새 익스텐션 블루프린트를 만드는 예다.
 
 ```tsx
 export interface MyWidgetBlueprintParams {
@@ -125,8 +129,8 @@ export const MyWidgetBlueprint = createExtensionBlueprint({
   output: [coreExtensionData.reactElement],
   factory(params: MyWidgetBlueprintParams, { config }) {
     return [
-      // Note that while this is a valid pattern, you might often want to
-      // return separate pieces of data instead, more on that below.
+      // 이 패턴도 유효하지만, 대신 데이터를 조각별로 따로 반환하고
+      // 싶은 경우가 많다. 이는 아래에서 더 다룬다.
       coreExtensionData.reactElement(
         <MyWidgetContainer title={config.title ?? params.title}>
           {params.element}
@@ -137,15 +141,15 @@ export const MyWidgetBlueprint = createExtensionBlueprint({
 });
 ```
 
-This is of course a quite bare-bones example blueprint, but still a very real example. Blueprints can be very simple, there's already a lot of value in encapsulating the extension kind, attachment point, and output in a blueprint.
+물론 꽤 뼈대만 있는 예제 블루프린트지만, 그래도 실제로 쓸 만한 예다. 블루프린트는 아주 단순해도 된다. 익스텐션 kind, 연결 지점, 출력을 블루프린트에 캡슐화하는 것만으로도 이미 가치가 크다.
 
-Most of the options provided to `createExtensionBlueprint` can be overridden when using `makeWithOverrides` to create an extension from the blueprint. These overrides work the same way as [extension overrides](./25-extension-overrides.md), and we defer to that documentation for more information on how overrides work.
+`makeWithOverrides`로 블루프린트에서 익스텐션을 만들 때는 `createExtensionBlueprint`에 지정한 옵션 대부분을 오버라이드할 수 있다. 이 오버라이드는 [익스텐션 오버라이드](./25-extension-overrides.md)와 같은 방식으로 동작하며, 오버라이드 동작 방식에 대한 자세한 내용은 그 문서를 참고한다.
 
-### Creating an extension blueprint with advanced parameter types
+### 고급 파라미터 타입을 쓰는 익스텐션 블루프린트 만들기
 
-In some cases you may want to use inferred type parameters in the definition of the blueprint parameters. For this you need to use something known as "advanced parameter types". This is a feature that enables type inference and transform of the blueprint parameters, and the way you define the parameter type is a bit different. Rather than defining the type of the parameters as part of the factory function, you instead provide a separate `defineParams` options. This is a function that takes the parameters as a single argument, and must then return the parameters wrapped with the `createExtensionBlueprintParams` function.
+블루프린트 파라미터를 정의할 때 추론된 타입 파라미터를 쓰고 싶은 경우가 있다. 이때는 "고급 파라미터 타입"이라는 것을 써야 한다. 이는 블루프린트 파라미터의 타입 추론과 변환을 가능하게 하는 기능이며, 파라미터 타입을 정의하는 방식이 조금 다르다. 팩토리 함수에서 파라미터 타입을 정의하지 않고, 대신 별도의 `defineParams` 옵션을 지정한다. 이 옵션은 파라미터를 단일 인자로 받는 함수이며, `createExtensionBlueprintParams` 함수로 감싼 파라미터를 반환해야 한다.
 
-The following is an example of how one might define a blueprint where the parameters make use of inferred types:
+다음은 파라미터에 추론된 타입을 쓰는 블루프린트를 정의하는 예다.
 
 ```ts
 export interface MyWidgetBlueprintParams<T> {
@@ -160,7 +164,7 @@ export const MyWidgetBlueprint = createExtensionBlueprint({
   defineParams<T>(params: MyWidgetBlueprintParams<T>) {
     return createExtensionBlueprintParams(params);
   },
-  // Note that we no longer define the parameters type here, they are inferred from the defineParams function
+  // 여기서는 더 이상 파라미터 타입을 정의하지 않는다. defineParams 함수에서 추론된다
   factory(params) {
     return [
       coreExtensionData.reactElement(
@@ -174,13 +178,13 @@ export const MyWidgetBlueprint = createExtensionBlueprint({
 });
 ```
 
-If you happen to ask yourself, "why can't I just define type parameters on the factory function instead?", this is a limitation in the TypeScript type system. We could technically support that in the blueprint definition, but there would be no way for that logic to be carried forward to the blueprint `.make` and `.makeWithOverrides` methods.
+"그냥 팩토리 함수에 타입 파라미터를 정의하면 안 되나?"라는 의문이 들 수 있는데, 이는 TypeScript 타입 시스템의 한계다. 기술적으로는 블루프린트 정의에서 이를 지원할 수 있지만, 그 로직을 블루프린트의 `.make`와 `.makeWithOverrides` 메서드까지 이어 갈 방법이 없다.
 
-### Blueprint-specific extension data references
+### 블루프린트 전용 익스텐션 데이터 참조
 
-In some cases you may want to define and provide [extension data reference](./20-extensions.md#extension-data-references) that are specific to your blueprint. In the above example we might want to forward the `title` as data for example, rather than encapsulating it into the `MyWidgetContainer` component. This gives the parent extension more flexibility in the rendering for our example widget extensions.
+블루프린트 전용 [익스텐션 데이터 참조](./20-extensions.md#extension-data-references)를 정의해 제공하고 싶은 경우가 있다. 예를 들어 위 예제에서는 `title`을 `MyWidgetContainer` 컴포넌트 안에 캡슐화하지 않고 데이터로 전달하고 싶을 수 있다. 그러면 부모 익스텐션이 예제 위젯 익스텐션을 렌더링하는 방식을 더 유연하게 정할 수 있다.
 
-To do that, we create a new extension data reference for our widget title. This reference is provided via the `dataRefs` options when we create the blueprint, which makes it available for use via `MyWidgetBlueprint.dataRefs.widgetTitle`.
+이렇게 하려면 위젯 제목을 위한 새 익스텐션 데이터 참조를 만든다. 이 참조는 블루프린트를 만들 때 `dataRefs` 옵션으로 제공하며, 그러면 `MyWidgetBlueprint.dataRefs.widgetTitle`로 쓸 수 있다.
 
 ```tsx
 export interface MyWidgetBlueprintParams {
@@ -211,6 +215,6 @@ export const MyWidgetBlueprint = createExtensionBlueprint({
 });
 ```
 
-### Extension Blueprints in libraries
+### 라이브러리의 익스텐션 블루프린트
 
-If you are publishing a plugin, the extension creators should always be exported from frontend library packages (e.g. `*-react`) rather than plugin packages.
+플러그인을 게시한다면 익스텐션 생성기는 항상 플러그인 패키지가 아니라 프론트엔드 라이브러리 패키지(예: `*-react`)에서 내보내야 한다.

@@ -1,31 +1,31 @@
 ---
-title: Filtering the Catalog
-description: Filtering the Catalog.
+title: 카탈로그 필터링
+description: 카탈로그 필터링.
 ---
 
-Audience: All
+대상: 모두
 
-## Overview
+## 개요
 
-The Catalog can be filtered by any combination of owner, kind, type, lifecycle, processing status, namespace, and name. [Catalog filters](../features/software-catalog/catalog-customization.md#catalog-filters) provides information on how to modify the available filter criteria.
+카탈로그는 소유자, `kind`, 유형, 라이프사이클, 처리 상태, 네임스페이스, 이름을 원하는 대로 조합해 필터링할 수 있다. 사용할 수 있는 필터 기준을 바꾸는 방법은 [카탈로그 필터](../features/software-catalog/catalog-customization.md#catalog-filters)를 참고한다.
 
-![Catalog filter options](../assets/uiguide/catalog-filter-options.png)
+![카탈로그 필터 옵션](../assets/uiguide/catalog-filter-options.png)
 
-The [Technical Overview](../overview/technical-overview.md#software-catalog-system-model) provides a description of the types of entities displayed in the Catalog.
+카탈로그에 표시되는 엔티티 유형은 [기술 개요](../overview/technical-overview.md#software-catalog-system-model)에서 설명한다.
 
-## Filtering the Catalog
+## 카탈로그 필터링하기
 
-You can filter the Catalog using a combination of the following:
+다음 항목을 조합해 카탈로그를 필터링할 수 있다.
 
-- **Filter by name**
+- **이름으로 필터링**
 
-  Enter one or more consecutive letters into the `Filter` field. As you type the letters, the entities whose names do not contain that string will be filtered out of the displayed list.
+  `Filter` 필드에 연속된 글자를 하나 이상 입력한다. 글자를 입력하는 동안 이름에 그 문자열이 들어 있지 않은 엔티티는 표시 목록에서 걸러진다.
 
-  ![Filter catalog by name](../assets/uiguide/filter-by-name.png)
+  ![이름으로 카탈로그 필터링](../assets/uiguide/filter-by-name.png)
 
-- **Filter by kind**
+- **`kind`로 필터링**
 
-  Use the `Kind` dropdown list to select which kind of entity to show in the list:
+  `Kind` 드롭다운 목록에서 목록에 표시할 엔티티 `kind`를 선택한다.
 
   - API
   - Component
@@ -35,22 +35,22 @@ You can filter the Catalog using a combination of the following:
   - Template
   - User
 
-- **Filter by Type**
+- **유형으로 필터링**
 
-  Use the `Type` dropdown list to select which type of entity to show in the list. The selections available in the dropdown list depend on the kind of entity selected in the `Kind` list, and the types of entity you have registered for that kind.
+  `Type` 드롭다운 목록에서 목록에 표시할 엔티티 유형을 선택한다. 드롭다운 목록에 나오는 선택지는 `Kind` 목록에서 고른 엔티티 `kind`와, 그 `kind`로 등록한 엔티티 유형에 따라 달라진다.
 
-- **Filter by Owner**
+- **소유자로 필터링**
 
-  Use the `Owner` dropdown to filter the Catalog list by who owns the entity.
+  `Owner` 드롭다운으로 엔티티 소유자를 기준으로 카탈로그 목록을 필터링한다.
 
-- **Filter by Lifecycle**
+- **라이프사이클로 필터링**
 
-  Use the `Lifecycle` dropdown to filter the Catalog list by lifecycle.
+  `Lifecycle` 드롭다운으로 라이프사이클을 기준으로 카탈로그 목록을 필터링한다.
 
-- **Filter by Processing Status**
+- **처리 상태로 필터링**
 
-  Use the `Processing Status` dropdown to restrict the displayed list to only include those entities which are [orphaned](../features/software-catalog/life-of-an-entity.md#orphaning) or [in error](../features/software-catalog/life-of-an-entity.md#errors).
+  `Processing Status` 드롭다운으로 표시 목록을 [고아](../features/software-catalog/life-of-an-entity.md#orphaning) 엔티티나 [오류가 있는](../features/software-catalog/life-of-an-entity.md#errors) 엔티티로만 제한한다.
 
-- **Filter by Namespace**
+- **네임스페이스로 필터링**
 
-  Use the `Namespace` dropdown to filter the catalog list by namespace associated with the entity.
+  `Namespace` 드롭다운으로 엔티티에 연결된 네임스페이스를 기준으로 카탈로그 목록을 필터링한다.

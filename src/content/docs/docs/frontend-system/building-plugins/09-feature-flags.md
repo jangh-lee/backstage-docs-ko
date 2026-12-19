@@ -1,18 +1,18 @@
 ---
-title: Feature Flags
+title: 기능 플래그
 slug: docs/frontend-system/building-plugins/feature-flags
-description: Defining and using feature flags in plugins and apps
+description: 플러그인과 앱에서 기능 플래그를 정의하고 사용하는 방법
 ---
 
-Backstage offers the ability to define feature flags inside a plugin or during application creation. This allows you to restrict parts of your plugin to those individual users who have toggled the feature flag to on.
+Backstage에서는 플러그인 안에서, 또는 애플리케이션을 만들 때 기능 플래그를 정의할 수 있다. 이를 이용하면 플러그인의 일부를 기능 플래그를 켠 개별 사용자에게만 제한할 수 있다.
 
-This page describes the process of defining, setting and reading a feature flag. If you are looking for using feature flags specifically with software templates please see [Writing Templates](https://backstage.io/docs/features/software-templates/writing-templates#remove-sections-or-fields-based-on-feature-flags).
+이 페이지에서는 기능 플래그를 정의하고, 설정하고, 읽는 과정을 설명한다. 소프트웨어 템플릿에서 기능 플래그를 사용하는 방법을 찾는다면 [템플릿 작성](https://backstage.io/docs/features/software-templates/writing-templates#remove-sections-or-fields-based-on-feature-flags)을 참고한다.
 
-## Defining a Feature Flag
+## 기능 플래그 정의
 
-### In a plugin
+### 플러그인에서
 
-Feature flags are declared via the `featureFlags` option in `createFrontendPlugin`:
+기능 플래그는 `createFrontendPlugin`의 `featureFlags` 옵션으로 선언한다.
 
 ```ts title="src/plugin.ts"
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
@@ -31,12 +31,12 @@ export const examplePlugin = createFrontendPlugin({
 });
 ```
 
-Note that the `description` property is optional. If not provided, the default "Registered in {pluginId} plugin" message is shown.
+`description` 속성은 선택 사항이다. 제공하지 않으면 기본 메시지 "Registered in {pluginId} plugin"이 표시된다.
 
-### In the application
+### 애플리케이션에서
 
-Defining a feature flag in the application is done by adding feature flags in the `featureFlags` array in the
-`createApp()` function call:
+애플리케이션에서 기능 플래그를 정의하려면 `createApp()` 함수 호출의
+`featureFlags` 배열에 기능 플래그를 추가한다.
 
 ```ts title="packages/app/src/App.tsx"
 import { createApp } from '@backstage/frontend-defaults';
@@ -53,15 +53,15 @@ const app = createApp({
 });
 ```
 
-## Enabling Feature Flags
+## 기능 플래그 활성화
 
-Feature flags are defaulted to off and can be updated by individual users in the backstage interface. These are set by navigating to the page under `Settings` > `Feature Flags`.
+기능 플래그는 기본적으로 꺼져 있으며, 개별 사용자가 Backstage 인터페이스에서 바꿀 수 있다. `Settings` > `Feature Flags` 페이지로 이동해 설정한다.
 
-The user's selection is saved in the user's browser local storage. Once a feature flag is toggled it may be required for a user to refresh the page to see the change.
+사용자의 선택은 사용자 브라우저의 로컬 스토리지에 저장된다. 기능 플래그를 바꾼 뒤 변경 사항을 보려면 페이지를 새로 고쳐야 할 수도 있다.
 
-## Evaluating Feature Flag State
+## 기능 플래그 상태 평가
 
-You can query a feature flag using the [FeatureFlagsApi](https://backstage.io/api/stable/interfaces/_backstage_frontend-plugin-api.index.FeatureFlagsApi.html):
+[FeatureFlagsApi](https://backstage.io/api/stable/interfaces/_backstage_frontend-plugin-api.index.FeatureFlagsApi.html)로 기능 플래그를 조회할 수 있다.
 
 ```tsx
 import { useApi, featureFlagsApiRef } from '@backstage/frontend-plugin-api';

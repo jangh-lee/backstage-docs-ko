@@ -1,43 +1,40 @@
 ---
-title: Integrate into the Software Catalog
-description: How to integrate a plugin into software catalog
+title: 소프트웨어 카탈로그에 통합
+description: 플러그인을 소프트웨어 카탈로그에 통합하는 방법
 ---
 
-:::caution[Legacy Documentation]
+:::caution[레거시 문서]
 
-This page describes integrating plugins into the Software Catalog using the **old frontend system** patterns (`EntitySwitch`, `EntityLayout`, `EntityLayout.Route`). For the new frontend system, entity page integrations are done using `EntityCardBlueprint` and `EntityContentBlueprint` — see [Common Extension Blueprints](../frontend-system/building-plugins/03-common-extension-blueprints.md).
+이 페이지는 **기존 프론트엔드 시스템** 패턴(`EntitySwitch`, `EntityLayout`, `EntityLayout.Route`)으로 플러그인을 소프트웨어 카탈로그에 통합하는 방법을 설명한다. 새 프론트엔드 시스템에서는 `EntityCardBlueprint`와 `EntityContentBlueprint`로 엔티티 페이지 통합을 구현한다. [공통 익스텐션 블루프린트](../frontend-system/building-plugins/03-common-extension-blueprints.md)를 참고한다.
 
 :::
 
-> This is an advanced use case and currently is an experimental feature. Expect
-> API to change over time
+> 고급 유스케이스이며 현재 실험적 기능이다. API는 시간이 지나면서 바뀔 수 있다.
 
-## Steps
+## 단계
 
-1. [Create a plugin](#create-a-plugin)
-1. [Reading entities from within your plugin](#reading-entities-from-within-your-plugin)
-1. [Import your plugin and embed in the entities page](#import-your-plugin-and-embed-in-the-entities-page)
+1. [플러그인 생성](#플러그인-생성)
+1. [플러그인 안에서 엔티티 읽기](#플러그인-안에서-엔티티-읽기)
+1. [플러그인을 가져와 엔티티 페이지에 포함하기](#플러그인을-가져와-엔티티-페이지에-포함하기)
 
-### Create a plugin
+### 플러그인 생성
 
-Follow the [same process](create-a-plugin.md) as for standalone plugin. You
-should have a separate package in a folder, which represents your plugin.
+독립 플러그인과 [같은 과정](create-a-plugin.md)을 따른다. 플러그인에 해당하는 별도 패키지가 폴더 하나에 있어야 한다.
 
-Example:
+예시:
 
 ```shell-session
 $ yarn new
-# Select `frontend-plugin`
+# `frontend-plugin` 선택
 > ? Enter an ID for the plugin [required] my-plugin
 > ? Enter the owner(s) of the plugin. If specified, this will be added to CODEOWNERS for the plugin path. [optional]
 
 Creating the plugin...
 ```
 
-### Reading entities from within your plugin
+### 플러그인 안에서 엔티티 읽기
 
-You can access the currently selected entity using the backstage api
-[`useEntity`](https://backstage.io/api/stable/functions/_backstage_plugin-catalog-react.index.useEntity.html). For example,
+Backstage API [`useEntity`](https://backstage.io/api/stable/functions/_backstage_plugin-catalog-react.index.useEntity.html)로 현재 선택한 엔티티에 접근할 수 있다. 예를 들면 다음과 같다.
 
 ```tsx
 import { useEntity } from '@backstage/plugin-catalog-react';
@@ -45,31 +42,21 @@ import { useEntity } from '@backstage/plugin-catalog-react';
 export const MyPluginEntityContent = () => {
   const entity = useEntity();
 
-  // Do something with the entity data...
+  // 엔티티 데이터로 필요한 작업을 한다...
 };
 ```
 
-Internally `useEntity` makes use of
-[react `Contexts`](https://18.react.dev/learn/passing-data-deeply-with-context). The entity context is
-provided by the entity page into which your plugin will be embedded.
+`useEntity`는 내부적으로 [React `Context`](https://18.react.dev/learn/passing-data-deeply-with-context)를 사용한다. 엔티티 컨텍스트는 플러그인이 포함될 엔티티 페이지가 제공한다.
 
-### Import your plugin and embed in the entities page
+### 플러그인을 가져와 엔티티 페이지에 포함하기
 
-To begin, you will need to import your plugin in the entities page. Located at
-`packages/app/src/components/Catalog/EntityPage.tsx` from the root package of
-your backstage app.
+먼저 엔티티 페이지에서 플러그인을 import해야 한다. 엔티티 페이지는 Backstage 앱의 루트 패키지 기준 `packages/app/src/components/Catalog/EntityPage.tsx`에 있다.
 
 ```tsx
 import { MyPluginEntityContent } from '@backstage/plugin-my-plugin';
 ```
 
-To add your component to the Entity view, you will need to modify the
-`packages/app/src/components/Catalog/EntityPage.tsx`. Depending on the needs of
-your plugin, you may only care about certain kinds of
-[entities](https://backstage.io/docs/features/software-catalog/descriptor-format),
-each of which has its own
-element for rendering. This
-functionality is handled by the `EntitySwitch` component:
+엔티티 보기에 컴포넌트를 추가하려면 `packages/app/src/components/Catalog/EntityPage.tsx`를 수정해야 한다. 플러그인의 필요에 따라 특정 종류의 [엔티티](https://backstage.io/docs/features/software-catalog/descriptor-format)만 대상으로 할 수도 있다. 각 종류에는 렌더링을 위한 자체 엘리먼트가 있다. 이 기능은 `EntitySwitch` 컴포넌트가 처리한다.
 
 ```tsx
 export const entityPage = (
@@ -86,12 +73,7 @@ export const entityPage = (
 );
 ```
 
-At this point, you will need to modify the specific page where you want your
-component to appear. If you are extending the Software Catalog model you will
-need to add a new case to the `EntitySwitch`. For adding a plugin to an existing
-component type, you modify the existing page. For example, if you want to add
-your plugin to the `systemPage`, you can add a new tab by adding an
-`EntityLayout.Route` such as below:
+이제 컴포넌트를 표시할 특정 페이지를 수정해야 한다. 소프트웨어 카탈로그 모델을 확장한다면 `EntitySwitch`에 새 case를 추가해야 한다. 기존 컴포넌트 유형에 플러그인을 추가한다면 기존 페이지를 수정한다. 예를 들어 `systemPage`에 플러그인을 추가하려면 다음과 같이 `EntityLayout.Route`를 추가해 새 탭을 만든다.
 
 ```tsx
 const systemPage = (

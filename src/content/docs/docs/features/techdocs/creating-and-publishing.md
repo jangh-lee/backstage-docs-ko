@@ -1,32 +1,34 @@
 ---
-title: Creating and publishing your docs
-description: Guidance on how to create and publish documentation
+title: 문서 만들고 게시하기
+description: 문서를 만들고 게시하는 방법 안내
 sidebar:
-  label: Creating and Publishing Documentation
+  label: 문서 만들고 게시하기
 ---
 
-This section will guide you through how to:
+이 절에서는 다음 방법을 안내한다.
 
-- [Create a basic documentation setup](#create-a-basic-documentation-setup)
-  - [Use any software template](#use-any-software-template)
-  - [Enable documentation for an already existing entity](#enable-documentation-for-an-already-existing-entity)
-  - [Create a standalone documentation](#create-a-standalone-documentation)
-- [Writing and previewing your documentation](#writing-and-previewing-your-documentation)
+- [기본 문서 구성 만들기](#create-a-basic-documentation-setup)
+  - [소프트웨어 템플릿 사용하기](#use-any-software-template)
+  - [기존 엔티티에 문서 활성화하기](#enable-documentation-for-an-already-existing-entity)
+  - [독립형 문서 만들기](#create-a-standalone-documentation)
+- [문서 작성하고 미리 보기](#writing-and-previewing-your-documentation)
 
-## Prerequisites
+## 사전 요구 사항
 
-- A working Backstage instance with TechDocs installed (see
-  [TechDocs getting started](getting-started.md))
+- TechDocs가 설치되어 동작하는 Backstage 인스턴스
+  ([TechDocs 시작하기](getting-started.md) 참고)
 
-## Create a basic documentation setup
+<a id="create-a-basic-documentation-setup"></a>
 
-TechDocs uses the following artifacts to generate the documentation for a component:
+## 기본 문서 구성 만들기
 
-- `mkdocs.yml` - A file created at the root of your component repository that provides the name of your documentation site, as well as the navigation for the documentation.
-- `docs` - A folder at the root of your component repository that holds your documentation markdown files. You can call this folder anything you want, but `docs` will be used for the examples that follow. At a minimum, it should include an `index.md` file.
-- `docs/index.md` - The entry point for your documentation.
+TechDocs는 다음 파일로 컴포넌트 문서를 생성한다.
 
-For example:
+- `mkdocs.yml` - 컴포넌트 리포지터리 루트에 만드는 파일로, 문서 사이트 이름과 문서 내비게이션을 정한다.
+- `docs` - 컴포넌트 리포지터리 루트에 있는 폴더로, 문서 마크다운 파일을 담는다. 이름은 마음대로 정해도 되지만 이어지는 예에서는 `docs`를 쓴다. 적어도 `index.md` 파일은 있어야 한다.
+- `docs/index.md` - 문서의 진입점이다.
+
+예:
 
 ```text
    your-great-component/
@@ -36,43 +38,44 @@ For example:
      mkdocs.yml
 ```
 
-Symbolic links anywhere in the source tree must resolve within that tree, or
-TechDocs rejects the build. This applies outside `docs_dir` too, because MkDocs
-extensions can include files from anywhere in the repository.
+소스 트리 어디에 있든 심볼릭 링크는 그 트리 안을 가리켜야 한다. 그렇지 않으면
+TechDocs가 빌드를 거부한다. MkDocs 확장은 리포지터리 어디에서든 파일을 포함할 수
+있으므로 이 규칙은 `docs_dir` 밖에도 적용된다.
 
-If you have an existing repository that you'd like to add documentation to, skip
-to the
-[Enable documentation for an already existing entity setup](#enable-documentation-for-an-already-existing-entity)
-section below. Otherwise, continue reading to create a new software entity
-including documentation from scratch.
+문서를 추가하려는 기존 리포지터리가 있다면 아래의
+[기존 엔티티에 문서 활성화하기](#enable-documentation-for-an-already-existing-entity)
+절로 건너뛴다. 그렇지 않다면 계속 읽으면서 문서를 포함한 새 소프트웨어 엔티티를
+처음부터 만든다.
 
-### Use any software template
+<a id="use-any-software-template"></a>
 
-TechDocs is built on top of the
-[docs like code approach](https://www.docslikecode.com/about/). This, in short,
-means that you should keep documentation close to the code.
+### 소프트웨어 템플릿 사용하기
 
-Your Backstage app has a set of software templates added by default. All of
-these software templates include everything you need to get your TechDocs site
-up and running and to start writing your documentation.
+TechDocs는
+[docs like code 방식](https://www.docslikecode.com/about/)을 바탕으로 만들어졌다.
+간단히 말해 문서를 코드 가까이에 두어야 한다는 뜻이다.
 
-If you have created software templates that do not include documentation by
-default, we highly recommend you to set that up. Follow our how-to guide
-[How to add documentation setup to your software templates](./how-to-guides.md#how-to-add-the-documentation-setup-to-your-software-templates)
-to get started.
+Backstage 앱에는 기본으로 추가된 소프트웨어 템플릿이 있다. 이 템플릿에는 모두
+TechDocs 사이트를 띄우고 문서를 쓰기 시작하는 데 필요한 것이 들어 있다.
 
-### Enable documentation for an already existing entity
+기본으로 문서가 포함되지 않은 소프트웨어 템플릿을 만들었다면 문서 구성을 추가하기를
+강력히 권장한다. 시작하려면 방법 가이드
+[소프트웨어 템플릿에 문서 구성을 추가하는 방법](./how-to-guides.md#how-to-add-the-documentation-setup-to-your-software-templates)을
+따른다.
 
-Prerequisites:
+<a id="enable-documentation-for-an-already-existing-entity"></a>
 
-- An existing entity
-  [registered in backstage](../software-catalog/index.md#adding-components-to-the-catalog)
-  (e.g. via a `catalog-info.yaml` file).
+### 기존 엔티티에 문서 활성화하기
 
-To add documentation to an existing entity:
+사전 요구 사항:
 
-1.  Create a `mkdocs.yml` file in the root of your repository with the following
-    content:
+- (예: `catalog-info.yaml` 파일로)
+  [Backstage에 등록된](../software-catalog/index.md#adding-components-to-the-catalog)
+  기존 엔티티.
+
+기존 엔티티에 문서를 추가하려면 다음과 같이 한다.
+
+1.  리포지터리 루트에 다음 내용으로 `mkdocs.yml` 파일을 만든다.
 
     ```yaml
     site_name: 'example-docs'
@@ -85,12 +88,12 @@ To add documentation to an existing entity:
     ```
 
     :::note
-    The plugins section above is optional. Backstage automatically adds the `techdocs-core` plugin to the
-    mkdocs file if it is missing. This functionality can be turned off with a [configuration option](./configuration.md) in Backstage.
+    위의 plugins 섹션은 선택 사항이다. mkdocs 파일에 `techdocs-core` 플러그인이 없으면
+    Backstage가 자동으로 추가한다. 이 기능은 Backstage의 [설정 옵션](./configuration.md)으로 끌 수 있다.
     :::
 
-2.  Update your component's entity description by adding the following lines to its
-    `catalog-info.yaml` file in the root of its repository:
+2.  리포지터리 루트에 있는 컴포넌트의 `catalog-info.yaml` 파일에 다음 줄을 추가해
+    엔티티 설명을 업데이트한다.
 
     ```yaml
     metadata:
@@ -98,22 +101,21 @@ To add documentation to an existing entity:
         backstage.io/techdocs-ref: dir:.
     ```
 
-    The
-    [`backstage.io/techdocs-ref` annotation](../software-catalog/well-known-annotations.md#backstageiotechdocs-ref)
-    is used by TechDocs to download the documentation source files for generating an
-    entity's TechDocs site.
+    TechDocs는
+    [`backstage.io/techdocs-ref` 어노테이션](../software-catalog/well-known-annotations.md#backstageiotechdocs-ref)을
+    사용해 엔티티의 TechDocs 사이트를 생성할 문서 소스 파일을 내려받는다.
 
-3.  Create a `/docs` folder in the root of your repository with at least an
-    `index.md` file in it. _(If you add more markdown files, make sure to update the
-    nav in the mkdocs.yml file to get a proper navigation for your documentation.)_
+3.  리포지터리 루트에 `/docs` 폴더를 만들고 그 안에 적어도 `index.md` 파일을 둔다.
+    _(마크다운 파일을 더 추가하면 문서 내비게이션이 제대로 나오도록 mkdocs.yml 파일의
+    nav를 업데이트한다.)_
 
     :::note
-    Although `docs` is a popular directory name for storing documentation,
-    it can be renamed to something else and can be configured by `mkdocs.yml`. See
-    <https://www.mkdocs.org/user-guide/configuration/#docs_dir>
+    `docs`는 문서를 저장할 때 흔히 쓰는 디렉터리 이름이지만 다른 이름으로 바꿀 수
+    있으며 `mkdocs.yml`에서 설정할 수 있다.
+    <https://www.mkdocs.org/user-guide/configuration/#docs_dir>를 참고한다.
     :::
 
-4.  Create a `docs/index.md` file, as a minimum. For example:
+4.  최소한 `docs/index.md` 파일을 만든다. 예:
 
     ```md
     # example docs
@@ -121,18 +123,18 @@ To add documentation to an existing entity:
     This is a basic example of documentation.
     ```
 
-5.  Commit your changes, open a pull request and merge. You will now get your
-    updated documentation next time you run Backstage!
+5.  변경 사항을 커밋하고 풀 리퀘스트를 연 뒤 머지한다. 다음에 Backstage를 실행하면
+    업데이트된 문서를 볼 수 있다!
 
-### Create a standalone documentation
+<a id="create-a-standalone-documentation"></a>
 
-There could be _some_ situations where you don't want to keep your docs close to
-your code, but still want to publish documentation - for example, an onboarding
-tutorial. For this case, you can create a documentation component, which will be
-published as a standalone part of TechDocs.
+### 독립형 문서 만들기
 
-1. Create an entity for your documentation. A minimal example could look like
-   this:
+문서를 코드 가까이에 두고 싶지 않지만 문서는 게시하고 싶은 _일부_ 상황이 있을 수
+있다. 예를 들어 온보딩 튜토리얼이 그렇다. 이럴 때는 문서 컴포넌트를 만들면
+TechDocs의 독립된 부분으로 게시된다.
+
+1. 문서용 엔티티를 만든다. 최소 예는 다음과 같다.
 
    ```yaml title="catalog-info.yaml"
    apiVersion: backstage.io/v1alpha1
@@ -140,7 +142,7 @@ published as a standalone part of TechDocs.
    metadata:
      name: a-unique-name-for-your-docs
      annotations:
-       # this could also be `url:<url>` if the documentation isn't in the same location
+       # 문서가 같은 위치에 없으면 `url:<url>`을 쓸 수도 있다
        backstage.io/techdocs-ref: dir:.
    spec:
      type: documentation
@@ -148,8 +150,7 @@ published as a standalone part of TechDocs.
      owner: user-or-team-name
    ```
 
-2. Create the config file for [mkdocs](https://www.mkdocs.org/), which will be
-   used to parse your docs:
+2. 문서를 파싱하는 데 쓸 [mkdocs](https://www.mkdocs.org/) 설정 파일을 만든다.
 
    ```yaml title="mkdocs.yml"
    site_name: a-unique-name-for-your-docs
@@ -160,8 +161,8 @@ published as a standalone part of TechDocs.
      - Getting Started: index.md
    ```
 
-3. Add your `index.md` Markdown file, in a folder named `docs/` with your desired
-   documentation in Markdown. Your file structure should now look like this:
+3. `docs/` 폴더에 원하는 문서를 마크다운으로 쓴 `index.md` 파일을 추가한다. 이제
+   파일 구조는 다음과 같다.
 
    ```text
    your-great-documentation/
@@ -171,17 +172,18 @@ published as a standalone part of TechDocs.
      mkdocs.yml
    ```
 
-4. Register your component in the software catalog using
-   [one of several options](../software-catalog/index.md#adding-components-to-the-catalog).
+4. [여러 방법 중 하나](../software-catalog/index.md#adding-components-to-the-catalog)로
+   소프트웨어 카탈로그에 컴포넌트를 등록한다.
 
-## Writing and previewing your documentation
+<a id="writing-and-previewing-your-documentation"></a>
 
-Using the [techdocs-cli](https://github.com/backstage/backstage/tree/master/packages/techdocs-cli) you can
-preview your docs inside a local Backstage instance and get live reload on
-changes. This is useful when you want to preview your documentation while
-writing.
+## 문서 작성하고 미리 보기
 
-To do this you can run:
+[techdocs-cli](https://github.com/backstage/backstage/tree/master/packages/techdocs-cli)를 쓰면
+로컬 Backstage 인스턴스 안에서 문서를 미리 보고 변경 사항을 실시간으로 다시 불러올
+수 있다. 문서를 쓰면서 미리 보고 싶을 때 유용하다.
+
+다음을 실행한다.
 
 ```bash
 cd /path/to/docs-repository/

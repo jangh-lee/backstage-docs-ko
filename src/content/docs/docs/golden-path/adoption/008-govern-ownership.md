@@ -1,112 +1,105 @@
 ---
-title: Govern ownership and contributions
+title: 소유권과 기여 관리하기
 slug: docs/golden-path/adoption/plugin-ownership
-description: Define accountability for Backstage and the capabilities teams contribute to it
+description: Backstage와 팀이 기여하는 기능에 대한 책임을 정한다
 ---
 
-As Backstage grows, more teams may want to add plugins, integrations, templates,
-or catalog data. Distributed contribution can expand the portal, but it should
-not fragment product ownership or leave unsupported experiences behind.
+Backstage가 커지면 더 많은 팀이 플러그인, 통합, 템플릿, 카탈로그 데이터를
+추가하고 싶어 할 수 있다. 기여가 분산되면 포털을 넓힐 수 있지만, 제품 소유권이
+쪼개지거나 지원받지 못하는 경험이 방치되어서는 안 된다.
 
-**Decision prompt:** Is accountability clear enough for sustainable
-contribution?
+**판단 질문:** 지속 가능한 기여를 위해 책임이 충분히 분명한가?
 
-## Set the operating model
+## 운영 모델 정하기
 
-Keep one team accountable for Backstage as a coherent internal product. That
-team owns the shared experience, deployment, upgrades, contribution process,
-and final decision about what becomes part of the portal.
+Backstage를 일관된 내부 제품으로 책임지는 팀을 하나로 둔다. 이 팀이 공유 경험,
+배포, 업그레이드, 기여 절차, 무엇을 포털에 포함할지에 대한 최종 결정을
+소유한다.
 
-A contributing team should own the problem, implementation, support, and
-maintenance of its contribution. Before work begins, discuss:
+기여하는 팀은 자기 기여의 문제, 구현, 지원, 유지보수를 소유해야 한다. 작업을
+시작하기 전에 다음을 논의한다.
 
-- the problem and intended audience;
-- whether an existing capability already addresses it;
-- who reviews and releases changes;
-- how users report problems;
-- how security and dependency updates are handled;
-- what happens when the team reorganizes or no longer needs the capability;
-- when the central product team may deprecate or remove it.
+- 문제와 대상 사용자
+- 기존 기능으로 이미 해결되는지 여부
+- 변경을 누가 검토하고 릴리스하는지
+- 사용자가 문제를 어떻게 신고하는지
+- 보안 업데이트와 의존성 업데이트를 어떻게 처리하는지
+- 팀이 개편되거나 더는 그 기능이 필요하지 않을 때 어떻게 하는지
+- 중앙 제품 팀이 언제 그 기능을 사용 중단하거나 제거할 수 있는지
 
-Write down a lightweight intake process. Contributors should be able to
-understand it without relying on a personal relationship with the central team.
+가벼운 접수 절차를 문서로 정리한다. 기여자가 중앙 팀과의 개인적 친분에 기대지
+않고도 절차를 이해할 수 있어야 한다.
 
-## Prepare contributors for success
+## 기여자가 성공하도록 준비하기
 
-The product team should provide expectations for user experience, ownership,
-support, and product fit. The technical partner should provide implementation
-guidance, including:
+제품 팀은 사용자 경험, 소유권, 지원, 제품 적합성에 대한 기대를 제시해야 한다.
+기술 파트너는 다음을 포함한 구현 안내를 제공해야 한다.
 
-- a consistent starting point for plugins or modules;
-- coding, testing, security, and release expectations;
-- shared UI and accessibility patterns;
-- approved approaches for configuration and external services;
-- required ownership and dependency metadata.
+- 플러그인이나 모듈의 일관된 출발점
+- 코딩, 테스트, 보안, 릴리스에 대한 기대
+- 공유 UI와 접근성 패턴
+- 설정과 외부 서비스에 승인된 접근 방식
+- 필수 소유권 및 의존성 메타데이터
 
-The Backstage CLI can scaffold plugins with `yarn new`, and organizations can
-provide [custom CLI templates](../../tooling/cli/04-templates.md#creating-your-own-cli-templates).
-These are technical implementation choices. The adoption lead's responsibility
-is to ensure that the expectations exist, are understandable, and have owners.
+Backstage CLI는 `yarn new`로 플러그인을 스캐폴딩할 수 있고, 조직은
+[사용자 정의 CLI 템플릿](../../tooling/cli/04-templates.md#creating-your-own-cli-templates)을
+제공할 수 있다. 이는 기술적인 구현 선택이다. 도입 리더가 책임질 일은 이런
+기대가 존재하고, 이해할 수 있고, 소유자가 있도록 하는 것이다.
 
-## Sustain contributions after launch
+## 출시 이후에도 기여 유지하기
 
-Treat each contributed capability as part of the product rather than a one-time
-project. Review feedback and usage, keep integrations and dependencies current,
-and make improvements when evidence shows recurring friction.
+기여된 각 기능을 일회성 프로젝트가 아니라 제품의 일부로 다룬다. 피드백과 사용
+현황을 검토하고, 통합과 의존성을 최신 상태로 유지하며, 근거로 반복되는 마찰이
+확인되면 개선한다.
 
-Low use may reflect discoverability or workflow fit rather than missing
-features. If the original need disappears or no team can maintain the
-capability, use the agreed retirement approach instead of leaving an unsupported
-experience in the portal.
+사용량이 낮은 것은 기능이 부족해서가 아니라 찾기 어렵거나 워크플로에 맞지 않아서일
+수 있다. 처음의 필요가 사라졌거나 기능을 유지할 팀이 없다면, 지원되지 않는 경험을
+포털에 그대로 두지 말고 합의한 폐기 방식을 따른다.
 
-## Make ownership discoverable
+## 소유권을 찾을 수 있게 하기
 
-The technical partner should register production plugins and related components
-in the Software Catalog with accurate owners and dependencies. The
-[catalog descriptor reference](../../features/software-catalog/descriptor-format.md)
-explains the implementation format. The product team should periodically review
-capabilities whose owners changed or whose dependencies are no longer
-maintained.
+기술 파트너는 프로덕션 플러그인과 관련 컴포넌트를 정확한 소유자와 의존성과 함께
+소프트웨어 카탈로그에 등록해야 한다. 구현 형식은
+[카탈로그 디스크립터 참조](../../features/software-catalog/descriptor-format.md)에서
+설명한다. 제품 팀은 소유자가 바뀌었거나 의존성이 더는 유지되지 않는 기능을
+주기적으로 검토해야 한다.
 
-## Worked example
+## 예시
 
-After launch, the Service Reliability team proposes adding on-call escalation
-contacts to the existing ownership and operational-documentation experience.
-Research shows that developers still switch to another tool when a listed owner
-is unavailable. The Backstage product team confirms that the extension
-addresses an observed gap before development begins.
+출시 후 서비스 안정성 팀이 기존 소유권 및 운영 문서 경험에 당직 에스컬레이션
+연락처를 추가하자고 제안한다. 조사해 보니 개발자는 기재된 소유자와 연락이 닿지
+않으면 여전히 다른 도구로 옮겨 간다. Backstage 제품 팀은 개발을 시작하기 전에 이
+익스텐션이 관찰된 공백을 메우는지 확인한다.
 
-The teams agree that Service Reliability will own the source data, releases,
-support, and updates. The Backstage product team will review experience
-consistency and may retire the extension if ownership disappears. Six months
-later, usage and feedback help both teams decide what to improve.
+두 팀은 서비스 안정성 팀이 원본 데이터, 릴리스, 지원, 업데이트를 소유하기로
+합의한다. Backstage 제품 팀은 경험의 일관성을 검토하고, 소유권이 사라지면
+익스텐션을 폐기할 수 있다. 여섯 달 뒤 사용량과 피드백을 보고 두 팀이 무엇을
+개선할지 함께 결정한다.
 
-## Before you continue
+## 다음으로 넘어가기 전에
 
-You should now have a contribution model that keeps the Backstage product team
-accountable while making intake, ownership, support, quality expectations, and
-retirement clear to contributors. Make the process easy to find, and revisit
-exceptions or risks before they become unsupported capabilities.
+이제 Backstage 제품 팀이 책임을 유지하면서도, 접수, 소유권, 지원, 품질 기대,
+폐기 방식을 기여자에게 분명히 알리는 기여 모델이 있어야 한다. 절차를 쉽게 찾을
+수 있게 하고, 예외나 위험이 지원되지 않는 기능으로 굳어지기 전에 다시 검토한다.
 
-As the portal covers more software, apply the same clarity to catalog ownership
-and quality. Continue with [Scale catalog coverage](./009-scale-catalog.md).
+포털이 더 많은 소프트웨어를 다루게 되면 카탈로그 소유권과 품질에도 같은 명확성을
+적용한다. [카탈로그 범위 확장하기](./009-scale-catalog.md)로 이어진다.
 
-## Learn from adopters
+## 도입 조직의 사례
 
 ### [Divide and collaborate](https://www.youtube.com/watch?v=zJehyAxDhV8)
 
-_BackstageCon Europe, 2026 · 26:08 video_
+_BackstageCon Europe, 2026 · 26:08 영상_
 
-- Scale innovation through community contribution without allowing the portal
-  to fragment into unrelated features.
-- Define governance that protects the product vision while letting more teams
-  participate.
+- 포털이 관련 없는 기능으로 쪼개지지 않도록 하면서, 커뮤니티 기여로 혁신을
+  확장한다.
+- 더 많은 팀이 참여할 수 있게 하면서 제품 비전을 지키는 거버넌스를 정한다.
 
 ### [Building a healthy Backstage plugins ecosystem](https://www.youtube.com/watch?v=67fFjQMRKyM)
 
-_BackstageCon Europe, 2026 · 34:04 video_
+_BackstageCon Europe, 2026 · 34:04 영상_
 
-- Make sustainability and maintenance ownership part of the contribution
-  decision, not an afterthought after a plugin ships.
-- Balance contributor access with explicit quality and governance expectations
-  as the ecosystem grows.
+- 지속 가능성과 유지보수 소유권을 플러그인 출시 뒤에 생각할 문제로 미루지 말고
+  기여 결정의 일부로 삼는다.
+- 생태계가 커질수록 기여자의 접근 권한과 명시적인 품질·거버넌스 기대 사이의
+  균형을 맞춘다.

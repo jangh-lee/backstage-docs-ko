@@ -1,66 +1,72 @@
 ---
-title: TechDocs FAQ
+title: TechDocs 자주 묻는 질문
 slug: docs/features/techdocs/faqs
-description: This page answers frequently asked questions about TechDocs
+description: TechDocs와 관련해 자주 묻는 질문에 답한다
 sidebar:
-  label: FAQ
+  label: 자주 묻는 질문
 ---
 
-This page answers frequently asked questions about [TechDocs](README.md).
+이 페이지는 [TechDocs](README.md)와 관련해 자주 묻는 질문에 답한다.
 
-## Technology
+## 기술
 
-- [What static site generator is TechDocs using?](#what-static-site-generator-is-techdocs-using)
-- [What is the mkdocs-techdocs-core plugin?](#what-is-the-mkdocs-techdocs-core-plugin)
-- [Does TechDocs support file formats other than Markdown (e.g. RST, AsciiDoc)?](#does-techdocs-support-file-formats-other-than-markdown-eg-rst-asciidoc)
-- [What should be the value of `backstage.io/techdocs-ref` when using external build and storage?](#what-should-be-the-value-of-backstageiotechdocs-ref-when-using-external-build-and-storage)
-- [Is it possible for users to suggest changes or provide feedback on a TechDocs page?](#is-it-possible-for-users-to-suggest-changes-or-provide-feedback-on-a-techdocs-page)
+- [TechDocs는 어떤 정적 사이트 생성기를 사용하나?](#what-static-site-generator-is-techdocs-using)
+- [mkdocs-techdocs-core 플러그인은 무엇인가?](#what-is-the-mkdocs-techdocs-core-plugin)
+- [TechDocs는 Markdown 외의 파일 형식(예: RST, AsciiDoc)을 지원하나?](#does-techdocs-support-file-formats-other-than-markdown-eg-rst-asciidoc)
+- [외부 빌드와 스토리지를 사용할 때 `backstage.io/techdocs-ref` 값은 무엇이어야 하나?](#what-should-be-the-value-of-backstageiotechdocs-ref-when-using-external-build-and-storage)
+- [사용자가 TechDocs 페이지에 변경을 제안하거나 피드백을 남길 수 있나?](#is-it-possible-for-users-to-suggest-changes-or-provide-feedback-on-a-techdocs-page)
 
-#### What static site generator is TechDocs using?
+<a id="what-static-site-generator-is-techdocs-using"></a>
 
-TechDocs is using [MkDocs](https://www.mkdocs.org/) to build project
-documentation under the hood. Documentation built with the
-[techdocs-container](https://github.com/backstage/techdocs-container) is using
-the MkDocs [Material Theme](https://github.com/squidfunk/mkdocs-material).
+#### TechDocs는 어떤 정적 사이트 생성기를 사용하나?
 
-#### What is the mkdocs-techdocs-core plugin?
+TechDocs는 내부적으로 [MkDocs](https://www.mkdocs.org/)를 사용해 프로젝트
+문서를 빌드한다. [techdocs-container](https://github.com/backstage/techdocs-container)로
+빌드한 문서는 MkDocs [Material Theme](https://github.com/squidfunk/mkdocs-material)를
+사용한다.
 
-The [mkdocs-techdocs-core](https://github.com/backstage/mkdocs-techdocs-core)
-package is a MkDocs Plugin that works like a wrapper around multiple MkDocs
-plugins (e.g.
-[MkDocs Monorepo Plugin](https://github.com/spotify/mkdocs-monorepo-plugin)) as
-well as a selection of Python Markdown extensions that TechDocs supports.
+<a id="what-is-the-mkdocs-techdocs-core-plugin"></a>
 
-#### Does TechDocs support file formats other than Markdown (e.g. RST, AsciiDoc)?
+#### mkdocs-techdocs-core 플러그인은 무엇인가?
 
-Not right now. We are currently using MkDocs to generate the documentation from
-source, so the files have to be in Markdown format. However, in the future we
-want to support other static site generators which will make it possible to use
-other file formats.
+[mkdocs-techdocs-core](https://github.com/backstage/mkdocs-techdocs-core)
+패키지는 여러 MkDocs 플러그인(예:
+[MkDocs Monorepo Plugin](https://github.com/spotify/mkdocs-monorepo-plugin))과
+TechDocs가 지원하는 Python Markdown 확장 모음을 감싸는 래퍼처럼 동작하는
+MkDocs 플러그인이다.
 
-#### What should be the value of `backstage.io/techdocs-ref` when using external build and storage?
+<a id="does-techdocs-support-file-formats-other-than-markdown-eg-rst-asciidoc"></a>
 
-The value of
+#### TechDocs는 Markdown 외의 파일 형식(예: RST, AsciiDoc)을 지원하나?
+
+지금은 지원하지 않는다. 현재 MkDocs로 소스에서 문서를 생성하므로 파일은
+Markdown 형식이어야 한다. 다만 앞으로 다른 정적 사이트 생성기를 지원해
+다른 파일 형식도 쓸 수 있게 하려고 한다.
+
+<a id="what-should-be-the-value-of-backstageiotechdocs-ref-when-using-external-build-and-storage"></a>
+
+#### 외부 빌드와 스토리지를 사용할 때 `backstage.io/techdocs-ref` 값은 무엇이어야 하나?
+
 [`backstage.io/techdocs-ref`](../software-catalog/well-known-annotations.md#backstageiotechdocs-ref)
-metadata annotation is used in the build process of TechDocs. But when
-[`techdocs.builder`](./configuration.md) is set to `'external'` in
-`app-config.yaml`, the value of the annotation remains unused. However the
-annotation should still be present in entity descriptor file (e.g.
-`catalog-info.yaml`) for Backstage to know that TechDocs is enabled for the
-entity.
+메타데이터 어노테이션 값은 TechDocs 빌드 과정에서 사용된다. 하지만
+`app-config.yaml`에서 [`techdocs.builder`](./configuration.md)를 `'external'`로
+설정하면 이 어노테이션 값은 쓰이지 않는다. 그래도 Backstage가 해당 엔티티에
+TechDocs가 활성화되어 있음을 알 수 있도록 엔티티 디스크립터 파일(예:
+`catalog-info.yaml`)에는 어노테이션이 있어야 한다.
 
-#### What happens when you navigate to a TechDocs URL for an entity uses the `backstage.io/techdocs-entity` annotation?
+#### `backstage.io/techdocs-entity` 어노테이션을 사용하는 엔티티의 TechDocs URL로 이동하면 어떻게 되나?
 
-If you navigate to a TechDocs URL in the format `docs/{namespace}/{kind}/{name}` for an entity that has the `backstage.io/techdocs-entity` annotation (instead of the `backstage.io/techdocs-ref` annotation), then Backstage will redirect to the TechDocs page of the entity referenced in the value of that annotation.
+(`backstage.io/techdocs-ref` 어노테이션 대신) `backstage.io/techdocs-entity` 어노테이션이 있는 엔티티의 TechDocs URL(`docs/{namespace}/{kind}/{name}` 형식)로 이동하면, Backstage는 그 어노테이션 값이 참조하는 엔티티의 TechDocs 페이지로 리디렉션한다.
 
-#### Is it possible for users to suggest changes or provide feedback on a TechDocs page?
+<a id="is-it-possible-for-users-to-suggest-changes-or-provide-feedback-on-a-techdocs-page"></a>
 
-This is supported for TechDocs sites whose source code is hosted in either
-GitHub or GitLab. In order to add "edit this page" and "leave feedback" buttons
-on a TechDocs page, be sure that you have `repo_url` and `edit_uri` values in
-your `mkdocs.yml` files per
-[MkDocs instructions](https://www.mkdocs.org/user-guide/configuration).
+#### 사용자가 TechDocs 페이지에 변경을 제안하거나 피드백을 남길 수 있나?
 
-If the host name of your source code hosting URL does not include `github` or
-`gitlab`, an `integrations` entry in your `app-config.yaml` pointed at your
-source code provider is also needed (only the `host` key is necessary).
+소스 코드를 GitHub이나 GitLab에 호스팅하는 TechDocs 사이트에서 지원한다.
+TechDocs 페이지에 "edit this page"와 "leave feedback" 버튼을 추가하려면
+[MkDocs 안내](https://www.mkdocs.org/user-guide/configuration)에 따라
+`mkdocs.yml` 파일에 `repo_url`과 `edit_uri` 값이 있어야 한다.
+
+소스 코드 호스팅 URL의 호스트 이름에 `github`나 `gitlab`이 들어 있지 않다면,
+`app-config.yaml`에 소스 코드 프로바이더를 가리키는 `integrations` 항목도
+필요하다(`host` 키만 있으면 된다).

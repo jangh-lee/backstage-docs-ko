@@ -1,28 +1,30 @@
 ---
-title: Azure DevOps Locations
-description: Integrating source code stored in Azure DevOps into the Backstage catalog
+title: Azure DevOps 로케이션
+description: Azure DevOps에 저장된 소스 코드를 Backstage 카탈로그에 통합하기
 sidebar:
-  label: Locations
+  label: 로케이션
 ---
 
-The Azure DevOps integration supports loading catalog entities from Azure
-DevOps. Entities can be added to
-[static catalog configuration](../../features/software-catalog/configuration.md),
-or registered with the
+Azure DevOps 통합은 Azure DevOps에서 카탈로그 엔티티를 불러오는 기능을
+지원한다. 엔티티는
+[정적 카탈로그 설정](../../features/software-catalog/configuration.md)에
+추가하거나
 [catalog-import](https://github.com/backstage/backstage/tree/master/plugins/catalog-import)
-plugin.
+플러그인으로 등록할 수 있다.
 
-## Authentication
+## 인증
 
-The Azure integration supports several methods to authenticate against Azure DevOps. The following sections describe how to configure the integration for each authentication method.
+Azure 통합은 Azure DevOps에 인증하는 여러 방법을 지원한다. 아래 절에서는 인증 방법별로 통합을 설정하는 방법을 설명한다.
 
-It is also possible to configure separate authentication methods for different Azure DevOps organizations. This is useful if you have multiple organizations and want to use (or have to) different credentials for each organization.
+Azure DevOps 조직마다 인증 방법을 따로 설정할 수도 있다. 조직이 여러 개이고 조직마다 다른 자격 증명을 쓰고 싶거나 써야 할 때 유용하다.
 
-### Using a service principal with a client secret
+<a id="using-a-service-principal-with-a-client-secret"></a>
 
-A service principal is an Entra ID identity that can be used to authenticate against Azure DevOps. The service principal is created in Entra ID and has a client ID and client secret (akin to a username and password).
+### 클라이언트 시크릿과 함께 서비스 주체 사용하기
 
-The following configuration shows how to use a service principal to authenticate against Azure DevOps:
+서비스 주체(service principal)는 Azure DevOps 인증에 쓸 수 있는 Entra ID 아이덴티티다. 서비스 주체는 Entra ID에서 만들며 클라이언트 ID와 클라이언트 시크릿을 가진다(사용자 이름과 비밀번호에 해당한다).
+
+다음은 서비스 주체로 Azure DevOps에 인증하는 설정이다.
 
 ```yaml
 integrations:
@@ -34,11 +36,11 @@ integrations:
           tenantId: ${AZURE_TENANT_ID}
 ```
 
-See the Azure DevOps documentation on how to grant access to the [service principal](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/service-principal-managed-identity).
+[서비스 주체](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/service-principal-managed-identity)에 접근 권한을 부여하는 방법은 Azure DevOps 문서를 참고한다.
 
-### Using a service principal with a client certificate
+### 클라이언트 인증서와 함께 서비스 주체 사용하기
 
-A service principal can also authenticate with a certificate instead of a client secret. Provide the PEM-encoded certificate including its private key, either inline via `clientCertificate` or as a file via `clientCertificatePath`:
+서비스 주체는 클라이언트 시크릿 대신 인증서로도 인증할 수 있다. 개인 키를 포함한 PEM 인코딩 인증서를 `clientCertificate`로 직접 넣거나 `clientCertificatePath`로 파일을 지정한다.
 
 ```yaml
 integrations:
@@ -46,15 +48,17 @@ integrations:
     - host: dev.azure.com
       credentials:
         - clientId: ${AZURE_CLIENT_ID}
-          clientCertificatePath: /path/to/cert.pem # or clientCertificate: ${AZURE_CLIENT_CERTIFICATE}
+          clientCertificatePath: /path/to/cert.pem # 또는 clientCertificate: ${AZURE_CLIENT_CERTIFICATE}
           tenantId: ${AZURE_TENANT_ID}
 ```
 
-#### Using a system-assigned managed identity
+<a id="using-a-system-assigned-managed-identity"></a>
 
-A system-assigned [managed identity](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview) is an Entra ID identity that is tied to a specific Azure resource and managed by Azure. In contrast to a user-assigned managed identity, a system-assigned managed identity shares the lifecycle of the resource to which it is assigned and Azure guarantees that the identity can only be used by the specific resource.
+#### 시스템 할당 관리 ID 사용하기
 
-The following configuration shows how to use a system-assigned managed identity to authenticate against Azure DevOps:
+시스템 할당 [관리 ID(managed identity)](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)는 특정 Azure 리소스에 묶여 Azure가 관리하는 Entra ID 아이덴티티다. 사용자 할당 관리 ID와 달리 시스템 할당 관리 ID는 할당된 리소스와 라이프사이클을 함께하며, Azure는 그 리소스만 이 아이덴티티를 쓸 수 있도록 보장한다.
+
+다음은 시스템 할당 관리 ID로 Azure DevOps에 인증하는 설정이다.
 
 ```yaml
 integrations:
@@ -64,13 +68,13 @@ integrations:
         - clientId: system-assigned
 ```
 
-See the Azure DevOps documentation on how to grant access to the [managed identity](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/service-principal-managed-identity).
+[관리 ID](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/service-principal-managed-identity)에 접근 권한을 부여하는 방법은 Azure DevOps 문서를 참고한다.
 
-#### Using a user-assigned managed identity
+#### 사용자 할당 관리 ID 사용하기
 
-A user-assigned [managed identity](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview) is an Entra ID identity that is created as a standalone resource by the user and assigned to one or more Azure resources. This allows you to use the same managed identity across multiple resources.
+사용자 할당 [관리 ID](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)는 사용자가 독립 리소스로 만들어 하나 이상의 Azure 리소스에 할당하는 Entra ID 아이덴티티다. 같은 관리 ID를 여러 리소스에서 함께 쓸 수 있다.
 
-The following configuration shows how to use a user-assigned managed identity to authenticate against Azure DevOps:
+다음은 사용자 할당 관리 ID로 Azure DevOps에 인증하는 설정이다.
 
 ```yaml
 integrations:
@@ -80,23 +84,23 @@ integrations:
         - clientId: ${AZURE_CLIENT_ID}
 ```
 
-See the Azure DevOps documentation on how to grant access to the [managed identity](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/service-principal-managed-identity).
+[관리 ID](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/service-principal-managed-identity)에 접근 권한을 부여하는 방법은 Azure DevOps 문서를 참고한다.
 
-### Using a personal access token (PAT)
+### 개인 액세스 토큰(PAT) 사용하기
 
-:::caution[Deprecated for Azure DevOps Services]
+:::caution[Azure DevOps Services에서 사용 중단(deprecated)]
 
-Personal access tokens are deprecated for Azure DevOps Services (`dev.azure.com` and `*.visualstudio.com`). Microsoft [retires global personal access tokens](https://devblogs.microsoft.com/devops/retirement-of-global-personal-access-tokens-in-azure-devops/), which work across all organizations you can access, on January 27, 2027. Organization-scoped personal access tokens keep working, but Microsoft recommends Microsoft Entra ID credentials over all personal access tokens. Backstage logs a warning at startup when a personal access token is configured for Azure DevOps Services, unless `NODE_ENV` is `development`.
+개인 액세스 토큰은 Azure DevOps Services(`dev.azure.com`과 `*.visualstudio.com`)에서 사용 중단되었다. Microsoft는 접근할 수 있는 모든 조직에서 동작하는 [전역 개인 액세스 토큰을 2027년 1월 27일에 폐기한다](https://devblogs.microsoft.com/devops/retirement-of-global-personal-access-tokens-in-azure-devops/). 조직 범위 개인 액세스 토큰은 계속 동작하지만, Microsoft는 모든 개인 액세스 토큰보다 Microsoft Entra ID 자격 증명을 권장한다. Azure DevOps Services에 개인 액세스 토큰이 설정되어 있으면 Backstage는 시작할 때 경고를 로그로 남긴다. 단, `NODE_ENV`가 `development`이면 남기지 않는다.
 
-- In production, use a [service principal](#using-a-service-principal-with-a-client-secret) or a [managed identity](#using-a-system-assigned-managed-identity).
-- Microsoft Entra ID credentials only work with the `dev.azure.com` host. If your integration uses a legacy `*.visualstudio.com` host, change the integration `host` and your repository URLs, such as catalog locations, to `dev.azure.com` before switching credentials. Otherwise Backstage fails to start.
-- For local development, sign in with the Azure CLI (`az login`) and leave out `credentials` for `dev.azure.com`. Backstage then falls back to [`DefaultAzureCredential`](https://learn.microsoft.com/en-us/javascript/api/@azure/identity/defaultazurecredential), which picks up your Azure CLI sign-in.
+- 프로덕션에서는 [서비스 주체](#using-a-service-principal-with-a-client-secret)나 [관리 ID](#using-a-system-assigned-managed-identity)를 사용한다.
+- Microsoft Entra ID 자격 증명은 `dev.azure.com` 호스트에서만 동작한다. 통합에서 레거시 `*.visualstudio.com` 호스트를 쓴다면 자격 증명을 바꾸기 전에 통합의 `host`와 카탈로그 로케이션 같은 리포지터리 URL을 `dev.azure.com`으로 바꾼다. 그러지 않으면 Backstage가 시작되지 않는다.
+- 로컬 개발에서는 Azure CLI로 로그인(`az login`)하고 `dev.azure.com`의 `credentials`를 비워 둔다. 그러면 Backstage가 [`DefaultAzureCredential`](https://learn.microsoft.com/en-us/javascript/api/@azure/identity/defaultazurecredential)로 대체해 Azure CLI 로그인 정보를 사용한다.
 
-Personal access tokens are still supported for Azure DevOps Server.
+Azure DevOps Server에서는 개인 액세스 토큰을 계속 지원한다.
 
 :::
 
-If you still need a personal access token for Azure DevOps Services, create an organization-scoped token instead of a global one, and limit it to that organization with `organizations`:
+Azure DevOps Services에서 여전히 개인 액세스 토큰이 필요하다면 전역 토큰 대신 조직 범위 토큰을 만들고 `organizations`로 해당 조직에만 쓰도록 제한한다.
 
 ```yaml
 integrations:
@@ -108,11 +112,11 @@ integrations:
           personalAccessToken: ${PERSONAL_ACCESS_TOKEN}
 ```
 
-If Azure DevOps rejects a personal access token, for example because it has expired or is a retired global token, reading from Azure DevOps fails with an error saying the credentials were rejected.
+만료되었거나 폐기된 전역 토큰이어서 Azure DevOps가 개인 액세스 토큰을 거부하면, Azure DevOps에서 읽기가 실패하고 자격 증명이 거부되었다는 오류가 난다.
 
-A personal access token (PAT) is a token you generate with a specific scope and expiration date. It allows Backstage to authenticate against Azure DevOps on your behalf.
+개인 액세스 토큰(PAT)은 범위와 만료일을 지정해 직접 생성하는 토큰이다. Backstage는 이 토큰으로 사용자를 대신해 Azure DevOps에 인증한다.
 
-The following configuration shows how to use a personal access token to authenticate against Azure DevOps:
+다음은 개인 액세스 토큰으로 Azure DevOps에 인증하는 설정이다.
 
 ```yaml
 integrations:
@@ -122,30 +126,32 @@ integrations:
         - personalAccessToken: ${PERSONAL_ACCESS_TOKEN}
 ```
 
-See the Azure DevOps documentation on how to create a [personal access token](https://docs.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate)
+[개인 액세스 토큰](https://docs.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate)을 만드는 방법은 Azure DevOps 문서를 참고한다.
 
-### Using a service principal with a managed identity to generate the client assertion
+### 관리 ID로 클라이언트 어설션을 생성해 서비스 주체 사용하기
 
-Using a managed identity to generate a client assertion is an advanced scenario. It requires you to setup a federated credential for the app registration in Azure Entra ID.
+관리 ID로 클라이언트 어설션(client assertion)을 생성하는 방식은 고급 시나리오다. Azure Entra ID의 앱 등록에 페더레이션 자격 증명을 설정해야 한다.
 
-It is most useful when you want to [authenticate against an Azure DevOps organization in a different tenant](#authenticate-against-an-azure-devops-organization-in-a-different-tenant) than the managed identity itself. Otherwise [a regular managed identity](#using-a-system-assigned-managed-identity) is probably a more suitable choice.
+관리 ID와 [다른 테넌트에 있는 Azure DevOps 조직에 인증](#authenticate-against-an-azure-devops-organization-in-a-different-tenant)할 때 가장 유용하다. 그 밖의 경우에는 [일반 관리 ID](#using-a-system-assigned-managed-identity)가 더 알맞을 것이다.
 
-#### Add a federated credential
+#### 페더레이션 자격 증명 추가하기
 
-To be able to use a managed identity to generate a client assertion, you need to create a federated credential in Azure Entra ID. Follow these steps:
+관리 ID로 클라이언트 어설션을 생성하려면 Azure Entra ID에서 페더레이션 자격 증명을 만들어야 한다. 다음 단계를 따른다.
 
-1. Create an app registration in Entra ID (or use an existing one).
-2. Navigate to the "Certificates & secrets" tab for your app registration.
-3. Add a new federated credential using the "Customer managed keys" scenario.
-4. Select the managed identity you want to use to generate the client assertion.
-5. Enter the name and description.
-6. Click "Add".
+1. Entra ID에서 앱 등록을 만든다(또는 기존 앱 등록을 쓴다).
+2. 앱 등록의 "Certificates & secrets" 탭으로 이동한다.
+3. "Customer managed keys" 시나리오로 새 페더레이션 자격 증명을 추가한다.
+4. 클라이언트 어설션 생성에 쓸 관리 ID를 선택한다.
+5. 이름과 설명을 입력한다.
+6. "Add"를 누른다.
 
-You can now add the required configuration to the Azure DevOps integration in Backstage. The `${APP_REGISTRATION_CLIENT_ID}` is the client ID of the app registration in Entra ID where you added the federated credential.
+이제 Backstage의 Azure DevOps 통합에 필요한 설정을 추가할 수 있다. `${APP_REGISTRATION_CLIENT_ID}`는 페더레이션 자격 증명을 추가한 Entra ID 앱 등록의 클라이언트 ID다.
 
-#### Using a system-assigned managed identity to generate the client assertion
+<a id="using-a-system-assigned-managed-identity-to-generate-the-client-assertion"></a>
 
-This is the most secure option because Azure guarantees that the identity can only be used by the specific resource, whereas a user-assigned managed identity can be assigned to any resource in the same tenant.
+#### 시스템 할당 관리 ID로 클라이언트 어설션 생성하기
+
+가장 안전한 방법이다. Azure는 그 리소스만 이 아이덴티티를 쓸 수 있도록 보장하지만, 사용자 할당 관리 ID는 같은 테넌트의 어떤 리소스에도 할당할 수 있기 때문이다.
 
 ```yaml
 integrations:
@@ -157,7 +163,9 @@ integrations:
           tenantId: ${AZURE_TENANT_ID}
 ```
 
-#### Using a user-assigned managed identity to generate the client assertion
+<a id="using-a-user-assigned-managed-identity-to-generate-the-client-assertion"></a>
+
+#### 사용자 할당 관리 ID로 클라이언트 어설션 생성하기
 
 ```yaml
 integrations:
@@ -169,9 +177,9 @@ integrations:
           tenantId: ${AZURE_TENANT_ID}
 ```
 
-### Authenticating against multiple Azure DevOps organizations
+### 여러 Azure DevOps 조직에 인증하기
 
-You can use specific credentials for different Azure DevOps organizations by specifying the `organizations` field on the credential:
+자격 증명에 `organizations` 필드를 지정하면 Azure DevOps 조직마다 다른 자격 증명을 쓸 수 있다.
 
 ```yaml
 integrations:
@@ -192,30 +200,32 @@ integrations:
           personalAccessToken: ${PERSONAL_ACCESS_TOKEN}
 ```
 
-If you do not specify the `organizations` field the credential will be used for all organizations for which no other credential is configured.
+`organizations` 필드를 지정하지 않으면 그 자격 증명은 다른 자격 증명이 설정되지 않은 모든 조직에 쓰인다.
 
-### Authenticate against an Azure DevOps organization in a different tenant
+<a id="authenticate-against-an-azure-devops-organization-in-a-different-tenant"></a>
 
-If you need to authenticate against an Azure DevOps organization in a different tenant than the service principal, you have to either:
+### 다른 테넌트의 Azure DevOps 조직에 인증하기
 
-- [Create a multi-tenant application in Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/single-and-multi-tenant-apps).
-- [Convert the existing application to a multi-tenant application](https://learn.microsoft.com/en-gb/entra/identity-platform/howto-convert-app-to-be-multi-tenant#update-registration-to-be-multitenant).
+서비스 주체와 다른 테넌트에 있는 Azure DevOps 조직에 인증해야 한다면 다음 중 하나를 해야 한다.
+
+- [Entra ID에서 멀티 테넌트 애플리케이션 만들기](https://learn.microsoft.com/en-us/entra/identity-platform/single-and-multi-tenant-apps).
+- [기존 애플리케이션을 멀티 테넌트 애플리케이션으로 전환하기](https://learn.microsoft.com/en-gb/entra/identity-platform/howto-convert-app-to-be-multi-tenant#update-registration-to-be-multitenant).
 
 :::note
 
-Make sure that your application requests at least one Graph API permission. This is required to be able to install the application in another tenant. The least privileged permission you can request is the [`email` permission](https://learn.microsoft.com/en-us/graph/permissions-reference#email) with type `Delegated`. This allows the application to read the e-mail address of the signed-in user, but without the [`openid` permission](https://learn.microsoft.com/en-us/graph/permissions-reference#openid) users cannot actually sign in.
+애플리케이션이 Graph API 권한을 하나 이상 요청하도록 해야 한다. 그래야 다른 테넌트에 애플리케이션을 설치할 수 있다. 요청할 수 있는 최소 권한은 유형이 `Delegated`인 [`email` 권한](https://learn.microsoft.com/en-us/graph/permissions-reference#email)이다. 이 권한으로 애플리케이션은 로그인한 사용자의 이메일 주소를 읽을 수 있지만, [`openid` 권한](https://learn.microsoft.com/en-us/graph/permissions-reference#openid)이 없으면 사용자가 실제로 로그인할 수는 없다.
 
 :::
 
-After you have done that, an admin from the other tenant has to install your application by providing admin consent for the requested permissions. This can be done by visiting the following URL:
+그다음 다른 테넌트의 관리자가 요청된 권한에 관리자 동의를 해서 애플리케이션을 설치해야 한다. 다음 URL에 접속하면 된다.
 
 ```plaintext
 https://login.microsoftonline.com/<other-tenant-id>/oauth2/authorize?client_id=<client-id>&response_type=code&redirect_uri=<redirect-uri>
 ```
 
-The `<other-tenant-id>` is the tenant ID of the other tenant, `<client-id>` is the client ID of the application (in your tenant), and `<redirect-uri>` is the redirect URI configured for the application. The redirect URI must be a valid URI in the application registration, but you can use any valid URI for this purpose, for example `https://backstage.io`.
+`<other-tenant-id>`는 다른 테넌트의 테넌트 ID, `<client-id>`는 (내 테넌트에 있는) 애플리케이션의 클라이언트 ID, `<redirect-uri>`는 애플리케이션에 설정된 리디렉션 URI다. 리디렉션 URI는 애플리케이션 등록에 있는 유효한 URI여야 하지만, 이 용도로는 `https://backstage.io`처럼 아무 유효한 URI나 써도 된다.
 
-After the admin has consented to the application, an Enterprise Application, also called a Service Principal, will be created in the other tenant with the same client ID as the app registration in the original tenant. You can now grant the service principal access to the Azure DevOps organization in the other tenant. To authenticate against the Azure DevOps organization in the other tenant, you can use the same service principal as before, but with the tenant ID of the other tenant:
+관리자가 애플리케이션에 동의하면 다른 테넌트에 원래 테넌트의 앱 등록과 같은 클라이언트 ID를 가진 엔터프라이즈 애플리케이션(서비스 주체라고도 한다)이 만들어진다. 이제 이 서비스 주체에 다른 테넌트의 Azure DevOps 조직 접근 권한을 부여할 수 있다. 다른 테넌트의 Azure DevOps 조직에 인증하려면 앞과 같은 서비스 주체를 쓰되 테넌트 ID를 다른 테넌트의 것으로 지정한다.
 
 ```yaml
 integrations:
@@ -227,24 +237,24 @@ integrations:
           tenantId: ${OTHER_TENANT_ID}
 ```
 
-Where `${APP_REGISTRATION_CLIENT_ID}` is the client ID of the multi-tenant app registration in you created in your own tenant, and `${OTHER_TENANT_ID}` is the tenant ID of the other tenant where you .
+여기서 `${APP_REGISTRATION_CLIENT_ID}`는 내 테넌트에 만든 멀티 테넌트 앱 등록의 클라이언트 ID이고, `${OTHER_TENANT_ID}`는 다른 테넌트의 테넌트 ID다.
 
 :::note
 
-The example above uses a [system-assigned managed identity to generate the client assertion](#using-a-system-assigned-managed-identity-to-generate-the-client-assertion). You can also use a [user-assigned managed identity to generate the client assertion](#using-a-user-assigned-managed-identity-to-generate-the-client-assertion) or a client secret to authenticate for the application.
+위 예시는 [시스템 할당 관리 ID로 클라이언트 어설션을 생성](#using-a-system-assigned-managed-identity-to-generate-the-client-assertion)한다. [사용자 할당 관리 ID로 클라이언트 어설션을 생성](#using-a-user-assigned-managed-identity-to-generate-the-client-assertion)하거나 클라이언트 시크릿으로 애플리케이션을 인증해도 된다.
 
-However a system-assigned managed identity is the most secure option because:
+하지만 다음 이유로 시스템 할당 관리 ID가 가장 안전하다.
 
-- Azure guarantees that the identity can only be used by the specific resource, whereas a user-assigned managed identity can be used by any resource.
-- There is no need to manage the underlying secrets, Azure takes care of that for you.
+- Azure는 그 리소스만 이 아이덴티티를 쓸 수 있도록 보장하지만, 사용자 할당 관리 ID는 어떤 리소스든 쓸 수 있다.
+- 밑에 있는 시크릿을 관리할 필요가 없다. Azure가 대신 관리한다.
 
 :::
 
-### Legacy `{org}.visualstudio.com` Domains
+### 레거시 `{org}.visualstudio.com` 도메인
 
-Backstage supports the legacy `{org}.visualstudio.com` domains along with all the previously mentioned authentication options, the caveat is that each Azure DevOps Organization will need to be defined in your configuration along with a single credential.
+Backstage는 앞에서 설명한 모든 인증 방법과 함께 레거시 `{org}.visualstudio.com` 도메인도 지원한다. 단, Azure DevOps 조직마다 설정에 따로 정의하고 자격 증명을 하나만 지정해야 한다.
 
-For example, this will work:
+예를 들어 다음은 동작한다.
 
 ```yaml
 integrations:
@@ -256,7 +266,7 @@ integrations:
           tenantId: ${AZURE_TENANT_ID}
 ```
 
-As will this:
+다음도 동작한다.
 
 ```yaml
 integrations:
@@ -266,7 +276,7 @@ integrations:
         - personalAccessToken: ${PERSONAL_ACCESS_TOKEN}
 ```
 
-But this will NOT work:
+하지만 다음은 동작하지 않는다.
 
 ```yaml
 integrations:
@@ -281,42 +291,42 @@ integrations:
           tenantId: ${AZURE_TENANT_ID}
 ```
 
-## Configuration schema
+## 설정 스키마
 
-The configuration is a structure with these elements:
+설정은 다음 요소로 이루어진 구조다.
 
-- `credentials`: (optional): must be one of the following:
-  - A service principal using a client secret
-  - A service principal using a client certificate
-  - A service principal using a managed identity client assertion
-  - A managed identity
-  - A personal access token
+- `credentials`: (선택): 다음 중 하나여야 한다.
+  - 클라이언트 시크릿을 쓰는 서비스 주체
+  - 클라이언트 인증서를 쓰는 서비스 주체
+  - 관리 ID 클라이언트 어설션을 쓰는 서비스 주체
+  - 관리 ID
+  - 개인 액세스 토큰
 
-The `credentials` element is an array where each entry is a structure with exactly these of elements:
+`credentials` 요소는 배열이며, 각 항목은 정확히 다음 요소로 이루어진 구조다.
 
-- For a service principal with client secret:
-  - `clientId`: The client ID of the service principal
-  - `clientSecret`: The client secret of the service principal
-  - `tenantId`: The tenant ID of the service principal
-- For a service principal with client certificate:
-  - `clientId`: The client ID of the service principal
-  - `clientCertificate` or `clientCertificatePath` (exactly one): The PEM-encoded certificate including its private key, or the path to a file containing it
-  - `tenantId`: The tenant ID of the service principal
-- For a service principal with managed identity client assertion:
-  - `clientId`: The client ID of the service principal
-  - `managedIdentityClientId`: the client ID of the managed identity used to generate the client assertion token. Use `system-assigned` for system-assigned managed identities or the client ID of a user-assigned managed identity.
-  - `tenantId`: The tenant ID of the service principal
-- For managed identity:
-  - `clientId`: the client ID of the managed identity used to generate the client assertion token.
-- For personal access token:
-  - `personalAccessToken`: The personal access token
+- 클라이언트 시크릿을 쓰는 서비스 주체:
+  - `clientId`: 서비스 주체의 클라이언트 ID
+  - `clientSecret`: 서비스 주체의 클라이언트 시크릿
+  - `tenantId`: 서비스 주체의 테넌트 ID
+- 클라이언트 인증서를 쓰는 서비스 주체:
+  - `clientId`: 서비스 주체의 클라이언트 ID
+  - `clientCertificate` 또는 `clientCertificatePath`(둘 중 정확히 하나): 개인 키를 포함한 PEM 인코딩 인증서, 또는 이를 담은 파일의 경로
+  - `tenantId`: 서비스 주체의 테넌트 ID
+- 관리 ID 클라이언트 어설션을 쓰는 서비스 주체:
+  - `clientId`: 서비스 주체의 클라이언트 ID
+  - `managedIdentityClientId`: 클라이언트 어설션 토큰 생성에 쓰는 관리 ID의 클라이언트 ID. 시스템 할당 관리 ID는 `system-assigned`를, 사용자 할당 관리 ID는 그 클라이언트 ID를 쓴다.
+  - `tenantId`: 서비스 주체의 테넌트 ID
+- 관리 ID:
+  - `clientId`: 클라이언트 어설션 토큰 생성에 쓰는 관리 ID의 클라이언트 ID
+- 개인 액세스 토큰:
+  - `personalAccessToken`: 개인 액세스 토큰
 
 :::note
 
-- You cannot use a service principal or managed identity for Azure DevOps Server (on-premises) organizations
-- You can only use a service principal or managed identity for Microsoft Entra ID (formerly Azure Active Directory) backed Azure DevOps organizations
-- You can only specify one credential per host without any organizations specified
-- The personal access token should just be provided as the raw token generated by Azure DevOps using the format `raw_token` with no base64 encoding. Formatting and base64'ing is handled by dependent libraries handling the Azure DevOps API
-- The managed identity used to generate the client assertion must be in the same Entra ID tenant as the app registration.
+- Azure DevOps Server(온프레미스) 조직에는 서비스 주체나 관리 ID를 쓸 수 없다.
+- 서비스 주체나 관리 ID는 Microsoft Entra ID(이전 이름 Azure Active Directory) 기반 Azure DevOps 조직에서만 쓸 수 있다.
+- 조직을 지정하지 않은 자격 증명은 호스트마다 하나만 지정할 수 있다.
+- 개인 액세스 토큰은 Azure DevOps가 생성한 원본 토큰을 `raw_token` 형식 그대로, base64 인코딩 없이 넣어야 한다. 형식 변환과 base64 인코딩은 Azure DevOps API를 다루는 의존 라이브러리가 처리한다.
+- 클라이언트 어설션 생성에 쓰는 관리 ID는 앱 등록과 같은 Entra ID 테넌트에 있어야 한다.
 
 :::

@@ -1,26 +1,24 @@
 ---
-title: Scaffolding a new plugin
+title: 새 플러그인 스캐폴딩
 slug: docs/golden-path/plugins/frontend/first-steps
-description: How to scaffold a new Backstage frontend plugin using the CLI
+description: CLI로 새 Backstage 프론트엔드 플러그인을 스캐폴딩하는 방법
 sidebar:
-  label: Scaffolding the plugin
+  label: 플러그인 스캐폴딩
 ---
 
-Create a new frontend plugin package by running the following command in your
-Backstage repository's root directory:
+Backstage 리포지터리 루트 디렉터리에서 다음 명령을 실행해 새 프론트엔드 플러그인
+패키지를 만든다.
 
 ```sh
 yarn new --select frontend-plugin --option pluginId=todo --option owner=
 ```
 
-This creates a new NPM package named something like `@internal/backstage-plugin-todo`,
-depending on the flags passed to the `new` command and your settings in the root
-`package.json`. For more options, see
-[the CLI docs](../../../tooling/cli/module-new.md#new).
+이 명령은 `@internal/backstage-plugin-todo` 같은 이름의 새 NPM 패키지를 만든다.
+이름은 `new` 명령에 전달한 플래그와 루트 `package.json` 설정에 따라 달라진다.
+다른 옵션은 [CLI 문서](../../../tooling/cli/module-new.md#new)를 참고한다.
 
-Creating the plugin takes a moment. Once the command finishes, a new folder
-appears at `plugins/todo` (the path depends on the plugin ID you chose) with
-a structure like this:
+플러그인을 만드는 데 잠시 시간이 걸린다. 명령이 끝나면 `plugins/todo`(경로는
+선택한 플러그인 ID에 따라 다르다)에 다음과 같은 구조의 새 폴더가 생긴다.
 
 ```text
 plugins/todo/
@@ -33,80 +31,77 @@ plugins/todo/
 └── package.json
 ```
 
-## What did we create?
+## 무엇을 만들었나?
 
-Here is a quick overview of the key files:
+주요 파일을 간단히 살펴보자.
 
-- **`src/plugin.tsx`** — The main plugin definition. This is where the plugin
-  is created using `createFrontendPlugin` and where page extensions are
-  registered using `PageBlueprint`.
+- **`src/plugin.tsx`** — 메인 플러그인 정의. 여기서 `createFrontendPlugin`으로
+  플러그인을 만들고 `PageBlueprint`로 페이지 익스텐션을 등록한다.
 
-- **`src/plugin.test.ts`** — Tests for the plugin definition. Verifies that
-  the plugin and its extensions are created correctly.
+- **`src/plugin.test.ts`** — 플러그인 정의 테스트. 플러그인과 익스텐션이
+  올바르게 만들어지는지 검증한다.
 
-- **`src/routes.ts`** — Route reference definitions used for navigation between plugins.
+- **`src/routes.ts`** — 플러그인 간 내비게이션에 쓰는 라우트 참조 정의.
 
-- **`src/index.ts`** — The package entry point, which exports the plugin as
-  the default export.
+- **`src/index.ts`** — 패키지 진입점. 플러그인을 기본 내보내기(default export)로
+  내보낸다.
 
-- **`src/components/TodoPage/`** — The main page component. It fetches todo
-  items from the backend and renders them using the `TodoList` component.
+- **`src/components/TodoPage/`** — 메인 페이지 컴포넌트. 백엔드에서 할 일 항목을
+  가져와 `TodoList` 컴포넌트로 렌더링한다.
 
-- **`src/components/TodoList/`** — A presentational component that renders a
-  table of todo items using `@backstage/ui`.
+- **`src/components/TodoList/`** — `@backstage/ui`로 할 일 항목 테이블을
+  렌더링하는 표현 컴포넌트.
 
-- **`dev/index.tsx`** — A standalone development app that loads only your
-  plugin. Run `yarn start` from the plugin directory to launch it.
+- **`dev/index.tsx`** — 이 플러그인만 불러오는 독립 실행형 개발 앱. 플러그인
+  디렉터리에서 `yarn start`를 실행해 띄운다.
 
-- **`package.json`** — Notice the `backstage.role` field is set to
-  `"frontend-plugin"`. This tells the Backstage tooling how to build and
-  treat the package.
+- **`package.json`** — `backstage.role` 필드가 `"frontend-plugin"`으로 설정되어
+  있다. 이 값은 Backstage 도구가 패키지를 어떻게 빌드하고 다룰지 알려 준다.
 
-## Verifying the plugin
+## 플러그인 확인하기
 
-If your app has feature discovery enabled (the default), your plugin is
-automatically picked up. If you are not using feature discovery, see the
-[installation docs](../../../frontend-system/building-apps/05-installing-plugins.md)
-for how to manually add the plugin to your app. Start the full app from the
-repository root:
+앱에서 기능 디스커버리(feature discovery)가 활성화되어 있으면(기본값) 플러그인을
+자동으로 인식한다. 기능 디스커버리를 쓰지 않는다면 앱에 플러그인을 직접 추가하는
+방법을 [설치 문서](../../../frontend-system/building-apps/05-installing-plugins.md)에서
+확인한다. 리포지터리 루트에서 전체 앱을 시작한다.
 
 ```sh
 yarn start
 ```
 
-Then navigate to `http://localhost:3000/todo` in your browser (the path
-matches the plugin ID you chose). You see the todo page with a header and
-example data. If you also have the backend todo plugin running, the page
-displays your real todo items instead.
+그다음 브라우저에서 `http://localhost:3000/todo`로 이동한다(경로는 선택한 플러그인
+ID와 같다). 헤더와 예제 데이터가 있는 할 일 페이지가 보인다. 백엔드 할 일
+플러그인도 실행 중이면 페이지에 실제 할 일 항목이 대신 표시된다.
 
-Run the plugin in isolation using its standalone development server:
+독립 실행형 개발 서버로 플러그인만 따로 실행할 수도 있다.
 
 ```sh
 yarn workspace @internal/backstage-plugin-todo start
 ```
 
-## Common issues
+## 자주 겪는 문제
 
 <details>
-  <summary>Plugin page not showing up</summary>
+  <summary>플러그인 페이지가 나타나지 않는다</summary>
 
-Verify that `app.packages` is set to `all` in your `app-config.yaml`. If you
-use include/exclude filters, make sure your plugin package is not excluded.
+`app-config.yaml`에서 `app.packages`가 `all`로 설정되어 있는지 확인한다.
+include/exclude 필터를 쓴다면 플러그인 패키지가 제외되지 않았는지 확인한다.
 
 </details>
 
 <details>
-  <summary>`yarn new` fails during installation</summary>
+  <summary>설치 중 `yarn new`가 실패한다</summary>
 
-Make sure you have run `yarn install` in the repository root first and that
-your Node.js version matches the one required by the project.
+먼저 리포지터리 루트에서 `yarn install`을 실행했는지, Node.js 버전이 프로젝트가
+요구하는 버전과 맞는지 확인한다.
 
 </details>
 
 <details>
-  <summary>TypeScript errors after scaffolding</summary>
+  <summary>스캐폴딩 후 TypeScript 오류가 난다</summary>
 
-Run `yarn tsc` from the repository root to check for type errors. A fresh
-scaffold should compile cleanly — if not, try running `yarn install` again.
+리포지터리 루트에서 `yarn tsc`를 실행해 타입 오류를 확인한다. 새로 스캐폴딩한
+코드는 오류 없이 컴파일되어야 한다. 그렇지 않으면 `yarn install`을 다시 실행해
+본다.
 
 </details>

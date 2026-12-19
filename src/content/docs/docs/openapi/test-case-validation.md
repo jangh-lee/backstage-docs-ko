@@ -1,24 +1,24 @@
 ---
-title: Validate your OpenAPI spec against test data
-description: Documentation on how to validate OpenAPI specs against test traffic.
+title: 테스트 데이터로 OpenAPI 스펙 검증
+description: 테스트 트래픽으로 OpenAPI 스펙을 검증하는 방법
 ---
 
-## OpenAPI Validation using Test Cases
+## 테스트 케이스를 이용한 OpenAPI 검증
 
-OpenAPI spec validation is performed by wrapping your test server with `wrapServer` from `@backstage/backend-openapi-test-utils`. This proxy intercepts all requests and responses during tests and validates them against your OpenAPI spec.
+OpenAPI 스펙 검증은 `@backstage/backend-openapi-test-utils`의 `wrapServer`로 테스트 서버를 감싸서 수행한다. 이 프록시는 테스트 중 모든 요청과 응답을 가로채 OpenAPI 스펙에 맞는지 검증한다.
 
-The package is intended for tests only, so add it as a development dependency:
+이 패키지는 테스트 전용이므로 개발 의존성으로 추가한다.
 
 ```bash
 yarn --cwd plugins/<your-plugin>-backend add --dev @backstage/backend-openapi-test-utils
 ```
 
-When validation errors are found, they can be resolved by either:
+검증 오류가 발견되면 다음 중 하나로 해결할 수 있다.
 
-1. Fixing the spec manually, which is usually relevant for request body or response body changes.
-2. Fixing the test case to use fully populated return values.
+1. 스펙을 직접 고친다. 보통 요청 본문이나 응답 본문이 바뀐 경우에 해당한다.
+2. 테스트 케이스가 모든 값을 채운 반환값을 사용하도록 고친다.
 
-Here is a complete example:
+전체 예시는 다음과 같다.
 
 ```ts
 import { wrapServer } from '@backstage/backend-openapi-test-utils';
@@ -35,8 +35,8 @@ describe('createRouter', () => {
     app = await wrapServer(express().use(router));
   });
 
-  // Bad: the empty object won't satisfy the required properties in the spec,
-  // causing the OpenAPI validation proxy to fail the test.
+  // 나쁜 예: 빈 객체는 스펙의 필수 속성을 충족하지 못하므로
+  // OpenAPI 검증 프록시가 테스트를 실패시킨다.
   it('should not use an empty mock', async () => {
     const entity: Entity = {} as any;
     app.get('/test', () => {
@@ -46,8 +46,8 @@ describe('createRouter', () => {
     expect(response.body).toEqual(entity);
   });
 
-  // Good: all required properties are present, so the response matches the
-  // spec and validation passes.
+  // 좋은 예: 필수 속성이 모두 있으므로 응답이 스펙과 일치하고
+  // 검증을 통과한다.
   it('should return a valid entity', async () => {
     const entity: Entity = {
       apiVersion: 'a1',

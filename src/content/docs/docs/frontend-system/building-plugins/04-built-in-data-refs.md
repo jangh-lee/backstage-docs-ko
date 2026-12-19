@@ -1,14 +1,14 @@
 ---
-title: Built-in data refs
+title: 내장 데이터 참조
 slug: docs/frontend-system/building-plugins/built-in-data-refs
-description: Configuring or overriding built-in extension data references
+description: 내장 익스텐션 데이터 참조를 설정하거나 오버라이드하는 방법
 ---
 
-To have a better understanding of extension data references please read [the corresponding architecture section](../architecture/20-extensions.md#extension-data) first.
+익스텐션 데이터 참조를 더 잘 이해하려면 먼저 [해당 아키텍처 절](../architecture/20-extensions.md#extension-data)을 읽는다.
 
-## Built-in extension data references
+## 내장 익스텐션 데이터 참조
 
-Data references help to define the inputs and outputs of an extension. A data ref is uniquely identified through its `id`. Through the data ref, strong typing is enforced for the input/output of the extension.
+데이터 참조는 익스텐션의 입력과 출력을 정의하는 데 도움이 된다. 데이터 참조는 `id`로 고유하게 식별된다. 데이터 참조를 사용하면 익스텐션 입력·출력에 강한 타입이 적용된다.
 
 ### `reactElement`
 
@@ -16,7 +16,7 @@ Data references help to define the inputs and outputs of an extension. A data re
 | :-----------------: | :-----------: |
 | `core.reactElement` | `JSX.Element` |
 
-The `reactElement` data reference can be used for defining the extension input/output of React elements. Example usage could be something like this:
+`reactElement` 데이터 참조는 React 엘리먼트의 익스텐션 입력·출력을 정의하는 데 쓸 수 있다. 사용 예는 다음과 같다.
 
 ```tsx
 import {
@@ -39,7 +39,7 @@ const examplePage = createExtension({
 | :----------: | :------: |
 | `core.title` | `string` |
 
-The `title` data reference can be used for defining the extension input/output of string titles.
+`title` 데이터 참조는 문자열 제목의 익스텐션 입력·출력을 정의하는 데 쓸 수 있다.
 
 ### `icon`
 
@@ -47,7 +47,7 @@ The `title` data reference can be used for defining the extension input/output o
 | :---------: | :-----------: |
 | `core.icon` | `IconElement` |
 
-The `icon` data reference can be used for defining the extension input/output of icon elements. The type is `IconElement` (`JSX.Element | null`) from `@backstage/frontend-plugin-api`. Icons should be exactly 24x24 pixels in size.
+`icon` 데이터 참조는 아이콘 엘리먼트의 익스텐션 입력·출력을 정의하는 데 쓸 수 있다. 타입은 `@backstage/frontend-plugin-api`의 `IconElement`(`JSX.Element | null`)다. 아이콘 크기는 정확히 24x24픽셀이어야 한다.
 
 ### `routePath`
 
@@ -55,7 +55,7 @@ The `icon` data reference can be used for defining the extension input/output of
 | :-----------------: | :------: |
 | `core.routing.path` | `string` |
 
-The `routePath` data reference can be used for defining the extension input/output of string paths.
+`routePath` 데이터 참조는 문자열 경로의 익스텐션 입력·출력을 정의하는 데 쓸 수 있다.
 
 ### `routeRef`
 
@@ -63,8 +63,8 @@ The `routePath` data reference can be used for defining the extension input/outp
 | :----------------: | :--------: |
 | `core.routing.ref` | `RouteRef` |
 
-The `routeRef` data reference can be used for defining the extension input/output of route references.
+`routeRef` 데이터 참조는 라우트 참조의 익스텐션 입력·출력을 정의하는 데 쓸 수 있다.
 
-### Other data references
+### 기타 데이터 참조
 
-There are other data refs in the frontend system you might stumble upon while building your plugin. Most of them were created for use cases inside the core of the system, but they can be used also in your plugin.
+플러그인을 만들다 보면 프론트엔드 시스템의 다른 데이터 참조도 마주칠 수 있다. 대부분 시스템 코어 내부의 유스케이스를 위해 만들어졌지만, 플러그인에서도 사용할 수 있다.

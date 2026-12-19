@@ -1,54 +1,50 @@
 ---
-title: "ADR002: Default Software Catalog File Format"
+title: "ADR002: 기본 소프트웨어 카탈로그 파일 형식"
 slug: docs/architecture-decisions/adrs-adr002
-description: Architecture Decision Record (ADR) log on Default Software Catalog File Format
+description: 기본 소프트웨어 카탈로그 파일 형식에 관한 아키텍처 결정 기록(ADR) 로그
 ---
 
-## Background
+## 배경
 
-Backstage comes with software catalog functionality that you can use to track
-all your software components and more. It can be powered by data from various
-sources, and one of them that is included with the package is a custom database
-backed catalog. It has the ability to keep itself updated automatically based on
-the contents of little descriptor files in your version control system of
-choice. Developers create these files and maintain them side by side with their
-code, and the catalog system reacts accordingly.
+Backstage에는 모든 소프트웨어 컴포넌트 등을 추적하는 데 쓸 수 있는 소프트웨어
+카탈로그 기능이 들어 있다. 카탈로그는 여러 소스의 데이터를 바탕으로 동작할 수
+있는데, 패키지에 포함된 소스 중 하나는 사용자 정의 데이터베이스 기반 카탈로그다.
+이 카탈로그는 원하는 버전 관리 시스템에 있는 작은 디스크립터 파일의 내용을
+바탕으로 스스로를 자동 갱신할 수 있다. 개발자는 이 파일을 만들어 코드와 나란히
+관리하고, 카탈로그 시스템은 그에 맞춰 반응한다.
 
-This ADR describes the default format of these descriptor files.
+이 ADR은 이 디스크립터 파일의 기본 형식을 설명한다.
 
-### Inspiration
+### 영감
 
-Internally at Spotify, a homegrown software catalog system is used heavily and
-forms a core part of Backstage and other important pieces of the infrastructure.
-The user experience, learnings, and certain pieces of metadata from that catalog
-are being carried over to the open source effort.
+Spotify 내부에서는 자체 개발한 소프트웨어 카탈로그 시스템을 많이 사용하며, 이
+시스템은 Backstage를 비롯한 인프라의 중요한 부분에서 핵심 역할을 한다. 그
+카탈로그의 사용자 경험, 교훈, 일부 메타데이터를 오픈 소스 작업으로 옮겨 오고 있다.
 
-The file format described herein also draws heavy inspiration from the
-[kubernetes object format](https://kubernetes.io/docs/concepts/overview/working-with-objects/kubernetes-objects/).
+여기서 설명하는 파일 형식은
+[쿠버네티스 오브젝트 형식](https://kubernetes.io/docs/concepts/overview/working-with-objects/kubernetes-objects/)에서도
+많은 영감을 받았다.
 
-### Core Concepts
+### 핵심 개념
 
-There are a number of descriptor files, all of whose locations (e.g., within a
-version control system) are registered with the software catalog. The method of
-registration is not covered in this document; it could happen either manually
-inside Backstage, or by push events from a CI/CD pipelines, or by webhook
-triggers from the version control system, etc.
+디스크립터 파일은 여러 개이며, 각 파일의 위치(예: 버전 관리 시스템 안의 위치)는
+모두 소프트웨어 카탈로그에 등록된다. 등록 방법은 이 문서에서 다루지 않는다.
+Backstage 안에서 직접 등록할 수도 있고, CI/CD 파이프라인의 push 이벤트나 버전
+관리 시스템의 웹훅 트리거 등으로 등록할 수도 있다.
 
-Each file describes one or more entities in accordance with the
-[Backstage System Model](https://github.com/backstage/backstage/issues/390). All
-of these entities have a common structure and nomenclature, and they are stored
-in the software catalog from which they then can be queried.
+각 파일은 [Backstage 시스템 모델](https://github.com/backstage/backstage/issues/390)에
+따라 엔티티를 하나 이상 설명한다. 이 엔티티는 모두 공통 구조와 명명법을 따르며,
+소프트웨어 카탈로그에 저장되어 그곳에서 조회할 수 있다.
 
-Entities have distinct names, and they may reference each other by those names.
+엔티티는 서로 구별되는 이름을 가지며, 그 이름으로 서로를 참조할 수 있다.
 
-## Format
+## 형식
 
-Descriptor files use the [YAML](https://yaml.org/spec/1.2/spec.html) format.
-They may be written by hand or created using automated tools. Each file may
-consist of several YAML documents (separated by `---`), where each document
-describes a single entity.
+디스크립터 파일은 [YAML](https://yaml.org/spec/1.2/spec.html) 형식을 사용한다.
+직접 작성할 수도 있고 자동화 도구로 만들 수도 있다. 각 파일은 (`---`로 구분된)
+YAML 문서 여러 개로 이루어질 수 있으며, 문서 하나가 엔티티 하나를 설명한다.
 
-This is an example entity definition with some mocked data.
+다음은 임의의 데이터를 넣은 엔티티 정의 예시다.
 
 ```yaml
 ---
@@ -69,145 +65,134 @@ spec:
   type: service
 ```
 
-The root fields `apiVersion`, `kind`, `metadata`, and `spec` are part of the
-_envelope_, defining the overall structure of all kinds of entities. Likewise, the
-`name`, `namespace`, `labels`, and `annotations` metadata fields are of special
-significance and have reserved purposes and distinct shapes.
+루트 필드인 `apiVersion`, `kind`, `metadata`, `spec`은 _엔벨로프(envelope)_의
+일부로, 모든 종류의 엔티티에 공통된 전체 구조를 정의한다. 마찬가지로 메타데이터
+필드인 `name`, `namespace`, `labels`, `annotations`는 특별한 의미를 지니며, 예약된
+용도와 고유한 형태가 있다.
 
-See below for details about these fields.
+이 필드의 자세한 내용은 아래를 참고한다.
 
-## Envelope
+## 엔벨로프
 
-The root envelope object has the following structure.
+루트 엔벨로프 오브젝트의 구조는 다음과 같다.
 
-### `apiVersion` and `kind`
+### `apiVersion`과 `kind`
 
-The `kind` is the high level entity type being described, typically from the
-[Backstage system model](https://github.com/backstage/backstage/issues/390). The
-first versions of the catalog will focus on the `Component` kind.
+`kind`는 설명하는 엔티티의 상위 유형으로, 보통
+[Backstage 시스템 모델](https://github.com/backstage/backstage/issues/390)에서 가져온다.
+카탈로그의 첫 버전은 `Component` kind에 집중한다.
 
-The `apiVersion` is the version of the specification format for that particular
-entity that this file is written against. The version is used for being able to
-evolve the format, and the tuple of `apiVersion` and `kind` should be enough for
-a parser to know how to interpret the contents of the rest of the document.
+`apiVersion`은 이 파일이 기준으로 삼는 해당 엔티티의 스펙 형식 버전이다. 버전은
+형식을 발전시켜 나가기 위해 쓰며, 파서는 `apiVersion`과 `kind`의 조합만으로
+문서의 나머지 내용을 어떻게 해석할지 알 수 있어야 한다.
 
-Backstage specific entities have an `apiVersion` that is prefixed with
-`backstage.io/`, to distinguish them from other types of objects that share the
-same type of structure. This may be relevant when co-hosting these
-specifications with, e.g., Kubernetes object manifests.
+Backstage 전용 엔티티의 `apiVersion`에는 `backstage.io/` 접두사가 붙는다. 같은
+구조를 공유하는 다른 종류의 오브젝트와 구별하기 위해서다. 예를 들어 이 스펙을
+쿠버네티스 오브젝트 매니페스트와 함께 둘 때 의미가 있다.
 
-Early versions of the catalog will be using alpha/beta versions, e.g.,
-`backstage.io/v1alpha1` to signal that the format may still change. After that,
-we will be using `backstage.io/v1` and up.
+카탈로그의 초기 버전에서는 형식이 아직 바뀔 수 있음을 알리기 위해
+`backstage.io/v1alpha1` 같은 알파/베타 버전을 쓴다. 그 이후에는
+`backstage.io/v1` 이상을 쓴다.
 
 ### `metadata`
 
-A structure that contains metadata about the entity, i.e., things that aren't
-directly part of the entity specification itself. See below for more details
-about this structure.
+엔티티에 관한 메타데이터, 즉 엔티티 스펙 자체에 직접 속하지 않는 정보를 담는
+구조다. 이 구조의 자세한 내용은 아래를 참고한다.
 
 ### `spec`
 
-The actual specification data that describes the entity.
+엔티티를 설명하는 실제 스펙 데이터다.
 
-The precise structure of the `spec` depends on the `apiVersion` and `kind`
-combination, and some kinds may not even have a `spec` at all. See further down
-in this document for the specification structure of specific kinds.
+`spec`의 정확한 구조는 `apiVersion`과 `kind`의 조합에 따라 달라지며, 어떤
+kind에는 `spec`이 아예 없을 수도 있다. 특정 kind의 스펙 구조는 이 문서 뒷부분을
+참고한다.
 
-## Metadata
+## 메타데이터
 
-The `metadata` root field has the following nested structure.
+`metadata` 루트 필드의 중첩 구조는 다음과 같다.
 
 ### `name`
 
-The name of the entity. This name is both meant for human eyes to recognize the
-entity, and for machines and other components to reference the entity (e.g. in
-URLs or from other entity specification files).
+엔티티의 이름이다. 이 이름은 사람이 눈으로 엔티티를 알아보는 데도 쓰이고,
+기계나 다른 컴포넌트가 엔티티를 참조하는 데도(예: URL이나 다른 엔티티 스펙
+파일에서) 쓰인다.
 
-Names must be unique per kind, within a given namespace (if specified), at any
-point in time. This uniqueness constraint is also case insensitive. Names may be
-reused at a later time, after an entity is deleted from the registry.
+이름은 어느 시점에서든 (지정된 경우) 주어진 네임스페이스 안에서 kind별로
+고유해야 한다. 이 고유성 제약은 대소문자를 구분하지 않는다. 엔티티가 레지스트리에서
+삭제된 뒤에는 나중에 같은 이름을 다시 쓸 수 있다.
 
-Names are required to follow a certain format. Entities that do not follow those
-rules will not be accepted for registration in the catalog. The ruleset is
-configurable to fit your organization's needs, but the default behavior is as
-follows.
+이름은 정해진 형식을 따라야 한다. 이 규칙을 따르지 않는 엔티티는 카탈로그에
+등록할 수 없다. 규칙은 조직의 필요에 맞게 설정할 수 있지만 기본 동작은 다음과
+같다.
 
-- Strings of length at least 1, and at most 63
-- Must consist of sequences of `[a-z0-9A-Z]` possibly separated by one of
-  `[-_.]`
+- 길이가 1 이상 63 이하인 문자열
+- `[-_.]` 중 하나로 구분될 수 있는 `[a-z0-9A-Z]` 시퀀스로 이루어져야 한다
 
-Example: `visits-tracking-service`, `CircleciBuildsDs_avro_gcs`
+예: `visits-tracking-service`, `CircleciBuildsDs_avro_gcs`
 
 ### `namespace`
 
-The `name` of a namespace that the entity belongs to. This field is optional
-and currently has no special semantics apart from bounding the name uniqueness
-constraint if specified. It is reserved for future use and may get broader
-semantic implication.
+엔티티가 속한 네임스페이스의 `name`이다. 이 필드는 선택 사항이며, 지정된 경우
+이름 고유성 제약의 범위를 정하는 것 외에는 현재 특별한 의미가 없다. 향후 용도를
+위해 예약되어 있으며 더 넓은 의미를 갖게 될 수 있다.
 
-Namespaces may also be part of the catalog and are `v1` / `Namespace` entities,
-i.e., not Backstage specific but the same as in Kubernetes.
+네임스페이스도 카탈로그의 일부가 될 수 있으며 `v1` / `Namespace` 엔티티다. 즉
+Backstage 전용이 아니라 쿠버네티스의 네임스페이스와 같다.
 
 ### `description`
 
-A human readable description of the entity to be shown in Backstage. Should be
-kept short and informative, suitable to give an overview of the entity's purpose
-at a glance. More detailed explanations and documentation should be placed
-elsewhere.
+Backstage에 표시되는, 사람이 읽을 수 있는 엔티티 설명이다. 엔티티의 목적을 한눈에
+파악할 수 있도록 짧고 유익하게 쓰는 것이 좋다. 더 자세한 설명과 문서는 다른 곳에
+둔다.
 
 ### `labels`
 
-Labels are optional key/value pairs that are attached to the entity, and
-their use is identical to
-[kubernetes object labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
+레이블은 엔티티에 붙이는 선택적 키/값 쌍이며, 쓰임새는
+[쿠버네티스 오브젝트 레이블](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)과
+같다.
 
-Their main purpose is for references to other entities and for information that
-is in one way or another classifying for the current entity. They are often used
-as values in queries or filters.
+주된 목적은 다른 엔티티를 참조하거나, 어떤 식으로든 현재 엔티티를 분류하는 정보를
+담는 것이다. 쿼리나 필터의 값으로 자주 쓰인다.
 
-Both the key and the value are strings, subject to the following restrictions.
+키와 값은 모두 문자열이며 다음 제약을 따른다.
 
-Keys have an optional prefix followed by a slash, and then the name part, which
-is required. The prefix must be a valid lowercase domain name, at most 253
-characters in total. The name part must be sequences of `[a-zA-Z0-9]` separated
-by any of `[-_.]`, at most 63 characters in total.
+키는 선택적인 접두사와 슬래시, 그리고 필수인 이름 부분으로 이루어진다. 접두사는
+유효한 소문자 도메인 이름이어야 하며 전체 253자 이하여야 한다. 이름 부분은
+`[-_.]` 중 하나로 구분된 `[a-zA-Z0-9]` 시퀀스여야 하며 전체 63자 이하여야 한다.
 
-The `backstage.io/` prefix is reserved for use by Backstage core components.
-Some keys, such as `system` also have predefined semantics.
+`backstage.io/` 접두사는 Backstage 코어 컴포넌트용으로 예약되어 있다.
+`system` 같은 일부 키에는 미리 정해진 의미도 있다.
 
-Values are strings that follow the same restrictions as `name` above.
+값은 위의 `name`과 같은 제약을 따르는 문자열이다.
 
 ### `annotations`
 
-An object with arbitrary non-identifying metadata attached to the entity,
-identical in use to
-[kubernetes object annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).
+엔티티에 붙이는 임의의 비식별 메타데이터를 담은 오브젝트로, 쓰임새는
+[쿠버네티스 오브젝트 어노테이션](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)과
+같다.
 
-Their purpose is mainly, but not limited, to reference into external systems.
-This could, for example, be a reference to the git ref the entity was ingested
-from, to monitoring and logging systems, to pagerduty schedules, etc.
+주된 목적은 외부 시스템을 참조하는 것이지만 이에 한정되지는 않는다. 예를 들어
+엔티티를 수집한 git ref, 모니터링·로깅 시스템, pagerduty 일정 등을 참조할 수 있다.
 
-Both the key and the value are strings, subject to the following restrictions.
+키와 값은 모두 문자열이며 다음 제약을 따른다.
 
-Keys have an optional prefix followed by a slash, and then the name part, which
-is required. The prefix must be a valid lowercase domain name, at most 253
-characters in total. The name part must be sequences of `[a-zA-Z0-9]` separated
-by any of `[-_.]`, at most 63 characters in total.
+키는 선택적인 접두사와 슬래시, 그리고 필수인 이름 부분으로 이루어진다. 접두사는
+유효한 소문자 도메인 이름이어야 하며 전체 253자 이하여야 한다. 이름 부분은
+`[-_.]` 중 하나로 구분된 `[a-zA-Z0-9]` 시퀀스여야 하며 전체 63자 이하여야 한다.
 
-The `backstage.io/` prefix is reserved for use by Backstage core components.
+`backstage.io/` 접두사는 Backstage 코어 컴포넌트용으로 예약되어 있다.
 
-Values can be of any length but are limited to being strings.
+값의 길이에는 제한이 없지만 문자열이어야 한다.
 
 ## Component
 
-| Field        | Value                   |
+| 필드         | 값                      |
 | ------------ | ----------------------- |
 | `apiVersion` | `backstage.io/v1alpha1` |
 | `kind`       | `Component`             |
 
-The `spec` object for this kind is as follows:
+이 kind의 `spec` 오브젝트는 다음과 같다.
 
-| Field  | Type   | Required | Description                            |
-| ------ | ------ | -------- | -------------------------------------- |
-| `type` | String | Yes      | The type of component, e.g. `service`. |
+| 필드   | 타입   | 필수 | 설명                                   |
+| ------ | ------ | ---- | -------------------------------------- |
+| `type` | String | 예   | 컴포넌트 유형. 예: `service`.          |

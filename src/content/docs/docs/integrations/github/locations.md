@@ -1,21 +1,21 @@
 ---
-title: GitHub Locations
-description: Integrating source code stored in GitHub into the Backstage catalog
+title: GitHub 로케이션
+description: GitHub에 저장된 소스 코드를 Backstage 카탈로그에 통합하기
 sidebar:
-  label: Locations
+  label: 로케이션
 ---
 
-The GitHub integration supports loading catalog entities from github.com or
-GitHub Enterprise. Entities can be added to
-[static catalog configuration](../../features/software-catalog/configuration.md),
-registered with the
+GitHub 통합은 github.com 또는 GitHub Enterprise에서 카탈로그 엔티티를 불러오는 기능을
+지원한다. 엔티티는
+[정적 카탈로그 설정](../../features/software-catalog/configuration.md)에
+추가하거나
 [catalog-import](https://github.com/backstage/backstage/tree/master/plugins/catalog-import)
-plugin, or [discovered](discovery.md) from a GitHub organization. Users and
-Groups can also be [loaded from an organization](org.md).
+플러그인으로 등록하거나, GitHub 조직에서 [찾아서](discovery.md) 추가할 수 있다. 사용자와
+그룹도 [조직에서 불러올](org.md) 수 있다.
 
-## Configuration
+## 설정
 
-To use this integration, add configuration to your root `app-config.yaml`:
+이 통합을 사용하려면 루트 `app-config.yaml`에 설정을 추가한다.
 
 ```yaml
 integrations:
@@ -30,53 +30,50 @@ integrations:
 
 :::note
 
-A public GitHub provider is added automatically at startup for convenience, so you only need to list it if you want to supply a [token](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token).
+편의를 위해 공개 GitHub 프로바이더가 시작할 때 자동으로 추가된다. 따라서 [토큰](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token)을 제공하려는 경우에만 목록에 넣으면 된다.
 
 :::
 
-Directly under the `github` key is a list of provider configurations, where you
-can list the various GitHub-compatible providers you want to be able to fetch
-data from. Each entry is a structure with up to four elements:
+`github` 키 바로 아래는 프로바이더 설정 목록이다.
+데이터를 가져올 GitHub 호환 프로바이더를 여기에 나열한다.
+각 항목은 최대 네 개의 요소로 이루어진 구조다.
 
-- `host` (optional): The host of the location target that you want to match on.
-  The default host is `github.com`.
-- `token` (optional): An authentication token as expected by GitHub. If
-  supplied, it will be passed along with all calls to this provider, both API
-  and raw. If it is not supplied, anonymous access will be used.
-- `apiBaseUrl` (optional): If you want to communicate using the APIv3 method
-  with this provider, specify the base URL for its endpoint here, with no
-  trailing slash. Specifically when the target is GitHub, you can leave it out
-  to be inferred automatically. For a GitHub Enterprise installation, it is
-  commonly at `https://api.<host>` or `https://<host>/api/v3`.
-- `rawBaseUrl` (optional): If you want to communicate using the raw HTTP method
-  with this provider, specify the base URL for its endpoint here, with no
-  trailing slash. Specifically when the target is public GitHub, you can leave
-  it out to be inferred automatically. For a GitHub Enterprise installation, it
-  is commonly at `https://<host>/raw`.
+- `host` (선택): 일치시킬 로케이션 대상의 호스트.
+  기본 호스트는 `github.com`이다.
+- `token` (선택): GitHub가 요구하는 인증 토큰. 제공하면 이 프로바이더에
+  보내는 모든 호출(API와 raw 모두)에 함께 전달된다. 제공하지 않으면
+  익명으로 접근한다.
+- `apiBaseUrl` (선택): 이 프로바이더와 APIv3 방식으로 통신하려면 엔드포인트의
+  기본 URL을 끝에 슬래시 없이 여기에 지정한다. 대상이 GitHub이면 생략해도
+  자동으로 추론한다. GitHub Enterprise 설치에서는 보통
+  `https://api.<host>` 또는 `https://<host>/api/v3`이다.
+- `rawBaseUrl` (선택): 이 프로바이더와 raw HTTP 방식으로 통신하려면 엔드포인트의
+  기본 URL을 끝에 슬래시 없이 여기에 지정한다. 대상이 공개 GitHub이면 생략해도
+  자동으로 추론한다. GitHub Enterprise 설치에서는 보통
+  `https://<host>/raw`이다.
 
-You need to supply either `apiBaseUrl` or `rawBaseUrl` or both (except for
-public GitHub, for which we can infer them). The `apiBaseUrl` will always be
-preferred over the other if a `token` is given, otherwise `rawBaseUrl` will be
-preferred.
+`apiBaseUrl`과 `rawBaseUrl` 중 하나 또는 둘 다 제공해야 한다(공개 GitHub는
+추론할 수 있으므로 예외). `token`이 있으면 항상 `apiBaseUrl`을 우선 사용하고,
+없으면 `rawBaseUrl`을 우선 사용한다.
 
-### Token scopes
+<a id="token-scopes"></a>
 
-When creating a personal access token on GitHub, you must select scopes to
-define the level of access for the token. The scopes required vary depending on
-your use of the integration:
+### 토큰 스코프
 
-- Reading software components:
+GitHub에서 개인 액세스 토큰을 만들 때는 토큰의 접근 수준을 정하는 스코프를
+선택해야 한다. 필요한 스코프는 통합을 어떻게 쓰는지에 따라 다르다.
+
+- 소프트웨어 컴포넌트 읽기:
   - `repo`
-- Reading organization data:
+- 조직 데이터 읽기:
   - `read:org`
   - `read:user`
   - `user:email`
-- Publishing software templates:
+- 소프트웨어 템플릿 게시:
   - `repo`
-  - `workflow` (if templates include GitHub workflows)
+  - `workflow` (템플릿에 GitHub 워크플로가 포함된 경우)
 
-## Authentication with GitHub Apps
+## GitHub Apps로 인증하기
 
-Alternatively for GitHub organizations, Backstage can use GitHub Apps for backend authentication. This
-has higher rate limits, and a clearer authorization model. See [github-apps](github-apps.md) for
-how to set this up.
+GitHub 조직에서는 대안으로 백엔드 인증에 GitHub Apps를 쓸 수 있다. 이 방식은
+속도 제한(rate limit)가 더 높고 인가 모델이 더 명확하다. 설정 방법은 [github-apps](github-apps.md)를 참고한다.

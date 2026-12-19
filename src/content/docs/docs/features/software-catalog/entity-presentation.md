@@ -1,21 +1,22 @@
 ---
-title: Entity Presentation
-description: How to display entity names and control how entities are represented in the Backstage interface
+title: 엔티티 표시
+description: 엔티티 이름을 표시하고 Backstage 인터페이스에서 엔티티가 표현되는 방식을 제어하는 방법
 ---
 
-The _Entity Presentation API_ controls how catalog entities are displayed
-throughout the Backstage interface. Instead of rendering raw entity refs like
-`component:default/my-service`, the API resolves a human-friendly display
-name from fields such as `metadata.title` and `spec.profile.displayName`.
+_엔티티 표시 API(Entity Presentation API)_ 는 Backstage 인터페이스 전반에서
+카탈로그 엔티티가 표시되는 방식을 제어한다. 이 API는
+`component:default/my-service` 같은 엔티티 참조를 그대로 렌더링하지 않고,
+`metadata.title`, `spec.profile.displayName` 같은 필드에서 사람이 읽기 쉬운
+표시 이름을 찾아낸다.
 
-## Displaying entity names
+## 엔티티 이름 표시
 
-There are several ways to display entity names, depending on context:
+엔티티 이름을 표시하는 방법은 상황에 따라 여러 가지다.
 
-### `EntityDisplayName` component
+### `EntityDisplayName` 컴포넌트
 
-The simplest option for React components. Renders a styled entity name with
-an optional icon and tooltip:
+React 컴포넌트에서 가장 간단하게 쓸 수 있는 방법이다. 스타일이 적용된 엔티티
+이름을 렌더링하며, 아이콘과 툴팁은 선택 사항이다.
 
 ```tsx
 import { EntityDisplayName } from '@backstage/plugin-catalog-react';
@@ -23,14 +24,13 @@ import { EntityDisplayName } from '@backstage/plugin-catalog-react';
 <EntityDisplayName entityRef="component:default/my-service" />;
 ```
 
-You can pass an entity ref string, an `Entity` object, or a
-`CompoundEntityRef`. The component supports optional `hideIcon` and
-`disableTooltip` props.
+엔티티 참조 문자열, `Entity` 오브젝트, `CompoundEntityRef` 중 하나를 넘길 수
+있다. 이 컴포넌트는 선택적 prop인 `hideIcon`과 `disableTooltip`을 지원한다.
 
-### `useEntityPresentation` hook
+### `useEntityPresentation` 훅
 
-Use this hook when you need access to the raw presentation data in a React
-component, for example to render the title in a custom layout:
+React 컴포넌트에서 가공하지 않은 표시 데이터가 필요할 때, 예를 들어 사용자 정의
+레이아웃에 제목을 렌더링할 때 이 훅을 쓴다.
 
 ```tsx
 import { useEntityPresentation } from '@backstage/plugin-catalog-react';
@@ -48,15 +48,14 @@ function MyComponent({ entityRef }: { entityRef: string }) {
 }
 ```
 
-The hook subscribes to the `EntityPresentationApi` and returns a snapshot
-that may update over time as additional data is fetched in the background.
+이 훅은 `EntityPresentationApi`를 구독하고 스냅샷을 반환한다. 백그라운드에서
+추가 데이터를 가져오면 스냅샷은 시간이 지나면서 갱신될 수 있다.
 
-### Using the API directly (async, preferred for non-React)
+### API 직접 사용(비동기, React 밖에서 권장)
 
-In non-React **async** contexts where you can `await` -- such as data
-loaders, `useAsync` callbacks, or event handlers -- use the
-`entityPresentationApiRef` API directly with `.promise` for the richest
-possible presentation:
+데이터 로더, `useAsync` 콜백, 이벤트 핸들러처럼 `await`를 쓸 수 있는 React 밖의
+**비동기** 컨텍스트에서는 `entityPresentationApiRef` API를 `.promise`와 함께
+직접 사용하면 가장 풍부한 표시 정보를 얻을 수 있다.
 
 ```ts
 const presentation = await entityPresentationApi.forEntity(entity, {
@@ -65,17 +64,15 @@ const presentation = await entityPresentationApi.forEntity(entity, {
 const title = presentation.primaryTitle;
 ```
 
-The `.promise` path resolves to a full presentation that may include data
-fetched from the catalog. **This is the preferred approach whenever an
-async context is available.**
+`.promise` 경로는 카탈로그에서 가져온 데이터까지 포함할 수 있는 완전한 표시
+정보를 반환한다. **비동기 컨텍스트를 쓸 수 있다면 언제나 이 방법을 권장한다.**
 
-### `entityPresentationSnapshot` helper (synchronous fallback)
+### `entityPresentationSnapshot` 헬퍼(동기 대안)
 
-When a synchronous return value is required and `await` is not possible --
-such as in sort comparators, column factories, or filter callbacks -- use
-`entityPresentationSnapshot` as a fallback. It accepts `Entity`,
-`CompoundEntityRef`, or string ref inputs and uses the presentation API
-when available, falling back to `defaultEntityPresentation` otherwise:
+정렬 비교 함수, 컬럼 팩토리, 필터 콜백처럼 동기 반환값이 필요하고 `await`를
+쓸 수 없을 때는 대안으로 `entityPresentationSnapshot`을 쓴다. 이 함수는
+`Entity`, `CompoundEntityRef`, 문자열 참조를 입력으로 받는다. 표시 API가 있으면
+그것을 쓰고, 없으면 `defaultEntityPresentation`으로 대체한다.
 
 ```ts
 import {
@@ -83,8 +80,8 @@ import {
   entityPresentationApiRef,
 } from '@backstage/plugin-catalog-react';
 
-// In a column factory or sort comparator where you have
-// the API instance (or undefined if not registered):
+// API 인스턴스(등록되지 않았다면 undefined)가 있는
+// 컬럼 팩토리나 정렬 비교 함수 안에서:
 const title = entityPresentationSnapshot(
   entity,
   {
@@ -94,16 +91,14 @@ const title = entityPresentationSnapshot(
 ).primaryTitle;
 ```
 
-Because this function is synchronous, it uses cached data from the
-presentation API. If the entity has been seen before, the snapshot will
-contain the full resolved title; otherwise it falls back to what can be
-extracted from the ref alone.
+이 함수는 동기 함수이므로 표시 API에 캐시된 데이터를 쓴다. 이전에 본 적 있는
+엔티티라면 스냅샷에 완전히 해석된 제목이 들어 있다. 그렇지 않으면 참조에서
+뽑아낼 수 있는 정보로 대체한다.
 
-## Customizing entity presentation
+## 엔티티 표시 사용자 정의
 
-To customize how entities are rendered, provide your own implementation of
-the `EntityPresentationApi` interface and register it with the app's API
-factory:
+엔티티가 렌더링되는 방식을 바꾸려면 `EntityPresentationApi` 인터페이스를 직접
+구현하고 앱의 API 팩토리에 등록한다.
 
 ```ts
 import {
@@ -114,7 +109,7 @@ import { createApiFactory } from '@backstage/core-plugin-api';
 
 const myPresentationApi: EntityPresentationApi = {
   forEntity(entityOrRef, context) {
-    // Return an EntityRefPresentation with snapshot, update$, and promise
+    // snapshot, update$, promise를 담은 EntityRefPresentation을 반환한다
   },
 };
 
@@ -125,22 +120,22 @@ createApiFactory({
 });
 ```
 
-The presentation snapshot includes `primaryTitle`, an optional
-`secondaryTitle` for tooltips, and an optional `Icon` component. You can
-also emit updated snapshots over time via the `update$` observable.
+표시 스냅샷에는 `primaryTitle`, 툴팁용 `secondaryTitle`(선택), `Icon`
+컴포넌트(선택)가 들어 있다. `update$` 옵저버블로 갱신된 스냅샷을 시간에 따라
+내보낼 수도 있다.
 
-## Migrating from `humanizeEntityRef`
+## `humanizeEntityRef`에서 마이그레이션하기
 
-The `humanizeEntityRef` and `humanizeEntity` functions are deprecated. They
-only produce a shortened entity ref string and do not resolve display names
-from `metadata.title` or `spec.profile.displayName`.
+`humanizeEntityRef`와 `humanizeEntity` 함수는 사용 중단(deprecated)되었다. 이
+함수들은 축약된 엔티티 참조 문자열만 만들 뿐, `metadata.title`이나
+`spec.profile.displayName`에서 표시 이름을 찾아내지 않는다.
 
-Replace them as follows:
+다음과 같이 바꾼다.
 
-| Old code                                              | Replacement                                                            |
+| 기존 코드                                              | 대체 코드                                                              |
 | :---------------------------------------------------- | :--------------------------------------------------------------------- |
-| `humanizeEntityRef(entity)` in JSX                    | `<EntityDisplayName entityRef={entity} />`                             |
-| `humanizeEntityRef(entity)` in a React component      | `useEntityPresentation(entity).primaryTitle`                           |
-| `humanizeEntityRef(entity)` in an async loader        | `(await entityPresentationApi.forEntity(entity).promise).primaryTitle` |
-| `humanizeEntityRef(entity)` in a sort/filter callback | `entityPresentationSnapshot(entity, ctx, api).primaryTitle`            |
+| JSX 안의 `humanizeEntityRef(entity)`                  | `<EntityDisplayName entityRef={entity} />`                             |
+| React 컴포넌트 안의 `humanizeEntityRef(entity)`       | `useEntityPresentation(entity).primaryTitle`                           |
+| 비동기 로더 안의 `humanizeEntityRef(entity)`          | `(await entityPresentationApi.forEntity(entity).promise).primaryTitle` |
+| 정렬·필터 콜백 안의 `humanizeEntityRef(entity)`       | `entityPresentationSnapshot(entity, ctx, api).primaryTitle`            |
 | `humanizeEntity(entity, fallback)`                    | `useEntityPresentation(entity).primaryTitle`                           |

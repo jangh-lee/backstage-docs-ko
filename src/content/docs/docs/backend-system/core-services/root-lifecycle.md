@@ -1,15 +1,15 @@
 ---
-title: Root Lifecycle Service
-description: Documentation for the Root Lifecycle service
+title: 루트 라이프사이클 서비스
+description: 루트 라이프사이클(Root Lifecycle) 서비스 문서
 sidebar:
-  label: Root Lifecycle
+  label: 루트 라이프사이클
 ---
 
-This service is the same as the lifecycle service, but should only be used by the root services. This is also where the implementation for the actual lifecycle hooks are collected and executed, so if you want to override the implementation of how those are processed, you should override this service.
+이 서비스는 라이프사이클 서비스와 같지만 루트 서비스에서만 사용해야 한다(should). 실제 라이프사이클 훅을 모아 실행하는 구현도 이 서비스에 있다. 따라서 훅을 처리하는 방식을 재정의하려면 이 서비스를 재정의해야 한다.
 
-## Configure the service
+## 서비스 설정하기
 
-The following example shows how to override the default implementation of the lifecycle service with something that listens on different process events to the original.
+다음 예시는 라이프사이클 서비스의 기본 구현을 원래와 다른 프로세스 이벤트를 수신하는 구현으로 재정의하는 방법을 보여 준다.
 
 ```ts
 class MyCustomLifecycleService implements RootLifecycleService {

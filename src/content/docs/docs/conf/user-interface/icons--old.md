@@ -1,33 +1,31 @@
 ---
-title: Customizing Icons (Old Frontend System)
-description: Learn how to customize and add icons to your Backstage app using the old frontend system.
+title: 아이콘 사용자 정의하기(기존 프론트엔드 시스템)
+description: 기존 프론트엔드 시스템을 쓰는 Backstage 앱에서 아이콘을 사용자 정의하고 추가하는 방법을 알아본다.
 sidebar:
-  label: Icons
+  label: 아이콘
 ---
 
 ::::note
-This documentation is for Backstage apps that still use the old frontend
-system. If your app uses the new frontend system, read the
-[current guide](./icons.md) instead.
+이 문서는 아직 기존 프론트엔드 시스템을 쓰는 Backstage 앱을 위한 것이다.
+앱이 새 프론트엔드 시스템을 쓴다면 [현재 가이드](./icons.md)를 읽는다.
 ::::
 
-Backstage comes with a set of [default icons](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx) used throughout the app, for example in the sidebar, entity links, and catalog kind badges. You can override any of these icons or register additional ones to match your organization's visual identity.
+Backstage에는 사이드바, 엔티티 링크, 카탈로그 `kind` 배지 등 앱 곳곳에서 쓰는 [기본 아이콘](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx) 세트가 들어 있다. 조직의 시각적 아이덴티티에 맞게 이 아이콘을 덮어쓰거나 아이콘을 더 등록할 수 있다.
 
-In the old frontend system, icons are supplied directly to the `createApp`
-call in `packages/app/src/App.tsx`.
+기존 프론트엔드 시스템에서는 `packages/app/src/App.tsx`의 `createApp` 호출에
+아이콘을 직접 넘긴다.
 
-## Custom icons
+## 사용자 정의 아이콘
 
-### Requirements
+### 요구 사항
 
-- Files in `.svg` format or any image format that can be rendered as a React
-  component.
-- React components created for the icons.
+- `.svg` 형식 파일 또는 React 컴포넌트로 렌더링할 수 있는 이미지 형식의 파일
+- 아이콘용으로 만든 React 컴포넌트
 
-### Create a React component
+### React 컴포넌트 만들기
 
-In your frontend application, locate the `src` folder. Create an
-`assets/icons` directory and a `customIcons.tsx` file:
+프론트엔드 애플리케이션에서 `src` 폴더를 찾는다. `assets/icons` 디렉터리와
+`customIcons.tsx` 파일을 만든다.
 
 ```tsx title="packages/app/src/assets/icons/customIcons.tsx"
 import { SvgIcon, SvgIconProps } from '@material-ui/core';
@@ -42,9 +40,9 @@ export const ExampleIcon = (props: SvgIconProps) => (
 );
 ```
 
-### Use the custom icon
+### 사용자 정의 아이콘 쓰기
 
-Supply your custom icon in `packages/app/src/App.tsx`:
+`packages/app/src/App.tsx`에서 사용자 정의 아이콘을 넘긴다.
 
 ```tsx title="packages/app/src/App.tsx"
 import { ExampleIcon } from './assets/icons/customIcons';
@@ -63,11 +61,11 @@ const app = createApp({
 });
 ```
 
-## Adding icons
+## 아이콘 추가하기
 
-If the [default icons](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx) do not cover your needs, you can register additional icons so that they
-can be referenced in places like entity links. For this example we use the
-`AlarmIcon` from [Material UI](https://v4.mui.com/components/material-icons/):
+[기본 아이콘](https://github.com/backstage/backstage/blob/master/packages/app-defaults/src/defaults/icons.tsx)으로 부족하면 아이콘을 더 등록해 엔티티 링크 같은 곳에서
+참조할 수 있다. 이 예제에서는
+[Material UI](https://v4.mui.com/components/material-icons/)의 `AlarmIcon`을 쓴다.
 
 ```tsx title="packages/app/src/App.tsx"
 import AlarmIcon from '@material-ui/icons/Alarm';
@@ -83,7 +81,7 @@ const app = createApp({
 });
 ```
 
-You can then reference `alert` as the icon in entity links:
+그러면 엔티티 링크에서 `alert`를 아이콘으로 참조할 수 있다.
 
 ```yaml
 apiVersion: backstage.io/v1alpha1
@@ -97,13 +95,13 @@ metadata:
       icon: alert
 ```
 
-And this is the result:
+결과는 다음과 같다.
 
-![Example Link with Alert icon](../../assets/getting-started/add-icons-links-example.png)
+![Alert 아이콘이 붙은 링크 예시](../../assets/getting-started/add-icons-links-example.png)
 
-### Using icons in plugin code
+### 플러그인 코드에서 아이콘 쓰기
 
-In the old frontend system, retrieve icons from the app context:
+기존 프론트엔드 시스템에서는 앱 컨텍스트에서 아이콘을 가져온다.
 
 ```ts
 import { useApp } from '@backstage/core-plugin-api';
@@ -112,10 +110,9 @@ const app = useApp();
 const alertIcon = app.getSystemIcon('alert');
 ```
 
-This is useful when you have an icon that you want to render in several
-locations within a plugin.
+플러그인 안의 여러 위치에서 같은 아이콘을 렌더링하려 할 때 유용하다.
 
 :::note
-If an icon key is not available as a default icon or one you have added, it
-falls back to Material UI's `LanguageIcon`.
+아이콘 키가 기본 아이콘에도, 직접 추가한 아이콘에도 없으면 Material UI의
+`LanguageIcon`으로 대체된다.
 :::

@@ -1,30 +1,31 @@
 ---
-title: "Authorizing scaffolder tasks, parameters, steps, and actions"
-description: How to authorize parts of a template and authorize scaffolder task access
+title: "스캐폴더 태스크, 파라미터, 단계, 액션 인가하기"
+description: 템플릿의 일부를 인가하고 스캐폴더 태스크 접근을 인가하는 방법
 ---
 
-The scaffolder plugin integrates with the Backstage [permission framework](../../permissions/overview.md), which allows you to control access to certain parameters and steps in your templates based on the user executing the template. It also allows you to control access to scaffolder tasks.
+스캐폴더(Scaffolder) 플러그인은 Backstage [권한 프레임워크](../../permissions/overview.md)와 통합된다. 이를 이용하면 템플릿을 실행하는 사용자에 따라 템플릿의 특정 파라미터와 단계에 대한 접근을 제어할 수 있다. 스캐폴더 태스크에 대한 접근도 제어할 수 있다.
 
 :::tip
 
-To better understand the following examples make sure to review the [Writing a permission policy](../../permissions/writing-a-policy.md)) documentation before moving forward.
+아래 예시를 더 잘 이해하려면 진행하기 전에 [권한 정책 작성하기](../../permissions/writing-a-policy.md) 문서를 꼭 읽어 본다.
 
 :::
 
-## Authorizing inline template dry runs
+<a id="authorizing-inline-template-dry-runs"></a>
 
-The `templateDryRunPermission` permission controls who can submit inline
-Software Template dry runs. It applies to both the `/v2/dry-run` endpoint and
-the `scaffolder:dry-run-template` backend action.
+## 인라인 템플릿 드라이 런 인가하기
 
-Use this permission when only selected users or services should be able to
-submit inline templates. Direct dry-run requests also require
-`taskCreatePermission`, and the backend action calls the same endpoint with the
-caller's credentials. The `actionExecutePermission` permission still
-authorizes each action that a dry run executes.
+`templateDryRunPermission` 권한은 인라인 소프트웨어 템플릿 드라이 런(dry run)을
+제출할 수 있는 주체를 제어한다. 이 권한은 `/v2/dry-run` 엔드포인트와
+`scaffolder:dry-run-template` 백엔드 액션 모두에 적용된다.
 
-For example, the following policy allows only the user `alice` to submit
-inline template dry runs:
+선택한 사용자나 서비스만 인라인 템플릿을 제출할 수 있어야 할 때 이 권한을 쓴다. 직접
+보내는 드라이 런 요청에는 `taskCreatePermission`도 필요하며, 백엔드 액션은 호출자의
+자격 증명으로 같은 엔드포인트를 호출한다. 드라이 런이 실행하는 각 액션은 여전히
+`actionExecutePermission` 권한으로 인가한다.
+
+예를 들어 다음 정책은 사용자 `alice`만 인라인 템플릿 드라이 런을 제출할 수 있게
+한다.
 
 ```ts title="packages/backend/src/plugins/permission.ts"
 import { templateDryRunPermission } from '@backstage/plugin-scaffolder-common/alpha';
@@ -58,9 +59,11 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 }
 ```
 
-## Authorizing parameters and steps
+<a id="authorizing-parameters-and-steps"></a>
 
-To mark specific parameters or steps as requiring permission, add the `backstage:permissions` property to the parameter or step with one or more tags. For example:
+## 파라미터와 단계 인가하기
+
+특정 파라미터나 단계에 권한이 필요하다고 표시하려면, 해당 파라미터나 단계에 태그를 하나 이상 담은 `backstage:permissions` 속성을 추가한다. 예를 들면 다음과 같다.
 
 ```yaml
 apiVersion: scaffolder.backstage.io/v1beta3
@@ -99,9 +102,9 @@ spec:
           - secret
 ```
 
-In this example, the `description` parameter and the `step2` step are marked with the `secret` tag.
+이 예시에서는 `description` 파라미터와 `step2` 단계에 `secret` 태그가 표시되어 있다.
 
-To conditionally authorize parameters and steps based on the user executing the template, [edit your permission policy](../../permissions/writing-a-policy.md), by targeting `templateParameterReadPermission` and `templateStepReadPermission` permissions, which are provided by the scaffolder plugin. For example:
+템플릿을 실행하는 사용자에 따라 파라미터와 단계를 조건부로 인가하려면, 스캐폴더 플러그인이 제공하는 `templateParameterReadPermission`과 `templateStepReadPermission` 권한을 대상으로 [권한 정책을 수정한다](../../permissions/writing-a-policy.md). 예를 들면 다음과 같다.
 
 ```ts title="packages/backend/src/plugins/permission.ts"
 /* highlight-add-start */
@@ -139,15 +142,17 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 }
 ```
 
-In this example, the user `bob` is not authorized to read parameters or steps marked with the `secret` tag.
+이 예시에서 사용자 `bob`은 `secret` 태그가 표시된 파라미터나 단계를 읽을 권한이 없다.
 
-By combining this feature with restricting the ingestion of templates in the Catalog as recommended in our threat model, you can create a solid system to restrict certain actions.
+이 기능을 위협 모델에서 권장하는 대로 카탈로그의 템플릿 수집(ingestion)을 제한하는 방법과 함께 쓰면, 특정 액션을 제한하는 탄탄한 체계를 만들 수 있다.
 
-### Authorizing actions
+<a id="authorizing-actions"></a>
 
-Similar to parameters and steps, the scaffolder plugin exposes permissions to restrict access to certain actions. This can be useful if you want to secure your templates.
+### 액션 인가하기
 
-To restrict access to a particular action, you can modify your permission policy as follows:
+파라미터나 단계와 마찬가지로, 스캐폴더 플러그인은 특정 액션에 대한 접근을 제한하는 권한을 제공한다. 템플릿을 안전하게 지키고 싶을 때 유용하다.
+
+특정 액션에 대한 접근을 제한하려면 권한 정책을 다음과 같이 수정한다.
 
 ```ts title="packages/backend/src/plugins/permission.ts"
 /* highlight-add-start */
@@ -182,10 +187,10 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 }
 ```
 
-With this permission policy, the user `alice` won't be able to execute the `debug:log` action.
+이 권한 정책을 적용하면 사용자 `alice`는 `debug:log` 액션을 실행할 수 없다.
 
-You can also restrict the input provided to the action by combining multiple rules.
-In the example below, `alice` won't be able to execute `debug:log` when passing `{ "message": "not-this!" }` as action input:
+여러 규칙을 조합해 액션에 전달하는 입력을 제한할 수도 있다.
+아래 예시에서 `alice`는 액션 입력으로 `{ "message": "not-this!" }`를 넘기면 `debug:log`를 실행할 수 없다.
 
 ```ts title="packages/backend/src/plugins/permission.ts"
 /* highlight-add-start */
@@ -226,17 +231,19 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 }
 ```
 
-### Authorizing scaffolder tasks
+<a id="authorizing-scaffolder-tasks"></a>
 
-The scaffolder plugin also exposes permissions that can restrict access to tasks, task logs, task creation, and task cancellation. This can be useful if you want to control who has access to these areas of the scaffolder. You can configure policies to restrict access to tasks to only their creators, while also granting specific users the permission to view all tasks.
+### 스캐폴더 태스크 인가하기
 
-Backend modules can add custom rules for the `scaffolder-task` resource through
-`coreServices.permissionsRegistry.addPermissionRules`. These rules are evaluated
-for individual task access and task list filtering. Registering a rule does not
-grant access - the permission policy must return a condition using that rule.
-Read and cancellation permissions remain separate.
+스캐폴더 플러그인은 태스크, 태스크 로그, 태스크 생성, 태스크 취소에 대한 접근을 제한하는 권한도 제공한다. 스캐폴더의 이런 영역에 누가 접근할 수 있는지 제어하고 싶을 때 유용하다. 태스크 접근을 만든 사람에게만 허용하면서, 특정 사용자에게는 모든 태스크를 볼 권한을 주도록 정책을 설정할 수 있다.
 
-The following is a simple example of how to do this:
+백엔드 모듈은 `coreServices.permissionsRegistry.addPermissionRules`로
+`scaffolder-task` 리소스에 사용자 정의 규칙을 추가할 수 있다. 이 규칙은 개별 태스크
+접근과 태스크 목록 필터링에 평가된다. 규칙을 등록한다고 접근이 허용되지는 않는다.
+권한 정책이 그 규칙을 쓰는 조건을 반환해야 한다. 읽기 권한과 취소 권한은 계속 따로
+관리된다.
+
+다음은 간단한 예시다.
 
 ```ts title="packages/src/backend/plugins/permissions.ts"
 /* highlight-add-start */
@@ -268,14 +275,14 @@ class ExamplePermissionPolicy implements PermissionPolicy {
   ): Promise<PolicyDecision> {
     /* highlight-add-start */
     if (isPermission(request.permission, taskReadPermission)) {
-      // Allow alice to read any task
+      // alice는 모든 태스크를 읽을 수 있다
       if (user?.info.userEntityRef === 'user:default/alice') {
         return {
           result: AuthorizeResult.ALLOW,
         };
       }
 
-      // Allow users to read tasks they created
+      // 사용자는 자신이 만든 태스크를 읽을 수 있다
       return createScaffolderTaskConditionalDecision(
         request.permission,
         scaffolderTaskConditions.isTaskOwner({
@@ -299,7 +306,7 @@ class ExamplePermissionPolicy implements PermissionPolicy {
       };
     }
     if (isPermission(request.permission, taskCancelPermission)) {
-      // Allow bob to cancel only his tasks
+      // bob은 자신의 태스크만 취소할 수 있다
       if (user?.info.userEntityRef === 'user:default/bob') {
         return createScaffolderTaskConditionalDecision(
           request.permission,
@@ -310,7 +317,7 @@ class ExamplePermissionPolicy implements PermissionPolicy {
           }),
         );
       }
-      // Allow alice to cancel any task
+      // alice는 모든 태스크를 취소할 수 있다
       if (user?.info.userEntityRef === 'user:default/alice') {
         return {
           result: AuthorizeResult.ALLOW,
@@ -329,20 +336,20 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 }
 ```
 
-In the provided example permission policy, we only grant the user `bob` permissions to perform/access the following actions/resources:
+위 예시 권한 정책에서는 사용자 `bob`에게 다음 작업과 리소스에 대한 권한만 준다.
 
-- Read scaffolder tasks and their associated events/logs for tasks created by `bob`.
-- Cancel ongoing scaffolder tasks created by `bob`.
-- Trigger software templates, which effectively creates new scaffolder tasks.
+- `bob`이 만든 스캐폴더 태스크와 관련 이벤트·로그 읽기
+- `bob`이 만든 진행 중인 스캐폴더 태스크 취소
+- 소프트웨어 템플릿 실행(사실상 새 스캐폴더 태스크 생성)
 
-On the other hand, the user `alice` is granted:
+반면 사용자 `alice`에게는 다음 권한을 준다.
 
-- Read access to all scaffolder tasks and their associated events/logs.
-- The ability to cancel any ongoing scaffolder task.
-- The ability to trigger software templates.
+- 모든 스캐폴더 태스크와 관련 이벤트·로그 읽기
+- 진행 중인 모든 스캐폴더 태스크 취소
+- 소프트웨어 템플릿 실행
 
-All other users are granted permissions to perform/access the following actions/resources:
+그 밖의 모든 사용자에게는 다음 작업과 리소스에 대한 권한을 준다.
 
-- Read scaffolder tasks and their associated events/logs for tasks created by the user.
+- 자신이 만든 스캐폴더 태스크와 관련 이벤트·로그 읽기
 
-Although the rules exported by the scaffolder are simple, combining them can help you achieve more complex use cases.
+스캐폴더가 제공하는 규칙은 단순하지만, 조합하면 더 복잡한 유스케이스도 구현할 수 있다.

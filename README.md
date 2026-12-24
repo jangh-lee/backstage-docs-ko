@@ -26,17 +26,14 @@
 
 | 경로 | 내용 |
 | --- | --- |
-| `astro.config.mjs` | 사이트 설정, 링크 재작성(`rewriteInternalLinks`) |
+| `core/` | [docs-ko-template](https://github.com/jangh-lee/docs-ko-template) 공통 파일(설정, 링크 재작성, 페이지 안내, 검사). `npm run sync-core`로 갱신하고 직접 고치지 않습니다. |
+| `site.config.mjs` | 제목, 원문 저장소, 기준 커밋, 번역기준일 |
 | `src/content/docs/docs/` | 문서와 이미지 |
 | `src/sidebar.json` | 사이드바(`microsite/sidebars.ts`에서 생성) |
 | `src/doc-map.json` | 원문 파일·문서 id·원문 주소·사이트 주소 대응표(생성) |
-| `src/components/PageTitle.astro` | 번역 안내·원문 링크 |
-| `src/routeData.ts` | 편집 링크를 원문 저장소 `docs/` 경로로 연결 |
 | `src/pages/` | `/`, `/docs/`를 랜딩 문서(`docs/landing-page/doc-landing-page`)로 이동 |
 | `scripts/convert.mjs` | Docusaurus → Starlight 변환 |
 | `scripts/sidebar-labels.mjs` | 사이드바 카테고리 한국어 라벨 |
-| `scripts/check-links.mjs` | 빌드 결과 내부 링크·앵커 검사 |
-| `scripts/check-translation.py` | 원문 대비 번역 구조 검사(코드·링크·aside·제목 수, 영어 잔존) |
 | `scripts/check-translation-ignore.txt` | 검사에서 뺄 의도된 영어 줄(고유명사 제목, 오류 메시지 원문) |
 | `upstream/` | 원문 md, `microsite/sidebars.ts`, `microsite/docusaurus.config.ts`, `COMMIT` |
 
@@ -58,7 +55,7 @@
 
 - 코드 블록 안은 바꾸지 않습니다.
 - `.md`는 Docusaurus 설정(`format: 'detect'`)과 같이 CommonMark로 처리되므로 `{/* */}`, `import`, `<details>`, HTML 표는 고칠 필요가 없었습니다.
-- 링크는 원문 파일을 고치지 않고 빌드할 때 바꿉니다(`astro.config.mjs`).
+- 링크는 원문 파일을 고치지 않고 빌드할 때 바꿉니다(`core/links.mjs`).
   - 상대 경로 `.md` 링크 → 이 사이트 주소(base 포함)
   - `/docs/...`, `https://backstage.io/docs/...` → 번역 범위 안이면 이 사이트, 밖이면 backstage.io
   - 그 밖의 `/...` → backstage.io
@@ -85,8 +82,8 @@ npm run dev
 
 ```bash
 npm run build
-node scripts/check-links.mjs
-python3 -I scripts/check-translation.py $(node -e "console.log(require('./scripts/files.json').map(f=>'src/content/docs/'+f.path).join(' '))")
+npm run check-links -- --strict
+python3 -I core/check-translation.py --base d04bae3 $(node -e "console.log(require('./scripts/files.json').map(f=>'src/content/docs/'+f.path).join(' '))")
 ```
 
 ## 배포

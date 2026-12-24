@@ -1,31 +1,38 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro'
-import { TRANSLATED_AT, UPSTREAM_COMMIT, UPSTREAM_VERSION } from '../constants'
-import docMap from '../doc-map.json'
+import config from '../site.config.mjs'
 
+const { name, docMap, license, translatedAt, upstream } = config
 const { entry } = Astro.locals.starlightRoute
 const PREFIX = 'src/content/docs/docs/'
 const rel = entry.filePath?.startsWith(PREFIX) ? entry.filePath.slice(PREFIX.length) : undefined
-const doc = rel ? docMap.docs.find((d) => d.file === rel) : undefined
-const original = doc ? `https://backstage.io${doc.origin}` : undefined
-const source = rel ? `https://github.com/backstage/backstage/blob/${UPSTREAM_COMMIT}/docs/${rel}` : undefined
+// 대응표가 있으면 대응표의 원문 주소를, 없으면 같은 경로를 쓴다.
+const originPath = !rel
+  ? undefined
+  : docMap
+    ? docMap.docs.find((d: { file: string }) => d.file === rel)?.origin
+    : `/${entry.id.replace(/\/index$/, '').replace(/\/$/, '')}/`
+const original = originPath && `${upstream.origin}${originPath}`
+const source = `${upstream.repo}/blob/${upstream.commit}/${upstream.docsPath}/${rel}`
 ---
 
 <Default />
 {
-  doc && (
+  original && (
     <aside class="tr-notice" aria-label="번역 안내">
       <p class="tr-note">
         <strong>번역 안내</strong> 이 문서는 영문 원문을 번역한 것이다. 번역과 원문의 내용이 다르면{' '}
         <strong>원문이 우선</strong>한다.
       </p>
       <p class="tr-meta">
-        번역기준일 {TRANSLATED_AT} · 원문 Backstage {UPSTREAM_VERSION} ·{' '}
+        번역기준일 {translatedAt} · 원문 {name} {upstream.version} ·{' '}
         <a href={original} target="_blank" rel="noopener">원문 보기</a>
-        {source && (
+        {' · '}
+        <a href={source} target="_blank" rel="noopener">원문 소스</a>
+        {license && (
           <>
             {' · '}
-            <a href={source} target="_blank" rel="noopener">원문 소스</a>
+            <a href={license.url} target="_blank" rel="noopener license">{license.name}</a>
           </>
         )}
       </p>

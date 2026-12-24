@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """번역 검사: 원문(git 기준 커밋의 변환본)과 번역본의 구조를 비교한다.
 
-사용: python3 -I scripts/check-translation.py [--base d04bae3] 파일...
+사용: python3 -I core/check-translation.py --base <원문 변환본 커밋> 파일...
 파일 경로는 저장소 루트 기준(src/content/docs/docs/...). 문제 없으면 OK 한 줄.
 의도한 영어 줄(고유명사 제목, 오류 메시지 원문)은 scripts/check-translation-ignore.txt에 "경로<TAB>줄 앞부분"으로 적는다.
 """
 import re, subprocess, sys
 
-BASE = "d04bae3"
 args = sys.argv[1:]
-if args[:1] == ["--base"]:
-    BASE, args = args[1], args[2:]
+if args[:1] != ["--base"] or len(args) < 3:
+    sys.exit("사용: python3 -I core/check-translation.py --base <원문 변환본 커밋> 파일...")
+BASE, args = args[1], args[2:]
 
 HANGUL = re.compile(r"[가-힣]")
 FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")

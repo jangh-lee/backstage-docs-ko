@@ -19,13 +19,13 @@ Backstage는 `@backstage/backend-common`이 제공하는 `DatabaseManager`로 �
 
 PostgreSQL이 필요하면 pg를 설치한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add pg
 ```
 
 SQLite 3를 클라이언트로 지정할 계획이면 SQLite 3를 설치한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add better-sqlite3
 ```
 
@@ -122,7 +122,7 @@ backend:
 
 `backend` 패키지에 MySQL 드라이버를 설치한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add mysql2
 ```
 

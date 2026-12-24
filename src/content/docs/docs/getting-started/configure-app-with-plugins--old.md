@@ -33,7 +33,7 @@ Backstage 앱에 플러그인을 추가하는 과정은 대개 간단하다. 각
 
 1. 플러그인의 npm 패키지를 리포지터리에 추가한다.
 
-   ```bash title="From your Backstage root directory"
+   ```bash title="Backstage 루트 디렉터리에서"
    yarn --cwd packages/app add @backstage-community/plugin-tech-radar
    ```
 
@@ -43,19 +43,15 @@ Backstage 앱에 플러그인을 추가하는 과정은 대개 간단하다. 각
 
 2. 이제 앱 라우트를 수정해 Tech Radar가 내보내는 라우터 컴포넌트를 넣는다. 예를 들면 다음과 같다.
 
-   ```tsx title="packages/app/src/App.tsx"
-   /* highlight-add-start */
+   ```tsx title="packages/app/src/App.tsx" ins={1,5-8}
    import { TechRadarPage } from '@backstage-community/plugin-tech-radar';
-   /* highlight-add-end */
 
    const routes = (
      <FlatRoutes>
-       /* highlight-add-start */
        <Route
          path="/tech-radar"
          element={<TechRadarPage width={1500} height={800} />}
        />
-       /* highlight-add-end */
      </FlatRoutes>
    );
    ```

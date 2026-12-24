@@ -333,12 +333,11 @@ export default createFrontendModule({
 
 위 코드가 `@internal/search-page` 패키지에 있다고 하면, 다음과 같이 앱에 설치할 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" {5}
 import { createApp } from '@backstage/frontend-defaults';
 import searchPageModule from '@internal/search-page';
 
 const app = createApp({
-  // highlight-next-line
   features: [searchPageModule],
 });
 

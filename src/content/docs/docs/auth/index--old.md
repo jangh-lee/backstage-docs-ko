@@ -70,14 +70,11 @@ auth:
 
 다음 GitHub 예시는 `packages/app/src/App.tsx`에 추가해야 하는 내용을 보여 주며, 어떤 내장 프로바이더에도 맞게 바꿔 쓸 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
-/* highlight-add-start */
+```tsx title="packages/app/src/App.tsx" ins={1-2,5-18}
 import { githubAuthApiRef } from '@backstage/core-plugin-api';
 import { SignInPage } from '@backstage/core-components';
-/* highlight-add-end */
 
 const app = createApp({
-  /* highlight-add-start */
   components: {
     SignInPage: props => (
       <SignInPage
@@ -92,7 +89,6 @@ const app = createApp({
       />
     ),
   },
-  /* highlight-add-end */
   // ..
 });
 ```
@@ -107,9 +103,8 @@ const app = createApp({
 
 `providers` prop으로 여러 로그인 방법을 활성화할 수도 있다. 예를 들어 게스트 접근을 허용할 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={2-17}
 const app = createApp({
-  /* highlight-add-start */
   components: {
     SignInPage: props => (
       <SignInPage
@@ -126,7 +121,6 @@ const app = createApp({
       />
     ),
   },
-  /* highlight-add-end */
   // ..
 });
 ```
@@ -207,27 +201,24 @@ const app = createApp({
 
 예시:
 
-```tsx
+```tsx {4}
 <ProxiedSignInPage
   {...props}
   provider="my-custom-provider"
-  /* highlight-next-line */
   headers={{ 'x-some-key': someValue }}
 />
 ```
 
 헤더를 비동기로 반환할 수도 있다.
 
-```tsx
+```tsx {4-7}
 <ProxiedSignInPage
   {...props}
   provider="my-custom-provider"
-  /* highlight-start */
   headers={async () => {
     const someValue = await someFn();
     return { 'x-some-key': someValue };
   }}
-  /* highlight-end */
 />
 ```
 
@@ -318,16 +309,14 @@ ScmAuth.createDefaultApiFactory();
 
 첫 단계는 기본 프로바이더를 만드는 코드를 지우는 것이다.
 
-```ts title="packages/app/src/apis.ts"
+```ts title="packages/app/src/apis.ts" ins={4,8}
 import {
   ScmIntegrationsApi,
   scmIntegrationsApiRef,
-  /* highlight-add-next-line */
   ScmAuth,
 } from '@backstage/integration-react';
 
 export const apis: AnyApiFactory[] = [
-  /* highlight-add-next-line */
   ScmAuth.createDefaultApiFactory(),
   // ...
 ];

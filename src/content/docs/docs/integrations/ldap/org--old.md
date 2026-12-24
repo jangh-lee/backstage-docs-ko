@@ -19,20 +19,19 @@ Backstage는 대체로 OpenLDAP 호환 벤더와 Active Directory, FreeIPA를 �
 
 프로바이더는 기본으로 설치되어 있지 않으므로 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-ldap` 의존성을 추가해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-ldap
 ```
 
 :::note
 
-프로세서 대신 프로바이더를 쓰도록 설정할 때는 LDAP 서버를 가리키는 _로케이션_을 추가할 필요가 없다.
+프로세서 대신 프로바이더를 쓰도록 설정할 때는 LDAP 서버를 가리키는 <em>로케이션</em>을 추가할 필요가 없다.
 
 :::
 
 백엔드의 카탈로그 플러그인 초기화 코드에 프로바이더를 추가하고 스케줄을 지정한다.
 
-```ts title="packages/backend/src/plugins/catalog.ts"
-/* highlight-add-next-line */
+```ts title="packages/backend/src/plugins/catalog.ts" ins={1,8-20}
 import { LdapOrgEntityProvider } from '@backstage/plugin-catalog-backend-module-ldap';
 
 export default async function createPlugin(
@@ -40,7 +39,6 @@ export default async function createPlugin(
 ): Promise<Router> {
   const builder = await CatalogBuilder.create(env);
 
-  /* highlight-add-start */
   // 아래 target 파라미터는 app-config에 지정한 ldap.providers.target
   // 값과 일치해야 한다.
   builder.addEntityProvider(
@@ -54,7 +52,6 @@ export default async function createPlugin(
       }),
     }),
   );
-  /* highlight-add-end */
 
   // ..
 }

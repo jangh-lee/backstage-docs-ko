@@ -43,7 +43,7 @@ $ yarn backstage-cli new
 디렉터리에서 `src/actions/example/example.ts` 파일을 찾는다. 이 파일과 함께 생성된 단위 테스트의 이름은
 자유롭게 바꿔도 된다. 기존 플레이스홀더 코드를 다음과 같이 사용자 정의 액션 코드로 바꾼다.
 
-```ts title="With Zod"
+```ts title="Zod 사용"
 import { resolveSafeChildPath } from '@backstage/backend-plugin-api';
 import { createTemplateAction } from '@backstage/plugin-scaffolder-node';
 import fs from 'fs-extra';
@@ -117,7 +117,7 @@ Backstage 인스턴스의 [/create/actions](https://demo.backstage.io/create/act
 [GitHub](https://github.com/backstage/backstage/blob/master/plugins/scaffolder-backend-module-github/src/actions/github.examples.ts)에 있고,
 [demo.backstage.io/create/actions](https://demo.backstage.io/create/actions#publish-github)에서 미리 볼 수 있다.
 
-```ts title="With JSON Schema"
+```ts title="JSON 스키마 사용"
 import { TemplateExample } from '@backstage/plugin-scaffolder-node';
 import yaml from 'yaml';
 

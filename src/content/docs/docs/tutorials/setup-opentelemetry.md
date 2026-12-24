@@ -28,7 +28,7 @@ yarn --cwd packages/backend add \
 
 `packages/backend/src` 폴더에 `instrumentation.js` 파일을 만든다.
 
-```js title="in packages/backend/src/instrumentation.js"
+```js title="packages/backend/src/instrumentation.js"
 // 워커 스레드 때문에 두 번 이상 실행되지 않도록 방지
 const { isMainThread } = require('node:worker_threads');
 
@@ -165,10 +165,8 @@ COPY --chown=${NOT_ROOT_USER}:${NOT_ROOT_USER} packages/backend/src/instrumentat
 
 그런 다음 이 파일을 가리키는 `--require` 플래그를 CMD 배열에 추가한다.
 
-```dockerfile
-// highlight-remove-next-line
+```dockerfile ins={2} del={1}
 CMD ["node", "packages/backend", "--config", "app-config.yaml"]
-// highlight-add-next-line
 CMD ["node", "--require", "./instrumentation.js", "packages/backend", "--config", "app-config.yaml"]
 ```
 

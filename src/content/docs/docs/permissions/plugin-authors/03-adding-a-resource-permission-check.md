@@ -9,10 +9,9 @@ description: Backstage 플러그인에 리소스 권한 확인을 추가하는 �
 
 [이전 절](./02-adding-a-basic-permission-check.md)의 `plugins/todo-list-common/src/permissions.ts` 파일에 새 권한을 추가한다.
 
-```ts title="plugins/todo-list-common/src/permissions.ts"
+```ts title="plugins/todo-list-common/src/permissions.ts" ins={3,10-14,17-20} del={16}
 import { createPermission } from '@backstage/plugin-permission-common';
 
-/* highlight-add-next-line */
 export const TODO_LIST_RESOURCE_TYPE = 'todo-item';
 
 export const todoListCreatePermission = createPermission({
@@ -20,22 +19,17 @@ export const todoListCreatePermission = createPermission({
   attributes: { action: 'create' },
 });
 
-/* highlight-add-start */
 export const todoListUpdatePermission = createPermission({
   name: 'todo.list.update',
   attributes: { action: 'update' },
   resourceType: TODO_LIST_RESOURCE_TYPE,
 });
-/* highlight-add-end */
 
-/* highlight-remove-next-line */
 export const todoListPermissions = [todoListCreatePermission];
-/* highlight-add-start */
 export const todoListPermissions = [
   todoListCreatePermission,
   todoListUpdatePermission,
 ];
-/* highlight-add-end */
 ```
 
 `todoListCreatePermission`과 달리 `todoListUpdatePermission` 권한에는 `resourceType` 필드가 있다. 이 필드는 이 권한이 `'todo-item'` 유형의 리소스 맥락에서 인가되도록 만들어졌음을 권한 프레임워크에 알린다. 리소스 유형에는 원하는 문자열을 쓸 수 있고, 리소스 유형마다 같은 값을 일관되게 쓰기만 하면 된다.
@@ -44,51 +38,39 @@ export const todoListPermissions = [
 
 먼저 `plugins/todo-list-backend/src/plugin.ts`를 수정해 새 권한을 플러그인에 추가한다.
 
-```ts title="plugins/todo-list-backend/src/plugin.ts"
-/* highlight-remove-next-line */
+```ts title="plugins/todo-list-backend/src/plugin.ts" ins={2-5,10-13} del={1,9}
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
-/* highlight-add-start */
 import {
   todoListCreatePermission,
   todoListUpdatePermission,
 } from '@internal/plugin-todo-list-common';
-/* highlight-add-end */
 
 // ...
 
-/* highlight-remove-next-line */
 permissionsRegistry.addPermissions([todoListCreatePermission]);
-/* highlight-add-start */
 permissionsRegistry.addPermissions([
   todoListCreatePermission,
   todoListUpdatePermission,
 ]);
-/* highlight-add-end */
 
 // ...
 ```
 
 다음으로 이전 절과 같은 방식으로 `plugins/todo-list-backend/src/service/router.ts`를 수정한다.
 
-```ts title="plugins/todo-list-backend/src/service/router.ts"
-/* highlight-remove-next-line */
+```ts title="plugins/todo-list-backend/src/service/router.ts" ins={2-5,8,13-22} del={1}
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
-/* highlight-add-start */
 import {
   todoListCreatePermission,
   todoListUpdatePermission,
 } from '@internal/plugin-todo-list-common';
-/* highlight-add-end */
 
 router.put('/todos', async (req, res) => {
-  /* highlight-add-start */
   const credentials = await httpAuth.credentials(req, { allow: ['user'] });
-  /* highlight-add-end */
 
   if (!isTodoUpdateRequest(req.body)) {
     throw new InputError('Invalid payload');
   }
-  /* highlight-add-start */
   const decision = (
     await permissions.authorize(
       [{ permission: todoListUpdatePermission, resourceRef: req.body.id }],
@@ -99,7 +81,6 @@ router.put('/todos', async (req, res) => {
   if (decision.result !== AuthorizeResult.ALLOW) {
     throw new NotAllowedError('Unauthorized');
   }
-  /* highlight-add-end */
 
   res.json(update(req.body));
 });
@@ -179,7 +160,7 @@ Backstage 통합 담당자가 정의한 사용자 정의 규칙을 지원하려�
 - `permissions`: 플러그인이 받아들이는 권한의 목록.
 - `rules`: 조건부 결정에서 지원하려는 모든 권한 규칙의 배열.
 
-```ts title="plugins/todo-list-backend/src/plugin.ts"
+```ts title="plugins/todo-list-backend/src/plugin.ts" ins={11-12,20-27} del={16-19}
 // ...
 import {
   coreServices,
@@ -190,20 +171,15 @@ import {
   todoListCreatePermission,
   todoListUpdatePermission,
 } from '@internal/plugin-todo-list-common';
-/* highlight-add-start */
 import { getTodo } from './todos';
 import { todoListPermissionResourceRef, rules } from './rules';
-/* highlight-add-end */
 
 // ...
 
-/* highlight-remove-start */
 permissionsRegistry.addPermissions([
   todoListCreatePermission,
   todoListUpdatePermission,
 ]);
-/* highlight-remove-end */
-/* highlight-add-start */
 permissionsRegistry.addResourceType({
   resourceRef: todoListPermissionResourceRef,
   permissions: [todoListCreatePermission, todoListUpdatePermission],
@@ -212,7 +188,6 @@ permissionsRegistry.addResourceType({
     return Promise.all(resourceRefs.map(getTodo));
   },
 });
-/* highlight-add-end */
 ```
 
 ## 정책 작성자용 유틸리티 제공
@@ -238,9 +213,8 @@ export const createTodoListConditionalDecision = createConditionalDecision;
 
 `plugins/todo-list-backend/src/index.ts`를 수정해 `todoListConditions`와 `createTodoListConditionalDecision`이 `todo-list-backend` 패키지에서 내보내지는지 확인한다.
 
-```ts title="plugins/todo-list-backend/src/index.ts"
+```ts title="plugins/todo-list-backend/src/index.ts" ins={2}
 export * from './service/router';
-/* highlight-add-next-line */
 export * from './conditionExports';
 export { exampleTodoListPlugin } from './plugin';
 ```
@@ -249,7 +223,7 @@ export { exampleTodoListPlugin } from './plugin';
 
 권한 정책의 handle 함수로 돌아가, 새 권한을 `isOwner` 조건으로 인가해 보자. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
-```ts
+```ts ins={13-20,28,35-45} del={12,27}
 import {
   PermissionPolicy,
   PolicyQuery,
@@ -261,9 +235,7 @@ import {
   isPermission,
 } from '@backstage/plugin-permission-common';
 import { UserInfoService } from '@backstage/backend-plugin-api';
-/* highlight-remove-next-line */
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
-/* highlight-add-start */
 import {
   todoListCreatePermission,
   todoListUpdatePermission,
@@ -272,16 +244,13 @@ import {
   todoListConditions,
   createTodoListConditionalDecision,
 } from '@internal/plugin-todo-list-backend';
-/* highlight-add-end */
 
 export class CustomPolicy implements PermissionPolicy {
   constructor(private readonly userInfo: UserInfoService) {}
 
   async handle(
     request: PolicyQuery,
-    /* highlight-remove-next-line */
     _user?: PolicyQueryUser,
-    /* highlight-add-next-line */
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
     if (isPermission(request.permission, todoListCreatePermission)) {
@@ -289,7 +258,6 @@ export class CustomPolicy implements PermissionPolicy {
         result: AuthorizeResult.ALLOW,
       };
     }
-    /* highlight-add-start */
     if (isPermission(request.permission, todoListUpdatePermission)) {
       const userEntityRef = user
         ? (await this.userInfo.getUserInfo(user.credentials)).userEntityRef
@@ -301,7 +269,6 @@ export class CustomPolicy implements PermissionPolicy {
         }),
       );
     }
-    /* highlight-add-end */
 
     return {
       result: AuthorizeResult.ALLOW,
@@ -310,7 +277,7 @@ export class CustomPolicy implements PermissionPolicy {
 }
 ```
 
-이제 들어오는 모든 update 요청에 _조건부 결정_을 반환한다. 이는 다음과 같은 뜻이다.
+이제 들어오는 모든 update 요청에 <em>조건부 결정</em>을 반환한다. 이는 다음과 같은 뜻이다.
 
 > 권한 프레임워크야, 나 혼자서는 결정을 내릴 수 없어. ID가 `todolist`인 플러그인에 가서 이 조건들을 적용해 달라고 요청해 줘.
 

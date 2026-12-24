@@ -294,12 +294,10 @@ Component 페이지에는 그 Component의 TODO를 반환하는 백엔드 호출
          );
 ```
 
-```ts
+```ts ins={2-3,11,17-34}
 // plugins/todo-backend/src/router.ts
-/* highlight-add-start */
 import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { stringifyEntityRef } from '@backstage/catalog-model';
-/* highlight-add-end */
 
 export async function createRouter({
   httpAuth,
@@ -307,15 +305,12 @@ export async function createRouter({
   todoList,
 }: {
   httpAuth: HttpAuthService;
-  /* highlight-add-start */
   catalog: typeof catalogServiceRef.T;
-  /* highlight-add-end */
   todoList: typeof todoListServiceRef.T;
 }): Promise<express.Router> {
   const router = Router();
   router.use(express.json());
 
-  /* highlight-add-start */
   router.get('/todos/by-entity/:kind/:namespace/:name', async (req, res) => {
     const credentials = await httpAuth.credentials(req);
     const { kind, namespace, name } = req.params;
@@ -334,7 +329,6 @@ export async function createRouter({
     });
     res.json(result);
   });
-  /* highlight-add-end */
 
   // ... 기존 라우트 ...
 

@@ -223,7 +223,7 @@ backend.add(import('@internal/gke-cluster-supplier'));
 
 2. 다음으로 `dev/index.ts` 파일에 새 개발용 백엔드를 만든다. 개발 서버는 주로 플러그인을 로컬에서 실행하는 데 쓰는 가벼운 백엔드 앱이다. 간단한 `kubernetes` 백엔드 로컬 개발 서버는 다음과 같다.
 
-```ts title="in dev/index.js"
+```ts title="dev/index.js"
 // 이 패키지는 `dev` 의존성으로 설치해야 한다
 import { createBackend } from '@backstage/backend-defaults';
 
@@ -235,7 +235,7 @@ backend.start();
 
 위에서 만든 개발 서버는 기본 의존성 팩토리로 자동 설정된다. 플러그인이 의존하는 서비스 중 일부(예: `rootConfig` 서비스)를 목으로 대체해야 한다면 `mockServices` 팩토리 중 하나를 쓸 수 있다.
 
-```ts title="in dev/index.js"
+```ts title="dev/index.js"
 //...
 // 이 패키지는 `devDependencies`로 설치해야 한다
 import { mockServices } from '@backstage/backend-test-utils';
@@ -265,12 +265,11 @@ backend.add(
 먼저 `createRouter`와 `routerOptions`를 사용 중단(deprecated)으로 표시해 사용자에게 새 시스템으로 마이그레이션할 시간과 신호를 준다(한 릴리스에서 사용 중단으로 표시하고 다음 릴리스에서 제거하기를 권장한다).
 레거시 내보내기에 `@deprecated` 어노테이션을 붙이면 된다. 플러그인 내부에서는 `createRouter`를 계속 써도 되지만 공개 API로 내보내서는 안 된다. 마이그레이션한 플러그인에서 create router와 상대 경로 import를 재사용한다면, `createRouter` 내보내기가 삭제될 때 내부 코드를 리팩터링해 사용 중단된 import를 없앤다. 마이그레이션한 플러그인에서는 `@backstage/backend-common`과 `@backstage/backend-tasks`를 쓰지 않기를 권장한다. 이 패키지는 레거시 시스템 지원이 끝날 때 함께 삭제된다. 사용 중단된 import 대부분에는 새 백엔드 시스템으로 마이그레이션한 뒤 그것을 쓰지 않는 방법이 안내되어 있다.
 
-```ts title="@backstage/plugin-kubernetes-backend/src/service/router.ts"
+```ts title="@backstage/plugin-kubernetes-backend/src/service/router.ts" ins={5,17}
 import { KubernetesBuilder } from './KubernetesBuilder';
 
 /**
 * @public
-// highlight-add-next-line
 * @deprecated Please migrate to the new backend system.
 */
 export interface RouterOptions {
@@ -283,7 +282,6 @@ export interface RouterOptions {
 
 /**
 * @public
-// highlight-add-next-line
 * @deprecated Please migrate to the new backend system.
 */
 export async function createRouter(
@@ -309,10 +307,9 @@ export { kubernetesPlugin as default } from './plugin';
 
 예전에 `alpha` 내보내기로 새 백엔드 시스템을 지원했다면, alpha 내보내기를 사용 중단으로 표시하고 `index.ts`에서 다시 내보낸다.
 
-```ts title="@backstage/<plugin-name>-backend/src/alpha.ts"
+```ts title="@backstage/<plugin-name>-backend/src/alpha.ts" ins={3}
 /**
 * @alpha
-// highlight-add-next-line
 * @deprecated Please import from the root path instead.
 */
 export default createPlugin({

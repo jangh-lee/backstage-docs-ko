@@ -43,15 +43,13 @@ AI 코딩 어시스턴트에게 이 마이그레이션을 맡기려면 `new-fron
 
 플러그인 정의 자체를 마이그레이션하려면 `@backstage/frontend-plugin-api`가 익스포트하는 새 `createFrontendPlugin` 유틸리티로 플러그인을 다시 만들어야 한다. API가 이제 익스텐션이므로 새 `createFrontendPlugin` 함수는 더 이상 API를 받지 않는다.
 
-```ts title="my-plugin/src/alpha.tsx"
+```ts title="my-plugin/src/alpha.tsx" {5,7}
   import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
 
   export default createFrontendPlugin({
     // 이제 플러그인 ID는 `id` 대신 `pluginId`로 제공한다
-    /* highlight-next-line */
     pluginId: 'my-plugin',
     // 모든 익스텐션을 플러그인에 바인딩한다
-    /* highlight-next-line */
     extensions: [/* API는 여기에 들어가지만 아직은 신경 쓰지 않아도 된다 */],
     routes: {
       ...
@@ -64,20 +62,17 @@ AI 코딩 어시스턴트에게 이 마이그레이션을 맡기려면 `new-fron
 
 위 코드는 모든 익스텐션을 플러그인에 바인딩한다. _중요_: 위 코드 조각처럼 플러그인을 패키지 진입점의 기본 익스포트로 내보내야 한다. 진입점은 메인 진입점이어도 되고 `/alpha` 같은 별도 진입점이어도 된다. `/alpha`를 쓴다면 `package.json`에서 `src/alpha.tsx`를 익스포트하는지 확인한다.
 
-```ts title="my-plugin/package.json"
+```ts title="my-plugin/package.json" ins={3,8-10}
   "exports": {
     ".": "./src/index.ts",
-    /* highlight-add-next-line */
     "./alpha": "./src/alpha.tsx",
     "./package.json": "./package.json"
   },
   "typesVersions": {
     "*": {
-      /* highlight-add-start */
       "alpha": [
         "src/alpha.tsx"
       ],
-      /* highlight-add-end */
       "package.json": [
         "package.json"
       ]
@@ -129,15 +124,13 @@ const fooPage = PageBlueprint.make({
 
 그런 다음 `fooPage` 익스텐션을 플러그인에 추가한다.
 
-```ts title="my-plugin/src/alpha.tsx"
+```ts title="my-plugin/src/alpha.tsx" ins={7} del={6}
   import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
 
   export default createFrontendPlugin({
     pluginId: 'my-plugin',
     // 모든 익스텐션을 플러그인에 바인딩한다
-    /* highlight-remove-next-line */
     extensions: [],
-    /* highlight-add-next-line */
     extensions: [fooPage],
     ...
   });
@@ -193,7 +186,7 @@ export function FooPage() {
 
 먼저 [`-react` 패키지](../../architecture-decisions/adr011-plugin-package-structure.md)부터 살펴보자. TypeScript 인터페이스와 API 참조를 익스포트하는 방식은 기존 시스템과 달라지지 않았다. 보통 그대로 두면 된다. 다음은 설명을 위한 인터페이스와 API 참조의 예다.
 
-```tsx title="in @internal/plugin-example-react"
+```tsx title="@internal/plugin-example-react"
 import { createApiRef } from '@backstage/frontend-plugin-api';
 
 /**
@@ -217,7 +210,7 @@ export const workApiRef = createApiRef<WorkApi>({
 
 이제 API 구현을 마이그레이션해 보자. `core-plugin-api` 임포트를 바꾸기 전에는 API가 대략 다음과 같았을 것이다.
 
-```tsx title="in @internal/plugin-example, NOTE THIS IS LEGACY CODE"
+```tsx title="@internal/plugin-example(레거시 코드)"
 import { storageApiRef, createApiFactory } from '@backstage/core-plugin-api';
 import { workApiRef } from '@internal/plugin-example-react';
 import { WorkImpl } from './WorkImpl';
@@ -236,7 +229,7 @@ const exampleWorkApi = createApiFactory({
 
 임포트를 단순하게 정리하고 조금 손보면 최종 결과는 다음과 같다.
 
-```tsx title="in @internal/plugin-example"
+```tsx title="@internal/plugin-example"
 import { storageApiRef, ApiBlueprint } from '@backstage/frontend-plugin-api';
 import { workApiRef } from '@internal/plugin-example-react';
 import { WorkImpl } from './WorkImpl';
@@ -253,15 +246,13 @@ const exampleWorkApi = ApiBlueprint.make({
 
 마지막으로 `exampleWorkApi` 익스텐션을 플러그인에 추가한다.
 
-```ts title="my-plugin/src/alpha.tsx"
+```ts title="my-plugin/src/alpha.tsx" ins={7} del={6}
   import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
 
   export default createFrontendPlugin({
     pluginId: 'my-plugin',
     // 모든 익스텐션을 플러그인에 바인딩한다
-    /* highlight-remove-next-line */
     extensions: [fooPage],
-    /* highlight-add-next-line */
     extensions: [exampleWorkApi, fooPage],
     ...
   });

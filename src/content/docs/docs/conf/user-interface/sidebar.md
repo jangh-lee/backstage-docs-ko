@@ -20,7 +20,7 @@ sidebar:
 
 3. 이어서 `@backstage/core-components` import를 다음과 같이 고친다.
 
-   ```tsx title="packages/app/src/components/Root/Root.tsx"
+   ```tsx title="packages/app/src/components/Root/Root.tsx" ins={12-14}
    import {
      Sidebar,
      sidebarConfig,
@@ -32,11 +32,9 @@ sidebar:
      SidebarSpace,
      useSidebarOpenState,
      Link,
-     /* highlight-add-start */
      GroupIcon,
      SidebarSubmenu,
      SidebarSubmenuItem,
-     /* highlight-add-end */
    } from '@backstage/core-components';
    ```
 

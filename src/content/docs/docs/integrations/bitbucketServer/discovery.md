@@ -17,7 +17,7 @@ Location 엔티티로 등록하고, 이후 처리 단계를 거쳐 파일에 담
 기본으로 설치돼 있지 않으므로 백엔드 패키지에
 `@backstage/plugin-catalog-backend-module-bitbucket-server` 의존성을 추가해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-bitbucket-server
 ```
 

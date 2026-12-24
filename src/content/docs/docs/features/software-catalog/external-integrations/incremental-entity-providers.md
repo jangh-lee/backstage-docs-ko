@@ -58,14 +58,12 @@ description: 페이지네이션을 지원하는 대규모 데이터 소스용 �
 
 1. 백엔드에 모듈을 추가한다.
 
-   ```ts title="packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={3-5}
    const backend = createBackend();
 
-   /* highlight-add-start */
    backend.add(
      import('@backstage/plugin-catalog-backend-module-incremental-ingestion'),
    );
-   /* highlight-add-end */
 
    backend.start();
    ```
@@ -267,8 +265,7 @@ export const catalogModuleCustomIncrementalIngestionProvider =
 
 `packages/backend/src/index.ts`에 모듈을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
-/* highlight-add-next-line */
+```ts title="packages/backend/src/index.ts" ins={1,8}
 import { catalogModuleCustomIncrementalIngestionProvider } from './extensions/catalogCustomIncrementalIngestion';
 
 const backend = createBackend();
@@ -276,7 +273,6 @@ const backend = createBackend();
 backend.add(
   import('@backstage/plugin-catalog-backend-module-incremental-ingestion'),
 );
-/* highlight-add-next-line */
 backend.add(catalogModuleCustomIncrementalIngestionProvider);
 
 backend.start();

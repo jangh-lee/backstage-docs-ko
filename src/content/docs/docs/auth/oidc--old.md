@@ -68,12 +68,10 @@ Backstage API 팩토리는 Backstage 의존성 주입 시스템의 일부다. �
 
 `packages/app/src/apis.ts` 파일의 `apis` 배열에 새 API 팩토리를 추가하자. 내부적으로 OIDC 인증 프로바이더를 쓰도록 지정한다.
 
-```ts title="packages/app/src/apis.ts"
-/* highlight-add-next-line */
+```ts title="packages/app/src/apis.ts" ins={1,4-40}
 import { OAuth2 } from '@backstage/core-app-api';
 
 export const apis: AnyApiFactory[] = [
-  /* highlight-add-start */
   createApiFactory({
     api: keycloakAuthApiRef,
     deps: {
@@ -111,7 +109,6 @@ export const apis: AnyApiFactory[] = [
         },
       }),
   }),
-  /* highlight-add-end */
 ];
 ```
 
@@ -143,8 +140,7 @@ yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-oidc-provi
 
 그런 다음 아래와 같이 사용자 정의 리졸버를 만든다.
 
-```ts title="in packages/backend/src/index.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/index.ts" ins={1-48,51}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import {
   authProvidersExtensionPoint,
@@ -193,10 +189,8 @@ const myAuthProviderModule = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 //...
 backend.add(import('@backstage/plugin-auth-backend'));
-/* highlight-add-next-line */
 backend.add(myAuthProviderModule);
 //...
 ```
@@ -266,7 +260,7 @@ Backstage는 아직 인증 프로바이더 설정의 핫 리로딩을 지원하�
 
 Backstage 표준 [`SignInPage`][3] 컴포넌트를 쓴다면 다음과 같이 `providers` 배열에 추가한다.
 
-```ts title="in packages/app/src/identityProviders.ts"
+```ts title="packages/app/src/identityProviders.ts"
 export const providers = [
   // 다른 프로바이더...
   {

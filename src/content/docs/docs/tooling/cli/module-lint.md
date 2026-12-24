@@ -45,11 +45,11 @@ Options:
 
 다른 CLI 모듈이 `package lint`용 다른 엔진을 제공하면, 그 엔진을 활성화한 패키지는 그 엔진으로 린트하고 나머지 패키지는 기본 제공 ESLint로 린트한다. 그래서 리포지터리는 Oxlint를 패키지 단위로 도입할 수 있다.
 
-```sh title="Lint all packages that lint with the Backstage CLI"
+```sh title="Backstage CLI로 린트하는 모든 패키지 린트"
 yarn backstage-cli repo run lint
 ```
 
-```sh title="Lint only changed packages"
+```sh title="변경된 패키지만 린트"
 yarn backstage-cli repo run lint --since origin/master --success-cache
 ```
 

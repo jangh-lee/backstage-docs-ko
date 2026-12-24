@@ -67,14 +67,12 @@ export class CustomPolicy implements PermissionPolicy {
 
 정책을 다음과 같이 바꾼다.
 
-```ts
+```ts ins={4,6-12,18,22-23,29,33-41} del={28,30-32}
 import {
   AuthorizeResult,
   PolicyDecision,
-  /* highlight-add-next-line */
   isPermission,
 } from '@backstage/plugin-permission-common';
-/* highlight-add-start */
 import {
   catalogConditions,
   createCatalogConditionalDecision,
@@ -82,35 +80,26 @@ import {
 import {
   catalogEntityDeletePermission,
 } from '@backstage/plugin-catalog-common/alpha';
-/* highlight-add-end */
 import {
   PermissionPolicy,
   PolicyQuery,
   PolicyQueryUser,
 } from '@backstage/plugin-permission-node';
-/* highlight-add-next-line */
 import { UserInfoService } from '@backstage/backend-plugin-api';
 
 
 export class CustomPolicy implements PermissionPolicy {
-  /* highlight-add-start */
   constructor(private readonly userInfo: UserInfoService) {}
 
-  /* highlight-add-end */
   async handle(
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    /* highlight-remove-next-line */
     if (request.permission.name === 'catalog.entity.delete') {
-    /* highlight-add-next-line */
     if (isPermission(request.permission, catalogEntityDeletePermission)) {
-      /* highlight-remove-start */
       return {
         result: AuthorizeResult.DENY,
       };
-      /* highlight-remove-end */
-      /* highlight-add-start */
       const ownershipRefs = user
         ? (await this.userInfo.getUserInfo(user.credentials)).ownershipEntityRefs
         : [];
@@ -120,7 +109,6 @@ export class CustomPolicy implements PermissionPolicy {
           claims: ownershipRefs,
         }),
       );
-      /* highlight-add-end */
     }
     return { result: AuthorizeResult.ALLOW };
   }
@@ -141,24 +129,20 @@ export class CustomPolicy implements PermissionPolicy {
 
 이번에는 소유자가 아니면 카탈로그 엔티티의 모든 동작을 막으려 한다고 하자. `if` 문을 고쳐 권한을 하나씩 검사하는 방법이 있다. 이렇게 작성해도 분명히 동작한다. 하지만 정책이 커질수록 유지보수가 어려워지고, 빠뜨린 권한이 있어도 알아차리기 어렵다. 요청된 권한의 리소스 유형을 검사하면 같은 정책을 더 확장하기 쉬운 방식으로 작성할 수 있다.
 
-```ts
+```ts ins={5,29} del={4,11-13,28}
 import {
   AuthorizeResult,
   PolicyDecision,
-  /* highlight-remove-next-line */
   isPermission,
-  /* highlight-add-next-line */
   isResourcePermission,
 } from '@backstage/plugin-permission-common';
 import {
   catalogConditions,
   createCatalogConditionalDecision,
 } from '@backstage/plugin-catalog-backend/alpha';
-/* highlight-remove-start */
 import {
   catalogEntityDeletePermission,
 } from '@backstage/plugin-catalog-common/alpha';
-/* highlight-remove-end */
 import {
   PermissionPolicy,
   PolicyQuery,
@@ -173,9 +157,7 @@ export class CustomPolicy implements PermissionPolicy {
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    /* highlight-remove-next-line */
     if (isPermission(request.permission, catalogEntityDeletePermission)) {
-    /* highlight-add-next-line */
     if (isResourcePermission(request.permission, 'catalog-entity')) {
       const ownershipRefs = user
         ? (await this.userInfo.getUserInfo(user.credentials)).ownershipEntityRefs

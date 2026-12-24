@@ -27,7 +27,7 @@ GitHub Org 프로바이더를 설치하기 전에 올바른 권한이 있는지 
 
 GitHub Org 프로바이더는 기본으로 설치되어 있지 않으므로 백엔드에 직접 추가해야 한다. 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-github-org` 의존성을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-github-org
 ```
 
@@ -48,9 +48,8 @@ catalog:
 
 마지막으로 다음 줄을 추가해 백엔드를 수정한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-github-org'));
 ```
 

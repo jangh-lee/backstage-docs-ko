@@ -57,16 +57,14 @@ faq:
 
 콜레이터를 실행할 스케줄은 선택 사항이다. 정의하지 않으면 콜레이터 팩토리 코드의 값이 기본으로 쓰인다([5. 콜레이터 팩토리 구현하기](#5-콜레이터-팩토리-구현하기) 참고).
 
-```yaml
+```yaml ins={3-7}
 faq:
   baseUrl: https://backstage.example.biz/faq-snippets
-  /* highlight-add-start */
   schedule:
     # cron, ISO 기간, 코드에서 쓰는 "사람이 읽는 기간"을 지원한다
     frequency: { minutes: 30 }
     # ISO 기간, 코드에서 쓰는 "사람이 읽는 기간"을 지원한다
     timeout: { minutes: 3 }
-  /* highlight-add-end */
 ```
 
 #### 4. 콜레이터 문서 타입 정의하기
@@ -281,7 +279,7 @@ Backstage 프로젝트의 루트 폴더에서 `yarn start`를 실행하고 다�
 
 #### 개선된 "404" 페이지 경험
 
-사용자가 _위젯_을 관리하는 플러그인이 있다고 하자. 위젯은 `backstage.example.biz/widgets/{widgetName}` 같은 URL에서 볼 수 있다. 어느 시점에 위젯 이름이 바뀌면 채팅 시스템, 위키, 브라우저 북마크에서 그 위젯 페이지로 가는 링크가 오래되어 오류나 404가 발생한다.
+사용자가 <em>위젯</em>을 관리하는 플러그인이 있다고 하자. 위젯은 `backstage.example.biz/widgets/{widgetName}` 같은 URL에서 볼 수 있다. 어느 시점에 위젯 이름이 바뀌면 채팅 시스템, 위키, 브라우저 북마크에서 그 위젯 페이지로 가는 링크가 오래되어 오류나 404가 발생한다.
 
 깨진 페이지나 일반적인 "누군가 마이크를 떨어뜨린 것 같네요" 404 페이지 대신, 관련 있을 만한 위젯 목록을 보여 주면 어떨까?
 

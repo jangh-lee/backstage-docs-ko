@@ -146,7 +146,7 @@ description: 새 CLI 선언형 템플릿 개요
 
 먼저 프로젝트의 아무 곳에나 새 디렉터리를 만들고 그 안에 `portable-template.yaml`을 만든다. 이 예시에서는 `./templates/custom-plugin/portable-template.yaml`을 쓴다.
 
-```yaml title="in templates/custom-plugin/portable-template.yaml"
+```yaml title="templates/custom-plugin/portable-template.yaml"
 name: custom-plugin
 role: frontend-plugin
 description: Description of my CLI template # optional
@@ -163,7 +163,7 @@ values: # optional
 
 다음으로 템플릿에 포함할 다른 파일을 같은 디렉터리에 추가한다. `.hbs` 확장자를 가진 파일을 제외한 모든 파일은 그대로 복사된다. `.hbs` 파일은 [Handlebars](https://handlebarsjs.com/) 템플릿으로 처리되어 `portable-template.yaml` 파일의 값과 `pluginId` 같은 추가 프롬프트 값으로 렌더링된다. 예를 들어 다음 내용으로 `src/index.ts` 파일을 만들 수 있다.
 
-```typescript title="in templates/custom-plugin/src/index.ts.hbs"
+```typescript title="templates/custom-plugin/src/index.ts.hbs"
 export function getPluginId() {
   return '{{ pluginId }}';
 }

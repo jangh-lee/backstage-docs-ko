@@ -13,9 +13,9 @@ Backstage 카탈로그에서 추적하는 몇 가지 핵심 엔티티를 표준�
 
 Backstage는 궁극적으로 다음 핵심 엔티티를 지원해야 한다.
 
-- **컴포넌트(Component)**는 개별 소프트웨어 조각이다
+- <strong>컴포넌트(Component)</strong>는 개별 소프트웨어 조각이다
 - **API**는 서로 다른 컴포넌트 사이의 경계다
-- **리소스(Resource)**는 컴포넌트를 운영하는 데 필요한 물리적 또는 가상
+- <strong>리소스(Resource)</strong>는 컴포넌트를 운영하는 데 필요한 물리적 또는 가상
   인프라다
 
 ![카탈로그 핵심 엔티티](../assets/architecture-decisions/catalog-core-entities.png)

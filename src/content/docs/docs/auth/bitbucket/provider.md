@@ -77,17 +77,15 @@ Bitbucket 프로바이더는 설정 키 두 개로 이루어진 구조다.
 
 백엔드에 프로바이더를 추가하려면 먼저 다음 명령을 실행해 패키지를 설치한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-bitbucket-provider
 ```
 
 그런 다음 다음 줄을 추가한다.
 
-```ts title="in packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-auth-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend-module-bitbucket-provider'));
-/* highlight-add-end */
 ```
 
 ## Backstage 프론트엔드에 프로바이더 추가하기

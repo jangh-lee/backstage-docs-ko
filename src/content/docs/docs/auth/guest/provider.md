@@ -21,17 +21,16 @@ sidebar:
 
 백엔드 설치에 `@backstage/plugin-auth-backend-module-guest-provider`를 추가한다.
 
-```sh title="From your Backstage root directory"
+```sh title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-guest-provider
 ```
 
 그런 다음 백엔드 소스에 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={4}
 const backend = createBackend();
 
 backend.add(import('@backstage/plugin-auth-backend'));
-// highlight-add-next-line
 backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 
 await backend.start();
@@ -41,9 +40,8 @@ await backend.start();
 
 `SignInPage`의 providers에 다음을 추가한다.
 
-```ts
+```ts ins={2}
 const providers = [
-  // highlight-add-next-line
   'guest',
   ...
 ]
@@ -53,10 +51,9 @@ const providers = [
 
 다른 인증 프로바이더와 마찬가지로 설정에서 프로바이더를 활성화해야 한다. `app-config.local.yaml`에 다음을 추가한다.
 
-```yaml title="app-config.local.yaml"
+```yaml title="app-config.local.yaml" ins={3}
 auth:
   providers:
-    # highlight-add-next-line
     guest: {}
 ```
 

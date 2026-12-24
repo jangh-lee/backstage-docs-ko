@@ -150,10 +150,8 @@ yarn backstage-cli migrate react-router-deps
 
 React Router v6 안정 버전으로 마이그레이션하면 `Navigate` 컴포넌트에 관한 브라우저 콘솔 경고가 보일 수도 있다. `Navigate` 컴포넌트를 `element` 프롭에 넣은 `Route` 컴포넌트로 감싸야 한다.
 
-```tsx
-{/* prettier-ignore */ /* highlight-remove-next-line */}
+```tsx ins={2} del={1}
 <Navigate key="/" to="catalog" />;
-{/* prettier-ignore */ /* highlight-add-next-line */}
 <Route path="/" element={<Navigate to="catalog" />} />;
 ```
 

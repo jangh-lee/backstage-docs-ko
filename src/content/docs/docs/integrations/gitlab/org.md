@@ -14,7 +14,7 @@ Backstage 카탈로그는 GitLab에서 사용자와 그룹 같은 조직 데이�
 
 이 프로바이더는 기본 프로바이더가 아니므로 먼저 GitLab 프로바이더 플러그인을 설치해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-gitlab @backstage/plugin-catalog-backend-module-gitlab-org
 ```
 
@@ -191,7 +191,7 @@ GitLab API 응답을 Backstage 엔티티로 매핑하는 변환 로직을 직접
 
 아래 예시는 groupNameTransformer 옵션으로 Backstage Group 엔티티의 metadata.name 속성을 바꾼다. GitLab에서 오는 일반적인 `group.full_path` 데이터 대신 `group.id`를 쓴다.
 
-```ts
+```ts ins={10,13-17,40}
 import { loggerToWinstonLogger } from '@backstage/backend-common';
 import {
   coreServices,
@@ -201,17 +201,14 @@ import { catalogProcessingExtensionPoint } from '@backstage/plugin-catalog-node'
 import { eventsServiceRef } from '@backstage/plugin-events-node';
 import {
   GitlabOrgDiscoveryEntityProvider,
-  /* highlight-add-next-line */
   GroupNameTransformerOptions,
 } from '@backstage/plugin-catalog-backend-module-gitlab';
 
-/* highlight-add-start */
 function customGroupNameTransformer(
   options: GroupNameTransformerOptions,
 ): string {
   return `${options.group.id}`;
 }
-/* highlight-add-end */
 
 /**
  * GitlabDiscoveryEntityProvider를 카탈로그 처리 익스텐션 포인트에 등록한다.
@@ -234,7 +231,6 @@ export const catalogModuleGitlabOrgDiscoveryEntityProvider =
         async init({ config, catalog, logger, scheduler, events }) {
           const gitlabOrgDiscoveryEntityProvider =
             GitlabOrgDiscoveryEntityProvider.fromConfig(config, {
-              /* highlight-add-next-line */
               groupNameTransformer: customGroupNameTransformer,
               logger: loggerToWinstonLogger(logger),
               events,

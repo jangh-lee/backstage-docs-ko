@@ -90,17 +90,16 @@ Auth0는 세션이 필요하므로 세션에 시크릿 키를 지정해야 한�
 
 백엔드에 프로바이더를 추가하려면 먼저 다음 명령을 실행해 패키지를 설치한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-auth0-provider
 ```
 
 그런 다음 다음 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={4}
 import { createBackend } from '@backstage/backend-defaults';
 //...
 backend.add(import('@backstage/plugin-auth-backend'));
-// highlight-add-next-line
 backend.add(import('@backstage/plugin-auth-backend-module-auth0-provider'));
 //...
 ```

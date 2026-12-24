@@ -91,7 +91,7 @@ const customColumns = [
 #### 사용자 정의 내보내기 형식
 
 사용자 정의 내보내기 함수를 제공하면 CSV와 JSON 외의 내보내기 형식을 추가할 수 있다.
-사용자 정의 내보내기 함수는 스트리밍 다운로드를 위해 **비동기 제너레이터(async generator)**를 쓴다.
+사용자 정의 내보내기 함수는 스트리밍 다운로드를 위해 <strong>비동기 제너레이터(async generator)</strong>를 쓴다.
 지원하는 브라우저에서는 데이터가 생성되는 대로 디스크에 기록되므로 내보낼 전체 데이터를 메모리에 버퍼링하지 않는다.
 
 ```tsx title="packages/app/src/App.tsx"
@@ -265,8 +265,7 @@ Backstage에서 쓰는 표는 [`@material-table/core`](https://material-table-co
 
 카탈로그의 `User` `kind`에 User Email 열을 새로 추가한다고 하자. `App.tsx`에서 `CatalogIndexPage` 컴포넌트에 넘기는 `columns`를 오버라이드하면 된다. 먼저 오버라이드할 엔티티 `kind`를 맞춰 보고, 보여 줄 열을 정의한다.
 
-```tsx title="packages/app/src/App.tsx"
-{/* prettier-ignore */ /* highlight-add-start */}
+```tsx title="packages/app/src/App.tsx" ins={1-11}
 const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
   if (entityListContext.filters.kind?.value === 'user') {
     return [
@@ -278,13 +277,11 @@ const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
 
   return CatalogTable.defaultColumnsFunc(entityListContext);
 };
-{/* prettier-ignore */ /* highlight-add-end */}
 ```
 
 그다음 `createUserEmailColumn` 함수를 구현해 열 목록에 추가한다. `field`는 엔티티의 데이터에 접근할 때 쓰고, `render`로는 데이터를 표시하는 방식을 사용자 정의한다.
 
-```tsx title="packages/app/src/App.tsx"
-{/* highlight-add-start */}
+```tsx title="packages/app/src/App.tsx" ins={1-10,18}
 const createUserEmailColumn = (): TableColumn<CatalogTableRow> => ({
   title: 'User Email',
   field: 'entity.spec.profile.email',
@@ -295,7 +292,6 @@ const createUserEmailColumn = (): TableColumn<CatalogTableRow> => ({
     />
   ),
 });
-{/* highlight-add-end */}
 
 const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
   if (entityListContext.filters.kind?.value === 'user') {
@@ -303,7 +299,6 @@ const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
       // 기존 열을 렌더링한다
       ...CatalogTable.defaultColumnsFunc(entityListContext),
       // 새 열을 여기에 추가한다
-      {/* highlight-add-next-line */}
       createUserEmailColumn(),
     ];
   }
@@ -314,7 +309,7 @@ const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
 
 마지막으로 `myColumnsFunc`를 `CatalogIndexPage` 컴포넌트에 넘긴다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={8}
 const routes = (
   <FlatRoutes>
     <Route
@@ -322,7 +317,6 @@ const routes = (
       element={
         <CatalogIndexPage
           pagination={{ mode: 'offset', limit: 20 }}
-          {/* highlight-add-next-line */}
           columns={myColumnsFunc}
         />
       }
@@ -336,18 +330,15 @@ const routes = (
 
 사용자 정의 `Kind`를 추가할 때도 열을 사용자 정의할 수 있다. 이 기능은 Backstage `v1.23.0` 이상에서 쓸 수 있다. 예를 들면 다음과 같다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={5-6,9-18,21} del={20}
 import {
   CatalogEntityPage,
   CatalogIndexPage,
   catalogPlugin,
-  {/* highlight-add-start */}
   CatalogTable,
   CatalogTableColumnsFunc,
-  {/* highlight-add-end */}
 } from '@backstage/plugin-catalog';
 
-{/* highlight-add-start */}
 const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
   if (entityListContext.filters.kind?.value === 'MyKind') {
     return [
@@ -358,11 +349,8 @@ const myColumnsFunc: CatalogTableColumnsFunc = entityListContext => {
 
   return CatalogTable.defaultColumnsFunc(entityListContext);
 };
-{/* highlight-add-end */}
 
-{/* highlight-remove-next-line */}
 <Route path="/catalog" element={<CatalogIndexPage />} />
-{/* highlight-add-next-line */}
 <Route path="/catalog" element={<CatalogIndexPage columns={myColumnsFunc} />} />
 ```
 
@@ -384,29 +372,24 @@ yarn --cwd packages/app add @material-ui/core @material-ui/icons
 
 그다음 아래처럼 한다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={5,11,15-16,18-38,41} del={40}
 import {
   AlertDisplay,
   OAuthRequestDialog,
   SignInPage,
-  {/* highlight-add-next-line */}
   TableProps,
 } from '@backstage/core-components';
 
 import {
   CatalogEntityPage,
   CatalogIndexPage,
-  {/* highlight-add-next-line */}
   CatalogTableRow,
   catalogPlugin,
 } from '@backstage/plugin-catalog';
 
-{/* highlight-add-start */}
 import Typography from '@material-ui/core/Typography';
 import OpenInNew from '@material-ui/icons/OpenInNew';
-{/* highlight-add-end */}
 
-{/* highlight-add-start */}
 const customActions: TableProps<CatalogTableRow>['actions'] = [
   ({ entity }) => {
     const url = 'https://backstage.io/';
@@ -428,11 +411,8 @@ const customActions: TableProps<CatalogTableRow>['actions'] = [
     };
   },
 ];
-{/* highlight-add-end */}
 
-{/* highlight-remove-next-line */}
 <Route path="/catalog" element={<CatalogIndexPage />} />
-{/* highlight-add-next-line */}
 <Route path="/catalog" element={<CatalogIndexPage actions={customActions} />} />
 ```
 
@@ -580,17 +560,13 @@ export const EntitySecurityTierPicker = () => {
 
 이제 컴포넌트를 `CatalogIndexPage`에 추가한다.
 
-```tsx title="packages/app/src/App.tsx"
-{/* prettier-ignore */ /* highlight-add-start */}
+```tsx title="packages/app/src/App.tsx" ins={1,7-19} del={6}
 import { DefaultFilters } from '@backstage/plugin-catalog-react';
-{/* prettier-ignore */ /* highlight-add-end */}
 
 const routes = (
   <FlatRoutes>
     <Navigate key="/" to="catalog" />
-    {/* highlight-remove-next-line */}
     <Route path="/catalog" element={<CatalogIndexPage />} />
-    {/* highlight-add-start */}
     <Route
       path="/catalog"
       element={
@@ -604,7 +580,6 @@ const routes = (
         />
       }
     />
-    {/* highlight-add-end */}
     {/* ... */}
   </FlatRoutes>
 );
@@ -681,17 +656,14 @@ export const CustomCatalogPage = () => {
 
 `CustomCatalogPage`라고 이름 붙인 이 사용자 정의 `CatalogIndexPage`를 쓰려면 다음과 같이 바꿔야 한다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={5-7} del={4}
 const routes = (
   <FlatRoutes>
     <Navigate key="/" to="catalog" />
-    {/* highlight-remove-next-line */}
     <Route path="/catalog" element={<CatalogIndexPage />} />
-    {/* highlight-add-start */}
     <Route path="/catalog" element={<CatalogIndexPage />}>
       <CustomCatalogPage />
     </Route>
-    {/* highlight-add-end */}
     {/* ... */}
   </FlatRoutes>
 );

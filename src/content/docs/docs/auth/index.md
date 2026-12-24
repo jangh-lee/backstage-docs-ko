@@ -71,12 +71,11 @@ auth:
 
 다음 GitHub 예시는 `packages/app/src/App.tsx`에 추가해야 하는 내용을 보여 주며, 어떤 내장 프로바이더에도 맞게 바꿔 쓸 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={5-25,31-34}
 import { createApp } from '@backstage/frontend-defaults';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import { navModule } from './modules/nav';
 
-/* highlight-add-start */
 import { githubAuthApiRef } from '@backstage/core-plugin-api';
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
 import { SignInPage } from '@backstage/core-components';
@@ -98,18 +97,15 @@ const signInPage = SignInPageBlueprint.make({
       ),
   },
 });
-/* highlight-add-end */
 
 export default createApp({
   features: [
     catalogPlugin,
     navModule,
-    /* highlight-add-start */
     createFrontendModule({
       pluginId: 'app',
       extensions: [signInPage],
     }),
-    /* highlight-add-end */
   ],
 });
 ```
@@ -124,7 +120,7 @@ export default createApp({
 
 `providers` prop으로 여러 로그인 방법을 활성화할 수도 있다. 예를 들어 게스트 접근을 허용할 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={12-20,30-33}
 import { githubAuthApiRef } from '@backstage/core-plugin-api';
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
 import { SignInPage } from '@backstage/core-components';
@@ -136,7 +132,6 @@ const signInPage = SignInPageBlueprint.make({
       (
         <SignInPage
           {...props}
-          /* highlight-add-start */
           providers={[
             'guest',
             {
@@ -146,7 +141,6 @@ const signInPage = SignInPageBlueprint.make({
               apiRef: githubAuthApiRef,
             },
           ]}
-          /* highlight-add-end */
         />
       ),
   },
@@ -156,12 +150,10 @@ export default createApp({
   features: [
     catalogPlugin,
     navModule,
-    /* highlight-add-start */
     createFrontendModule({
       pluginId: 'app',
       extensions: [signInPage],
     }),
-    /* highlight-add-end */
   ],
 });
 ```
@@ -170,7 +162,7 @@ export default createApp({
 
 위 예시에는 게스트와 GitHub 로그인 옵션이 모두 있다. 프로덕션이 아닌 환경에서는 유용하지만, 프로덕션에서는 게스트 접근을 제공하지 않으려는 경우가 대부분이다. 설정 정보를 활용하면 조건에 따라 프로바이더를 쉽게 렌더링할 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={12-42,50-53}
 import {
   configApiRef,
   githubAuthApiRef,
@@ -182,7 +174,6 @@ import { createFrontendModule } from '@backstage/frontend-plugin-api';
 
 const signInPage = SignInPageBlueprint.make({
   params: {
-    /* highlight-add-start */
     loader: async () => props => {
       const configApi = useApi(configApiRef);
       if (configApi.getString('auth.environment') === 'development') {
@@ -214,7 +205,6 @@ const signInPage = SignInPageBlueprint.make({
         />
       );
     },
-    /* highlight-add-end */
   },
 });
 
@@ -222,12 +212,10 @@ export default createApp({
   features: [
     catalogPlugin,
     navModule,
-    /* highlight-add-start */
     createFrontendModule({
       pluginId: 'app',
       extensions: [signInPage],
     }),
-    /* highlight-add-end */
   ],
 });
 ```
@@ -268,27 +256,24 @@ export default createApp({
 
 예시:
 
-```tsx
+```tsx {4}
 <ProxiedSignInPage
   {...props}
   provider="my-custom-provider"
-  /* highlight-next-line */
   headers={{ 'x-some-key': someValue }}
 />
 ```
 
 헤더를 비동기로 반환할 수도 있다.
 
-```tsx
+```tsx {4-7}
 <ProxiedSignInPage
   {...props}
   provider="my-custom-provider"
-  /* highlight-start */
   headers={async () => {
     const someValue = await someFn();
     return { 'x-some-key': someValue };
   }}
-  /* highlight-end */
 />
 ```
 
@@ -376,16 +361,14 @@ Backstage는 내부적으로 [Passport](http://www.passportjs.org/)를 쓴다. P
 
 첫 단계는 기본 프로바이더를 만드는 코드를 지우는 것이다.
 
-```ts title="packages/app/src/apis.ts"
+```ts title="packages/app/src/apis.ts" ins={4,8}
 import {
   ScmIntegrationsApi,
   scmIntegrationsApiRef,
-  /* highlight-add-next-line */
   ScmAuth,
 } from '@backstage/integration-react';
 
 export const apis: AnyApiFactory[] = [
-  /* highlight-add-next-line */
   ScmAuth.createDefaultApiFactory(),
   // ...
 ];

@@ -73,10 +73,8 @@ yarn --cwd packages/app add @backstage/frontend-defaults
 
 다음으로 `createApp` 함수를 `@backstage/frontend-defaults`의 새 함수로 바꾼다.
 
-```tsx title="in packages/app/src/App.tsx"
-// highlight-remove-next-line
+```tsx title="packages/app/src/App.tsx" ins={2} del={1}
 import { createApp } from '@backstage/app-defaults';
-// highlight-add-next-line
 import { createApp } from '@backstage/frontend-defaults';
 ```
 
@@ -94,7 +92,7 @@ yarn --cwd packages/app add @backstage/core-compat-api
 
 애플리케이션을 만드는 파일을 연다. 지금은 아마 다음과 같은 코드일 것이다.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx"
 const app = createApp({
   apis,
   icons: {
@@ -125,7 +123,7 @@ const app = createApp({
 
 다음과 같이 마이그레이션한다.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx"
 import { createApp } from '@backstage/frontend-defaults';
 import { convertLegacyAppOptions } from '@backstage/core-compat-api';
 
@@ -173,7 +171,7 @@ const app = createApp({
 
 이 헬퍼는 `convertLegacyAppRoot`이며 `@backstage/core-compat-api` 패키지에서 내보낸다. 패키지를 설치했으면 `convertLegacyAppRoot`를 가져온다. 앱이 지금 다음과 같다면
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx"
 const app = createApp({
   /* 라우트 바인딩을 제외한 모든 레거시 옵션 */
 });
@@ -191,7 +189,7 @@ export default app.createRoot(
 
 다음과 같이 마이그레이션한다.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx"
 import {
   // ...
   convertLegacyAppRoot,
@@ -223,17 +221,13 @@ export default app.createRoot();
 
 다음으로 넘어가기 전에 처리할 세부 사항이 하나 더 있다. `app.createRoot()` 함수는 이제 컴포넌트가 아니라 React 요소를 반환하므로, 앱의 `index.tsx`를 다음과 같이 고쳐야 한다.
 
-```tsx title="in packages/app/src/index.tsx"
+```tsx title="packages/app/src/index.tsx" ins={4,7} del={3,6}
 import '@backstage/cli/asset-types';
 import ReactDOM from 'react-dom/client';
-// highlight-remove-next-line
 import App from './App';
-// highlight-add-next-line
 import app from './App';
 
-// highlight-remove-next-line
 ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
-// highlight-add-next-line
 ReactDOM.createRoot(document.getElementById('root')!).render(app);
 ```
 
@@ -241,11 +235,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(app);
 
 `App.test.tsx` 파일도 비슷하게 고쳐야 한다.
 
-```tsx
+```tsx ins={3,21} del={2,20}
 import { render, waitFor } from '@testing-library/react';
-// highlight-remove-next-line
 import App from './App';
-// highlight-add-next-line
 import app from './App';
 
 describe('App', () => {
@@ -263,9 +255,7 @@ describe('App', () => {
       ] as any,
     };
 
-    // highlight-remove-next-line
     const rendered = render(<App />);
-    // highlight-add-next-line
     const rendered = render(app);
 
     await waitFor(() => {
@@ -315,18 +305,16 @@ yarn --cwd packages/app add @backstage/frontend-plugin-api
 
 그런 다음 이렇게 쓴다.
 
-```ts
+```ts ins={6-9}
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
 
 const app = createApp({
   features: [
     // ...
-    // highlight-add-start
     createFrontendModule({
       pluginId: 'app',
       extensions: [lightTheme],
     }),
-    // highlight-add-end
   ],
 });
 ```
@@ -400,7 +388,7 @@ createApp({
 
 [기능 디스커버리](../architecture/10-app.md#feature-discovery)를 켜면 패키지를 설치한 뒤 플러그인을 직접 가져올 필요조차 없다.
 
-```yaml title="in app-config.yaml"
+```yaml title="app-config.yaml"
 app:
   # 플러그인과 오버라이드 기능 디스커버리 켜기
   packages: all # ✨
@@ -631,15 +619,13 @@ const customLightThemeExtension = ThemeBlueprint.make({
 
 설정 로더 API가 조금 바뀌었다. 이제 `AppConfig` 객체 배열의 프로미스를 반환하는 대신 `ConfigApi`를 직접 반환해야 한다.
 
-```ts
+```ts ins={7} del={6}
 import { ConfigReader } from '@backstage/core-app-api';
 
 const app = createApp({
   async configLoader() {
     const appConfigs = await loadAppConfigs();
-    // highlight-remove-next-line
     return appConfigs;
-    // highlight-add-next-line
     return { config: ConfigReader.fromConfigs(appConfigs) };
   },
 });
@@ -731,15 +717,12 @@ const catalogTranslations = TranslationBlueprint.make({
 
 앱 루트 요소는 현재 `Root` 컴포넌트와 나란히 렌더링되는 React 요소다. 예를 들어 다음 코드에서 `AlertDisplay`, `OAuthRequestDialog`, `VisitListener`가 모두 앱 루트 요소다.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" {3-4,6}
 const convertedRootFeatures = convertLegacyAppRoot(
   <>
-    {/* highlight-next-line */}
     <AlertDisplay transientTimeoutMs={2500} />
-    {/* highlight-next-line */}
     <OAuthRequestDialog />
     <AppRouter>
-      {/* highlight-next-line */}
       <VisitListener />
       <Root>{routes}</Root>
     </AppRouter>
@@ -749,7 +732,7 @@ const convertedRootFeatures = convertLegacyAppRoot(
 
 `AlertDisplay`와 `OAuthRequestDialog`는 이미 내장 익스텐션으로 제공되고 `VisitListener`도 그렇게 될 예정이므로, 주변 요소를 모두 지우고 `routes`만 남기면 된다.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx"
 const convertedRootFeatures = convertLegacyAppRoot(routes);
 ```
 
@@ -763,16 +746,14 @@ const convertedRootFeatures = convertLegacyAppRoot(routes);
 
 앱 루트 래퍼는 현재 `Root` 요소의 부모로 렌더링되는 React 요소다. 예를 들어 다음 코드에서 `CustomAppBarrier`가 앱 루트 래퍼다.
 
-```tsx
+```tsx {6,8}
 const convertedRootFeatures = convertLegacyAppRoot(
   <>
     <AlertDisplay transientTimeoutMs={2500} />
     <OAuthRequestDialog />
     <AppRouter>
-      {/* highlight-next-line */}
       <CustomAppBarrier>
         <Root>{routes}</Root>
-        {/* highlight-next-line */}
       </CustomAppBarrier>
     </AppRouter>
   </>,
@@ -811,7 +792,7 @@ createApp({
 
 기존 사이드바를 마이그레이션하려면 `app/nav` 익스텐션의 오버라이드를 만든다. 표준 구성대로 `src/modules/nav/` 폴더를 두고, 그 안에 `module` 형태로 `app`에 설치할 수 있는 익스텐션을 넣으면 된다.
 
-```tsx title="in packages/app/src/modules/nav/index.ts"
+```tsx title="packages/app/src/modules/nav/index.ts"
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
 import { SidebarContent } from './Sidebar';
 
@@ -825,7 +806,7 @@ export const navModule = createFrontendModule({
 
 컴포넌트는 특정 항목을 원하는 위치에 배치할 수 있는 `take(id)`, `rest()` 메서드가 있는 `navItems` prop을 받는다. 권장 방식은 `navItems.withComponent(...)`로 내비게이션 항목마다 렌더링할 컴포넌트를 정의한 다음, 반환된 `take(id)`와 `rest()` 메서드로 미리 렌더링된 요소를 바로 받는 것이다. 렌더러에서 가져간 항목은 주 목록에서도 빠진다. `rest()`로 렌더링하면 키가 자동으로 지정된다.
 
-```tsx title="in packages/app/src/modules/nav/Sidebar.tsx"
+```tsx title="packages/app/src/modules/nav/Sidebar.tsx"
 import { NavContentBlueprint } from '@backstage/plugin-app-react';
 
 export const SidebarContent = NavContentBlueprint.make({
@@ -871,7 +852,7 @@ export const SidebarContent = NavContentBlueprint.make({
 
 최상위 라우트는 `AppRouter` 컴포넌트 바로 아래 `<FlatRoutes>` 요소 안에 있는 라우트다. 작은 앱이라면 다음과 같을 것이다.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx"
 const routes = (
   <FlatRoutes>
     <Route path="/catalog" element={<CatalogIndexPage />} />
@@ -894,7 +875,7 @@ const routes = (
 
 라우트를 마이그레이션하려면 라우트 목록에서 지우고 대신 새 버전의 플러그인을 앱에 설치한다. 그 전에 플러그인이 새 시스템을 지원하는지 확인해야 한다. 예시로 스캐폴더 라우트를 지워 보자.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" del={10}
 const routes = (
   <FlatRoutes>
     <Route path="/catalog" element={<CatalogIndexPage />} />
@@ -904,7 +885,6 @@ const routes = (
     >
       {entityPage}
     </Route>
-    {/* highlight-remove-next-line */}
     <Route path="/create" element={<ScaffolderPage />} />
     <Route
       path="/tech-radar"
@@ -959,12 +939,10 @@ app:
 `entityPage` JSX 트리를 그대로 두고,
 `convertLegacyAppRoot`에 명시적으로 넘긴다.
 
-```tsx
+```tsx ins={4} del={3}
 import { convertLegacyAppRoot } from '@backstage/core-compat-api';
 
-// highlight-remove-next-line
 const legacyFeatures = convertLegacyAppRoot(routes);
-// highlight-add-next-line
 const legacyFeatures = convertLegacyAppRoot(routes, { entityPage });
 ```
 
@@ -990,20 +968,17 @@ const legacyFeatures = convertLegacyAppRoot(routes, { entityPage });
 `/catalog/:namespace/:kind/:name`)를 `FlatRoutes`에서 모두 제거하고 다른 라우트는 남긴다.
 변환된 기능보다 앞에 네이티브 카탈로그 플러그인을 설치한다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={6,25} del={5,11-17}
 import { Route } from 'react-router-dom';
 import { FlatRoutes } from '@backstage/core-app-api';
 import { convertLegacyAppRoot } from '@backstage/core-compat-api';
 import { createApp } from '@backstage/frontend-defaults';
-// highlight-remove-next-line
 import { CatalogEntityPage, CatalogIndexPage } from '@backstage/plugin-catalog';
-// highlight-add-next-line
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import { entityPage } from './components/catalog/EntityPage';
 
 const routes = (
   <FlatRoutes>
-    {/* highlight-remove-start */}
     <Route path="/catalog" element={<CatalogIndexPage />} />
     <Route
       path="/catalog/:namespace/:kind/:name"
@@ -1011,7 +986,6 @@ const routes = (
     >
       {entityPage}
     </Route>
-    {/* highlight-remove-end */}
     {/* 다른 레거시 라우트는 여기에 둔다. */}
   </FlatRoutes>
 );
@@ -1019,7 +993,6 @@ const legacyFeatures = convertLegacyAppRoot(routes, { entityPage });
 
 const app = createApp({
   features: [
-    // highlight-add-next-line
     catalogPlugin,
     // convertedOptionsModule을 쓴다면 여기에 둔다.
     ...legacyFeatures,
@@ -1045,10 +1018,9 @@ ID가 같은 것끼리는 마지막 플러그인이 우선한다. 레거시 카�
 해당 레거시 JSX는 제거한다. 예를 들어 카탈로그 플러그인이 About 카드를
 제공하므로 기존 개요에서 About 카드를 제거한다.
 
-```tsx
+```tsx del={3}
 <EntityLayout.Route path="/" title="Overview">
   <>
-    {/* highlight-remove-next-line */}
     <EntityAboutCard />
     <OtherExistingContent />
   </>
@@ -1154,7 +1126,7 @@ export const entityPageMigrationModule = createFrontendModule({
 레거시 카탈로그 라우트 두 개는 함께 조건을 건다. 다른 레거시 라우트는 같은
 `FlatRoutes`에 두고, 기존 변환 옵션과 라우트 바인딩도 유지한다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={8-11,22-32,44} del={15-21}
 import { Route } from 'react-router-dom';
 import { FlatRoutes } from '@backstage/core-app-api';
 import { convertLegacyAppRoot } from '@backstage/core-compat-api';
@@ -1162,16 +1134,13 @@ import { createApp } from '@backstage/frontend-defaults';
 import { CatalogEntityPage, CatalogIndexPage } from '@backstage/plugin-catalog';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import { entityPage } from './components/catalog/EntityPage';
-// highlight-add-start
 import {
   entityPageMigrationModule,
   isNfsEntityPageEnabled,
 } from './modules/entityPageMigration';
-// highlight-add-end
 
 const routes = (
   <FlatRoutes>
-    {/* highlight-remove-start */}
     <Route path="/catalog" element={<CatalogIndexPage />} />
     <Route
       path="/catalog/:namespace/:kind/:name"
@@ -1179,8 +1148,6 @@ const routes = (
     >
       {entityPage}
     </Route>
-    {/* highlight-remove-end */}
-    {/* highlight-add-start */}
     {isNfsEntityPageEnabled ? null : (
       <Route path="/catalog" element={<CatalogIndexPage />} />
     )}
@@ -1192,7 +1159,6 @@ const routes = (
         {entityPage}
       </Route>
     )}
-    {/* highlight-add-end */}
     {/* 다른 레거시 라우트는 여기에 둔다. */}
   </FlatRoutes>
 );
@@ -1204,7 +1170,6 @@ const app = createApp({
     catalogPlugin,
     // convertedOptionsModule을 쓴다면 여기에 둔다.
     ...legacyFeatures,
-    // highlight-add-next-line
     entityPageMigrationModule,
   ],
   // 기존 bindRoutes를 쓴다면 여기에 둔다.
@@ -1237,15 +1202,12 @@ NFS 카드 입력과 콘텐츠 입력을 쓰지 않는다. 페이지, API
 기존 개요에서 플러그인의 레거시 기여 항목을 감싼다. 예를 들어
 카탈로그 플러그인의 네이티브 About 카드를 새 레이아웃에서만 쓰려면 다음과 같이 한다.
 
-```tsx
-// highlight-add-next-line
+```tsx ins={1,6} del={5}
 import { notInNfs } from '../../modules/entityPageMigration';
 
 <EntityLayout.Route path="/" title="Overview">
   <>
-    {/* highlight-remove-next-line */}
     <EntityAboutCard />
-    {/* highlight-add-next-line */}
     {notInNfs(<EntityAboutCard />)}
     <OtherExistingContent />
   </>
@@ -1269,16 +1231,13 @@ NFS 입력에 연결되며 레거시 페이지에서는 렌더링되지 않는�
 탭에는 내보낸 `isNfsEntityPageEnabled` 값을 기존
 적용 조건과 결합한다.
 
-```tsx
-// highlight-add-next-line
+```tsx ins={1,7} del={6}
 import { isNfsEntityPageEnabled } from '../../modules/entityPageMigration';
 
 <EntityLayout.Route
   path="/example"
   title="Example"
-  // highlight-remove-next-line
   if={entity => isFeatureAvailable(entity)}
-  // highlight-add-next-line
   if={entity => !isNfsEntityPageEnabled && isFeatureAvailable(entity)}
 >
   <ExistingExampleContent />
@@ -1293,16 +1252,14 @@ NFS 모드에서는 플러그인의 네이티브 `EntityContentBlueprint` 익스
 제외하고 NFS 모드에서 `legacyFeatures` 뒤에 명시적으로 등록한다.
 예를 들어 TechDocs는 다음과 같다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={4}
 app:
   packages:
     exclude:
-      # highlight-add-next-line
       - '@backstage/plugin-techdocs'
 ```
 
-```tsx title="packages/app/src/App.tsx"
-// highlight-add-next-line
+```tsx title="packages/app/src/App.tsx" ins={1,8}
 import techdocsPlugin from '@backstage/plugin-techdocs/alpha';
 
 const app = createApp({
@@ -1310,7 +1267,6 @@ const app = createApp({
     catalogPlugin,
     ...legacyFeatures,
     entityPageMigrationModule,
-    // highlight-add-next-line
     ...(isNfsEntityPageEnabled ? [techdocsPlugin] : []),
   ],
 });

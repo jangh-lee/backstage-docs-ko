@@ -28,7 +28,7 @@ description: Backstage 홈페이지를 설정하고 사용자 정의하는 방�
 
 ### 1. 플러그인 설치
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-home
 ```
 

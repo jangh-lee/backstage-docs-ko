@@ -307,7 +307,7 @@ techdocs-cli migrate --publisher-type <awsS3|googleGcs|azureBlobStorage> --stora
 
 마이그레이션을 마치고 업그레이드한 Backstage 플러그인을 배포한 뒤에는
 `--removeOriginal` 플래그를 붙여 명령을 다시 실행하면 대소문자를 구분하는 레거시
-트리플릿 파일을 정리할 수 있다. 이 플래그를 쓰면 파일을 복사하지 않고 _이동_한다.
+트리플릿 파일을 정리할 수 있다. 이 플래그를 쓰면 파일을 복사하지 않고 <em>이동</em>한다.
 참고: 이 작업은 파일을 삭제하므로 신중하게 수행해야 하는 파괴적인 작업이다.
 
 ```bash

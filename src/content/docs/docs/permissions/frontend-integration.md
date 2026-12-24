@@ -15,7 +15,7 @@ description: Backstage 프론트엔드 컴포넌트를 인가 뒤에 두는 방�
 
 Backstage 권한 정책이 `catalogEntityCreatePermission`을 요청한 사용자에게 `DENY`를 반환할 수 있다면, 예를 들어 `/catalog-import` 페이지 접근을 완전히 없애는 것이 합리적일 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" {9}
 import { RequirePermission } from '@backstage/plugin-permission-react';
 import { catalogEntityCreatePermission } from '@backstage/plugin-catalog-common/alpha';
 
@@ -24,7 +24,6 @@ const routes = (
     <Route
       path="/catalog-import"
       element={
-        {/* highlight-next-line */}
         <RequirePermission permission={catalogEntityCreatePermission}>
           <CatalogImportPage />
         </RequirePermission>

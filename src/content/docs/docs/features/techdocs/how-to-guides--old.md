@@ -881,7 +881,7 @@ Backstage에 포함된 `mkdocs` 설치본이 제공하는 플러그인과 기능
 
 백엔드 시스템으로 하이브리드 빌드 전략을 설정하려면 위와 같은 단계를 따르되, 4단계에서는 다음을 해야 한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={33-34}
 const backend = createBackend();
 
 import { createBackendModule } from '@backstage/backend-plugin-api';
@@ -914,10 +914,8 @@ const techdocsCustomBuildStrategy = createBackendModule({
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-techdocs-backend'));
 backend.add(techdocsCustomBuildStrategy);
-/* highlight-add-end */
 
 backend.start();
 ```

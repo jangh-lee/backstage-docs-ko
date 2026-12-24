@@ -106,8 +106,7 @@ spec:
 
 템플릿을 실행하는 사용자에 따라 파라미터와 단계를 조건부로 인가하려면, 스캐폴더 플러그인이 제공하는 `templateParameterReadPermission`과 `templateStepReadPermission` 권한을 대상으로 [권한 정책을 수정한다](../../permissions/writing-a-policy.md). 예를 들면 다음과 같다.
 
-```ts title="packages/backend/src/plugins/permission.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/plugins/permission.ts" ins={1-8,15-23}
 import {
   templateParameterReadPermission,
   templateStepReadPermission,
@@ -116,14 +115,12 @@ import {
   createScaffolderActionConditionalDecision,
   scaffolderTemplateConditions,
 } from '@backstage/plugin-scaffolder-backend/alpha';
-/* highlight-add-end */
 
 class ExamplePermissionPolicy implements PermissionPolicy {
   async handle(
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    /* highlight-add-start */
     if (
       isPermission(request.permission, templateParameterReadPermission) ||
       isPermission(request.permission, templateStepReadPermission)
@@ -133,7 +130,6 @@ class ExamplePermissionPolicy implements PermissionPolicy {
           not: scaffolderTemplateConditions.hasTag({ tag: 'secret' }),
         });
     }
-    /* highlight-add-end */
 
     return {
       result: AuthorizeResult.ALLOW,
@@ -154,21 +150,18 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 
 특정 액션에 대한 접근을 제한하려면 권한 정책을 다음과 같이 수정한다.
 
-```ts title="packages/backend/src/plugins/permission.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/plugins/permission.ts" ins={1-5,12-20}
 import { actionExecutePermission } from '@backstage/plugin-scaffolder-common/alpha';
 import {
   createScaffolderActionConditionalDecision,
   scaffolderActionConditions,
 } from '@backstage/plugin-scaffolder-backend/alpha';
-/* highlight-add-end */
 
 class ExamplePermissionPolicy implements PermissionPolicy {
   async handle(
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    /* highlight-add-start */
     if (isPermission(request.permission, actionExecutePermission)) {
       if (user?.info.userEntityRef === 'user:default/alice') {
         return createScaffolderActionConditionalDecision(request.permission, {
@@ -178,7 +171,6 @@ class ExamplePermissionPolicy implements PermissionPolicy {
         });
       }
     }
-    /* highlight-add-end */
 
     return {
       result: AuthorizeResult.ALLOW,
@@ -192,21 +184,18 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 여러 규칙을 조합해 액션에 전달하는 입력을 제한할 수도 있다.
 아래 예시에서 `alice`는 액션 입력으로 `{ "message": "not-this!" }`를 넘기면 `debug:log`를 실행할 수 없다.
 
-```ts title="packages/backend/src/plugins/permission.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/plugins/permission.ts" ins={1-5,12-26}
 import { actionExecutePermission } from '@backstage/plugin-scaffolder-common/alpha';
 import {
   createScaffolderActionConditionalDecision,
   scaffolderActionConditions,
 } from '@backstage/plugin-scaffolder-backend/alpha';
-/* highlight-add-end */
 
 class ExamplePermissionPolicy implements PermissionPolicy {
   async handle(
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    /* highlight-add-start */
     if (isPermission(request.permission, actionExecutePermission)) {
       if (user?.info.userEntityRef === 'user:default/alice') {
         return createScaffolderActionConditionalDecision(request.permission, {
@@ -222,7 +211,6 @@ class ExamplePermissionPolicy implements PermissionPolicy {
         });
       }
     }
-    /* highlight-add-end */
 
     return {
       result: AuthorizeResult.ALLOW,
@@ -245,8 +233,7 @@ class ExamplePermissionPolicy implements PermissionPolicy {
 
 다음은 간단한 예시다.
 
-```ts title="packages/src/backend/plugins/permissions.ts"
-/* highlight-add-start */
+```ts title="packages/src/backend/plugins/permissions.ts" ins={1-19,26-78}
 import {
   taskCancelPermission,
   taskCreatePermission,
@@ -266,14 +253,12 @@ import {
   createScaffolderTaskConditionalDecision,
   scaffolderTaskConditions,
 } from '@backstage/plugin-scaffolder-backend/alpha';
-/* highlight-add-end */
 
 class ExamplePermissionPolicy implements PermissionPolicy {
   async handle(
     request: PolicyQuery,
     user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    /* highlight-add-start */
     if (isPermission(request.permission, taskReadPermission)) {
       // alice는 모든 태스크를 읽을 수 있다
       if (user?.info.userEntityRef === 'user:default/alice') {
@@ -327,7 +312,6 @@ class ExamplePermissionPolicy implements PermissionPolicy {
         result: AuthorizeResult.DENY,
       };
     }
-    /* highlight-add-end */
 
     return {
       result: AuthorizeResult.DENY,

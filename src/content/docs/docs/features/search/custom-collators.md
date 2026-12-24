@@ -11,7 +11,7 @@ description: Backstage용 검색 콜레이터를 직접 만드는 방법
 
 Backstage 루트 디렉터리에서 다음 명령을 실행한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn new --select search-collator-module
 ```
 
@@ -341,7 +341,7 @@ search:
 
 Backstage 루트 디렉터리에서 다음 명령을 실행한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn new --select frontend-plugin-module
 ```
 

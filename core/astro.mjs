@@ -10,7 +10,7 @@ export function defineDocsSite(config) {
   return defineConfig({
     site: process.env.SITE_URL || 'http://localhost:4321',
     base: base || '/',
-    markdown: { rehypePlugins: [rewriteLinks({ origin: upstream.origin, base, docMap: config.docMap })] },
+    markdown: { remarkRehype: { footnoteLabel: '각주' }, rehypePlugins: [rewriteLinks({ origin: upstream.origin, base, docMap: config.docMap })] },
     integrations: [
       mermaid(),
       starlight({

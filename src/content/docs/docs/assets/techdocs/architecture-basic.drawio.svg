@@ -14,16 +14,16 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 69px; height: 1px; padding-top: 116px; margin-left: 979px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Repo 1
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                리포지터리 1
                                 <br/>
-                                (with docs)
+                                (문서 포함)
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="1014" y="120" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Repo 1...
+                    리포지터리 1
                 </text>
             </switch>
         </g>
@@ -33,16 +33,16 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 69px; height: 1px; padding-top: 189px; margin-left: 979px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Repo 2
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                리포지터리 2
                                 <br/>
-                                (with docs)
+                                (문서 포함)
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="1014" y="193" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Repo 2...
+                    리포지터리 2
                 </text>
             </switch>
         </g>
@@ -52,14 +52,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 101px; height: 1px; padding-top: 321px; margin-left: 109px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                TechDocs plugin
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                TechDocs 플러그인
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="160" y="325" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    TechDocs plugin
+                    TechDocs 플러그인
                 </text>
             </switch>
         </g>
@@ -70,14 +70,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 135px; height: 1px; padding-top: 309px; margin-left: 237px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Request TechDocs site
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                TechDocs 사이트 요청
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="305" y="312" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Request TechDocs site
+                    TechDocs 사이트 요청
                 </text>
             </switch>
         </g>
@@ -101,14 +101,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 112px; height: 1px; padding-top: 18px; margin-left: 958px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Source code hosting
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                소스 코드 호스팅
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="1014" y="22" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Source code hosting
+                    소스 코드 호스팅
                 </text>
             </switch>
         </g>
@@ -118,14 +118,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 152px; height: 1px; padding-top: 71px; margin-left: 383px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                TechDocs Backend Plugin
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                TechDocs 백엔드 플러그인
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="459" y="75" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    TechDocs Backend Plugin
+                    TechDocs 백엔드 플러그인
                 </text>
             </switch>
         </g>
@@ -135,14 +135,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 54px; height: 1px; padding-top: 156px; margin-left: 569px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                (Stages)
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                (단계)
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="596" y="160" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    (Stages)
+                    (단계)
                 </text>
             </switch>
         </g>
@@ -154,14 +154,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 69px; height: 1px; padding-top: 208px; margin-left: 597px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Prepare
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                준비
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="632" y="212" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Prepare
+                    준비
                 </text>
             </switch>
         </g>
@@ -173,14 +173,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 69px; height: 1px; padding-top: 309px; margin-left: 597px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Generate
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                생성
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="632" y="312" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Generate
+                    생성
                 </text>
             </switch>
         </g>
@@ -190,14 +190,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 69px; height: 1px; padding-top: 410px; margin-left: 597px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Publish
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                게시
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="632" y="414" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Publish
+                    게시
                 </text>
             </switch>
         </g>
@@ -208,14 +208,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 58px; height: 1px; padding-top: 535px; margin-left: 603px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Local Filesystem
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                로컬 파일 시스템
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="632" y="539" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Local File...
+                    로컬 파일 시스템
                 </text>
             </switch>
         </g>
@@ -225,14 +225,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 60px; height: 1px; padding-top: 206px; margin-left: 673px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Fetch markdown files
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                마크다운 파일 가져오기
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="703" y="210" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Fetch mark...
+                    마크다운 파일 가져오기
                 </text>
             </switch>
         </g>
@@ -242,14 +242,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 60px; height: 1px; padding-top: 309px; margin-left: 675px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Build doc files using mkdocs
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                mkdocs로 문서 파일 빌드
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="705" y="312" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Build doc...
+                    mkdocs로 문서 파일 빌드
                 </text>
             </switch>
         </g>
@@ -259,14 +259,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 60px; height: 1px; padding-top: 426px; margin-left: 673px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Store generated static content
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                생성된 정적 콘텐츠 저장
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="703" y="430" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Store gene...
+                    생성된 정적 콘텐츠 저장
                 </text>
             </switch>
         </g>
@@ -277,13 +277,13 @@
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 20px; margin-left: 152px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
                             <div style="display: inline-block; font-size: 14px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: nowrap; ">
-                                TechDocs Basic (out-of-the-box) architecture
+                                TechDocs 기본 아키텍처
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="152" y="24" fill="#1D3557" font-family="Helvetica" font-size="14px" text-anchor="middle">
-                    TechDocs Basic (out-of-the-box) architect...
+                    TechDocs 기본 아키텍처
                 </text>
             </switch>
         </g>
@@ -297,16 +297,16 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 67px; height: 1px; padding-top: 321px; margin-left: 396px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 14px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                            <div style="display: inline-block; font-size: 14px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
                                 <font style="font-size: 12px">
-                                    Route handler
+                                    라우트 핸들러
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="430" y="325" fill="#1D3557" font-family="Helvetica" font-size="14px" text-anchor="middle">
-                    Route hand...
+                    라우트 핸들러
                 </text>
             </switch>
         </g>
@@ -316,14 +316,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 38px; height: 1px; padding-top: 321px; margin-left: 494px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                or
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                또는
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="513" y="324" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    or
+                    또는
                 </text>
             </switch>
         </g>
@@ -333,16 +333,16 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 109px; height: 1px; padding-top: 247px; margin-left: 434px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Trigger new build if docs D.N.E.
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                문서가 없거나 오래됐으면
                                 <br/>
-                                or are outdated
+                                새 빌드 시작
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="489" y="251" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Trigger new build...
+                    문서가 없거나 오래됐으면
                 </text>
             </switch>
         </g>
@@ -352,14 +352,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 70px; height: 1px; padding-top: 413px; margin-left: 473px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Fetch files to render
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                렌더링할 파일 가져오기
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="508" y="417" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Fetch files...
+                    렌더링할 파일 가져오기
                 </text>
             </switch>
         </g>
@@ -380,7 +380,7 @@
                                 <font color="#000000">
                                     GCP
                                     <br/>
-                                    Bucket
+                                    버킷
                                 </font>
                             </div>
                         </div>
@@ -398,13 +398,13 @@
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe flex-start; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 593px; margin-left: 1033px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: nowrap; ">
-                                Azure storage
+                                Azure 스토리지
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="1033" y="605" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Azure st...
+                    Azure 스토리지
                 </text>
             </switch>
         </g>
@@ -415,14 +415,14 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 97px; height: 1px; padding-top: 487px; margin-left: 986px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                Storage solutions
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
+                                스토리지 솔루션
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="1035" y="491" fill="#1D3557" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Storage solutions
+                    스토리지 솔루션
                 </text>
             </switch>
         </g>
@@ -436,7 +436,7 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe flex-end; justify-content: unsafe center; width: 59px; height: 1px; padding-top: 599px; margin-left: 798px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
+                            <div style="display: inline-block; font-size: 10px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-break: keep-all; word-wrap: normal; ">
                                 <font color="#f5f5f5">
                                     Amazon S3
                                 </font>

@@ -172,15 +172,13 @@ TechDocs는 이 버킷에 문서를 퍼블리시하고, 여기서 파일을 가�
 
 `app-config.yaml`에 방금 만든 버킷의 이름과 리전을 설정한다.
 
-```yaml
+```yaml ins={4-6}
 techdocs:
   publisher:
     type: 'awsS3'
-/* highlight-add-start */
     awsS3:
       bucketName: 'name-of-techdocs-storage-bucket'
       region: 'us-east-1'
-/* highlight-add-end */
 ```
 
 **3. TechDocs를 관리할 최소한의 AWS IAM 정책 만들기**
@@ -310,17 +308,15 @@ integrations:
 `techdocs.publisher.awsS3.credentials` 설정에 `accessKeyId`를 지정해 대상 통합을
 **반드시** 정해야 한다.
 
-```yaml
+```yaml ins={7-8}
 techdocs:
   publisher:
     type: 'awsS3'
     awsS3:
       bucketName: 'name-of-techdocs-storage-bucket'
       region: 'eu-west-1'
-/* highlight-add-start */
       credentials:
         accessKeyId: ${AWS_ACCESS_KEY_ID_1}
-/* highlight-add-end */
 integrations:
   awsS3:
     - accessKeyId: ${AWS_ACCESS_KEY_ID_1}

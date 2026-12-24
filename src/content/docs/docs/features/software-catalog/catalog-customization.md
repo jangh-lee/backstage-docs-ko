@@ -419,7 +419,7 @@ filter:
 
 `$all` 연산자는 주어진 배열 안의 모든 표현식이 `true`이면 `true`로 평가된다. 빈 배열도 마찬가지이므로 `{ "$all": [] }`는 항상 `true`로 평가된다.
 
-```yaml title="Example usage of $all"
+```yaml title="$all 사용 예시"
 filter:
   $all:
     - kind: component
@@ -437,7 +437,7 @@ filter:
 
 `$any` 연산자는 주어진 배열 안의 표현식 중 하나 이상이 `true`이면 `true`로 평가된다. 빈 배열도 마찬가지이므로 `{ "$any": [] }`는 항상 `false`로 평가된다.
 
-```yaml title="Example usage of $any"
+```yaml title="$any 사용 예시"
 filter:
   $any:
     - kind: component
@@ -454,7 +454,7 @@ filter:
 
 `$not` 연산자는 주어진 표현식의 결과를 뒤집는다. 표현식이 `true`이면 `$not`은 false로 평가되고, 반대도 마찬가지다.
 
-```yaml title="Example usage of $not"
+```yaml title="$not 사용 예시"
 filter:
   $not:
     kind: template
@@ -474,7 +474,7 @@ filter:
 
 `$exists` 연산자는 비교 대상 값의 존재 여부가 주어진 불리언과 일치하면 `true`로 평가된다. 즉 `{ $exists: true }`는 값이 정의되어 있을 때만 `true`로 평가되고, `{ $exists: false }`는 값이 정의되어 있지 않을 때만 `true`로 평가된다.
 
-```yaml title="Example usage of $exists"
+```yaml title="$exists 사용 예시"
 filter:
   metadata.annotations.github.com/project-slug: { $exists: true }
 ```
@@ -489,7 +489,7 @@ filter:
 
 `$in` 연산자는 비교 대상 값이 원시값 배열 안에 있으면 `true`로 평가된다. 비교는 대소문자를 구분하지 않으며 원시값끼리만 할 수 있다. 비교 대상 값이 객체나 배열이면 이 연산자는 항상 `false`로 평가된다.
 
-```yaml title="Example usage of $in"
+```yaml title="$in 사용 예시"
 filter:
   kind:
     $in: [component, api]
@@ -507,7 +507,7 @@ filter:
 
 배열과 비교하는 표현식에는 논리 연산자와 값 연산자를 포함해 유효한 엔티티 술어 표현식이라면 무엇이든 쓸 수 있다.
 
-```yaml title="Example usage of $contains"
+```yaml title="$contains 사용 예시"
 filter:
   relations:
     $contains:

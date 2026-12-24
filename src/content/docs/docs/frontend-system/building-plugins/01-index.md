@@ -26,7 +26,7 @@ Backstage 프론트엔드 [앱](../architecture/10-app.md)을 구성하기 위�
 
 최소한의 플러그인은 다음과 같이 만든다.
 
-```tsx title="in src/plugin.ts"
+```tsx title="src/plugin.ts"
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
 
 export const examplePlugin = createFrontendPlugin({
@@ -35,7 +35,7 @@ export const examplePlugin = createFrontendPlugin({
 });
 ```
 
-```tsx title="in src/index.ts"
+```tsx title="src/index.ts"
 export { examplePlugin as default } from './plugin';
 ```
 
@@ -49,7 +49,7 @@ export { examplePlugin as default } from './plugin';
 
 새 익스텐션을 만들 때는 보통 프레임워크 자체나 다른 플러그인이 제공하는 미리 정의된 [익스텐션 블루프린트](../architecture/23-extension-blueprints.md)를 쓴다. 여기서는 `@backstage/frontend-plugin-api`의 `PageBlueprint`를 쓴다. 페이지를 가리키는 참조로 쓸 [라우트 참조도 만들어야](../architecture/36-routes.md#creating-a-route-reference) 한다. 라우트 참조가 있으면 페이지로 연결되는 URL을 동적으로 만들 수 있다.
 
-```tsx title="in src/routes.ts"
+```tsx title="src/routes.ts"
 import { createRouteRef } from '@backstage/frontend-plugin-api';
 
 // 순환 import를 피하기 위해 보통 모든 라우트를 src/routes.ts에 정의한다.
@@ -59,7 +59,7 @@ import { createRouteRef } from '@backstage/frontend-plugin-api';
 export const rootRouteRef = createRouteRef();
 ```
 
-```tsx title="in src/plugin.ts"
+```tsx title="src/plugin.ts" {24,34-36}
 import {
   createFrontendPlugin,
   PageBlueprint,
@@ -83,7 +83,6 @@ const examplePage = PageBlueprint.make({
     // 페이지 익스텐션은 항상 React.lazy()로 동적으로 불러온다.
     // 이 페이지의 기능은 모두 일반 React 컴포넌트인
     // ExamplePage 컴포넌트에 구현되어 있다.
-    // highlight-next-line
     loader: () =>
       import('./components/ExamplePage').then(m => <m.ExamplePage />),
   },
@@ -94,11 +93,9 @@ export const examplePlugin = createFrontendPlugin({
   pluginId: 'example',
   extensions: [examplePage],
   // 다른 플러그인이 라우트를 쓸 수 있게 공개할 수도 있다.
-  // highlight-start
   routes: {
     root: rootRouteRef,
   },
-  // highlight-end
 });
 ```
 
@@ -110,7 +107,7 @@ export const examplePlugin = createFrontendPlugin({
 
 프론트엔드 플러그인 패키지마다 `dev/` 폴더가 있으며, `yarn start`를 실행할 때 진입점으로 쓰인다. 개발 중에 플러그인을 따로 떼어 실행하기 편한 방법이다. `@backstage/frontend-dev-utils` 패키지는 이를 위한 최소한의 앱을 준비해 주는 `createDevApp` 헬퍼를 제공한다.
 
-```tsx title="in dev/index.ts"
+```tsx title="dev/index.ts"
 import { createDevApp } from '@backstage/frontend-dev-utils';
 import myPlugin from '../src';
 
@@ -127,7 +124,7 @@ createDevApp({ features: [myPlugin] });
 
 여기서는 플러그인 안에서만 쓰는 간단한 유틸리티 API의 전체 예시를 보여 준다.
 
-```tsx title="src/api.ts - Defining an interface, API reference, and default implementation"
+```tsx title="src/api.ts - 인터페이스, API 참조, 기본 구현 정의"
 import { createApiRef } from '@backstage/frontend-plugin-api';
 
 export interface ExampleApi {
@@ -145,12 +142,11 @@ export class DefaultExampleApi implements ExampleApi {
 }
 ```
 
-```tsx title="src/components/ExamplePage.tsx - Using the API in our page component"
+```tsx title="src/components/ExamplePage.tsx - 페이지 컴포넌트에서 API 사용" {5}
 import { useApi } from '@backstage/frontend-plugin-api';
 import { exampleApiRef } from '../api';
 
 export function ExamplePage() {
-  // highlight-next-line
   const exampleApi = useApi(exampleApiRef);
 
   return (
@@ -162,11 +158,10 @@ export function ExamplePage() {
 }
 ```
 
-```tsx title="in src/plugin.ts - Registering a factory for our API"
+```tsx title="src/plugin.ts - API 팩토리 등록" ins={4-12,19}
 import { ApiBlueprint } from '@backstage/frontend-plugin-api';
 import { exampleApiRef, DefaultExampleApi } from './api';
 
-// highlight-add-start
 const exampleApi = ApiBlueprint.make({
   name: 'example',
   params: defineParams =>
@@ -176,14 +171,12 @@ const exampleApi = ApiBlueprint.make({
       factory: () => new DefaultExampleApi(),
     }),
 });
-// highlight-add-end
 
 /* examplePage와 rootRouteRef 정의는 생략했다. */
 
 export const examplePlugin = createFrontendPlugin({
   pluginId: 'example',
   extensions: [
-    // highlight-add-next-line
     exampleApi,
     examplePage,
   ],
@@ -199,7 +192,7 @@ export const examplePlugin = createFrontendPlugin({
 
 익스텐션으로 기능을 확장할 수 있는 플러그인은 많다. 그중 하나가 Backstage의 핵심 기능인 [카탈로그 플러그인](../../features/software-catalog/index.md)이다. 카탈로그 플러그인으로 조직의 소프트웨어를 카탈로그에 등록할 수 있으며, 카탈로그의 항목마다 해당 카탈로그 엔티티와 관련된 도구와 정보로 채울 수 있는 페이지가 있다. 이 예시에서는 플러그인이 엔티티 페이지에 표시할 도구를 어떻게 제공하는지 살펴본다.
 
-```tsx title="in src/plugin.ts - An example entity content extension"
+```tsx title="src/plugin.ts - 엔티티 콘텐츠 익스텐션 예시" ins={21}
 import { EntityContentBlueprint } from '@backstage/plugin-catalog-react/alpha';
 
 // 엔티티 콘텐츠 익스텐션은 라우트에서 렌더링된다는 점에서 페이지 익스텐션과 비슷하다.
@@ -220,7 +213,6 @@ const exampleEntityContent = EntityContentBlueprint.make({
 export const examplePlugin = createFrontendPlugin({
   pluginId: 'example',
   extensions: [
-    // highlight-add-next-line
     exampleEntityContent,
     exampleApi,
     examplePage,

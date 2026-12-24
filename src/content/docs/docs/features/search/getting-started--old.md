@@ -22,7 +22,7 @@ description: Backstage 검색을 설정하고 설치하는 방법
 
 ## 프론트엔드에 검색 추가하기
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-search @backstage/plugin-search-react
 ```
 
@@ -138,18 +138,17 @@ export const Root = ({ children }: PropsWithChildren<{}>) => (
 
 백엔드 앱에 다음 플러그인을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-search-backend @backstage/plugin-search-backend-module-pg @backstage/plugin-search-backend-module-catalog @backstage/plugin-search-backend-module-techdocs
 ```
 
 그런 다음 아래 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5-13}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 // 검색 플러그인
 backend.add(import('@backstage/plugin-search-backend'));
 
@@ -159,7 +158,6 @@ backend.add(import('@backstage/plugin-search-backend-module-pg'));
 // 검색 콜레이터
 backend.add(import('@backstage/plugin-search-backend-module-catalog'));
 backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
-/* highlight-add-end */
 
 backend.start();
 ```

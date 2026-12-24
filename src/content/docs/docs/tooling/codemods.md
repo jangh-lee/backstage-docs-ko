@@ -5,14 +5,14 @@ description: 업그레이드와 대규모 마이그레이션 때 Backstage Codem
 
 대상 독자: 개발자와 관리자
 
-패키지 버전을 올리고 create-app / Upgrade Helper의 diff를 검토한 뒤에는 [Backstage codemods](https://github.com/backstage/codemods) 리포지터리의 _레시피_를 실행한다. 레시피는 [Codemod 레지스트리](https://go.codemod.com/backstage)에 있는, 순서가 정해진 소스 변환 모음이다. 레시피는 [Codemod CLI](https://docs.codemod.com/cli)로 실행한다.
+패키지 버전을 올리고 create-app / Upgrade Helper의 diff를 검토한 뒤에는 [Backstage codemods](https://github.com/backstage/codemods) 리포지터리의 <em>레시피</em>를 실행한다. 레시피는 [Codemod 레지스트리](https://go.codemod.com/backstage)에 있는, 순서가 정해진 소스 변환 모음이다. 레시피는 [Codemod CLI](https://docs.codemod.com/cli)로 실행한다.
 
 예전의 `@backstage/codemods` npm 패키지는 이것과 다르다. 그 패키지는 이 리포지터리에서 없어졌다.
 
 레시피는 두 종류가 있다.
 
-1. _버전별 마이그레이션 레시피_는 특정 Backstage 릴리스에서 생긴 기계적인 깨짐(이름 변경, 그 릴리스에 포함된 API 변경 등)을 고친다.
-2. _기타 레시피_는 원하는 시점에 따로 일정을 잡아 진행하는 더 큰 마이그레이션(예: Material-UI에서 Backstage UI로)을 다룬다.
+1. <em>버전별 마이그레이션 레시피</em>는 특정 Backstage 릴리스에서 생긴 기계적인 깨짐(이름 변경, 그 릴리스에 포함된 API 변경 등)을 고친다.
+2. <em>기타 레시피</em>는 원하는 시점에 따로 일정을 잡아 진행하는 더 큰 마이그레이션(예: Material-UI에서 Backstage UI로)을 다룬다.
 
 ## 버전별 마이그레이션 레시피
 

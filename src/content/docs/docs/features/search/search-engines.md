@@ -12,20 +12,18 @@ Backstage는 기본으로 세 가지 검색 엔진을 지원한다. [Lunr](#lunr
 
 Lunr는 검색 백엔드 플러그인에 내장되어 있으므로 다음과 같이 추가할 수 있다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-search-backend
 ```
 
 그런 다음 아래 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
-/* highlight-add-end */
 
 backend.start();
 ```
@@ -49,13 +47,13 @@ Postgres 기반 검색 엔진은 Postgres가 Backstage의 데이터베이스 엔
 
 먼저 플러그인을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-search-backend-module-pg
 ```
 
 그런 다음 아래 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={8}
 const backend = createBackend();
 
 // 다른 플러그인...
@@ -63,9 +61,7 @@ const backend = createBackend();
 // 검색 플러그인
 backend.add(import('@backstage/plugin-search-backend'));
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend-module-pg'));
-/* highlight-add-end */
 
 backend.start();
 ```
@@ -123,13 +119,13 @@ Elasticsearch 7.x는 더 이상 지원하지 않는다. 마이그레이션 방�
 
 먼저 플러그인을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-search-backend-module-elasticsearch
 ```
 
 그런 다음 아래 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={8}
 const backend = createBackend();
 
 // 다른 플러그인...
@@ -137,9 +133,7 @@ const backend = createBackend();
 // 검색 플러그인
 backend.add(import('@backstage/plugin-search-backend'));
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend-module-elasticsearch'));
-/* highlight-add-end */
 
 backend.start();
 ```
@@ -350,7 +344,7 @@ export default createBackendModule({
 
 그런 다음 백엔드에 이 모듈을 등록한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={8}
 const backend = createBackend();
 
 // 다른 플러그인...
@@ -358,9 +352,7 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-search-backend'));
 backend.add(import('@backstage/plugin-search-backend-module-elasticsearch'));
 
-/* highlight-add-start */
 backend.add(import('./modules/elasticsearchAuth'));
-/* highlight-add-end */
 
 backend.start();
 ```

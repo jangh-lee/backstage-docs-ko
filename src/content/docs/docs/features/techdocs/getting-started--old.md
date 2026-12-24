@@ -21,7 +21,7 @@ TechDocs는 Backstage에서 플러그인으로 동작하며 처음부터 설치�
 새 Backstage 애플리케이션 디렉터리로 이동한 다음 `packages/app` 디렉터리로 가서
 `@backstage/plugin-techdocs` 패키지를 설치한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-techdocs
 ```
 
@@ -55,16 +55,14 @@ const AppRoutes = () => {
 
 [TechDocs 애드온 프레임워크](https://backstage.io/docs/features/techdocs/addons#installing-and-using-addons)를 쓰면 문서 페이지에 React 컴포넌트를 렌더링할 수 있고, 이 애드온은 어떤 Backstage 플러그인이든 제공할 수 있다. 프레임워크는 [@backstage/plugin-techdocs-react](https://www.npmjs.com/package/@backstage/plugin-techdocs-react) 패키지에서 내보내며, [@backstage/plugin-techdocs-module-addons-contrib](https://www.npmjs.com/package/@backstage/plugin-techdocs-module-addons-contrib) 패키지에는 `<ReportIssue />` 애드온이 있다. 이 두 의존성을 설치하면 다음과 같이 쓸 수 있다.
 
-```tsx
+```tsx ins={6-7,19-21}
 import {
   DefaultTechDocsHome,
   TechDocsIndexPage,
   TechDocsReaderPage,
 } from '@backstage/plugin-techdocs';
-/* highlight-add-start */
 import { TechDocsAddons } from '@backstage/plugin-techdocs-react';
 import { ReportIssue } from '@backstage/plugin-techdocs-module-addons-contrib';
-/* highlight-add-end */
 
 const AppRoutes = () => {
   <FlatRoutes>
@@ -76,11 +74,9 @@ const AppRoutes = () => {
       path="/docs/:namespace/:kind/:name/*"
       element={<TechDocsReaderPage />}
     >
-      {/* highlight-add-start */}
       <TechDocsAddons>
         <ReportIssue />
       </TechDocsAddons>
-      {/* highlight-add-end */}
     </Route>
   </FlatRoutes>;
 };
@@ -104,20 +100,18 @@ const AppRoutes = () => {
 
 먼저 `@backstage/plugin-techdocs-backend` 패키지를 설치해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-techdocs-backend
 ```
 
 그런 다음 백엔드 `index.ts`에 다음 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-techdocs-backend'));
-/* highlight-add-end */
 
 backend.start();
 ```

@@ -58,15 +58,13 @@ catalog:
 
 이 프로바이더는 기본 프로바이더가 아니므로 먼저 AWS 카탈로그 플러그인을 설치해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-aws
 ```
 
 그런 다음 백엔드에 다음 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-aws'));
-/* highlight-add-end */
 ```

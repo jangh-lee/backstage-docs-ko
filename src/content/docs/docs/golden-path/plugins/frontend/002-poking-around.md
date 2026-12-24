@@ -50,9 +50,9 @@ export const todoPlugin = createFrontendPlugin({
 const { value: todos, loading, error } = useTodos();
 ```
 
-`useTodos` 훅은 Backstage의 **`fetchApiRef`**로 `plugin://todo/todos`를 요청한다.
+`useTodos` 훅은 Backstage의 <strong>`fetchApiRef`</strong>로 `plugin://todo/todos`를 요청한다.
 
-- **`fetchApiRef`**는 브라우저 `fetch`를 감싸서 인증 자격 증명을 자동으로
+- <strong>`fetchApiRef`</strong>는 브라우저 `fetch`를 감싸서 인증 자격 증명을 자동으로
   주입하고, `plugin://` URL 스킴을 알맞은 백엔드 플러그인 엔드포인트(예:
   `http://localhost:7007/api/todo/todos`)로 변환한다.
 

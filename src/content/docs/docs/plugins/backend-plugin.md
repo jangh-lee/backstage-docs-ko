@@ -58,18 +58,17 @@ curl localhost:7007/api/carmen/todos
 
 플러그인 라우터를 실제로 연결해 실행하려면 백엔드를 수정해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @internal/plugin-carmen-backend@^0.1.0 # 플러그인의 package.json에 맞게 바꾼다
 ```
 
 `packages/backend/src/index`를 다음과 같이 수정한다.
 
-```ts
+```ts ins={5}
 const backend = createBackend();
 
 // ...
 
-// highlight-add-next-line
 backend.add(import('@internal/plugin-carmen-backend'));
 
 // ...
@@ -92,18 +91,16 @@ Backstage는 1.25부터 플러그인을 기본 보안(secure by default) 모델�
 
 실제로 호출되는 엔드포인트는 다음에 정의돼 있다.
 
-```ts title="plugins/carmen-backend/src/service/router.ts"
+```ts title="plugins/carmen-backend/src/service/router.ts" {6-9}
 export async function createRouter(
   options: RouterOptions,
 ): Promise<express.Router> {
   // ...
 
-  // highlight-start
   router.get('/health', (_, response) => {
     logger.info('PONG!');
     response.json({ status: 'ok' });
   });
-  // highlight-end
 
   // ...
   return router;
@@ -112,18 +109,16 @@ export async function createRouter(
 
 여기에는 인증 방식이 정의돼 있지 않고 라우트 이름과 응답 데이터만 있다. 인증은 플러그인 정의에서 처리하기 때문이다.
 
-```ts title="plugins/carmen-backend/src/plugin.ts"
+```ts title="plugins/carmen-backend/src/plugin.ts" {6-9}
 httpRouter.use(
   await createRouter({
     logger,
   }),
 );
-// highlight-start
 httpRouter.addAuthPolicy({
   path: '/health',
   allow: 'unauthenticated',
 });
-// highlight-end
 ```
 
 이렇게 하면 이 플러그인의 `/health` 엔드포인트로 오는 요청은 인증 없이 통과한다.
@@ -132,16 +127,13 @@ httpRouter.addAuthPolicy({
 
 새 백엔드에서는 의존성을 등록할 때 정적으로 정의하고, 초기화할 때 "주입(inject)"한다. 예시는 다음과 같다.
 
-```ts title="plugins/carmen-backend/src/plugin.ts"
+```ts title="plugins/carmen-backend/src/plugin.ts" {2-5,7}
 
-// highlight-start
 deps: {
   httpRouter: coreServices.httpRouter,
   logger: coreServices.logger,
 },
-// highlight-end
 // 그러면 options 프로퍼티로 이들을 사용할 수 있다!
-// highlight-next-line
 async init({ httpRouter, logger }) {
     // ...
 },
@@ -150,9 +142,8 @@ async init({ httpRouter, logger }) {
 
 `deps` 파라미터에 이름을 붙인 항목을 추가해 직접 의존성을 추가할 수 있다.
 
-```ts
+```ts {2}
 deps: {
-  // highlight-next-line
   myDependency: coreServices.rootConfig,
 },
 ```
@@ -175,14 +166,12 @@ Backstage 백엔드에는 SQL 데이터베이스에 접근하는 기능이 내�
 
 `coreServices.database` 서비스에 의존성을 추가해 이 기능에 접근한다. [Knex](http://knexjs.org/) 커넥션 객체를 받는다.
 
-```ts title="plugins/carmen-backend/src/plugin.ts"
+```ts title="plugins/carmen-backend/src/plugin.ts" {3,6,13}
 deps: {
   // ...
-  // highlight-next-line
   database: coreServices.database,
 },
 async init({
-  // highlight-next-line
   database,
 }) {
   // 이 클라이언트를 실제 플러그인 구현 코드에 넘긴다.
@@ -190,7 +179,6 @@ async init({
   const model = new CarmenDatabaseModel(database);
   httpRouter.use(
     await createRouter({
-      // highlight-next-line
       model,
       logger,
     }),
@@ -208,25 +196,19 @@ async init({
 
 Backstage 백엔드는 사용자 아이덴티티에 접근하는 코어 서비스도 제공한다. `coreServices.httpAuth`와 `coreServices.userInfo` 의존성으로 접근할 수 있다.
 
-```ts title="plugins/carmen-backend/src/plugin.ts"
+```ts title="plugins/carmen-backend/src/plugin.ts" {2-3,6-7,11-12}
 deps: {
-  // highlight-start
   httpAuth: coreServices.httpAuth,
   userInfo: coreServices.userInfo,
-  // highlight-end
 },
 async init({
-  // highlight-start
   httpAuth,
   userInfo,
-  // highlight-end
 }) {
   httpRouter.use(
     await createRouter({
-      // highlight-start
       httpAuth,
       userInfo,
-      // highlight-end
       logger,
     }),
   );
@@ -235,13 +217,11 @@ async init({
 
 그러면 플러그인은 요청에서 아이덴티티를 추출할 수 있다.
 
-```ts
+```ts {3-4}
 export interface RouterOptions {
   logger: LoggerService;
-  // highlight-start
   userInfo: UserInfoService;
   httpAuth: HttpAuthService;
-  // highlight-end
 }
 
 export async function createRouter(

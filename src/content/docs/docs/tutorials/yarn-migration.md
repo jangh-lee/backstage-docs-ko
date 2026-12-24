@@ -83,21 +83,16 @@ RUN yarn workspaces focus --all --production && rm -rf "$(yarn cache clean)"
 
 또한 `yarn config`는 임의의 키-값 쌍을 저장할 수 있던 방식에서 미리 정의된 몇 가지 쌍만 지원하는 방식으로 바뀌었다. 이전에는 [node-gyp 관련 문제](https://github.com/backstage/backstage/issues/11583)를 우회하려고 선호하는 `python3` 인터프리터를 설정했는데, 이제는 적절한 대체 방법을 제공해야 한다.
 
-```dockerfile
-# highlight-add-start
+```dockerfile ins={1-2,10} del={8-9}
 # `node-gyp`가 사용할 Python 인터프리터를 설정한다
 ENV PYTHON=/usr/bin/python3
-# highlight-add-end
 
 # sqlite3 의존성을 설치한다. 이미지에서 sqlite3를 쓰지 않으면 건너뛸 수 있다.
 # 이 경우 better-sqlite3도 package.json의 "devDependencies"로 옮겨야 한다.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends libsqlite3-dev python3 build-essential && \
-    # highlight-remove-start
     rm -rf /var/lib/apt/lists/* && \
     yarn config set python /usr/bin/python3
-    # highlight-remove-end
-    # highlight-add-next-line
     rm -rf /var/lib/apt/lists/*
 ```
 

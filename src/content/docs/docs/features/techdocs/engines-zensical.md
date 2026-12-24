@@ -19,13 +19,12 @@ Zensical 엔진은 새로 나온 기능이라 마이너 릴리스에서 바뀔 �
 
 백엔드에 모듈을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-techdocs-backend-module-zensical
 ```
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-techdocs-backend'));
-/* highlight-add-next-line */
 backend.add(import('@backstage/plugin-techdocs-backend-module-zensical'));
 ```
 
@@ -33,11 +32,10 @@ backend.add(import('@backstage/plugin-techdocs-backend-module-zensical'));
 
 엔티티에 어노테이션을 단다.
 
-```yaml title="catalog-info.yaml"
+```yaml title="catalog-info.yaml" ins={4}
 metadata:
   annotations:
     backstage.io/techdocs-ref: dir:.
-    # highlight-add-next-line
     backstage.io/techdocs-engine: zensical
 ```
 

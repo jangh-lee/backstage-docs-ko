@@ -33,7 +33,7 @@ sidebar:
 
 먼저 플러그인의 `-react` 패키지(예: `backstage-plugin-foo-react`)에서 위젯 타입과 API 인터페이스를 정의한다.
 
-```tsx title="in backstage-plugin-foo-react"
+```tsx title="backstage-plugin-foo-react"
 import { createApiRef } from '@backstage/frontend-plugin-api';
 import { ComponentType } from 'react';
 
@@ -63,7 +63,7 @@ export const fooWidgetsApiRef = createApiRef<FooWidgetsApi>({
 
 다음으로, 역시 `-react` 패키지(예: `backstage-plugin-foo-react`)에서 익스텐션을 만드는 블루프린트를 만든다. 이 블루프린트는 내부 데이터 참조를 만들고 `dataRefs` 속성으로 노출한다. 다른 플러그인이 쓸 수 있도록 이 블루프린트를 내보낸다.
 
-```tsx title="in backstage-plugin-foo-react"
+```tsx title="backstage-plugin-foo-react"
 import {
   createExtensionBlueprint,
   createExtensionDataRef,
@@ -96,7 +96,7 @@ export const FooWidgetBlueprint = createExtensionBlueprint({
 
 주 플러그인 패키지(예: `backstage-plugin-foo`)에서 위젯을 입력으로 모으는 유틸리티 API 익스텐션을 만든다. 여기서는 `FooWidgetBlueprint.dataRefs.widget`으로 블루프린트의 데이터 참조를 가져온다는 점에 주목하자.
 
-```tsx title="in backstage-plugin-foo"
+```tsx title="backstage-plugin-foo"
 import {
   ApiBlueprint,
   createExtensionInput,
@@ -132,7 +132,7 @@ export const FooWidgetsApiExtension = ApiBlueprint.makeWithOverrides({
 
 이제 다른 플러그인은 `-react` 패키지에서 블루프린트를 가져와, API가 모을 위젯 익스텐션을 만들 수 있다.
 
-```tsx title="in a consuming plugin"
+```tsx title="사용하는 플러그인"
 import { FooWidgetBlueprint } from 'backstage-plugin-foo-react';
 
 const barWidgetExtension = FooWidgetBlueprint.make({
@@ -158,7 +158,7 @@ const bazWidgetExtension = FooWidgetBlueprint.make({
 
 이제 유틸리티 API를 소비하는 여러 방법 중 아무것으로나 위젯을 소비할 수 있다. 예를 들어 컴포넌트에서는 다음과 같이 위젯에 접근한다.
 
-```tsx title="in backstage-plugin-foo"
+```tsx title="backstage-plugin-foo"
 import { useApi } from '@backstage/frontend-plugin-api';
 import { fooWidgetsApiRef } from 'backstage-plugin-foo-react';
 import { Suspense, lazy } from 'react';

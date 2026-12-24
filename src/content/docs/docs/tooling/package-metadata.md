@@ -105,7 +105,7 @@ description: Backstage 생태계에서 잘 알려진 패키지 메타데이터 �
 
 이 필드는 패키지가 내보내는 Backstage 기능을 어디서 찾을 수 있는지 선언한다. `exports` 필드와 비슷하게, 기능 export 경로를 기능 유형에 대응시킨 맵이다.
 
-```js title="Example usage of the backstage.features field"
+```js title="backstage.features 사용 예시"
 {
   "name": "@backstage/plugin-catalog",
   "backstage": {
@@ -135,7 +135,7 @@ description: Backstage 생태계에서 잘 알려진 패키지 메타데이터 �
 
 이 필드가 있는지는 패키지를 게시용으로 준비하는 `backstage-cli package prepack` 명령이 확인한다. 이 요구 사항은 [게시 패키지의 메타데이터](#metadata-for-published-packages) 절에서 자세히 볼 수 있다.
 
-```js title="Example usage of the backstage.pluginPackages field"
+```js title="backstage.pluginPackages 사용 예시"
 {
   "name": "@backstage/plugin-catalog",
   "backstage": {
@@ -161,7 +161,7 @@ description: Backstage 생태계에서 잘 알려진 패키지 메타데이터 �
 
 이 필드가 있는지는 패키지를 게시용으로 준비하는 `backstage-cli package prepack` 명령이 확인한다. 이 요구 사항은 [게시 패키지의 메타데이터](#metadata-for-published-packages) 절에서 자세히 볼 수 있다.
 
-```js title="Example usage of the backstage.pluginPackage field"
+```js title="backstage.pluginPackage 사용 예시"
 {
   "name": "@backstage/plugin-catalog-backend-module-github",
   "backstage": {
@@ -181,7 +181,7 @@ description: Backstage 생태계에서 잘 알려진 패키지 메타데이터 �
 
 이 필드는 특정 모듈을 정확히 지정할 수 있도록 전체 패키지 이름을 사용한다. 이 필드는 플러그인 패키지(`backend-plugin` 또는 `frontend-plugin` 역할)에서만 쓸 수 있다.
 
-```js title="Example usage of the backstage.peerModules field"
+```js title="backstage.peerModules 사용 예시"
 {
   "name": "@backstage/plugin-scaffolder-backend",
   "backstage": {
@@ -197,7 +197,7 @@ description: Backstage 생태계에서 잘 알려진 패키지 메타데이터 �
 
 플러그인 하나가 피어 모듈을 여러 개 선언할 수 있다.
 
-```js title="Example of multiple peer modules"
+```js title="피어 모듈 여러 개 예시"
 {
   "name": "@example/plugin-catalog-backend",
   "backstage": {
@@ -216,7 +216,7 @@ description: Backstage 생태계에서 잘 알려진 패키지 메타데이터 �
 
 이 필드는 패키지의 이름이 바뀌어 새 위치로 옮겨졌음을 나타낸다. Backstage CLI가 이 필드를 인식하며, 버전 올리기 명령이 자동으로 새 패키지를 쓰도록 바꾼다. 이 필드의 값은 새 패키지 이름이어야 한다.
 
-```js title="Example usage of the backstage.moved field"
+```js title="backstage.moved 사용 예시"
 {
   "name": "@backstage/plugin-azure-devops",
   "backstage": {
@@ -236,7 +236,7 @@ description: Backstage 생태계에서 잘 알려진 패키지 메타데이터 �
 
 인라인 패키지는 게시하면 안 되므로, 이 플래그를 설정하려면 최상위 `private` 필드도 설정해야 한다.
 
-```js title="Example usage of the backstage.moved field"
+```js title="backstage.moved 사용 예시"
 {
   "name": "@internal/utils",
   "backstage": {

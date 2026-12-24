@@ -21,11 +21,10 @@ sidebar:
 `createPermissionIntegrationRouter` 호출을 찾아 제거하되, 넘기던 옵션은 모두 복사해
 둔다. 예를 들면 다음과 같다.
 
-```ts
+```ts del={4-10}
 export async function createRouter() {
   const router = Router();
 
-  /* highlight-remove-start */
   const permissionIntegrationRouter = createPermissionIntegrationRouter({
     resourceType: RESOURCE_TYPE_MY_RESOURCE,
     permissions: [myResourcePermissions],
@@ -33,7 +32,6 @@ export async function createRouter() {
   });
 
   router.use(permissionIntegrationRouter);
-  /* highlight-remove-end */
 
   // ...
 }
@@ -42,29 +40,24 @@ export async function createRouter() {
 다음으로 플러그인에 `PermissionsRegistryService` 의존성을 추가하고 같은 옵션을
 넘긴다.
 
-```ts
+```ts ins={7,10,13-17} del={9}
 export const examplePlugin = createBackendPlugin({
   pluginId: 'example',
   register(env) {
     env.registerInit({
       deps: {
         logger: coreServices.logger,
-        /* highlight-add-next-line */
         permissionsRegistry: coreServices.permissionsRegistry,
       },
-      /* highlight-remove-next-line */
       async init({ logger }) {
-        /* highlight-add-next-line */
       async init({ logger, permissionsRegistry }) {
         logger.log('This is a silly example plugin with no functionality');
 
-        /* highlight-add-start */
         permissionsRegistry.addResourceType({
           resourceType: RESOURCE_TYPE_MY_RESOURCE,
           permissions: [myResourcePermissions],
           rules: [myResourceRule],
         });
-        /* highlight-add-end */
       },
     });
   },

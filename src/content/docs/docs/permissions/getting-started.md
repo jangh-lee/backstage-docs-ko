@@ -27,19 +27,17 @@ Backstage의 다른 많은 부분처럼 권한 프레임워크도 그룹 멤버�
 
 1. Backstage에는 모두 허용하는 기본 정책이 들어 있다. 사용자 정의 정책이 적용되도록 이를 제거한다. 백엔드에서 다음 줄을 제거한다.
 
-   ```ts title="packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" del={3-5}
    // permission plugin
    backend.add(import('@backstage/plugin-permission-backend'));
-   /* highlight-remove-start */
    backend.add(
      import('@backstage/plugin-permission-backend-module-allow-all-policy'),
    );
-   /* highlight-remove-end */
    ```
 
 2. Backstage 루트 디렉터리에서 새 권한 정책 모듈의 뼈대를 만든다. 프롬프트가 나오면 모듈 ID로 `custom`을 입력한다.
 
-   ```bash title="from your Backstage root directory"
+   ```bash title="Backstage 루트 디렉터리에서"
    yarn new --select permission-policy-module
    ```
 
@@ -71,10 +69,9 @@ Backstage의 다른 많은 부분처럼 권한 프레임워크도 그룹 멤버�
 
 3. 템플릿이 새 모듈을 백엔드에 자동으로 등록한다. `packages/backend/src/index.ts`에 다음과 같은 줄이 들어 있는지 확인한다.
 
-   ```ts title="packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={3}
    // permission plugin
    backend.add(import('@backstage/plugin-permission-backend'));
-   /* highlight-add-next-line */
    backend.add(
      import('@internal/backstage-plugin-permission-backend-module-custom'),
    );

@@ -97,7 +97,7 @@ Backstage 사용자 아이덴티티로 매핑해야 한다. 이 매핑은 조직
 내장 로그인 리졸버는 [앱 설정](../conf/index.md)에서 해당 프로바이더 설정 옆에
 지정한다. 다음은 GitHub 예시다.
 
-```yaml title="in e.g. app-config.yaml"
+```yaml title="예: app-config.yaml"
 auth:
   environment: development
   providers:
@@ -135,7 +135,7 @@ auth:
 `emailLocalPartMatchingUserEntityName` 리졸버를 쓴다면 다음과 같이
 `allowedDomains` 옵션도 설정하는 것이 좋다.
 
-```yaml title="Within the provider configuration"
+```yaml title="프로바이더 설정 안"
 auth:
   providers:
     github:
@@ -158,7 +158,7 @@ auth:
 
 GitHub를 예로 들면 백엔드 코드에서 관련된 부분은 다음과 같다.
 
-```ts title="in packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts"
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 ```
@@ -169,7 +169,7 @@ backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 `app-config.yaml`의 `auth` 설정에 `resolvers` 필드가 없는지 확인한다. 있으면
 그쪽이 우선한다.
 
-```yaml title="in e.g. app-config.yaml"
+```yaml title="예: app-config.yaml" del={9-11}
 auth:
   environment: development
   providers:
@@ -178,15 +178,12 @@ auth:
         clientId: ${AUTH_GITHUB_CLIENT_ID}
         clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
         enterpriseInstanceUrl: ${AUTH_GITHUB_ENTERPRISE_INSTANCE_URL}
-/* highlight-remove-start */
         signIn:
           resolvers:
             - resolver: userIdMatchingUserEntityAnnotation
-/* highlight-remove-end */
 ```
 
-```ts title="in packages/backend/src/index.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/index.ts" ins={1-37,41} del={40}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import { githubAuthenticator } from '@backstage/plugin-auth-backend-module-github-provider';
 import {
@@ -224,12 +221,9 @@ const customAuth = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 
 backend.add(import('@backstage/plugin-auth-backend'));
-/* highlight-remove-next-line */
 backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
-/* highlight-add-next-line */
 backend.add(customAuth);
 ```
 
@@ -402,7 +396,7 @@ async signInResolver({ profile }, ctx) {
 
 예시는 다음과 같다.
 
-```yaml title="Within the provider configuration"
+```yaml title="프로바이더 설정 안"
 auth:
   providers:
     github:

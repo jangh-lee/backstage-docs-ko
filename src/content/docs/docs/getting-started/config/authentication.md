@@ -31,21 +31,17 @@ Backstage에서 쓸 수 있는 인증 프로바이더는 여러 가지다. [인�
 
 `Client ID`와 `Client Secret`을 기록해 둔다("Generate a new client secret" 버튼을 누르면 이 값을 받을 수 있다). `app-config.yaml`을 열고 이 파일에 `clientId`와 `clientSecret`으로 추가한다. 결과는 다음과 같아야 한다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={3,7-10}
 auth:
   # 인증 프로바이더는 https://backstage.io/docs/auth/ 를 본다
-  /* highlight-add-start */
   environment: development
-  /* highlight-add-end */
   providers:
     # https://backstage.io/docs/auth/guest/provider 를 본다
     guest: {}
-    /* highlight-add-start */
     github:
       development:
         clientId: YOUR CLIENT ID
         clientSecret: YOUR CLIENT SECRET
-    /* highlight-add-end */
 ```
 
 ## 프론트엔드에 로그인 옵션 추가하기
@@ -115,7 +111,7 @@ export default createApp({
 
 다음으로 설정에 로그인 리졸버를 추가한다. 방법은 다음과 같다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={11-15}
 auth:
   # 인증 프로바이더는 https://backstage.io/docs/auth/ 를 본다
   environment: development
@@ -126,13 +122,11 @@ auth:
       development:
         clientId: YOUR CLIENT ID
         clientSecret: YOUR CLIENT SECRET
-        /* highlight-add-start */
         signIn:
           resolvers:
             # 변하지 않는 GitHub 사용자 ID를 Backstage 사용자 엔티티와 대응시킨다.
             # 다른 리졸버는 https://backstage.io/docs/auth/github/provider#resolvers 를 본다.
             - resolver: userIdMatchingUserEntityAnnotation
-        /* highlight-add-end */
 ```
 
 이 설정은 인증 프로바이더가 제공하는 변경 불가능한 GitHub 사용자 ID를 카탈로그에 있는 User의 `github.com/user-id` 어노테이션과 매칭한다. 일치하는 사용자가 없으면 "Failed to sign-in, unable to resolve user identity" 메시지가 나타난다. 이는 다음 몇 개 절에서 다룬다.
@@ -143,17 +137,15 @@ auth:
 
 백엔드에 인증 프로바이더를 추가하려면 먼저 다음 명령으로 패키지를 설치한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-github-provider
 ```
 
 그런 다음 다음 줄을 추가한다.
 
-```ts title="in packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-auth-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
-/* highlight-add-end */
 ```
 
 터미널에서 `Ctrl+C`로 Backstage를 중지하고 `yarn start`로 다시 시작한다. 로그인 화면이 나타나야 한다. 이 시점에 로그인하면 "Failed to sign-in, unable to resolve user identity" 메시지가 나타난다. 다음에 이를 해결하므로 계속 읽는다.

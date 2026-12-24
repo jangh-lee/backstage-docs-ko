@@ -35,15 +35,14 @@ Backstage OIDC 프로바이더는 기본으로 활성화되어 있지 않다. �
 
 백엔드에 OIDC 프로바이더를 추가하려면 프로바이더 모듈을 설치한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-oidc-provider
 ```
 
 그런 다음 `packages/backend/src/index.ts`에서 백엔드에 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-auth-backend'));
-/* highlight-add-next-line */
 backend.add(import('@backstage/plugin-auth-backend-module-oidc-provider'));
 ```
 
@@ -124,8 +123,7 @@ auth:
 
 다음 예제는 OIDC `sub` 클레임으로 사용자를 매핑하는 사용자 정의 리졸버다.
 
-```ts title="packages/backend/src/index.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/index.ts" ins={1-41,45-46}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import {
   authProvidersExtensionPoint,
@@ -167,14 +165,11 @@ const myAuthProviderModule = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 
 // ...
 backend.add(import('@backstage/plugin-auth-backend'));
-/* highlight-add-start */
 // 기본 OIDC 모듈 대신 사용자 정의 모듈을 쓴다
 backend.add(myAuthProviderModule);
-/* highlight-add-end */
 ```
 
 리졸버를 더 알아보려면 [아이덴티티 리졸버](./identity-resolver.md) 페이지를 참고한다.
@@ -185,9 +180,8 @@ backend.add(myAuthProviderModule);
 
 OIDC에는 `@backstage/core-plugin-api`에 내장된 인증 API 참조가 없으므로, 사용자 정의 참조를 만들고 `SignInPageBlueprint`로 연결해야 한다. 다음 예제는 `packages/app/src/App.tsx`에서 Keycloak 브랜드의 OIDC 프로바이더를 설정하는 방법이다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={2-67,72-75}
 import { createApp } from '@backstage/frontend-defaults';
-/* highlight-add-start */
 import {
   OpenIdConnectApi,
   ProfileInfoApi,
@@ -254,17 +248,14 @@ const signInPage = SignInPageBlueprint.make({
       ),
   },
 });
-/* highlight-add-end */
 
 export default createApp({
   features: [
     // ...
-    /* highlight-add-start */
     createFrontendModule({
       pluginId: 'app',
       extensions: [keycloakAuthApi, signInPage],
     }),
-    /* highlight-add-end */
   ],
 });
 ```

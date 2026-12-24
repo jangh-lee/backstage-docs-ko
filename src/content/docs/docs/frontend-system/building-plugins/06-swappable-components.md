@@ -11,7 +11,7 @@ description: 교체 가능 컴포넌트를 설정하거나 오버라이드하는
 
 교체 가능 컴포넌트를 만들려면 `@backstage/frontend-plugin-api` 패키지의 `createSwappableComponent` 함수를 사용해야 한다. 컴포넌트의 기본 구현을 제공할 수 있고, 외부 컴포넌트의 props와 컴포넌트 구현이 사용하는 props를 분리하는 방법도 제공할 수 있다.
 
-```tsx title="in @internal/plugin-example-react"
+```tsx title="@internal/plugin-example-react"
 import { createSwappableComponent } from '@backstage/frontend-plugin-api';
 
 export const ExampleSwappableComponent = createSwappableComponent({
@@ -37,7 +37,7 @@ export const ExampleSwappableComponent = createSwappableComponent({
 
 교체 가능 컴포넌트는 다른 React 컴포넌트와 똑같이 사용한다. `createSwappableComponent`의 반환값은 자신의 플러그인에서, 또는 `-react` 패키지를 사용하는 어느 플러그인에서든 바로 렌더링할 수 있다.
 
-```tsx title="in @internal/plugin-example"
+```tsx title="@internal/plugin-example"
 import { ExampleSwappableComponent } from '@internal/plugin-example-react';
 
 <ExampleSwappableComponent firstName="John" lastName="Doe" />;
@@ -48,7 +48,7 @@ import { ExampleSwappableComponent } from '@internal/plugin-example-react';
 교체 가능 컴포넌트를 오버라이드하려면 `SwappableComponentBlueprint`를 만들어 `app` 플러그인과 함께 설치해야 한다.
 `app` 플러그인에 익스텐션을 추가하는 방법은 두 가지이며, 아래에서 `Progress` 교체 가능 컴포넌트를 오버라이드하는 예로 둘 다 보여 준다.
 
-```tsx title="in packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx"
 import { Progress, createFrontendModule } from '@backstage/frontend-plugin-api';
 import { SwappableComponentBlueprint } from '@backstage/plugin-app-react';
 import { MyCustomProgress } from './CustomProgress';

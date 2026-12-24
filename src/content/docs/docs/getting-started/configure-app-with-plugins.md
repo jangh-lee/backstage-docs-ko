@@ -36,7 +36,7 @@ Backstage 앱에 플러그인을 추가하는 과정은 대개 간단하다. 각
 
 플러그인의 npm 패키지를 리포지터리에 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage-community/plugin-tech-radar
 ```
 

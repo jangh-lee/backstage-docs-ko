@@ -64,7 +64,7 @@ search-backend와 통신해 검색 결과를 조회하는 역할을 한다.
 
 > `authorization`과 `location`은 `entityTransformer`로 수정할 수 없다. `location`은 `locationTemplate`으로만 수정할 수 있다.
 
-```ts title="packages/backend/src/plugins/search.ts"
+```ts title="packages/backend/src/plugins/search.ts" ins={21,47-48}
 const catalogEntityTransformer: CatalogCollatorEntityTransformer = (
   entity: Entity,
 ) => {
@@ -85,7 +85,6 @@ indexBuilder.addCollator({
   collator: DefaultCatalogCollatorFactory.fromConfig(env.config, {
     discovery: env.discovery,
     tokenManager: env.tokenManager,
-    /* highlight-add-next-line */
     entityTransformer: catalogEntityTransformer,
   }),
 });
@@ -112,9 +111,7 @@ indexBuilder.addCollator({
   collator: DefaultTechDocsCollatorFactory.fromConfig(env.config, {
     discovery: env.discovery,
     tokenManager: env.tokenManager,
-    /* highlight-add-next-line */
     entityTransformer: techDocsEntityTransformer,
-    /* highlight-add-next-line */
     documentTransformer: techDocsDocumentTransformer,
   }),
 });
@@ -161,7 +158,7 @@ export const myLightTheme: UnifiedTheme = createUnifiedTheme({
 });
 ```
 
-```typescript jsx title= packages/app/src/App.tsx
+```typescript jsx title="packages/app/src/App.tsx"
 
 const app : BackstageApp = createApp({
   ...

@@ -24,21 +24,18 @@ $ yarn workspace @internal/plugin-todo-list \
 
 `plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx`에서 다음과 같이 변경한다.
 
-```tsx title="plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx"
+```tsx title="plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx" ins={7-8,12,32-40} del={29-31}
 import {
   alertApiRef,
   discoveryApiRef,
   fetchApiRef,
   useApi,
 } from '@backstage/core-plugin-api';
-/* highlight-add-start */
 import { usePermission } from '@backstage/plugin-permission-react';
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
-/* highlight-add-end */
 
 function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
   const title = useRef('');
-  /* highlight-add-next-line */
   const { loading: loadingPermission, allowed: canAddTodo } = usePermission({
     permission: todoListCreatePermission,
   });
@@ -56,12 +53,9 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
           placeholder="Write something here..."
           onChange={e => (title.current = e.target.value)}
         />
-        {/* highlight-remove-start */}
         <Button variant="contained" onClick={handleAdd}>
           Add
         </Button>
-        {/* highlight-remove-end */}
-        {/* highlight-add-start */}
         {!loadingPermission && (
           <Button
             disabled={!canAddTodo}
@@ -71,7 +65,6 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
             Add
           </Button>
         )}
-        {/* highlight-add-end */}
       </Box>
     </>
   );
@@ -82,12 +75,10 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
 
 이렇게 간단하다. 정책을 바꿔 비활성화된 버튼을 테스트해 보자. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
-```ts
+```ts ins={4} del={3}
 if (isPermission(request.permission, todoListCreatePermission)) {
   return {
-    /* highlight-remove-next-line */
     result: AuthorizeResult.ALLOW,
-    /* highlight-add-next-line */
     result: AuthorizeResult.DENY,
   };
 }
@@ -99,34 +90,28 @@ if (isPermission(request.permission, todoListCreatePermission)) {
 
 비활성화 상태를 보여 주는 것이 사용자에게 도움이 되는 신호일 수 있지만, 요소를 숨기는 편이 나은 경우도 있다. 이럴 때는 제공되는 [`RequirePermission` 컴포넌트](https://backstage.io/api/stable/functions/_backstage_plugin-permission-react.RequirePermission.html)를 쓸 수 있다.
 
-```tsx title="plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx"
+```tsx title="plugins/todo-list/src/components/TodoListPage/TodoListPage.tsx" ins={8,17-21,56-58} del={7,14-16,30,47-55}
 import {
   alertApiRef,
   discoveryApiRef,
   fetchApiRef,
   useApi,
 } from '@backstage/core-plugin-api';
-/* highlight-remove-next-line */
 import { usePermission } from '@backstage/plugin-permission-react';
-/* highlight-add-next-line */
 import { RequirePermission } from '@backstage/plugin-permission-react';
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
 
 export const TodoListPage = () => {
   // ..
   <Grid container spacing={3} direction="column">
-    {/* highlight-remove-start */}
     <Grid item>
       <AddTodo onAdd={handleAdd} />
     </Grid>
-    {/* highlight-remove-end */}
-    {/* highlight-add-start */}
     <RequirePermission permission={todoListCreatePermission} errorPage={<></>}>
       <Grid item>
         <AddTodo onAdd={handleAdd} />
       </Grid>
     </RequirePermission>
-    {/* highlight-add-end */}
     <Grid item>
       <TodoList key={key} onEdit={setEdit} />
     </Grid>
@@ -135,7 +120,6 @@ export const TodoListPage = () => {
 
 function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
   const title = useRef('');
-  /* highlight-remove-next-line */
   const { loading: loadingPermission, allowed: canAddTodo } = usePermission({
     permission: todoListCreatePermission,
   });
@@ -153,7 +137,6 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
           placeholder="Write something here..."
           onChange={e => (title.current = e.target.value)}
         />
-        {/* highlight-remove-start */}
         {!loadingPermission && (
           <Button
             disabled={!canAddTodo}
@@ -163,12 +146,9 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
             Add
           </Button>
         )}
-        {/* highlight-remove-end */}
-        {/* highlight-add-start */}
         <Button variant="contained" onClick={() => onAdd(title.current)}>
           Add
         </Button>
-        {/* highlight-add-end */}
       </Box>
     </>
   );
@@ -179,11 +159,9 @@ function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
 
 `RequirePermission`으로 라우트 접근을 막을 수도 있다. `packages/app/src/App.tsx`에서는 다음과 같이 쓴다.
 
-```tsx title="packages/app/src/App.tsx"
-/* highlight-add-start */
+```tsx title="packages/app/src/App.tsx" ins={1-2,10,12-14}
 import { RequirePermission } from '@backstage/plugin-permission-react';
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
-/* highlight-add-end */
 
 const routes = (
   <FlatRoutes>
@@ -191,14 +169,11 @@ const routes = (
       {searchPage}
     </Route>
     <Route path="/settings" element={<UserSettingsPage />} />
-    {/* highlight-add-next-line */}
     <Route path="/todo-list" element={
       {/* You might want to create a "read" permission for this, we are just using this one as an example */}
-      {/* highlight-add-start */}
       <RequirePermission permission={todoListCreatePermission}>
         <TodoListPage />
       </RequirePermission>
-      {/* highlight-add-end */}
     }>
       {/* ... */}
     </Route>

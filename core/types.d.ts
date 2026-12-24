@@ -1,7 +1,8 @@
 import type { StarlightUserConfig } from '@astrojs/starlight/types'
 
+/** source: 원문 파일 경로가 file과 다를 때 docsPath 기준 경로 */
 export interface DocMap {
-  docs: { file: string; id: string; origin: string; site: string }[]
+  docs: { file: string; id: string; origin: string; site: string; source?: string }[]
   redirects?: Record<string, string>
 }
 

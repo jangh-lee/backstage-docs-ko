@@ -3,7 +3,7 @@ title: 입력 예제
 description: 템플릿에서 쓸 수 있는 몇 가지 예제
 ---
 
-이 페이지의 예제는 모두 설치한 Backstage의 _create/edit_에서 시험해 볼 수 있다.
+이 페이지의 예제는 모두 설치한 Backstage의 <em>create/edit</em>에서 시험해 볼 수 있다.
 
 모든 예제는 [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/)을 기반으로 한다는 점을 기억해야 한다.
 
@@ -371,7 +371,7 @@ spec:
 
 :::note
 
-이 기능은 아직 _create/edit_에서 시험할 수 없다. 또한 이 기능은 로컬 파일이 아닌 원격 파일에서만 동작한다. 파일을 중첩할 수도 없다.
+이 기능은 아직 <em>create/edit</em>에서 시험할 수 없다. 또한 이 기능은 로컬 파일이 아닌 원격 파일에서만 동작한다. 파일을 중첩할 수도 없다.
 
 :::
 

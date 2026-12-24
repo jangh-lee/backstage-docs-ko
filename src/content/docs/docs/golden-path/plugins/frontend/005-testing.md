@@ -56,9 +56,9 @@ it('renders todos from the backend', async () => {
 
 몇 가지 짚어 둘 점이 있다.
 
-- **`registerMswTestHooks`**는 테스트마다 MSW 서버를 설정하고 정리한다. 그래서
+- <strong>`registerMswTestHooks`</strong>는 테스트마다 MSW 서버를 설정하고 정리한다. 그래서
   핸들러가 테스트 사이에 새어 나가지 않는다.
-- **`screen.findByText`**는 요소가 나타날 때까지 기다리는 프로미스를 반환한다.
+- <strong>`screen.findByText`</strong>는 요소가 나타날 때까지 기다리는 프로미스를 반환한다.
   명시적인 `waitFor` 호출 없이도 데이터 가져오기의 비동기 특성을 처리한다.
 - URL 패턴 `*/api/todo/todos`는 호스트와 상관없이 일치한다. 따라서 테스트가
   디스커버리 API가 변환한 기본 URL에 의존하지 않는다.

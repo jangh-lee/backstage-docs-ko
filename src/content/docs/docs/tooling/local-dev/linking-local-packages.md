@@ -54,7 +54,7 @@ React 관련 오류가 나면 두 워크스페이스의 React 버전이 다를 �
 
 예를 들어 메인 `backstage` 리포지터리의 로컬 클론에서 `@backstage/backend-app-api` 패키지를 수정했다면, 내부 프로젝트용 패치를 다음과 같이 생성할 수 있다.
 
-```bash title="Run in the cloned backstage repository"
+```bash title="클론한 backstage 리포지터리에서 실행"
 yarn backstage-repo-tools generate-patch @backstage/backend-app-api --target ../our-developer-portal
 ```
 

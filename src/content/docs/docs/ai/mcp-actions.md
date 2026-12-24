@@ -9,7 +9,7 @@ MCP Actions Backend는 [액션 레지스트리](../backend-system/core-services/
 
 이 플러그인은 `@backstage/plugin-mcp-actions-backend` 패키지로 설치한다. 백엔드 패키지에 추가하려면 다음 명령을 실행한다.
 
-```bash title="From your root directory"
+```bash title="루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-mcp-actions-backend
 ```
 

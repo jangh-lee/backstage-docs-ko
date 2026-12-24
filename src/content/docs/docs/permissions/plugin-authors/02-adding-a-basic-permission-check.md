@@ -3,7 +3,7 @@ title: 2. 기본 권한 확인 추가
 description: Backstage 플러그인에 기본 권한 확인을 추가하는 방법을 설명한다
 ---
 
-권한 확인 결과가 [리소스](../../references/glossary.md#resource-permission-plugin)마다 달라질 필요가 없다면 _기본 권한 확인_을 쓸 수 있다. 이 방식에서는 권한을 정의하고, 그 권한으로 `authorize`를 호출하면 된다.
+권한 확인 결과가 [리소스](../../references/glossary.md#resource-permission-plugin)마다 달라질 필요가 없다면 <em>기본 권한 확인</em>을 쓸 수 있다. 이 방식에서는 권한을 정의하고, 그 권한으로 `authorize`를 호출하면 된다.
 
 이 튜토리얼에서는 기본 권한 확인으로 todo-backend의 `create` 엔드포인트를 인가한다. 그러면 Backstage 통합 담당자가 [권한 정책](../../references/glossary.md#policy-permission-plugin)을 조정해, 사용자마다 todo를 만들 수 있는지 제어할 수 있다.
 
@@ -13,24 +13,18 @@ description: Backstage 플러그인에 기본 권한 확인을 추가하는 방�
 
 `plugins/todo-list-common/src/permissions.ts` 파일을 열어 첫 번째 권한을 추가한다.
 
-```ts title="plugins/todo-list-common/src/permissions.ts"
+```ts title="plugins/todo-list-common/src/permissions.ts" ins={6-8,12} del={3-5,11}
 import { createPermission } from '@backstage/plugin-permission-common';
 
-/* highlight-remove-start */
 export const tempExamplePermission = createPermission({
   name: 'temp.example.noop',
   attributes: {},
-/* highlight-remove-end */
-/* highlight-add-start */
 export const todoListCreatePermission = createPermission({
   name: 'todo.list.create',
   attributes: { action: 'create' },
-/* highlight-add-end */
 });
 
-/* highlight-remove-next-line */
 export const todoListPermissions = [tempExamplePermission];
-/* highlight-add-next-line */
 export const todoListPermissions = [todoListCreatePermission];
 ```
 
@@ -53,30 +47,23 @@ $ yarn workspace @internal/plugin-todo-list-backend \
 
 `plugins/todo-list-backend/src/service/router.ts`를 수정한다.
 
-```ts title="plugins/todo-list-backend/src/service/router.ts"
-/* highlight-remove-start */
+```ts title="plugins/todo-list-backend/src/service/router.ts" ins={3-5,10,17,36-46} del={1-2,16}
 import { InputError } from '@backstage/errors';
 import { LoggerService, HttpAuthService } from '@backstage/backend-plugin-api';
-/* highlight-remove-end */
-/* highlight-add-start */
 import { InputError, NotAllowedError } from '@backstage/errors';
 import { LoggerService, HttpAuthService, PermissionsService } from '@backstage/backend-plugin-api';
 import { AuthorizeResult } from '@backstage/plugin-permission-common';
-/* highlight-add-end */
 
 export interface RouterOptions {
   logger: LoggerService;
   httpAuth: HttpAuthService;
-  /* highlight-add-next-line */
   permissions: PermissionsService;
 }
 
 export async function createRouter(
   options: RouterOptions,
 ): Promise<express.Router> {
-  /* highlight-remove-next-line */
   const { logger, httpAuth } = options;
-  /* highlight-add-next-line */
   const { logger, httpAuth, permissions } = options;
 
   const router = Router();
@@ -96,7 +83,6 @@ export async function createRouter(
 
     const user = await identity.getIdentity({ request: req });
     author = user?.identity.userEntityRef;
-    /* highlight-add-start */
     const credentials = await httpAuth.credentials(req, { allow: ['user'] });
     const decision = (
       await permissions.authorize(
@@ -108,7 +94,6 @@ export async function createRouter(
     if (decision.result === AuthorizeResult.DENY) {
       throw new NotAllowedError('Unauthorized');
     }
-    /* highlight-add-end */
 
     if (!isTodoCreateRequest(req.body)) {
       throw new InputError('Invalid payload');
@@ -123,10 +108,9 @@ export async function createRouter(
 
 `plugins/todo-list-backend/src/plugin.ts`에서 `permissions` 서비스를 전달하고 새 권한을 플러그인에 등록한다.
 
-```ts title="plugins/todo-list-backend/src/plugin.ts"
+```ts title="plugins/todo-list-backend/src/plugin.ts" ins={3,13-14,17-18,24} del={16}
 import { coreServices, createBackendPlugin } from '@backstage/backend-plugin-api';
 import { createRouter } from './service/router';
-/* highlight-add-next-line */
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
 
 export const exampleTodoListPlugin = createBackendPlugin({
@@ -137,23 +121,17 @@ export const exampleTodoListPlugin = createBackendPlugin({
         logger: coreServices.logger,
         httpAuth: coreServices.httpAuth,
         httpRouter: coreServices.httpRouter,
-        /* highlight-add-next-line */
         permissions: coreServices.permissions,
-        /* highlight-add-next-line */
         permissionsRegistry: coreServices.permissionsRegistry,
       },
-      /* highlight-remove-next-line */
       async init({ logger, httpAuth, httpRouter }) {
-      /* highlight-add-next-line */
       async init({ httpAuth, logger, httpRouter, permissions, permissionsRegistry }) {
-        /* highlight-add-next-line */
         permissionsRegistry.addPermissions([todoListCreatePermission]);
 
         httpRouter.use(
           await createRouter({
             logger,
             httpAuth,
-            /* highlight-add-next-line */
             permissions,
           }),
         );
@@ -173,10 +151,9 @@ export const exampleTodoListPlugin = createBackendPlugin({
 
 위 로직을 테스트하려면 Backstage 인스턴스의 통합 담당자가 권한 정책을 바꿔, 새로 만든 권한에 `DENY`를 반환하게 해야 한다. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
-```ts
+```ts ins={3,11,18-22}
 import {
   PolicyDecision,
-  /* highlight-add-next-line */
   isPermission,
   AuthorizeResult,
 } from '@backstage/plugin-permission-common';
@@ -185,7 +162,6 @@ import {
   PolicyQuery,
   PolicyQueryUser,
 } from '@backstage/plugin-permission-node';
-/* highlight-add-next-line */
 import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
 
 export class CustomPolicy implements PermissionPolicy {
@@ -193,13 +169,11 @@ export class CustomPolicy implements PermissionPolicy {
     request: PolicyQuery,
     _user?: PolicyQueryUser,
   ): Promise<PolicyDecision> {
-    /* highlight-add-start */
     if (isPermission(request.permission, todoListCreatePermission)) {
       return {
         result: AuthorizeResult.DENY,
       };
     }
-    /* highlight-add-end */
 
     return {
       result: AuthorizeResult.ALLOW,
@@ -212,12 +186,10 @@ export class CustomPolicy implements PermissionPolicy {
 
 넘어가기 전에 결과를 다시 `ALLOW`로 되돌리자.
 
-```ts
+```ts ins={4} del={3}
 if (isPermission(request.permission, todoListCreatePermission)) {
   return {
-    /* highlight-remove-next-line */
     result: AuthorizeResult.DENY,
-    /* highlight-add-next-line */
     result: AuthorizeResult.ALLOW,
   };
 }
@@ -227,7 +199,7 @@ if (isPermission(request.permission, todoListCreatePermission)) {
 
 `plugins/todo-list-backend/src/service/router.test.ts`를 정리한다.
 
-```ts title="plugins/todo-list-backend/src/service/router.test.ts"
+```ts title="plugins/todo-list-backend/src/service/router.test.ts" ins={14}
 import express from 'express';
 import request from 'supertest';
 
@@ -241,7 +213,6 @@ describe('createRouter', () => {
     const router = await createRouter({
       logger: mockServices.logger.mock(),
       httpAuth: mockServices.httpAuth.mock(),
-      /* highlight-add-next-line */
       permissions: mockServices.permissions.mock(),
     });
     app = express().use(router);

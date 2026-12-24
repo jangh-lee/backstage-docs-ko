@@ -7,13 +7,14 @@ const { entry } = Astro.locals.starlightRoute
 const PREFIX = 'src/content/docs/docs/'
 const rel = entry.filePath?.startsWith(PREFIX) ? entry.filePath.slice(PREFIX.length) : undefined
 // 대응표가 있으면 대응표의 원문 주소를, 없으면 같은 경로를 쓴다.
+const doc = docMap?.docs.find((d: { file: string }) => d.file === rel)
 const originPath = !rel
   ? undefined
   : docMap
-    ? docMap.docs.find((d: { file: string }) => d.file === rel)?.origin
+    ? doc?.origin
     : `/${entry.id.replace(/\/index$/, '').replace(/\/$/, '')}/`
 const original = originPath && `${upstream.origin}${originPath}`
-const source = `${upstream.repo}/blob/${upstream.commit}/${upstream.docsPath}/${rel}`
+const source = `${upstream.repo}/blob/${upstream.commit}/${upstream.docsPath}/${doc?.source ?? rel}`
 ---
 
 <Default />

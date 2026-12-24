@@ -102,14 +102,13 @@ Backstage 프론트엔드처럼 Backstage 백엔드에도 플러그인 시스템
 
 예를 들어 `frobs-aggregator`라는 새 백엔드 플러그인을 만들었다면 다음과 같이 새 라우트를 추가할 수 있다.
 
-```tsx title="plugins/frobs-aggregator-backend/src/router.ts"
+```tsx title="plugins/frobs-aggregator-backend/src/router.ts" ins={7-16}
 import Router from 'express-promise-router';
 
 export async function createRouter() {
   const router = Router();
   router.use(express.json());
 
-  /* highlight-add-start */
   router.get('/summary', async (req, res) => {
     const agg = await Promise.all([
       fetch('https://api.frobsco.com/v1/list'),
@@ -120,13 +119,12 @@ export async function createRouter() {
     });
     res.status(200).json(agg);
   });
-  /* highlight-add-end */
 }
 ```
 
 그러면 프론트엔드 플러그인에서 다음과 같이 데이터를 가져올 수 있다.
 
-```tsx title="plugins/frobs-aggregator/src/components/FrobsAggregator.tsx"
+```tsx title="plugins/frobs-aggregator/src/components/FrobsAggregator.tsx" {13-14}
 import {
   useApi,
   discoveryApiRef,
@@ -139,9 +137,7 @@ function FrobsAggregator() {
   const discoveryApi = useApi(discoveryApiRef);
 
   const [{ status, result, error }, { execute }] = useAsync(async () => {
-    // highlight-next-line
     const baseUrl = await discoveryApi.getBaseUrl('frobs-aggregator');
-    // highlight-next-line
     const response = await fetchApi.fetch(`${baseUrl}/summary`);
     return response.json();
   });

@@ -88,13 +88,11 @@ backend start` 명령으로 로컬에서 실행하면 로그가 올라가는 것
 실제 기능이 하나도 없는 빈 서비스다. `Ctrl+C`로 멈추고 플러그인을 다시
 넣어 보자.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2,5}
 import { createBackend } from '@backstage/backend-defaults';
-/* highlight-add-next-line */
 import { legacyPlugin } from '@backstage/backend-common';
 
 const backend = createBackend();
-/* highlight-add-next-line */
 backend.add(legacyPlugin('todo', import('./plugins/todo')));
 backend.start();
 ```
@@ -119,19 +117,15 @@ backend.start();
 추가했을 때 이런 일이 생긴다. 이런 경우에도 방법이 있다. 사용자 정의
 `legacyPlugin` 함수를 만들면 된다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={3-7,9-26} del={2}
 import { createBackend } from '@backstage/backend-defaults';
-/* highlight-remove-next-line */
 import { legacyPlugin } from '@backstage/backend-common';
-/* highlight-add-start */
 import {
   makeLegacyPlugin,
   loggerToWinstonLogger,
 } from '@backstage/backend-common';
 import { coreServices } from '@backstage/backend-plugin-api';
-/* highlight-add-end */
 
-/* highlight-add-start */
 const legacyPlugin = makeLegacyPlugin(
   {
     cache: coreServices.cache,
@@ -150,7 +144,6 @@ const legacyPlugin = makeLegacyPlugin(
     logger: log => loggerToWinstonLogger(log),
   },
 );
-/* highlight-add-end */
 
 const backend = createBackend();
 backend.add(legacyPlugin('todo', import('./plugins/todo')));
@@ -172,14 +165,12 @@ backend.start();
 이 예제에서는 추가한 환경 필드 이름이 `example`이고, 만든 참조 이름이
 `exampleServiceRef`라고 가정한다.
 
-```ts title="packages/backend/src/index.ts"
-/* highlight-add-next-line */
+```ts title="packages/backend/src/index.ts" ins={1,6}
 import { exampleServiceRef } from '<somewhere>'; // 정의가 다른 곳에 있는 경우
 
 const legacyPlugin = makeLegacyPlugin(
   {
     // ... 위의 코어 서비스는 여전히 여기에 둔다
-    /* highlight-add-next-line */
     example: exampleServiceRef,
   },
   {
@@ -240,9 +231,8 @@ const legacyPlugin = makeLegacyPlugin(
 백엔드에서 프론트엔드를 제공하는 app 백엔드 플러그인은 새 형태로 간단히
 사용할 수 있다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 const backend = createBackend();
-/* highlight-add-next-line */
 backend.add(import('@backstage/plugin-app-backend'));
 ```
 
@@ -255,14 +245,12 @@ backend.add(import('@backstage/plugin-app-backend'));
 
 카탈로그 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-5}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend'));
 backend.add(
   import('@backstage/plugin-catalog-backend-module-scaffolder-entity-model'),
 );
-/* highlight-add-end */
 ```
 
 이렇게 하면 카탈로그용 스캐폴더(Scaffolder) 모듈도 함께 설치되어 `Template` `kind`를
@@ -280,27 +268,23 @@ backend.add(
 
 `AwsS3EntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-aws` 모듈에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-aws'));
-/* highlight-add-end */
 ```
 
 코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
 `app-config.yaml`의 나머지 AWS 설정은 그대로다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={6-8}
 catalog:
   providers:
     awsS3:
       yourProviderId:
         # ...
-        /* highlight-add-start */
         schedule:
           frequency: PT1H
           timeout: PT50M
-        /* highlight-add-end */
 ```
 
 #### Azure DevOps
@@ -309,27 +293,23 @@ catalog:
 
 `AzureDevOpsEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-azure` 모듈에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-azure'));
-/* highlight-add-end */
 ```
 
 코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
 `app-config.yaml`의 나머지 Azure DevOps 설정은 그대로다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={6-8}
 catalog:
   providers:
     azureDevOps:
       yourProviderId:
         # ...
-        /* highlight-add-start */
         schedule:
           frequency: PT1H
           timeout: PT50M
-        /* highlight-add-end */
 ```
 
 #### Open API
@@ -343,65 +323,55 @@ catalog:
 
 `BitbucketCloudEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-bitbucket-cloud`에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-bitbucket-cloud'));
-/* highlight-add-end */
 ```
 
 코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
 `app-config.yaml`의 나머지 Bitbucket Cloud 설정은 그대로다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={6-8}
 catalog:
   providers:
     bitbucketCloud:
       yourProviderId:
         # ...
-        /* highlight-add-start */
         schedule:
           frequency: PT30M
           timeout: PT3M
-        /* highlight-add-end */
 ```
 
 `BitbucketServerEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-bitbucket-server`에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-4}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(
   import('@backstage/plugin-catalog-backend-module-bitbucket-server'),
 );
-/* highlight-add-end */
 ```
 
 코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
 `app-config.yaml`의 나머지 Bitbucket Server 설정은 그대로다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={6-8}
 catalog:
   providers:
     bitbucketServer:
       yourProviderId:
         # ...
-        /* highlight-add-start */
         schedule:
           frequency: PT30M
           timeout: PT3M
-        /* highlight-add-end */
 ```
 
 #### Google Cloud Platform
 
 `GkeEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-gcp`에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-gcp'));
-/* highlight-add-end */
 ```
 
 app-config.yaml의 설정은 그대로다.
@@ -410,27 +380,23 @@ app-config.yaml의 설정은 그대로다.
 
 `GerritEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-gerrit`에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-gerrit'));
-/* highlight-add-end */
 ```
 
 코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
 `app-config.yaml`의 나머지 Gerrit 설정은 그대로다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={6-8}
 catalog:
   providers:
     gerrit:
       yourProviderId:
         # ...
-        /* highlight-add-start */
         schedule:
           frequency: PT30M
           timeout: PT3M
-        /* highlight-add-end */
 ```
 
 #### GitHub
@@ -439,36 +405,30 @@ catalog:
 
 `GithubEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-github`에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-github'));
-/* highlight-add-end */
 ```
 
 코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
 `app-config.yaml`의 나머지 GitHub 설정은 그대로다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={6-8}
 catalog:
   providers:
     github:
       yourProviderId:
         # ...
-        /* highlight-add-start */
         schedule:
           frequency: PT30M
           timeout: PT3M
-        /* highlight-add-end */
 ```
 
 `GithubMultiOrgEntityProvider`나 `GithubOrgEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-github-org`에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-github-org'));
-/* highlight-add-end */
 ```
 
 ##### GithubOrgEntityProvider
@@ -493,9 +453,8 @@ builder.addEntityProvider(
 
 이제 이 값은 설정으로 지정해야 한다. 위에서 정의한 옵션은 이제 아래처럼 `app-config.yaml`에 지정한다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={2-9}
 catalog:
-  /* highlight-add-start */
   providers:
     githubOrg:
       - id: production
@@ -504,7 +463,6 @@ catalog:
         schedule:
           frequency: PT30M
           timeout: PT15M
-          /* highlight-add-end */
 ```
 
 ##### GithubMultiOrgEntityProvider
@@ -532,9 +490,8 @@ builder.addEntityProvider(
 
 이제 이 값은 설정으로 지정해야 한다. 위에서 정의한 옵션은 이제 아래처럼 `app-config.yaml`에 지정한다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={2-9}
 catalog:
-  /* highlight-add-start */
   providers:
     githubOrg:
       - id: production
@@ -543,12 +500,11 @@ catalog:
         schedule:
           frequency: PT30M
           timeout: PT15M
-          /* highlight-add-end */
 ```
 
 트랜스포머를 제공하고 있었다면 `githubOrgEntityProviderTransformsExtensionPoint`를 확장해 설정할 수 있다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={11-12,15-16}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import { githubOrgEntityProviderTransformsExtensionPoint } from '@backstage/plugin-catalog-backend-module-github-org';
 
@@ -559,16 +515,12 @@ backend.add(
     register(env) {
       env.registerInit({
         deps: {
-          /* highlight-add-start */
           githubOrgTransformers:
             githubOrgEntityProviderTransformsExtensionPoint,
-          /* highlight-add-end */
         },
         async init({ githubOrgTransformers }) {
-          /* highlight-add-start */
           githubOrgTransformers.setUserTransformer(myUserTransformer);
           githubOrgTransformers.setTeamTransformer(myTeamTransformer);
-          /* highlight-add-end */
         },
       });
     },
@@ -582,31 +534,27 @@ backend.add(
 
 `MicrosoftGraphOrgEntityProvider`를 새 백엔드 시스템으로 마이그레이션하려면 `@backstage/plugin-catalog-backend-module-msgraph`에 대한 참조를 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-msgraph'));
-/* highlight-add-end */
 ```
 
 코드에서 `schedule`을 지정하고 있었다면 이제 설정으로 지정해야 한다.
 `app-config.yaml`의 나머지 Microsoft Graph 설정은 그대로다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={5-7}
 catalog:
   providers:
     microsoftGraphOrg:
       provider:
-        /* highlight-add-start */
         schedule:
           frequency: PT4H
           timeout: PT30M
-        /* highlight-add-end */
 ```
 
 트랜스포머를 제공하고 있었다면 `microsoftGraphOrgEntityProviderTransformExtensionPoint`를 확장해 설정할 수 있다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={11-12,15-19}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import { microsoftGraphOrgEntityProviderTransformExtensionPoint } from '@backstage/plugin-catalog-backend-module-msgraph/alpha';
 
@@ -617,19 +565,15 @@ backend.add(
     register(env) {
       env.registerInit({
         deps: {
-          /* highlight-add-start */
           microsoftGraphTransformers:
             microsoftGraphOrgEntityProviderTransformExtensionPoint,
-          /* highlight-add-end */
         },
         async init({ microsoftGraphTransformers }) {
-          /* highlight-add-start */
           microsoftGraphTransformers.setUserTransformer(myUserTransformer);
           microsoftGraphTransformers.setGroupTransformer(myGroupTransformer);
           microsoftGraphTransformers.setOrganizationTransformer(
             myOrganizationTransformer,
           );
-          /* highlight-add-end */
         },
       });
     },
@@ -645,13 +589,10 @@ backend.add(
 메커니즘을 사용한다. 이를 위해 알맞은 익스텐션 포인트에 의존하고 그와 상호 작용하는
 전용 [모듈](../architecture/06-modules.md)을 직접 만든다.
 
-```ts title="packages/backend/src/index.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/index.ts" ins={1-2,4-21,28}
 import { catalogProcessingExtensionPoint } from '@backstage/plugin-catalog-node';
 import { createBackendModule } from '@backstage/backend-plugin-api';
-/* highlight-add-end */
 
-/* highlight-add-start */
 const catalogModuleCustomExtensions = createBackendModule({
   pluginId: 'catalog', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
@@ -670,14 +611,12 @@ const catalogModuleCustomExtensions = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 
 const backend = createBackend();
 backend.add(import('@backstage/plugin-catalog-backend'));
 backend.add(
   import('@backstage/plugin-catalog-backend-module-scaffolder-entity-model'),
 );
-/* highlight-add-next-line */
 backend.add(catalogModuleCustomExtensions);
 ```
 
@@ -698,9 +637,8 @@ yarn --cwd packages/backend add @backstage/plugin-catalog-node
 
 Events 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 const backend = createBackend();
-/* highlight-add-next-line */
 backend.add(import('@backstage/plugin-events-backend'));
 ```
 
@@ -711,14 +649,11 @@ backend.add(import('@backstage/plugin-events-backend'));
 메커니즘을 사용한다. 이를 위해 알맞은 익스텐션 포인트에 의존하고 그와 상호 작용하는
 전용 [모듈](../architecture/06-modules.md)을 직접 만든다.
 
-```ts title="packages/backend/src/index.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/index.ts" ins={1-3,5-23,25-40,44-45}
 import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { eventsExtensionPoint } from '@backstage/plugin-events-node/alpha';
 import { createBackendModule } from '@backstage/backend-plugin-api';
-/* highlight-add-end */
 
-/* highlight-add-start */
 const eventsModuleCustomExtensions = createBackendModule({
   pluginId: 'events', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
@@ -738,9 +673,7 @@ const eventsModuleCustomExtensions = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 
-/* highlight-add-start */
 const otherPluginModuleCustomExtensions = createBackendModule({
   pluginId: 'other-plugin', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
@@ -757,13 +690,10 @@ const otherPluginModuleCustomExtensions = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 
 const backend = createBackend();
 backend.add(import('@backstage/plugin-events-backend'));
-/* highlight-add-next-line */
 backend.add(eventsModuleCustomExtensions);
-/* highlight-add-next-line */
 backend.add(otherPluginModuleCustomExtensions);
 ```
 
@@ -776,20 +706,18 @@ backend.add(otherPluginModuleCustomExtensions);
 
 스캐폴더 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 const backend = createBackend();
-/* highlight-add-next-line */
 backend.add(import('@backstage/plugin-scaffolder-backend'));
 ```
 
 새 백엔드 시스템 버전의 스캐폴더 플러그인에서는 프로바이더별 액션을 모두 따로 설치해야 한다.
 예를 들어 GitHub 액션은 이제 `@backstage/plugin-scaffolder-backend-module-github` 패키지에 모여 있다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={4}
 const backend = createBackend();
 backend.add(import('@backstage/plugin-scaffolder-backend'));
 
-/* highlight-add-next-line */
 backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
 ```
 
@@ -809,13 +737,10 @@ yarn --cwd packages/backend add @backstage/plugin-scaffolder-backend-module-gith
 메커니즘을 사용한다. 이를 위해 알맞은 익스텐션 포인트에 의존하고 그와 상호 작용하는
 전용 [모듈](../architecture/06-modules.md)을 직접 만든다.
 
-```ts title="packages/backend/src/index.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/index.ts" ins={1-2,4-20,24}
 import { scaffolderActionsExtensionPoint } from '@backstage/plugin-scaffolder-node/alpha';
 import { createBackendModule } from '@backstage/backend-plugin-api';
-/* highlight-add-end */
 
-/* highlight-add-start */
 const scaffolderModuleCustomExtensions = createBackendModule({
   pluginId: 'scaffolder', // 모듈이 대상으로 삼는 플러그인 이름
   moduleId: 'custom-extensions',
@@ -833,11 +758,9 @@ const scaffolderModuleCustomExtensions = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 
 const backend = createBackend();
 backend.add(import('@backstage/plugin-scaffolder-backend'));
-/* highlight-add-next-line */
 backend.add(scaffolderModuleCustomExtensions);
 ```
 
@@ -858,12 +781,10 @@ yarn --cwd packages/backend add @backstage/plugin-scaffolder-node
 
 Microsoft 프로바이더를 쓰는 인증 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-microsoft-provider'));
-/* highlight-add-end */
 ```
 
 추가로 설정에 리졸버를 넣어야 한다. 예는 다음과 같다.
@@ -901,12 +822,10 @@ auth:
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-atlassian-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -917,12 +836,10 @@ backend.add(import('@backstage/plugin-auth-backend-module-atlassian-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-gcp-iap-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -933,12 +850,10 @@ backend.add(import('@backstage/plugin-auth-backend-module-gcp-iap-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -949,12 +864,10 @@ backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-gitlab-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -965,12 +878,10 @@ backend.add(import('@backstage/plugin-auth-backend-module-gitlab-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-google-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -981,12 +892,10 @@ backend.add(import('@backstage/plugin-auth-backend-module-google-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-microsoft-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -997,12 +906,10 @@ backend.add(import('@backstage/plugin-auth-backend-module-microsoft-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-oauth2-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -1013,14 +920,12 @@ backend.add(import('@backstage/plugin-auth-backend-module-oauth2-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-5}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(
   import('@backstage/plugin-auth-backend-module-oauth2-proxy-provider'),
 );
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -1031,12 +936,10 @@ backend.add(
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-okta-provider'));
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -1047,26 +950,22 @@ backend.add(import('@backstage/plugin-auth-backend-module-okta-provider'));
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-3}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-pinniped-provider'));
-/* highlight-add-end */
 ```
 
 ##### VMware Cloud
 
 설정:
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-5}
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(
   import('@backstage/plugin-auth-backend-module-vmware-cloud-provider'),
 );
-/* highlight-add-end */
 ```
 
 추가 리졸버:
@@ -1077,8 +976,7 @@ backend.add(
 
 공통 리졸버나 사용하는 인증 모듈에 포함된 리졸버로는 요구 사항을 충족하지 못할 수도 있다. 이럴 때는 사용자 정의 리졸버를 만들어야 한다. 인증 프로바이더 모듈을 가져오는 두 번째 import 대신 직접 만든 모듈을 제공한다.
 
-```ts title="packages/backend/src/index.ts"
-/* highlight-add-start */
+```ts title="packages/backend/src/index.ts" ins={1-20,23-24}
 export const authModuleGoogleProvider = createBackendModule({
   pluginId: 'auth',
   moduleId: 'googleProvider',
@@ -1099,29 +997,23 @@ export const authModuleGoogleProvider = createBackendModule({
     });
   },
 });
-/* highlight-add-end */
 
 const backend = createBackend();
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(authModuleGoogleProvider);
-/* highlight-add-end */
 ```
 
 #### 레거시 프로바이더 사용하기
 
 모든 인증 프로바이더가 새 백엔드 시스템을 지원하도록 리팩터링된 것은 아니다. 사용하는 인증 프로바이더 모듈이 아직 없다면 레거시 헬퍼로 백엔드 인증 플러그인을 가져와야 한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2,7} del={6}
 import { createBackend } from '@backstage/backend-defaults';
-/* highlight-add-next-line */
 import { legacyPlugin } from '@backstage/backend-common';
 import { coreServices } from '@backstage/backend-plugin-api';
 
 const backend = createBackend();
-/* highlight-remove-next-line */
 backend.add(import('@backstage/plugin-auth-backend'));
-/* highlight-add-next-line */
 backend.add(legacyPlugin('auth', import('./plugins/auth')));
 
 backend.start();
@@ -1133,14 +1025,12 @@ backend.start();
 
 검색 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
-/* highlight-add-end */
 ```
 
 :::note
@@ -1157,30 +1047,26 @@ backend.add(import('@backstage/plugin-search-backend'));
 
 Postgres 검색 엔진을 쓰는 검색 플러그인 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5-6}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
 backend.add(import('@backstage/plugin-search-backend-module-pg'));
-/* highlight-add-end */
 ```
 
 ##### Elasticsearch
 
 Elasticsearch 검색 엔진을 쓰는 검색 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5-6}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
 backend.add(import('@backstage/plugin-search-backend-module-elasticsearch'));
-/* highlight-add-end */
 ```
 
 #### 검색 콜레이터
@@ -1191,47 +1077,41 @@ backend.add(import('@backstage/plugin-search-backend-module-elasticsearch'));
 
 카탈로그 콜레이터를 쓰는 검색 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5-6}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
 backend.add(import('@backstage/plugin-search-backend-module-catalog'));
-/* highlight-add-end */
 ```
 
 ##### TechDocs
 
 TechDocs 콜레이터를 쓰는 검색 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5-6}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend'));
 backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
-/* highlight-add-end */
 ```
 
 ### 권한 플러그인
 
 권한 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5-8}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-permission-backend'));
 backend.add(
   import('@backstage/plugin-permission-backend-module-allow-all-policy'),
 );
-/* highlight-add-end */
 ```
 
 :::note
@@ -1244,7 +1124,7 @@ backend.add(
 
 직접 만든 권한 정책을 추가하려면 다음과 같이 한다.
 
-```ts
+```ts ins={43-44}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import {
   PolicyDecision,
@@ -1287,36 +1167,30 @@ const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-permission-backend'));
 backend.add(customPermissionBackendModule);
-/* highlight-add-end */
 ```
 
 ### TechDocs 플러그인
 
 TechDocs 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-techdocs-backend'));
-/* highlight-add-end */
 ```
 
 ### 쿠버네티스 플러그인
 
 쿠버네티스 플러그인의 기본 설치는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-kubernetes-backend'));
-/* highlight-add-end */
 ```

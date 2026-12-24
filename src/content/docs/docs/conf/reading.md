@@ -126,7 +126,7 @@ API처럼 인스턴스화하지 않고 앱 자체가 제공하기 때문이다. 
 
 백엔드 시스템에서 플러그인은 의존성으로 설정에 직접 접근할 수 있다. 다음과 같이 설정에 접근한다.
 
-```ts title="plugins/your-plugin-backend/src/plugin.ts"
+```ts title="plugins/your-plugin-backend/src/plugin.ts" {8,13,15}
 export const yourPlugin = createBackendPlugin({
   pluginId: 'yourPlugin',
   register(env) {
@@ -134,16 +134,13 @@ export const yourPlugin = createBackendPlugin({
       deps: {
         httpRouter: coreServices.httpRouter,
         logger: coreServices.logger,
-        // highlight-next-line
         config: coreServices.rootConfig,
       },
       async init({
         httpRouter,
         logger,
-        // highlight-next-line
         config,
       }) {
-        // highlight-next-line
         console.log(config.getOptionalString('backend.test.property'));
       },
     });

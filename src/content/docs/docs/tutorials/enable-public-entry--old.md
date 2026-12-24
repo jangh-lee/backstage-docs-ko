@@ -34,7 +34,7 @@ Backstage 앱 번들은 두 개의 코드 진입점으로 나뉜다.
 
 2. 이 파일은 애플리케이션의 공개 진입점이며, 인증되지 않은 사용자에게 보여 줄 내용만 담아야 한다.
 
-   ```tsx title="in packages/app/src/index-public-experimental.tsx"
+   ```tsx title="packages/app/src/index-public-experimental.tsx"
    import ReactDOM from 'react-dom/client';
    import { createApp } from '@backstage/app-defaults';
    import { AppRouter } from '@backstage/core-app-api';

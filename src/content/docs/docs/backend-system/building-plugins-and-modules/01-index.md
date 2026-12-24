@@ -8,7 +8,7 @@ sidebar:
 
 이 절에서는 백엔드 [플러그인](../architecture/04-plugins.md)과
 [모듈](../architecture/06-modules.md)을 직접 만드는 방법을 다룬다. 둘을 묶어
-백엔드 _기능_이라고 부르기도 하며, 도입 조직이 자신의
+백엔드 <em>기능</em>이라고 부르기도 하며, 도입 조직이 자신의
 [백엔드](../architecture/02-backends.md)에 추가하는 구성 요소다.
 
 ## 새 플러그인 만들기

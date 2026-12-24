@@ -7,14 +7,11 @@ description: Backstage 플러그인에서 페이지네이션된 데이터에 대
 
 한 가지 방법은 배치 기능으로 모든 todo를 인가한 다음, 결정이 `ALLOW`인 항목만 반환하는 것이다.
 
-```ts
+```ts ins={2,5-17} del={4}
 router.get('/todos', async (req, res) => {
-  /* highlight-add-next-line */
   const credentials = await httpAuth.credentials(req, { allow: ['user'] });
 
-  /* highlight-remove-next-line */
   res.json(getAll());
-  /* highlight-add-start */
   const items = getAll();
   const decisions = await permissions.authorize(
     items.map(({ id }) => ({
@@ -28,7 +25,6 @@ router.get('/todos', async (req, res) => {
     decision => decision.result === AuthorizeResult.ALLOW,
   );
   res.json(filteredItems);
-  /* highlight-add-end */
 });
 ```
 
@@ -46,7 +42,7 @@ router.get('/todos', async (req, res) => {
 
 플러그인에 권한을 하나 더 추가한다.
 
-```ts title="plugins/todo-list-backend/src/service/permissions.ts"
+```ts title="plugins/todo-list-backend/src/service/permissions.ts" ins={16-20,25}
 import { createPermission } from '@backstage/plugin-permission-common';
 
 export const TODO_LIST_RESOURCE_TYPE = 'todo-item';
@@ -62,20 +58,16 @@ export const todoListUpdatePermission = createPermission({
   resourceType: TODO_LIST_RESOURCE_TYPE,
 });
 
-/* highlight-add-start */
 export const todoListReadPermission = createPermission({
   name: 'todos.list.read',
   attributes: { action: 'read' },
   resourceType: TODO_LIST_RESOURCE_TYPE,
 });
-/* highlight-add-end */
 
 export const todoListPermissions = [
   todoListCreatePermission,
   todoListUpdatePermission,
-  /* highlight-add-start */
   todoListReadPermission,
-  /* highlight-add-end */
 ];
 ```
 
@@ -83,12 +75,11 @@ export const todoListPermissions = [
 
 평소처럼 새 권한을 포함하도록 권한 통합을 먼저 수정한다.
 
-```ts title="plugins/todo-list-backend/src/plugin.ts"
+```ts title="plugins/todo-list-backend/src/plugin.ts" ins={5,13} del={12}
 import {
   TODO_LIST_RESOURCE_TYPE,
   todoListCreatePermission,
   todoListUpdatePermission,
-  /* highlight-add-next-line */
   todoListReadPermission,
 } from '@internal/plugin-todo-list-common';
 
@@ -96,9 +87,7 @@ import {
 
 permissionsRegistry.addResourceType({
   resourceRef: todoListPermissionResourceRef,
-  /* highlight-remove-next-line */
   permissions: [todoListCreatePermission, todoListUpdatePermission],
-  /* highlight-add-next-line */
   permissions: [
     todoListCreatePermission,
     todoListUpdatePermission,
@@ -113,37 +102,27 @@ permissionsRegistry.addResourceType({
 
 지금까지는 결과를 반환하기 전에 조건부 결정을 평가하는 `PermissionsService.authorize` 메서드만 썼다. 이 단계에서는 플러그인 안에서 조건부 결정을 평가하려 하므로 `PermissionsService.authorizeConditional`을 대신 쓴다.
 
-```ts title="plugins/todo-list-backend/src/service/router.ts"
-/* highlight-add-start */
+```ts title="plugins/todo-list-backend/src/service/router.ts" ins={1-4,6-7,11,16-18,21-39} del={5,20,40}
 import {
   createConditionTransformer,
   ConditionTransformer,
 } from '@backstage/plugin-permission-node';
-/* highlight-add-end */
-/* highlight-remove-next-line */
 import { add, getAll, getTodo, update } from './todos';
-/* highlight-add-next-line */
 import { add, getAll, getTodo, TodoFilter, update } from './todos';
-/* highlight-add-next-line */
 import { todoListPermissionResourceRef } from './rules';
 import {
   todoListCreatePermission,
   todoListUpdatePermission,
-  /* highlight-add-next-line */
   todoListReadPermission,
 } from '@internal/plugin-todo-list-common';
 
 // ...
 
-/* highlight-add-start */
 const transformConditions = createConditionTransformer(
   permissionsRegistry.getPermissionRuleset(todoListPermissionResourceRef)
 );
-/* highlight-add-end */
 
-/* highlight-remove-next-line */
 router.get('/todos', async (_req, res) => {
-/* highlight-add-start */
 router.get('/todos', async (req, res) => {
   const credentials = await httpAuth.credentials(req, { allow: ['user'] });
 
@@ -163,8 +142,6 @@ router.get('/todos', async (req, res) => {
   } else {
     res.json(getAll());
   }
-/* highlight-add-end */
-  /* highlight-remove-next-line */
   res.json(getAll());
 });
 ```
@@ -177,7 +154,7 @@ router.get('/todos', async (req, res) => {
 
 `todoListReadPermission` 권한을 받을 때마다 조건부 결과를 반환하도록 권한 정책을 수정한다. 이 경우 `todoListUpdatePermission`에 반환한 결정을 재사용할 수 있다. [시작하기](../getting-started.md) 단계에서 만든 권한 정책 모듈의 `CustomPolicy` 클래스를 수정한다.
 
-```ts
+```ts ins={15,36-39} del={35}
 import {
   AuthorizeResult,
   PolicyDecision,
@@ -192,7 +169,6 @@ import { UserInfoService } from '@backstage/backend-plugin-api';
 import {
   todoListCreatePermission,
   todoListUpdatePermission,
-  /* highlight-add-next-line */
   todoListReadPermission,
 } from '@internal/plugin-todo-list-common';
 import {
@@ -213,14 +189,11 @@ export class CustomPolicy implements PermissionPolicy {
       };
     }
 
-    /* highlight-remove-next-line */
     if (isPermission(request.permission, todoListUpdatePermission)) {
-    /* highlight-add-start */
     if (
       isPermission(request.permission, todoListUpdatePermission) ||
       isPermission(request.permission, todoListReadPermission)
     ) {
-    /* highlight-add-end */
       const userEntityRef = user
         ? (await this.userInfo.getUserInfo(user.credentials)).userEntityRef
         : '';

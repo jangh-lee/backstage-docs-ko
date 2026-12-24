@@ -7,7 +7,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 233px; height: 1px; padding-top: 475px; margin-left: 67px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: left;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <div>
                                     <font color="#ffffff" size="1">
                                         <br/>
@@ -32,7 +32,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 233px; height: 1px; padding-top: 611px; margin-left: 67px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: left;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <div>
                                     <br/>
                                 </div>
@@ -50,7 +50,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 293px; height: 1px; padding-top: 105px; margin-left: 7px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: left;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <div>
                                     <br/>
                                 </div>
@@ -70,17 +70,17 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 56px; height: 1px; padding-top: 808px; margin-left: 532px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <br/>
-                                Search
+                                검색
                                 <br/>
-                                Engine
+                                엔진
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="560" y="811" fill="#ffffff" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Search...
+                    검색 API
                 </text>
             </switch>
         </g>
@@ -91,13 +91,13 @@
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 10px; margin-left: 160px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: nowrap;">
-                                App Package: &lt;Route path="/search" element={&lt;... /&gt;} /&gt;
+                                앱 패키지: &lt;Route path="/search" element={&lt;... /&gt;} /&gt;
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="160" y="14" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    App Package: &lt;Route path="/search" element={&lt;... /&gt;}...
+                    앱 패키지: &lt;Route path="/search" element={&lt;... /&gt;}...
                 </text>
             </switch>
         </g>
@@ -145,7 +145,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 233px; height: 1px; padding-top: 309px; margin-left: 67px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: left;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <div>
                                     <font color="#ffffff" size="1">
                                         <br/>
@@ -199,13 +199,13 @@
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 870px; margin-left: 560px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: nowrap;">
-                                e.g. ElasticSearch, Postgres, Lunr, etc.
+                                예: ElasticSearch, Postgres, Lunr 등
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="560" y="874" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    e.g. ElasticSearch, Postgres, Lunr,...
+                    예: ElasticSearch, Postgres, Lunr 등
                 </text>
             </switch>
         </g>
@@ -238,7 +238,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 38px; height: 1px; padding-top: 166px; margin-left: 230px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font color="#ffffff">
                                     1 2 3
                                 </font>
@@ -259,14 +259,14 @@
                         <div data-drawio-colors="color: #FFFFFF; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: nowrap;">
                                 <span style="font-size: 7.2px ; text-align: left">
-                                    X number of search results
+                                    검색 결과 X개
                                 </span>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="123" y="84" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    X number of sear...
+                    검색 결과 X개
                 </text>
             </switch>
         </g>
@@ -277,16 +277,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 64px; height: 1px; padding-top: 284px; margin-left: 81px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <span style="color: rgb(255 , 255 , 255) ; font-size: 9px ; text-align: left">
-                                    Components
+                                    컴포넌트
                                 </span>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="113" y="288" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Components
+                    컴포넌트
                 </text>
             </switch>
         </g>
@@ -299,16 +299,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 118px; height: 1px; padding-top: 449px; margin-left: 174px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font color="#ffffff">
-                                    Search API
+                                    검색 API
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="233" y="453" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Search API
+                    검색 API
                 </text>
             </switch>
         </g>
@@ -320,16 +320,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 64px; height: 1px; padding-top: 613px; margin-left: 87px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <span style="color: rgb(255 , 255 , 255) ; font-size: 9px ; text-align: left">
-                                    Components
+                                    컴포넌트
                                 </span>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="119" y="617" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Components
+                    컴포넌트
                 </text>
             </switch>
         </g>
@@ -340,7 +340,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 49px; height: 1px; padding-top: 343px; margin-left: 641px;">
                         <div data-drawio-colors="color: #FFFFFF; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 7px">
                                     IndexBuilder
                                 </font>
@@ -362,9 +362,9 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 49px; height: 1px; padding-top: 273px; margin-left: 459px;">
                         <div data-drawio-colors="color: #FFFFFF; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 9px">
-                                    Query Service
+                                    쿼리 서비스
                                     <br/>
                                 </font>
                             </div>
@@ -372,7 +372,7 @@
                     </div>
                 </foreignObject>
                 <text x="483" y="277" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Query Se...
+                    쿼리 서비스
                 </text>
             </switch>
         </g>
@@ -382,16 +382,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 680px; margin-left: 565px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 9px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 9px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font color="#ffffff">
                                     <b>
-                                        Indexer
+                                        인덱서
                                     </b>
                                     <br/>
                                     <br/>
-                                    Manages Indices
+                                    인덱스를 관리하고
                                     <br/>
-                                    and Writes Documents to a Search Engine
+                                    검색 엔진에 문서를 기록
                                     <br/>
                                 </font>
                             </div>
@@ -399,7 +399,7 @@
                     </div>
                 </foreignObject>
                 <text x="604" y="683" fill="#5C5C5C" font-family="Helvetica" font-size="9px" text-anchor="middle">
-                    Indexer...
+                    인덱서
                 </text>
             </switch>
         </g>
@@ -412,21 +412,21 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 78px; height: 1px; padding-top: 680px; margin-left: 485px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 9px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 9px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font color="#ffffff">
                                     <b>
-                                        Query Handler
+                                        쿼리 핸들러
                                     </b>
                                     <br/>
                                     <br/>
-                                    Compiles and Executes Query Against a Search Engine
+                                    쿼리를 컴파일해 검색 엔진에서 실행
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="524" y="683" fill="#5C5C5C" font-family="Helvetica" font-size="9px" text-anchor="middle">
-                    Query Handler...
+                    쿼리 핸들러
                 </text>
             </switch>
         </g>
@@ -458,13 +458,13 @@
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 10px; margin-left: 530px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: nowrap;">
-                                Backend Package: src/plugins/search.ts
+                                백엔드 패키지: src/plugins/search.ts
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="530" y="14" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Backend Package: src/plugins/search.ts
+                    백엔드 패키지: src/plugins/search.ts
                 </text>
             </switch>
         </g>
@@ -474,7 +474,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 273px; height: 1px; padding-top: 105px; margin-left: 422px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: left;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <div>
                                     <font color="#ffffff" size="1">
                                         <br/>
@@ -493,12 +493,12 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 93px; height: 1px; padding-top: 351px; margin-left: 436px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font color="#ffffff">
                                     <font style="font-size: 8px">
-                                        Authorization
+                                        인가
                                         <br/>
-                                        (Optional)
+                                        (선택)
                                     </font>
                                     <br/>
                                 </font>
@@ -507,7 +507,7 @@
                     </div>
                 </foreignObject>
                 <text x="483" y="354" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Authorization...
+                    인가
                 </text>
             </switch>
         </g>
@@ -520,7 +520,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 118px; height: 1px; padding-top: 133px; margin-left: 566px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 IndexBuilder
                             </div>
                         </div>
@@ -537,7 +537,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 67px; height: 1px; padding-top: 43px; margin-left: 616px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 10px">
                                     SearchEngine
                                 </font>
@@ -556,16 +556,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 67px; height: 1px; padding-top: 103px; margin-left: 616px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 10px">
-                                    Collator(s)
+                                    콜레이터
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="650" y="107" fill="#ffffff" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Collator(s)
+                    콜레이터
                 </text>
             </switch>
         </g>
@@ -575,16 +575,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 67px; height: 1px; padding-top: 73px; margin-left: 616px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 10px">
-                                    Decorator(s)
+                                    데코레이터
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="650" y="77" fill="#ffffff" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Decorator(s)
+                    데코레이터
                 </text>
             </switch>
         </g>
@@ -594,16 +594,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 108px; height: 1px; padding-top: 170px; margin-left: 576px;">
                         <div data-drawio-colors="color: #FFFFFF; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 10px">
-                                    Start Schedule
+                                    스케줄 시작
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="630" y="174" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Start Schedule
+                    스케줄 시작
                 </text>
             </switch>
         </g>
@@ -613,16 +613,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 108px; height: 1px; padding-top: 170px; margin-left: 429px;">
                         <div data-drawio-colors="color: #FFFFFF; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 10px">
-                                    Create Router
+                                    라우터 생성
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="483" y="174" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Create Router
+                    라우터 생성
                 </text>
             </switch>
         </g>
@@ -632,16 +632,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 49px; height: 1px; padding-top: 284px; margin-left: 641px;">
                         <div data-drawio-colors="color: #FFFFFF; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 7px">
-                                    Scheduler
+                                    스케줄러
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="666" y="287" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Scheduler
+                    스케줄러
                 </text>
             </switch>
         </g>
@@ -658,18 +658,18 @@
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: nowrap;">
                                 <div style="text-align: left">
                                     <span style="font-size: 7.2px">
-                                        Database for
+                                        노드 간
                                     </span>
                                 </div>
                                 <span style="font-size: 7.2px">
                                     <div style="text-align: left">
                                         <span style="font-size: 7.2px">
-                                            Task Coordination
+                                            태스크 조율용
                                         </span>
                                     </div>
                                     <div style="text-align: left">
                                         <span style="font-size: 7.2px">
-                                            Among Nodes
+                                            데이터베이스
                                         </span>
                                     </div>
                                 </span>
@@ -678,7 +678,7 @@
                     </div>
                 </foreignObject>
                 <text x="600" y="323" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Database fo...
+                    노드 간
                 </text>
             </switch>
         </g>
@@ -692,15 +692,15 @@
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: nowrap;">
                                 <div style="text-align: left">
                                     <span style="font-size: 7.2px">
-                                        Install and configure the
+                                        조직에 맞는
                                         <br/>
-                                        search engine, collators,
+                                        검색 엔진,
                                         <br/>
-                                        and decorators that are
+                                        콜레이터,
                                         <br/>
-                                        appropriate for your
+                                        데코레이터를
                                         <br/>
-                                        organization!
+                                        설치하고 설정한다
                                     </span>
                                 </div>
                             </div>
@@ -708,7 +708,7 @@
                     </div>
                 </foreignObject>
                 <text x="465" y="111" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Install and con...
+                    조직에 맞는
                 </text>
             </switch>
         </g>
@@ -719,18 +719,18 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 65px; height: 1px; padding-top: 42px; margin-left: 433px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 6px">
-                                    Custom Query
+                                    사용자 정의 쿼리
                                     <br/>
-                                    Translator (Optional)
+                                    변환기(선택)
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="465" y="46" fill="#ffffff" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Custom Quer...
+                    사용자 정의 쿼리
                 </text>
             </switch>
         </g>
@@ -742,14 +742,14 @@
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: left;">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: nowrap;">
                                 <font style="font-size: 10px">
-                                    SearchEngine Implementation
+                                    SearchEngine 구현
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="486" y="633" fill="#ffffff" font-family="Helvetica" font-size="12px">
-                    SearchEngine Implementati...
+                    SearchEngine 구현
                 </text>
             </switch>
         </g>
@@ -759,7 +759,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 103px; height: 1px; padding-top: 454px; margin-left: 587px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 10px">
                                     XyzCollatorFactory
                                 </font>
@@ -781,7 +781,7 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 103px; height: 1px; padding-top: 520px; margin-left: 586px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 10px">
                                     XyzDecoratorFactory
                                 </font>
@@ -813,15 +813,15 @@
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: nowrap;">
                                 <div style="text-align: left">
                                     <span style="font-size: 7.2px">
-                                        Individual backend plugins
+                                        각 백엔드 플러그인은
                                         <br/>
-                                        define how documents are
+                                        데이터 저장소에서
                                         <br/>
-                                        retrieved from the plugin's
+                                        문서를 가져와
                                         <br/>
-                                        data store and mapped to
+                                        IndexableDocument로
                                         <br/>
-                                        an IndexableDocument.
+                                        바꾸는 방법을 정의한다
                                     </span>
                                 </div>
                             </div>
@@ -829,7 +829,7 @@
                     </div>
                 </foreignObject>
                 <text x="470" y="486" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Individual backe...
+                    각 백엔드 플러그인은
                 </text>
             </switch>
         </g>
@@ -852,11 +852,11 @@
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: nowrap;">
                                 <div>
                                     <span style="font-size: 7.2px">
-                                        Individual frontend plugins may
+                                        각 프론트엔드 플러그인은
                                         <br/>
-                                        define custom components,
+                                        검색 결과 항목 같은
                                         <br/>
-                                        e.g. custom search result items.
+                                        컴포넌트를 정의할 수 있다
                                     </span>
                                 </div>
                             </div>
@@ -864,7 +864,7 @@
                     </div>
                 </foreignObject>
                 <text x="289" y="631" fill="#FFFFFF" font-family="Helvetica" font-size="12px" text-anchor="end">
-                    Individual frontend...
+                    각 프론트엔드 플러그인은
                 </text>
             </switch>
         </g>
@@ -877,16 +877,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 65px; height: 1px; padding-top: 510px; margin-left: 203px;">
                         <div data-drawio-colors="color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(255, 255, 255); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font style="font-size: 9px">
-                                    Search Context
+                                    검색 컨텍스트
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="236" y="514" fill="#ffffff" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Search Cont...
+                    검색 컨텍스트
                 </text>
             </switch>
         </g>
@@ -926,16 +926,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 64px; height: 1px; padding-top: 447px; margin-left: 81px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <span style="color: rgb(255 , 255 , 255) ; font-size: 9px ; text-align: left">
-                                    Components
+                                    컴포넌트
                                 </span>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="113" y="451" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Components
+                    컴포넌트
                 </text>
             </switch>
         </g>
@@ -945,16 +945,16 @@
                 <foreignObject pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility" style="overflow: visible; text-align: left;">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 118px; height: 1px; padding-top: 323px; margin-left: 172px;">
                         <div data-drawio-colors="color: #5C5C5C; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; overflow-wrap: normal;">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: rgb(92, 92, 92); line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; overflow-wrap: normal;">
                                 <font color="#ffffff">
-                                    Search Client
+                                    검색 클라이언트
                                 </font>
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="231" y="327" fill="#5C5C5C" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Search Client
+                    검색 클라이언트
                 </text>
             </switch>
         </g>

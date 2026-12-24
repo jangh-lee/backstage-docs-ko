@@ -599,13 +599,12 @@ export class FoobarEntitiesProcessor implements CatalogProcessor {
 
 사용자 정의 프로세서를 쓰려면 백엔드에 모듈을 추가하고, 모듈을 카탈로그 플러그인과 통합해야 한다.
 
-```ts title="plugins/catalog-backend-module-foobar/src/index.ts"
+```ts title="plugins/catalog-backend-module-foobar/src/index.ts" ins={6}
 import {
   coreServices,
   createBackendModule,
 } from '@backstage/backend-plugin-api';
 import { catalogProcessingExtensionPoint } from '@backstage/plugin-catalog-node';
-/* highlight-add-next-line */
 import { FoobarEntitiesProcessor } from './providers';
 
 export const catalogModuleFoobarEntitiesProcessor = createBackendModule({

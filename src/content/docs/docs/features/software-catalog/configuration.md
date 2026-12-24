@@ -82,7 +82,7 @@ catalog:
 ### 사용자 정의 프로세서
 
 이미 소프트웨어를 추적하고 있는 기존 시스템에서 엔티티를 수집하려면 기존
-시스템과 Backstage 디스크립터 형식 사이를 변환하는 _사용자 정의 프로세서_를
+시스템과 Backstage 디스크립터 형식 사이를 변환하는 <em>사용자 정의 프로세서</em>를
 직접 작성할 수도 있다. 자세한 내용은
 [외부 통합](external-integrations/index.md)에 있다.
 
@@ -279,7 +279,7 @@ catalog:
 
 먼저 Backstage 애플리케이션에 events 백엔드 플러그인을 추가한다. Backstage 애플리케이션 디렉터리로 이동해 플러그인 패키지를 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-events-backend
 ```
 
@@ -295,7 +295,7 @@ backend.add(import('@backstage/plugin-events-backend'));
 
 카탈로그 logs 모듈을 설치한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-logs
 ```
 
@@ -382,7 +382,7 @@ backend.add(eventsModuleCatalogErrors);
 
 1. 백엔드에 패키지를 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-openapi
 ```
 

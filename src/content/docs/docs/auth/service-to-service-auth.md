@@ -194,7 +194,7 @@ backend:
 이 접근 방식은 app-config 키 `backend.auth.externalAccess`에 `static` 유형 항목을
 하나 이상 추가해 설정한다.
 
-```yaml title="in e.g. app-config.production.yaml"
+```yaml title="예: app-config.production.yaml"
 backend:
   auth:
     externalAccess:
@@ -236,7 +236,7 @@ Auth0 같은 서드 파티 도구로 Backstage 인스턴스에 인증하는 호�
 이 접근 방식은 app-config 키 `backend.auth.externalAccess`에 `jwks` 유형 항목을
 하나 이상 추가해 설정할 수 있다.
 
-```yaml title="in e.g. app-config.production.yaml"
+```yaml title="예: app-config.production.yaml"
 backend:
   auth:
     externalAccess:
@@ -303,7 +303,7 @@ Authorization: Bearer eyJhbG...
 각 `externalAccess` 항목에는 선택적으로 `accessRestrictions` 키를 둘 수 있으며,
 이 키는 해당 접근 방식으로 할 수 있는 일을 제한한다. 예제를 보자.
 
-```yaml title="in e.g. app-config.production.yaml"
+```yaml title="예: app-config.production.yaml"
 backend:
   auth:
     externalAccess:
@@ -462,7 +462,7 @@ const pluginTokenClaims = createServiceFactory({
 
 설정은 다음과 같다.
 
-```yaml title="in e.g. app-config.production.yaml"
+```yaml title="예: app-config.production.yaml"
 backend:
   auth:
     externalAccess:

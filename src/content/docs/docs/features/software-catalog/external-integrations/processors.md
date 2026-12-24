@@ -108,11 +108,10 @@ export const catalogModuleTeamName = createBackendModule({
 
 CLI 템플릿은 백엔드에 모듈을 등록하는 부분까지 포함해 이 모두를 생성한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={4}
 const backend = createBackend();
 
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-next-line */
 backend.add(import('./plugins/catalog-backend-module-team-name-processor'));
 
 backend.start();
@@ -484,9 +483,8 @@ export const catalogModuleCustomDataParser = createBackendModule({
 
 템플릿은 백엔드에 모듈을 등록하는 일도 대신 해 준다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-next-line */
 backend.add(
   import('@internal/backstage-plugin-catalog-backend-module-custom-parser'),
 );

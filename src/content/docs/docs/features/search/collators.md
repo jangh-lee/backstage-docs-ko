@@ -13,13 +13,13 @@ Backstage에는 [카탈로그](#catalog)와 [TechDocs](#techdocs)용 [콜레이�
 
 먼저 백엔드 앱에 플러그인을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-search-backend-module-catalog
 ```
 
 그런 다음 다음 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={8}
 const backend = createBackend();
 
 // 다른 플러그인...
@@ -27,9 +27,7 @@ const backend = createBackend();
 // 검색 플러그인
 backend.add(import('@backstage/plugin-search-backend'));
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend-module-catalog'));
-/* highlight-add-end */
 
 backend.start();
 ```
@@ -42,7 +40,7 @@ backend.start();
 
 카탈로그 콜레이터는 기본적으로 10분마다 실행된다. 설정에 일정을 추가해 직접 정할 수 있다.
 
-```yaml title="app-config.yaml
+```yaml title="app-config.yaml"
 search:
   collators:
     catalog:
@@ -97,13 +95,13 @@ TechDocs 콜레이터는 카탈로그의 모든 TechDocs를 인덱싱한다. 기
 
 먼저 백엔드 앱에 플러그인을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-search-backend-module-techdocs
 ```
 
 그런 다음 다음 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={8}
 const backend = createBackend();
 
 // 다른 플러그인...
@@ -111,9 +109,7 @@ const backend = createBackend();
 // 검색 플러그인
 backend.add(import('@backstage/plugin-search-backend'));
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
-/* highlight-add-end */
 
 backend.start();
 ```
@@ -122,7 +118,7 @@ backend.start();
 
 TechDocs 콜레이터는 기본적으로 10분마다 실행된다. 설정에 일정을 추가해 직접 정할 수 있다.
 
-```yaml title="app-config.yaml
+```yaml title="app-config.yaml"
 search:
   collators:
     techdocs:

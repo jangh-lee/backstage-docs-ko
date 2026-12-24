@@ -9,6 +9,8 @@ export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute
   const filePath = route.entry.filePath
   if (route.editUrl && filePath?.startsWith(PREFIX)) {
-    route.editUrl = new URL(`${repo}/edit/${branch}/${docsPath}/${filePath.slice(PREFIX.length)}`)
+    const rel = filePath.slice(PREFIX.length)
+    const source = config.docMap?.docs.find((d) => d.file === rel)?.source ?? rel
+    route.editUrl = new URL(`${repo}/edit/${branch}/${docsPath}/${source}`)
   }
 })

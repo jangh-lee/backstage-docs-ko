@@ -65,7 +65,7 @@ spec:
   type: service
 ```
 
-루트 필드인 `apiVersion`, `kind`, `metadata`, `spec`은 _엔벨로프(envelope)_의
+루트 필드인 `apiVersion`, `kind`, `metadata`, `spec`은 <em>엔벨로프(envelope)</em>의
 일부로, 모든 종류의 엔티티에 공통된 전체 구조를 정의한다. 마찬가지로 메타데이터
 필드인 `name`, `namespace`, `labels`, `annotations`는 특별한 의미를 지니며, 예약된
 용도와 고유한 형태가 있다.

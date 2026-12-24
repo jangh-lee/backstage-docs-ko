@@ -522,15 +522,13 @@ export class FoobarEntitiesProcessor implements CatalogProcessor {
 프로세서를 만들었으면 `packages/backend/src/plugins/catalog.ts`의
 `CatalogBuilder`로 카탈로그에 연결할 수 있다.
 
-```ts title="packages/backend/src/plugins/catalog.ts"
-/* highlight-add-next-line */
+```ts title="packages/backend/src/plugins/catalog.ts" ins={1,7}
 import { FoobarEntitiesProcessor } from '@internal/plugin-foobar-backend';
 
 export default async function createPlugin(
   env: PluginEnvironment,
 ): Promise<Router> {
   const builder = await CatalogBuilder.create(env);
-  /* highlight-add-next-line */
   builder.addProcessor(new FoobarEntitiesProcessor());
   const { processingEngine, router } = await builder.build();
   // ..

@@ -14,7 +14,7 @@ sidebar:
 
 [만들기 절](./02-creating.md)의 work API 예제는 ID가 `api:plugin.example.work`다. 이 API를 비롯한 모든 익스텐션은 app-config의 `app.extensions` 절에서 설정한다.
 
-```yaml title="in e.g. app-config.yaml or app-config.production.yaml"
+```yaml title="예: app-config.yaml 또는 app-config.production.yaml"
 app:
   extensions:
     - api:plugin.example.work:
@@ -39,8 +39,7 @@ app:
 
 유틸리티 API는 원래 그 API를 제공한 플러그인의 모듈로만 오버라이드할 수 있다는 점에 주의한다. 다른 플러그인이나 다른 플러그인의 모듈로 API를 오버라이드하려 하면 충돌 오류가 난다.
 
-```tsx title="in your app"
-/* highlight-add-start */
+```tsx title="앱" ins={1-19,25}
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
 
 class CustomWorkImpl implements WorkApi {
@@ -60,13 +59,11 @@ const workModule = createFrontendModule({
     }),
   ],
 });
-/* highlight-add-end */
 
 // 오버라이드를 createApp에 넘기는 것을 잊지 않는다
 export default createApp({
   features: [
     // ... 다른 기능
-    /* highlight-add-next-line */
     workModule,
   ],
 });

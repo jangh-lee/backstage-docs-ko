@@ -31,7 +31,7 @@ description: Backstage 홈페이지를 설정하고 사용자 정의하는 방�
 
 ### 1. 플러그인 설치
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-home
 ```
 
@@ -63,21 +63,16 @@ const routes = (
 
 `<Navigate>` 줄을 바꿔서 앞 단계에서 만든 새 컴포넌트를 새 홈페이지로 쓰자.
 
-```tsx title="packages/app/src/App.tsx"
-/* highlight-add-start */
+```tsx title="packages/app/src/App.tsx" ins={1-2,7-9} del={6}
 import { HomepageCompositionRoot } from '@backstage/plugin-home';
 import { HomePage } from './components/home/HomePage';
-/* highlight-add-end */
 
 const routes = (
   <FlatRoutes>
-    {/* highlight-remove-next-line */}
     <Navigate key="/" to="catalog" />
-    {/* highlight-add-start */}
     <Route path="/" element={<HomepageCompositionRoot />}>
       <HomePage />
     </Route>
-    {/* highlight-add-end */}
     {/* ... */}
   </FlatRoutes>
 );
@@ -95,8 +90,7 @@ Backstage 사이드바 코드는 [`packages/app-legacy/src/components/Root/Root.
 
 다음과 같이 수정하자.
 
-```tsx title="packages/app/src/components/Root/Root.tsx"
-/* highlight-add-next-line */
+```tsx title="packages/app/src/components/Root/Root.tsx" ins={1,11-12} del={10}
 import CategoryIcon from '@material-ui/icons/Category';
 
 export const Root = ({ children }: PropsWithChildren<{}>) => (
@@ -106,12 +100,9 @@ export const Root = ({ children }: PropsWithChildren<{}>) => (
       {/* ... */}
       <SidebarGroup label="Menu" icon={<MenuIcon />}>
         {/* Global nav, not org-specific */}
-        {/* highlight-remove-next-line */}
         <SidebarItem icon={HomeIcon} to="catalog" text="Home" />
-        {/* highlight-add-start */}
         <SidebarItem icon={HomeIcon} to="/" text="Home" />
         <SidebarItem icon={CategoryIcon} to="catalog" text="Catalog" />
-        {/* highlight-add-end */}
         <SidebarItem icon={ExtensionIcon} to="api-docs" text="APIs" />
         <SidebarItem icon={LibraryBooks} to="docs" text="Docs" />
         <SidebarItem icon={LayersIcon} to="explore" text="Explore" />

@@ -85,13 +85,10 @@ postgres=# ALTER USER postgres PASSWORD '<secret>';
 Backstage 앱의 루트에서 `app-config.yaml`을 편집해 PostgreSQL 서버에
 연결한다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={4-10} del={3}
 backend:
   database:
-    # highlight-remove-start
     client: embedded-postgres
-    # highlight-remove-end
-    # highlight-add-start
     # 설정 옵션: https://node-postgres.com/apis/client
     client: pg
     connection:
@@ -99,7 +96,6 @@ backend:
       port: ${POSTGRES_PORT}
       user: ${POSTGRES_USER}
       password: ${POSTGRES_PASSWORD}
-    # highlight-add-end
 ```
 
 `${...}` 구문은 환경 변수를 뜻한다. 각 변수는 다음과 같다.
@@ -159,22 +155,18 @@ Azure PostgreSQL은 수명이 짧은 Entra ID 액세스 토큰을 쓴다.
 
 #### 예시
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={5-7} del={11}
 backend:
   database:
     client: pg
     connection:
-      # highlight-add-start
       type: azure
       tokenCredential:
         tokenRenewalOffsetTime: 5 minutes
-      # highlight-add-end
       host: ${POSTGRES_HOST}
       port: ${POSTGRES_PORT}
       user: ${POSTGRES_USER}
-      # highlight-remove-start
       password: ${POSTGRES_PASSWORD}
-      # highlight-remove-end
 ```
 
 ### Cloud IAM을 쓰는 Google
@@ -185,21 +177,17 @@ backend:
 
 IAM 사용자 계정이라면 `user`를 사용자의 이메일 주소로 설정한다. 서비스 계정이라면 `user`를 서비스 계정 이메일에서 .gserviceaccount.com 도메인 접미사를 뺀 값으로 설정한다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={5-6} del={10}
 backend:
   database:
     client: pg
     connection:
-      # highlight-add-start
       type: cloudsql
       instance: my-project:region:my-instance
-      # highlight-add-end
       host: ${POSTGRES_HOST}
       port: ${POSTGRES_PORT}
       user: ${POSTGRES_USER}
-      # highlight-remove-start
       password: ${POSTGRES_PASSWORD}
-      # highlight-remove-end
 ```
 
 ### RDS IAM 인증을 쓰는 AWS
@@ -223,25 +211,21 @@ RDS 인스턴스와 IAM이 IAM 데이터베이스 인증에 맞게 이미 설정
 
 서버 아이덴티티를 검증하려면 `ssl.ca`를 환경에 맞는 Amazon RDS 인증서 번들로 설정한다. 전역 번들이나 [리전별 번들](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html#UsingWithRDS.SSL.CertificatesAllRegions) 중 하나를 쓴다. 인증서 내용을 인라인으로 붙여 넣거나, `.pem` 파일을 컨테이너 이미지에 넣고 `$file`로 참조할 수 있다(번들이 크므로 이 방법을 권장한다). 서버 검증 없이 암호화만 필요하다면(덜 안전하다) 대신 `ssl: { rejectUnauthorized: false }`를 설정한다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={5-10} del={14}
 backend:
   database:
     client: pg
     connection:
-      # highlight-add-start
       type: rds
       region: us-east-1
       ssl:
         # 컨테이너 이미지에 넣어 둔 RDS 인증서 번들 경로
         ca:
           $file: /path/to/rds-bundle.pem
-      # highlight-add-end
       host: ${POSTGRES_HOST}
       port: ${POSTGRES_PORT}
       user: ${POSTGRES_USER}
-      # highlight-remove-start
       password: ${POSTGRES_PASSWORD}
-      # highlight-remove-end
 ```
 
 [Backstage 앱을 시작한다](../index.md#creating-and-running-a-backstage-application).

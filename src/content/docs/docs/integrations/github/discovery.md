@@ -17,15 +17,14 @@ GitHub 통합에는 GitHub 조직이나 앱 안의 카탈로그 엔티티를 찾
 GitHub 엔티티 프로바이더는 기본으로 설치돼 있지 않으므로 백엔드에 추가해야 한다.
 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-github` 의존성을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-github
 ```
 
 그다음 백엔드에 다음 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-github'));
 ```
 
@@ -62,22 +61,20 @@ GitHub에서 웹훅을 만들 때 "Payload URL"은 `https://<your-instance-name>
 
 먼저 패키지를 추가한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-events-backend-module-github
 ```
 
 그다음 백엔드에 추가한다.
 
-```ts title="in packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-events-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-events-backend-module-github'));
-/* highlight-add-end */
 ```
 
 마지막으로 설정한다.
 
-```yaml title="app-config.yaml
+```yaml title="app-config.yaml"
 events:
   modules:
     github:
@@ -92,7 +89,7 @@ events:
 
 이벤트에 HTTP 엔드포인트를 쓰는 것은 Events 백엔드의 내장 기능이므로 `app-config.yaml`에 설정을 조금 추가하기만 하면 된다. 다음과 같다.
 
-```yaml title="app-config.yaml
+```yaml title="app-config.yaml"
 events:
   http:
     topics:
@@ -107,23 +104,21 @@ HTTP 엔드포인트 대신 AWS SQS 모듈을 쓸 수 있다. 방법은 다음�
 
 먼저 패키지를 추가한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugins-events-backend-module-aws-sqs
 ```
 
 그다음 백엔드에 추가한다.
 
-```ts title="in packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={3}
 backend.add(import('@backstage/plugin-events-backend'));
 backend.add(import('@backstage/plugin-events-backend-module-github'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugins-events-backend-module-aws-sqs'));
-/* highlight-add-end */
 ```
 
 마지막으로 설정한다.
 
-```yaml title="app-config.yaml
+```yaml title="app-config.yaml"
 events:
   modules:
     awsSqs:
@@ -143,23 +138,21 @@ HTTP 엔드포인트 대신 Google Pub/Sub 모듈을 쓸 수 있다. 방법은 �
 
 먼저 패키지를 추가한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-events-backend-module-google-pubsub
 ```
 
 그다음 백엔드에 추가한다.
 
-```ts title="in packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={3}
 backend.add(import('@backstage/plugin-events-backend'));
 backend.add(import('@backstage/plugin-events-backend-module-github'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-events-backend-module-google-pubsub'));
-/* highlight-add-end */
 ```
 
 마지막으로 설정한다.
 
-```yaml title="app-config.yaml
+```yaml title="app-config.yaml"
 events:
   modules:
     googlePubSub:
@@ -181,23 +174,21 @@ HTTP 엔드포인트 대신 Kafka 모듈을 쓸 수 있다. 방법은 다음과 
 
 먼저 패키지를 추가한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-events-backend-module-kafka
 ```
 
 그다음 백엔드에 추가한다.
 
-```ts title="in packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={3}
 backend.add(import('@backstage/plugin-events-backend'));
 backend.add(import('@backstage/plugin-events-backend-module-github'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-events-backend-module-kafka'));
-/* highlight-add-end */
 ```
 
 마지막으로 설정한다.
 
-```yaml title="app-config.yaml
+```yaml title="app-config.yaml"
 events:
   modules:
     kafka:

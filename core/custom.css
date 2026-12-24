@@ -46,3 +46,6 @@
   box-shadow: inset 3px 0 0 var(--sl-color-accent);
 }
 .expressive-code .ec-line.hl-on * { font-weight: 600; }
+
+/* 안내 상자: 왼쪽 색 선 없이 배경색으로 구분 */
+.starlight-aside { border-inline-start: 0; border-radius: 0.5rem; }

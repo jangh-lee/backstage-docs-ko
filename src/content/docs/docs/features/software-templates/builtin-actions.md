@@ -30,13 +30,13 @@ description: 내장 템플릿 액션을 설명하는 문서
 
 액션 모듈을 추가하는 방법은 다음과 같다. 먼저 이 명령을 실행한다.
 
-```sh title="From your Backstage root directory"
+```sh title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-scaffolder-backend-module-github
 ```
 
 그런 다음 백엔드에 추가한다. 다음은 예시용으로 단순화한 백엔드 시스템이다.
 
-```ts title="/packages/backend/src/index.ts"
+```ts title="/packages/backend/src/index.ts" ins={14}
 import { createBackend } from '@backstage/backend-defaults';
 
 const backend = createBackend();
@@ -50,7 +50,6 @@ backend.add(
 
 // 스캐폴더 플러그인
 backend.add(import('@backstage/plugin-scaffolder-backend'));
-/* highlight-add-next-line */
 backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
 
 backend.start();

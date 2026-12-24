@@ -10,7 +10,7 @@ description: Backstage 앱에 프론트엔드 플러그인을 설치하는 방�
 
 플러그인을 설치하려면 앱 패키지에 의존성으로 추가한다. 예를 들어 카탈로그 플러그인은 다음과 같이 설치한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-catalog
 ```
 

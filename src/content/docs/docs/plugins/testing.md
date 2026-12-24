@@ -49,7 +49,7 @@ yarn test MyComponent MyControl
 
 테스트 파일은 `[filename].test.ts`로 이름을 짓고, JSX가 들어 있으면(많은 React 테스트, 예를 들어 컴포넌트 테스트가 그렇다) `[filename].test.tsx`로 짓는다.
 
-예를 들어 **`Link.tsx`**의 테스트는 **`Link.test.tsx`** 파일에 있다.
+예를 들어 <strong>`Link.tsx`</strong>의 테스트는 **`Link.test.tsx`** 파일에 있다.
 
 ## 서드파티 의존성
 

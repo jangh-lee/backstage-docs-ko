@@ -232,9 +232,8 @@ app:
 
 Backstage `1.28` 릴리스 이후에는 외부 라우트 참조의 기본 대상을 정의할 수 있다. [새 프론트엔드 시스템의 기본 대상](../frontend-system/architecture/36-routes.md#default-targets-for-external-route-references)과 같은 방식으로 동작하며, 예를 들면 다음과 같다.
 
-```ts
+```ts {2}
 export const createComponentExternalRouteRef = createExternalRouteRef({
-  // highlight-next-line
   defaultTarget: 'scaffolder.createComponent',
 });
 ```

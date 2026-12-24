@@ -10,12 +10,12 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 172px; height: 1px; padding-top: 128px; margin-left: 214px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
                                 <font style="font-size: 16px">
                                     <b>
                                         Admin
                                     </b>
-                                    User
+                                    사용자
                                 </font>
                             </div>
                         </div>
@@ -32,7 +32,7 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 109px; height: 1px; padding-top: 22px; margin-left: 6px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
                                 <font style="font-size: 16px">
                                     <b>
                                         AWS Account
@@ -53,12 +53,12 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 172px; height: 1px; padding-top: 270px; margin-left: 388px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
                                 <font style="font-size: 16px">
                                     <b>
                                         TechDocs
                                     </b>
-                                    User
+                                    사용자
                                 </font>
                             </div>
                         </div>
@@ -75,7 +75,7 @@
                 <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 172px; height: 1px; padding-top: 270px; margin-left: 40px;">
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
-                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #1D3557; line-height: 1.2; pointer-events: all; white-space: normal; word-break: keep-all; word-wrap: normal; ">
                                 <font style="font-size: 16px">
                                     <b>
                                         S3 Bucket
@@ -98,7 +98,7 @@
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #000000; line-height: 1.2; pointer-events: all; white-space: nowrap; ">
                                 <font color="#457b9d" style="font-size: 14px">
-                                    User
+                                    사용자
                                     <br/>
                                     policy
                                 </font>
@@ -107,7 +107,7 @@
                     </div>
                 </foreignObject>
                 <text x="475" y="180" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    User...
+                    사용자가 응답을 받음
                 </text>
             </switch>
         </g>
@@ -119,7 +119,7 @@
                         <div style="box-sizing: border-box; font-size: 0; text-align: center; ">
                             <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: #000000; line-height: 1.2; pointer-events: all; white-space: nowrap; ">
                                 <font color="#457b9d" style="font-size: 14px">
-                                    Bucket
+                                    버킷
                                     <br/>
                                     policy
                                 </font>
@@ -128,7 +128,7 @@
                     </div>
                 </foreignObject>
                 <text x="126" y="180" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle">
-                    Bucket...
+                    버킷
                 </text>
             </switch>
         </g>

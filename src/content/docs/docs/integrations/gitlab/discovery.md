@@ -15,7 +15,7 @@ GitLab 통합에는 GitLab에서 카탈로그 엔티티를 찾는 전용 엔티�
 
 이 프로바이더는 기본 프로바이더가 아니므로 먼저 GitLab 카탈로그 플러그인을 설치해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-gitlab
 ```
 
@@ -60,17 +60,15 @@ GitLab에서 웹훅을 만들 때 "URL"은 다음과 같은 형태이다: `https
 
 1. GitLab 이벤트 패키지를 추가한다.
 
-   ```bash title="from your Backstage root directory"
+   ```bash title="Backstage 루트 디렉터리에서"
    yarn --cwd packages/backend add @backstage/plugin-events-backend-module-gitlab
    ```
 
 2. GitLab 이벤트 모듈을 Backstage 백엔드에 추가한다.
 
-   ```ts title="in packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={2}
    backend.add(import('@backstage/plugin-events-backend'));
-   /* highlight-add-start */
    backend.add(import('@backstage/plugin-events-backend-module-gitlab'));
-   /* highlight-add-end */
    ```
 
 3. GitLab 이벤트 모듈을 설정한다.
@@ -109,18 +107,16 @@ HTTP 엔드포인트 대신 AWS SQS 모듈을 쓸 수도 있다. 방법은 다�
 
 1. AWS SQS 이벤트 패키지를 추가한다.
 
-   ```bash title="from your Backstage root directory"
+   ```bash title="Backstage 루트 디렉터리에서"
    yarn --cwd packages/backend add @backstage/plugins-events-backend-module-aws-sqs
    ```
 
 2. AWS SQS 이벤트 모듈을 Backstage 백엔드에 추가한다.
 
-   ```ts title="in packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={3}
    backend.add(import('@backstage/plugin-events-backend'));
    backend.add(import('@backstage/plugin-events-backend-module-gitlab'));
-   /* highlight-add-start */
    backend.add(import('@backstage/plugins-events-backend-module-aws-sqs'));
-   /* highlight-add-end */
    ```
 
 3. AWS SQS 이벤트 모듈을 설정한다.
@@ -147,18 +143,16 @@ HTTP 엔드포인트 대신 Google Pub/Sub 모듈을 쓸 수도 있다. 방법�
 
 1. Google Pub/Sub 이벤트 패키지를 추가한다.
 
-   ```bash title="from your Backstage root directory"
+   ```bash title="Backstage 루트 디렉터리에서"
    yarn --cwd packages/backend add @backstage/plugin-events-backend-module-google-pubsub
    ```
 
 2. Google Pub/Sub 이벤트 모듈을 Backstage 백엔드에 추가한다.
 
-   ```ts title="in packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={3}
    backend.add(import('@backstage/plugin-events-backend'));
    backend.add(import('@backstage/plugin-events-backend-module-gitlab'));
-   /* highlight-add-start */
    backend.add(import('@backstage/plugin-events-backend-module-google-pubsub'));
-   /* highlight-add-end */
    ```
 
 3. Google Pub/Sub 이벤트 모듈을 설정한다.
@@ -187,18 +181,16 @@ HTTP 엔드포인트 대신 Kafka 모듈을 쓸 수도 있다. 방법은 다음�
 
 1. Kafka 이벤트 패키지를 추가한다.
 
-   ```bash title="from your Backstage root directory"
+   ```bash title="Backstage 루트 디렉터리에서"
    yarn --cwd packages/backend add @backstage/plugin-events-backend-module-kafka
    ```
 
 2. Kafka 이벤트 모듈을 Backstage 백엔드에 추가한다.
 
-   ```ts title="in packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={3}
    backend.add(import('@backstage/plugin-events-backend'));
    backend.add(import('@backstage/plugin-events-backend-module-gitlab'));
-   /* highlight-add-start */
    backend.add(import('@backstage/plugin-events-backend-module-kafka'));
-   /* highlight-add-end */
    ```
 
 3. Kafka 이벤트 모듈을 설정한다.
@@ -281,19 +273,16 @@ catalog:
 
 마지막으로 백엔드의 카탈로그 초기화 코드에 프로세서를 추가해야 한다.
 
-```ts title="packages/backend/src/plugins/catalog.ts"
-/* highlight-add-next-line */
+```ts title="packages/backend/src/plugins/catalog.ts" ins={1,7-9}
 import { GitLabDiscoveryProcessor } from '@backstage/plugin-catalog-backend-module-gitlab';
 
 export default async function createPlugin(
   env: PluginEnvironment,
 ): Promise<Router> {
   const builder = await CatalogBuilder.create(env);
-  /* highlight-add-start */
   builder.addProcessor(
     GitLabDiscoveryProcessor.fromConfig(env.config, { logger: env.logger }),
   );
-  /* highlight-add-end */
 
   // ..
 }

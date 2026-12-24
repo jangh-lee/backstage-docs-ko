@@ -49,7 +49,7 @@ export const indexRouteRef = createRouteRef();
 
 앞 절의 코드 조각만으로는 라우트가 어느 플러그인에 속하는지 알 수 없다. 이를 지정하려면 페이지 익스텐션 같은 라우터블 익스텐션(routable extension)을 만들 때 라우트 참조를 사용해야 한다.
 
-```tsx title="plugins/catalog/src/plugin.tsx"
+```tsx title="plugins/catalog/src/plugin.tsx" {11,18-20}
 import {
   createFrontendPlugin,
   PageBlueprint,
@@ -60,7 +60,6 @@ const catalogIndexPage = PageBlueprint.make({
   // 인덱스 페이지이므로 `name` 옵션은 생략한다
   params: {
     path: '/entities',
-    // highlight-next-line
     routeRef: indexRouteRef,
     loader: () => import('./components').then(m => <m.IndexPage />),
   },
@@ -68,11 +67,9 @@ const catalogIndexPage = PageBlueprint.make({
 
 export default createFrontendPlugin({
   pluginId: 'catalog',
-  // highlight-start
   routes: {
     index: indexRouteRef,
   },
-  // highlight-end
   extensions: [catalogIndexPage],
 });
 ```
@@ -85,12 +82,11 @@ export default createFrontendPlugin({
 
 라우트 참조는 선택적으로 `params` 옵션을 받는다. 이 옵션에 나열한 파라미터 이름은 라우트 경로에 반드시 있어야 한다. 다음은 `/entities/:kind/:namespace/:name` 경로처럼 `kind`, `namespace`, `name` 파라미터가 필요한 라우트의 참조를 만드는 방법이다.
 
-```tsx title="plugins/catalog/src/routes.ts"
+```tsx title="plugins/catalog/src/routes.ts" {5}
 import { createRouteRef } from '@backstage/frontend-plugin-api';
 
 export const detailsRouteRef = createRouteRef({
   // 이 라우트 참조의 경로에 반드시 포함해야 하는 파라미터
-  // highlight-next-line
   params: ['kind', 'namespace', 'name'],
 });
 ```
@@ -101,26 +97,22 @@ export const detailsRouteRef = createRouteRef({
 
 "Foo" 컴포넌트 상세 페이지로 가는 링크가 있는 Catalog 인덱스 페이지를 렌더링하는 플러그인을 만든다고 하자. 인덱스 페이지 코드는 다음과 같다.
 
-```tsx title="plugins/catalog/src/components/IndexPage.tsx"
+```tsx title="plugins/catalog/src/components/IndexPage.tsx" {5,9,11-15}
 import { useRouteRef } from '@backstage/frontend-plugin-api';
 import { detailsRouteRef } from '../routes';
 
 export const IndexPage = () => {
-  // highlight-next-line
   const getDetailsPath = useRouteRef(detailsRouteRef);
   return (
     <div>
       <h1>Index Page</h1>
-      {/* highlight-next-line */}
       {getDetailsPath && (
         <a
-          {/* highlight-start */}
           href={getDetailsPath({
             kind: 'component',
             namespace: 'default',
             name: 'foo',
           })}
-          {/* highlight-end */}
         >
           See "Foo" details
         </a>
@@ -134,22 +126,19 @@ export const IndexPage = () => {
 
 상세 페이지는 다음과 같이 URL에서 파라미터를 가져올 수 있다.
 
-```tsx title="plugins/catalog/src/components/DetailsPage.tsx"
+```tsx title="plugins/catalog/src/components/DetailsPage.tsx" {5,10-12}
 import { useRouteRefParams } from '@backstage/frontend-plugin-api';
 import { detailsRouteRef } from '../routes';
 
 export const DetailsPage = () => {
-  // highlight-next-line
   const params = useRouteRefParams(detailsRouteRef);
   return (
     <div>
       <h1>Details Page</h1>
       <ul>
-        {/* highlight-start */}
         <li>Kind: {params.kind}</li>
         <li>Namespace: {params.namespace}</li>
         <li>Name: {params.name}</li>
-        {/* highlight-end */}
       </ul>
     </div>
   );
@@ -179,21 +168,18 @@ export const createComponentExternalRouteRef = createExternalRouteRef();
 
 외부 라우트도 일반 라우트와 비슷한 방식으로 사용한다.
 
-```tsx title="plugins/catalog/src/components/IndexPage.tsx"
+```tsx title="plugins/catalog/src/components/IndexPage.tsx" {5,9-11}
 import { useRouteRef } from '@backstage/frontend-plugin-api';
 import { createComponentExternalRouteRef } from '../routes';
 
 export const IndexPage = () => {
-  // highlight-next-line
   const getCreateComponentPath = useRouteRef(createComponentExternalRouteRef);
   return (
     <div>
       <h1>Index Page</h1>
-      {/* highlight-start */}
       {getCreateComponentPath && (
         <a href={getCreateComponentPath()}>Create Component</a>
       )}
-      {/* highlight-end */}
     </div>
   );
 };
@@ -203,7 +189,7 @@ export const IndexPage = () => {
 
 마지막으로 플러그인으로 페이지와 외부 라우트를 제공한다.
 
-```tsx title="plugins/catalog/src/plugin.tsx"
+```tsx title="plugins/catalog/src/plugin.tsx" {21-24}
 import {
   createFrontendPlugin,
   PageBlueprint,
@@ -224,22 +210,19 @@ export default createFrontendPlugin({
   routes: {
     index: indexRouteRef,
   },
-  // highlight-start
   externalRoutes: {
     createComponent: createComponentExternalRouteRef,
   },
   extensions: [catalogIndexPage],
-  // highlight-end
 });
 ```
 
 외부 라우트에도 파라미터를 둘 수 있다. 예를 들어 Scaffolder에서 엔티티 상세 페이지로 링크하려면, Catalog 상세 페이지가 기대하는 파라미터와 같은 파라미터를 받는 외부 라우트를 만들어야 한다.
 
-```tsx title="plugins/scaffolder/src/routes.ts"
+```tsx title="plugins/scaffolder/src/routes.ts" {4}
 import { createExternalRouteRef } from '@backstage/frontend-plugin-api';
 
 export const entityDetailsExternalRouteRef = createExternalRouteRef({
-  // highlight-next-line
   params: ['kind', 'namespace', 'name'],
 });
 ```
@@ -254,15 +237,13 @@ export const entityDetailsExternalRouteRef = createExternalRouteRef({
 
 앞의 Catalog 엔티티 목록 페이지에서 Scaffolder 컴포넌트 생성 페이지로 가는 예제라면, 앱 설정 파일에 다음과 같이 쓸 수 있다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" {5,7}
 app:
   routes:
     bindings:
       # Catalog의 컴포넌트 생성 참조를 쓰면 Scaffolder의 컴포넌트 생성 페이지를 가리킨다
-      # highlight-next-line
       catalog.createComponent: scaffolder.index
       # Scaffolder의 컴포넌트 상세 참조를 쓰면 Catalog 상세 페이지를 가리킨다
-      # highlight-next-line
       scaffolder.componentDetails: catalog.details
       # scaffolder에서 catalog import 페이지로 가는 기본 라우트 바인딩을 명시적으로 끈다
       scaffolder.registerComponent: false
@@ -272,13 +253,12 @@ app:
 
 `createApp`의 옵션으로 코드에서 같은 내용을 표현할 수도 있다. 물론 두 방법 중 하나만 쓰면 된다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" {6-14}
 import { createApp } from '@backstage/frontend-defaults';
 import catalog from '@backstage/plugin-catalog';
 import scaffolder from '@backstage/plugin-scaffolder';
 
 const app = createApp({
-  // highlight-start
   bindRoutes({ bind }) {
     bind(catalog.externalRoutes, {
       createComponent: scaffolder.routes.createComponent,
@@ -288,7 +268,6 @@ const app = createApp({
       registerComponent: false,
     });
   },
-  // highlight-end
 });
 
 export default app.createRoot();
@@ -306,11 +285,10 @@ export default app.createRoot();
 
 기본 대상은 라우트 바인딩 설정과 같은 문법을 쓰며, 대상 플러그인과 라우트가 존재할 때만 사용된다. 예를 들어 catalog는 컴포넌트 생성 외부 라우트의 기본 대상을 다음과 같이 정의할 수 있으며, 그러면 앞 예제의 바인딩이 필요 없어진다.
 
-```tsx title="plugins/catalog/src/routes.ts"
+```tsx title="plugins/catalog/src/routes.ts" {4}
 import { createExternalRouteRef } from '@backstage/frontend-plugin-api';
 
 export const createComponentExternalRouteRef = createExternalRouteRef({
-  // highlight-next-line
   defaultTarget: 'scaffolder.createComponent',
 });
 ```
@@ -321,28 +299,25 @@ export const createComponentExternalRouteRef = createExternalRouteRef({
 
 예를 들면 다음과 같다.
 
-```tsx title ="plugins/catalog/src/routes.ts"
+```tsx title ="plugins/catalog/src/routes.ts" {7-10}
 import {
   createRouteRef,
   createSubRouteRef,
 } from '@backstage/frontend-plugin-api';
 
 export const indexRouteRef = createRouteRef();
-// highlight-start
 export const detailsSubRouteRef = createSubRouteRef({
   parent: indexRouteRef,
   path: '/details',
 });
-// highlight-end
 ```
 
 하위 라우트는 일반 라우트에 연결되고 하위 라우트 경로를 반드시 지정해야 하므로, 하위 라우트를 만드는 방법은 일반 라우트나 외부 라우트와 크게 다르다. 하위 라우트에 파라미터가 있으면 경로 문자열에 파라미터를 포함해야 한다.
 
-```tsx title ="plugins/catalog/src/routes.ts"
+```tsx title ="plugins/catalog/src/routes.ts" {4}
 // 앞 예제 파일의 나머지 부분은 생략한다
 export const detailsSubRouteRef = createSubRouteRef({
   parent: indexRouteRef,
-  // highlight-next-line
   path: '/:name/:namespace/:kind',
 });
 ```
@@ -374,7 +349,7 @@ export const revisionAttachmentsSubRouteRef = createSubRouteRef({
 기존 v6 페이지는 암묵적인 호환성을 유지한다. 지연 로드되는 페이지 컴포넌트에 페이지 라우터를
 명시적으로 두면 이 폴백에서 벗어나게 된다.
 
-```tsx title="plugins/catalog/src/components/IndexPage.tsx"
+```tsx title="plugins/catalog/src/components/IndexPage.tsx" {16-17,23-33,35,39}
 import { ReactRouterV6PageRouter } from '@backstage/frontend-adapter-react-router-v6';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { useRouteRef } from '@backstage/frontend-plugin-api';
@@ -390,16 +365,13 @@ export const IndexPage = () => (
 const IndexPageContent = () => {
   const { pathname } = useLocation();
 
-  // highlight-start
   const getIndexPath = useRouteRef(indexRouteRef);
   const getDetailsPath = useRouteRef(detailsSubRouteRef);
-  // highlight-end
 
   return (
     <div>
       <h1>Index Page</h1>
       {/* 상세 하위 라우트로 링크한다 */}
-      {/* highlight-start */}
       {pathname === getIndexPath?.() ? (
         <a
           {/* 상세 하위 라우트의 파라미터를 설정한다 */}
@@ -411,14 +383,11 @@ const IndexPageContent = () => {
         >
           Show details
         </a>
-        {/* highlight-end */}
       ) : (
-        {/* highlight-next-line */}
         <a href={getIndexPath?.()}>Hide details</a>
       )}
       {/* 상세 하위 라우트를 등록한다 */}
       <Routes>
-        {/* highlight-next-line */}
         <Route path={detailsSubRouteRef.path} element={<DetailsPage />} />
       </Routes>
     </div>
@@ -431,22 +400,19 @@ const IndexPageContent = () => {
 페이지가 페이지 라우터를 선언했는지와 관계없이 동작하고, 하위 라우트 자체의 경로로
 타입이 정해진다.
 
-```tsx title="plugins/catalog/src/components/DetailsPage.tsx"
+```tsx title="plugins/catalog/src/components/DetailsPage.tsx" {5,10-12}
 import { useRouteRefParams } from '@backstage/frontend-plugin-api';
 import { detailsSubRouteRef } from '../routes';
 
 export const DetailsPage = () => {
-  // highlight-next-line
   const params = useRouteRefParams(detailsSubRouteRef);
   return (
     <div>
       <h1>Details Sub Page</h1>
       <ul>
-        {/* highlight-start */}
         <li>Kind: {params.kind}</li>
         <li>Namespace: {params.namespace}</li>
         <li>Name: {params.name}</li>
-        {/* highlight-end */}
       </ul>
     </div>
   );
@@ -457,7 +423,7 @@ export const DetailsPage = () => {
 React Router `<Routes>` 트리를 만들기 때문에, 지연 로드되는 컴포넌트 안에서
 React Router 페이지 라우터를 렌더링해 페이지 라우터를 선언한다.
 
-```tsx title="plugins/catalog/src/plugin.tsx"
+```tsx title="plugins/catalog/src/plugin.tsx" {11,19}
 import {
   createFrontendPlugin,
   PageBlueprint,
@@ -468,9 +434,7 @@ const catalogIndexPage = PageBlueprint.make({
   params: {
     path: '/entities',
     routeRef: indexRouteRef,
-    // highlight-start
     loader: () => import('./components').then(m => <m.IndexPage />),
-    // highlight-end
   },
 });
 
@@ -478,7 +442,6 @@ export default createFrontendPlugin({
   pluginId: 'catalog',
   routes: {
     index: indexRouteRef,
-    // highlight-next-line
     details: detailsSubRouteRef,
   },
   extensions: [catalogIndexPage],

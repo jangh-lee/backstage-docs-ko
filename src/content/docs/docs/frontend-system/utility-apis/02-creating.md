@@ -12,7 +12,7 @@ sidebar:
 
 유틸리티 API를 노출하는 첫 단계는 TypeScript 계약과, 소비자가 구현에 접근할 때 쓰는 API 참조를 정의하는 것이다. 다른 플러그인도 API에 접근하게 하려면 따로 가져올 수 있도록 [플러그인의 `-react` 패키지](../../architecture-decisions/adr011-plugin-package-structure.md)에 정의해야 한다. 자기 플러그인 안에서만 쓸 API라면 플러그인 안에 정의해도 괜찮다. 이 예제에서는 어떤 작업을 수행하는 유틸리티 API를 노출하려는 Example 플러그인이 있다.
 
-```tsx title="in @internal/plugin-example-react"
+```tsx title="@internal/plugin-example-react"
 import { createApiRef } from '@backstage/frontend-plugin-api';
 
 /**
@@ -44,7 +44,7 @@ export const workApiRef = createApiRef<WorkApi>({
 
 이제 플러그인 자신이 이 API와 기본 구현을 API 익스텐션 형태로 제공하려 한다. 이렇게 하면 사용자가 Example 플러그인을 설치할 때 Work 유틸리티 API 인스턴스도 앱에서 자동으로 쓸 수 있게 된다. Example 플러그인 자신뿐 아니라 다른 플러그인도 쓸 수 있다. 이 작업은 `-react` 패키지가 아니라 메인 플러그인 패키지에서 한다.
 
-```tsx title="in @internal/plugin-example"
+```tsx title="@internal/plugin-example"
 import {
   ApiBlueprint,
   createFrontendPlugin,
@@ -165,7 +165,7 @@ Suspense와 오류 처리는 [프로미스 값 API 사용하기](./03-consuming.
 
 여기서는 유틸리티 API에 익스텐션 설정을 받는 기능을 더하는 방법을 설명한다. 익스텐션 설정은 [app-config](../../conf/writing.md)로 제어한다. API 익스텐션 팩토리 함수에 익스텐션 설정 스키마를 주면 된다. 위 예제가 설정도 받도록 리팩터링해 보자. 이를 위해 [블루프린트의 오버라이드 메서드](../architecture/23-extension-blueprints.md#creating-an-extension-from-a-blueprint-with-overrides)를 써야 한다.
 
-```tsx title="in @internal/plugin-example"
+```tsx title="@internal/plugin-example"
 import { z } from 'zod';
 
 const exampleWorkApi = ApiBlueprint.makeWithOverrides({

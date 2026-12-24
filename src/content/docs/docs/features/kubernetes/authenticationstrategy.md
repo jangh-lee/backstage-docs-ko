@@ -172,7 +172,7 @@ Backstage가 기본으로 지원하지 않는 방식으로 쿠버네티스 클�
 
 그러면 `plugins/kubernetes-backend-module-pinniped`에 새 패키지가 생긴다. `@backstage/plugin-kubernetes-node`와 `@backstage/plugin-kubernetes-common` 의존성도 필요하다. `@backstage/plugin-kubernetes-node`에는 [kubernetesAuthStrategyExtensionPoint](https://github.com/backstage/backstage/blob/ebe7afad9d19f279469168ca0d4feceb92c1ad36/plugins/kubernetes-node/src/extensions.ts#L77)와 [Pinniped Helper](https://github.com/backstage/backstage/blob/ebe7afad9d19f279469168ca0d4feceb92c1ad36/plugins/kubernetes-node/src/auth/PinnipedHelper.ts#L53) 클래스가 들어 있다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd plugins/kubernetes-backend-module-pinniped add @backstage/plugin-kubernetes-node
 yarn --cwd plugins/kubernetes-backend-module-pinniped add @backstage/plugin-kubernetes-common
 ```

@@ -17,7 +17,7 @@ Backstage는 대체로 OpenLDAP 호환 벤더와 Active Directory, FreeIPA를 �
 
 프로바이더는 기본으로 설치되어 있지 않으므로 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-ldap` 의존성을 추가해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-ldap
 ```
 
@@ -39,11 +39,9 @@ catalog:
 
 마지막으로 다음 줄을 추가해 백엔드를 수정한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-ldap'));
-/* highlight-add-end */
 ```
 
 ## 설정
@@ -330,7 +328,7 @@ vendor:
 
 `ldapOrgEntityProviderTransformsExtensionPoint`를 확장해 트랜스포머를 설정한다. 예시는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={12,15-16}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import { ldapOrgEntityProviderTransformsExtensionPoint } from '@backstage/plugin-catalog-backend-module-ldap';
 import { myUserTransformer, myGroupTransformer } from './transformers';
@@ -342,15 +340,11 @@ backend.add(
     register(env) {
       env.registerInit({
         deps: {
-          /* highlight-add-start */
           ldapTransformers: ldapOrgEntityProviderTransformsExtensionPoint,
-          /* highlight-add-end */
         },
         async init({ ldapTransformers }) {
-          /* highlight-add-start */
           ldapTransformers.setUserTransformer(myUserTransformer);
           ldapTransformers.setGroupTransformer(myGroupTransformer);
-          /* highlight-add-end */
         },
       });
     },

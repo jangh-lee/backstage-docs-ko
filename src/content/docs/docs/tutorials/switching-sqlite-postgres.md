@@ -13,7 +13,7 @@ Backstage는 [Knex](https://knexjs.org/) 라이브러리를 사용하므로 데�
 
 먼저 `backend` 패키지에 PostgreSQL을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add pg
 ```
 
@@ -22,14 +22,11 @@ yarn --cwd packages/backend add pg
 다음으로 루트 폴더의 `app-config.yaml`을 수정해 백엔드용 PostgreSQL 설정을
 추가한다.
 
-```yaml title="app-config.yaml"
+```yaml title="app-config.yaml" ins={5-17} del={3-4}
 backend:
   database:
-    # highlight-remove-start
     client: better-sqlite3
     connection: ':memory:'
-    # highlight-remove-end
-    # highlight-add-start
     # 설정 옵션: https://node-postgres.com/apis/client
     client: pg
     connection:
@@ -43,7 +40,6 @@ backend:
       # ssl:
       #   ca: # if you have a CA file and want to verify it you can uncomment this section
       #     $file: <file-path>/ca/server.crt
-    # highlight-add-end
 ```
 
 로컬 개발용 `app-config.local.yaml`이 있다면 그 파일에도 비슷하게 수정해야 한다. Backstage를 실행하기 전에 `POSTGRES_` 환경 변수를 설정하거나, `${...}` 값을 지우고 개발용 실제 값을 직접 넣어도 된다.
@@ -54,14 +50,11 @@ backend:
 
 기본 커넥션 풀 설정을 덮어쓰려면 아래 설정을 사용한다.
 
-```yaml title="app-config.local.yaml"
+```yaml title="app-config.local.yaml" ins={5-24} del={3-4}
 backend:
   database:
-    # highlight-remove-start
     client: better-sqlite3
     connection: ':memory:'
-    # highlight-remove-end
-    # highlight-add-start
     # 설정 옵션: https://node-postgres.com/apis/client
     client: pg
     connection:
@@ -82,7 +75,6 @@ backend:
         max: 12
         acquireTimeoutMillis: 60000
         idleTimeoutMillis: 60000
-      # highlight-add-end
 ```
 
 ### 단일 데이터베이스 사용

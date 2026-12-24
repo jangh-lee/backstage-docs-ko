@@ -11,7 +11,7 @@ description: Jest로 테스트를 실행하는 CLI 명령.
 
 프로젝트의 패키지를 테스트한다. 이 명령을 프로젝트 루트 `package.json`의 `test` 스크립트로 쓰기를 권장한다.
 
-```json title="package.json in the root of your project"
+```json title="프로젝트 루트의 package.json"
 {
   "scripts": {
     "test": "backstage-cli repo test"
@@ -21,13 +21,13 @@ description: Jest로 테스트를 실행하는 CLI 명령.
 
 인자 없이 실행하면 기본적으로 변경된 테스트를 감시 모드로 실행한다. 단, `CI` 환경 플래그가 설정되어 있으면 감시하지 않고 모든 테스트를 실행한다.
 
-```sh title="Run changed tests from repo root"
+```sh title="리포지터리 루트에서 변경된 테스트 실행"
 yarn test
 ```
 
 인자를 주면 Jest로 전달해 실행할 테스트를 거르는 데 사용한다. 테스트의 전체 경로를 주면 해당 테스트만 포함한다. 예를 들면 다음과 같다.
 
-```sh title="Run specific tests from repo root"
+```sh title="리포지터리 루트에서 특정 테스트 실행"
 yarn test packages/app/src/App.test.tsx
 ```
 
@@ -54,11 +54,11 @@ Options:
 
 기본적으로 CPU 코어 수의 절반만큼 패키지를 동시에 실행한다. `--concurrency`나 `BACKSTAGE_CLI_CONCURRENCY` 환경 변수로 바꿀 수 있다. 머신에 과부하가 걸리지 않도록, 각 패키지는 Jest 워커용 CPU 코어를 CPU 수를 동시에 실행하는 패키지 수로 나눈 만큼 받는다. 패키지의 `test` 스크립트에 `--maxWorkers` 옵션이 있으면 그 값이 우선한다. 터미널에서는 통과, 실패, 실행 중, 대기 중인 패키지 수와 실행 중인 패키지를 실시간 화면으로 보여 준다. 실패한 패키지는 끝나는 대로 출력의 마지막 줄과 함께 나열하므로, CI에서 실패해도 `--verbose` 없이 무엇이 잘못됐는지 알 수 있다. CI처럼 터미널이 없으면 끝난 패키지마다 한 줄씩 출력한다. `--verbose`를 쓰면 실시간 화면을 끄고 패키지별 출력을 `[package-name]` 접두사를 붙여 스트리밍한다. Ctrl+C로 명령을 중단하면 실행 중인 패키지를 멈추고 중단됨으로 표시한다. 실패한 패키지가 하나라도 있으면 0이 아닌 코드로 종료한다.
 
-```sh title="Run the tests of all packages"
+```sh title="모든 패키지의 테스트 실행"
 yarn backstage-cli repo run test
 ```
 
-```sh title="Run the tests of two packages"
+```sh title="패키지 두 개의 테스트 실행"
 yarn backstage-cli repo run test cli-node 'plugin-catalog*'
 ```
 

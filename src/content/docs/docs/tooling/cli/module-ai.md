@@ -15,7 +15,7 @@ AI 모듈(`@backstage/cli-module-ai`)은 실험적 CLI 모듈이다. Backstage �
 찾는다. 루트에 CLI 모듈을 하나라도 설치하면 CLI에 내장된 기본 모듈 폴백이 꺼진다. 따라서
 `@backstage/cli-defaults`나 사용하는 개별 모듈도 루트 `package.json`에 함께 선언해야 한다.
 
-```bash title="From your root directory"
+```bash title="루트 디렉터리에서"
 yarn add --dev @backstage/cli-defaults @backstage/cli-module-ai
 ```
 

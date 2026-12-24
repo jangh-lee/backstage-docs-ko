@@ -36,7 +36,7 @@ npx @backstage/create-app@latest
 
 최소한의 앱은 다음과 같이 만든다.
 
-```tsx title="in src/index.ts"
+```tsx title="src/index.ts"
 import ReactDOM from 'react-dom/client';
 import { createApp } from '@backstage/frontend-defaults';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';

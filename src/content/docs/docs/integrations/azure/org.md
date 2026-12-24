@@ -12,7 +12,7 @@ Backstage 카탈로그는 Microsoft Graph API를 통해 Microsoft Entra ID 테�
 
 이 패키지는 기본으로 설치돼 있지 않으므로 백엔드 패키지에 `@backstage/plugin-catalog-backend-module-msgraph`를 추가해야 한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-msgraph
 ```
 
@@ -42,32 +42,28 @@ catalog:
 
 마지막으로 백엔드에 다음 줄을 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-catalog-backend-module-msgraph'));
-/* highlight-add-end */
 ```
 
 ## 대규모 테넌트의 증분 수집
 
 전체 데이터셋을 한 번에 메모리에 올리기 어려운 매우 큰 Azure AD 테넌트에는 `@backstage/plugin-catalog-backend-module-msgraph-incremental` 패키지가 메모리 효율이 좋은 대안이다. 사용자와 그룹을 한 번에 한 페이지씩 처리하고 `@odata.nextLink` 커서를 저장하므로, 파드가 재시작돼도 마지막으로 끝낸 페이지부터 수집을 이어 간다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-incremental-ingestion
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-msgraph-incremental
 ```
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={2-7}
 backend.add(import('@backstage/plugin-catalog-backend'));
-/* highlight-add-start */
 backend.add(
   import('@backstage/plugin-catalog-backend-module-incremental-ingestion'),
 );
 backend.add(
   import('@backstage/plugin-catalog-backend-module-msgraph-incremental'),
 );
-/* highlight-add-end */
 ```
 
 표준 모듈과 같은 `catalog.providers.microsoftGraphOrg` 설정을 쓴다. 증분 프로바이더는 `userGroupMember*`와 `groupIncludeSubGroups` 옵션을 지원하지 **않는다**. 이 옵션이 필요하면 `MicrosoftGraphOrgEntityProvider`를 사용한다.
@@ -121,7 +117,7 @@ microsoftGraphOrg:
 관리 ID(Managed Identity)를 지원하고 ID가 설정된 리소스(예: Azure App Services, Azure Container Apps)에 배포하면 별도 설정 없이 관리 ID를 인식한다.
 앱에 관리 ID가 여러 개면 `AZURE_CLIENT_ID` 환경 변수를 설정해 Azure Identity가 사용할 ID를 알려 줘야 할 수 있다.
 
-관리 ID에 위 _앱 등록_에서 설명한 것과 같은 권한을 부여하려면 [이 가이드](https://docs.microsoft.com/en-us/azure/app-service/tutorial-connect-app-access-microsoft-graph-as-app-javascript?tabs=azure-powershell)를 따른다.
+관리 ID에 위 <em>앱 등록</em>에서 설명한 것과 같은 권한을 부여하려면 [이 가이드](https://docs.microsoft.com/en-us/azure/app-service/tutorial-connect-app-access-microsoft-graph-as-app-javascript?tabs=azure-powershell)를 따른다.
 
 ## 가져올 사용자와 그룹 필터링
 
@@ -278,7 +274,7 @@ microsoftGraphOrg:
 
 `microsoftGraphOrgEntityProviderTransformExtensionPoint`를 확장해 트랜스포머를 설정할 수 있다. 예시는 다음과 같다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={17-18,21-28}
 import { createBackendModule } from '@backstage/backend-plugin-api';
 import { microsoftGraphOrgEntityProviderTransformExtensionPoint } from '@backstage/plugin-catalog-backend-module-msgraph/alpha';
 import {
@@ -295,13 +291,10 @@ backend.add(
     register(env) {
       env.registerInit({
         deps: {
-          /* highlight-add-start */
           microsoftGraphTransformers:
             microsoftGraphOrgEntityProviderTransformExtensionPoint,
-          /* highlight-add-end */
         },
         async init({ microsoftGraphTransformers }) {
-          /* highlight-add-start */
           microsoftGraphTransformers.setUserTransformer(myUserTransformer);
           microsoftGraphTransformers.setGroupTransformer(myGroupTransformer);
           microsoftGraphTransformers.setOrganizationTransformer(
@@ -310,7 +303,6 @@ backend.add(
           microsoftGraphTransformers.setProviderConfigTransformer(
             myProviderConfigTransformer,
           );
-          /* highlight-add-end */
         },
       });
     },
@@ -401,16 +393,13 @@ export default createBackendModule({
 
 다음 Group 트랜스포머 예시는 기본 로직을 완전히 없애고 사용자 정의 로직으로 대체한다.
 
-```ts
+```ts ins={7-29} del={5-6}
 export async function myGroupTransformer(
   group: MicrosoftGraph.Group,
   groupPhoto?: string,
 ): Promise<GroupEntity | undefined> {
-  // highlight-remove-start
   const backstageGroup = await defaultGroupTransformer(group, groupPhoto);
   return backstageGroup;
-  // highlight-remove-end
-  // highlight-add-start
   // 모든 그룹 이름 앞에 조직 단위가 붙어 있다: 'Engineering - Team A'
   // 그룹 이름에서 조직 단위를 떼어 네임스페이스로 쓰려 한다
   const groupNameArr = group.displayName.split(' - ');
@@ -434,19 +423,17 @@ export async function myGroupTransformer(
       children: [],
     },
   };
-  // highlight-add-end
 }
 ```
 
 다음 User 트랜스포머 예시는 내장 로직을 활용하면서 사용자 이름을 바꾸고 설명을 설정한다.
 
-```ts
+```ts ins={6-19} del={20}
 export async function myUserTransformer(
   graphUser: MicrosoftGraph.User,
   userPhoto?: string,
 ): Promise<UserEntity | undefined> {
   const backstageUser = await defaultUserTransformer(graphUser, userPhoto);
-  // highlight-add-start
   // 기본 트랜스포머가 엔티티를 반환했는지 확인한다
   if (backstageUser) {
     // 이 엔티티가 어디서 왔는지 알 수 있게 설명을 갱신한다
@@ -461,60 +448,49 @@ export async function myUserTransformer(
     return backstageUser;
   }
   return undefined;
-  // highlight-add-end
-  // highlight-remove-start
   return backstageUser;
-  // highlight-remove-end
 }
 ```
 
 다음 Organization 트랜스포머 예시는 `undefined`를 반환해 조직 그룹을 완전히 제거한다.
 
-```ts
+```ts ins={6-8} del={4-5}
 export async function myOrganizationTransformer(
   graphOrganization: MicrosoftGraph.Organization,
 ): Promise<GroupEntity | undefined> {
-  // highlight-remove-start
   const backstageOrg = await defaultOrganizationTransformer(graphOrganization);
   return backstageOrg;
-  // highlight-remove-end
-  // highlight-add-start
   // 조직 트랜스포머는 그룹 관계 트리의 기준이 되는 그룹을 만든다
   // 이 그룹이 필요 없으므로 엔티티 대신 undefined를 반환한다
   return undefined;
-  // highlight-add-end
 }
 ```
 
 다음 Config 트랜스포머 예시는 그룹 필터를 확장해 'azure-group-a'도 포함한다.
 
-```ts
+```ts ins={4-8}
 export async function myProviderConfigTransformer(
   provider: MicrosoftGraphProviderConfig,
 ): Promise<MicrosoftGraphProviderConfig> {
-  // highlight-add-start
   // 설정 파일의 필터가 의존하는 속성 때문에 이 중요한 그룹의 수집이 간헐적으로 실패했다
   // 필터가 이 그룹을 항상 찾도록 한다
   if (!provider.groupFilter?.includes('azure-group-a')) {
     provider.groupFilter = `${provider.groupFilter} or displayName eq 'azure-group-a'`;
   }
-  // highlight-add-end
   return provider;
 }
 ```
 
 이제 새 모듈을 백엔드에 추가하면 된다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={7}
 // 실제 파일에는 이보다 많은 내용이 있다
 
 const backend = createBackend();
 
 ...
 
-// highlight-add-start
 backend.add(import('./extensions/transformers'));
-// highlight-add-end
 
 ...
 

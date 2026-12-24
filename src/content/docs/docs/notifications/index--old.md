@@ -47,7 +47,7 @@ Backstage `1.42.0` 릴리스부터 알림과 시그널은 기본 `@backstage/cre
 
 먼저 백엔드 패키지를 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-notifications-backend
 ```
 
@@ -63,7 +63,7 @@ backend.add(import('@backstage/plugin-notifications-backend'));
 
 먼저 프론트엔드 패키지를 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-notifications
 ```
 
@@ -101,7 +101,7 @@ import { NotificationsPage } from '@backstage/plugin-notifications';
 
 먼저 백엔드 패키지를 추가해 백엔드에 시그널을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-signals-backend
 ```
 
@@ -117,20 +117,19 @@ backend.add(import('@backstage/plugin-signals-backend'));
 
 먼저 프론트엔드 패키지를 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-signals
 ```
 
 플러그인을 설치하려면 앱 루트에 `SignalsDisplay`를 추가한다.
 
-```tsx title="packages/app/src/App.tsx"
+```tsx title="packages/app/src/App.tsx" ins={7}
 import { SignalsDisplay } from '@backstage/plugin-signals';
 
 export default app.createRoot(
   <>
     <AlertDisplay transientTimeoutMs={2500} />
     <OAuthRequestDialog />
-    {/* highlight-add-next-line */}
     <SignalsDisplay />
     <AppRouter>
       <VisitListener />
@@ -244,7 +243,7 @@ Backstage `1.42.0` 릴리스부터 알림 스캐폴더 액션은 기본 `@backst
 
 먼저 백엔드 패키지를 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-scaffolder-backend-module-notifications
 ```
 

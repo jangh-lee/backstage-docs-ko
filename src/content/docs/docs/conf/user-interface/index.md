@@ -50,16 +50,13 @@ Backstage는 라이트 테마와 다크 테마를 기본으로 지원하므로 �
 
 Backstage UI로 넘어가는 동안에는 테마를 두 곳에서 관리해야 한다. 일부 컴포넌트와 플러그인은 아직 MUI에 의존하고, 다른 것은 Backstage UI를 쓰기 때문이다. 이 작업을 쉽게 하도록 [BUI 테마 변환기](#bui-theme-converter) 플러그인이 기존 MUI 테마에서 BUI CSS 변수를 자동으로 생성해 주므로 Backstage UI 테마를 한발 앞서 시작할 수 있다.
 
-```tsx title="packages/app/src/App.tsx"
-/* highlight-add-start */
+```tsx title="packages/app/src/App.tsx" ins={1-2,7-26}
 import { lightTheme, darkTheme } from './themes'; // MUI 테마
 import './styles.css'; // Backstage UI(BUI) 테마
-/* highlight-add-end */
 
 const app = createApp({
   apis,
   components,
-  /* highlight-add-start */
   themes: [
     {
       id: 'light',
@@ -80,7 +77,6 @@ const app = createApp({
       ),
     },
   ],
-  /* highlight-add-end */
 });
 ```
 

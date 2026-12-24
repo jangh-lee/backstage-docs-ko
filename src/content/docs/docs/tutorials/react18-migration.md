@@ -23,49 +23,37 @@ Backstage 인스턴스를 React 18로 마이그레이션하려면 다음 단계�
 
 1. 루트 `package.json`의 `resolutions` 섹션이 `@types/react`와 `@types/react-dom`의 최신 버전을 참조하도록 수정한다.
 
-   ```json title="package.json"
+   ```json title="package.json" ins={4-5} del={2-3}
      "resolutions": {
-       // highlight-remove-start
        "@types/react": "^17",
        "@types/react-dom": "^17",
-       // highlight-remove-end
-       // highlight-add-start
        "@types/react": "^18",
        "@types/react-dom": "^18",
-       // highlight-add-end
      },
    ```
 
 2. `packages/app/package.json`의 `react`와 `react-dom` 의존성을 업데이트한다.
 
-   ```json title="packages/app/package.json"
+   ```json title="packages/app/package.json" ins={5-6} del={3-4}
      "dependencies": {
        ...
-       // highlight-remove-start
        "react": "^17.0.2",
        "react-dom": "^17.0.2",
-       // highlight-remove-end
-       // highlight-add-start
        "react": "^18.0.2",
        "react-dom": "^18.0.2",
-       // highlight-add-end
        ...
      },
    ```
 
 3. 렌더링에 `react-dom/client` API를 쓰도록 `packages/app/src/index.tsx`를 수정한다.
 
-   ```tsx title="packages/app/src/index.tsx"
+   ```tsx title="packages/app/src/index.tsx" ins={3,7} del={2,6}
    import '@backstage/cli/asset-types';
-   // highlight-remove-next-line
    import ReactDOM from 'react-dom';
-   // highlight-add-next-line
    import ReactDOM from 'react-dom/client';
    import App from './App';
 
-   // highlight-remove-next-line
    ReactDOM.render(<App />, document.getElementById('root'));
-   // highlight-add-next-line
    ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
    ```
 
@@ -73,36 +61,28 @@ Backstage 인스턴스를 React 18로 마이그레이션하려면 다음 단계�
 
 1. 플러그인 `package.json`의 `react`, `react-dom`, `@types/react`에 대한 `devDependencies`와 `peerDependencies`를 업데이트한다.
 
-   ```json title="plugins/<plugin-name>/package.json"
+   ```json title="plugins/<plugin-name>/package.json" ins={6-8} del={3-5}
      "devDependencies": {
        ...
-       // highlight-remove-start
        "@types/react": "^16.13.1 || ^17.0.0",
        "react": "^16.13.1 || ^17.0.0",
        "react-dom": "^16.13.1 || ^17.0.0",
-       // highlight-remove-end
-       // highlight-add-start
        "@types/react": "^17.0.0 || ^18.0.0",
        "react": "^17.0.0 || ^18.0.0",
        "react-dom": "^17.0.0 || ^18.0.0",
-       // highlight-add-end
        ...
      },
    ```
 
-   ```json title="plugins/<plugin-name>/package.json"
+   ```json title="plugins/<plugin-name>/package.json" ins={6-8} del={3-5}
      "peerDependencies": {
        ...
-       // highlight-remove-start
        "@types/react": "^16.13.1 || ^17.0.0",
        "react": "^16.13.1 || ^17.0.0",
        "react-dom": "^16.13.1 || ^17.0.0",
-       // highlight-remove-end
-       // highlight-add-start
        "@types/react": "^17.0.0 || ^18.0.0",
        "react": "^17.0.0 || ^18.0.0",
        "react-dom": "^17.0.0 || ^18.0.0",
-       // highlight-add-end
        ...
      },
    ```

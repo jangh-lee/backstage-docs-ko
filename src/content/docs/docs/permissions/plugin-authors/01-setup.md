@@ -40,7 +40,7 @@ description: 플러그인 작성자로서 권한 프레임워크를 시작하는
 
 2. 이 패키지들을 Backstage 앱의 의존성으로 추가한다.
 
-   ```sh title="From your Backstage root directory"
+   ```sh title="Backstage 루트 디렉터리에서"
    yarn --cwd packages/backend add @backstage/plugin-permission-backend @backstage/plugin-permission-backend-module-allow-all-policy @internal/plugin-todo-list-backend @internal/plugin-todo-list-common
    yarn --cwd packages/app add @internal/plugin-todo-list
    ```
@@ -49,12 +49,11 @@ description: 플러그인 작성자로서 권한 프레임워크를 시작하는
 
    `packages/backend/src/index.ts`에 다음 변경을 적용한다.
 
-   ```ts title="packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={5-12}
    import { createBackend } from '@backstage/backend-defaults';
    //...
    const backend = createBackend();
    //...
-   /* highlight-add-start */
    // 권한 플러그인 설치
    backend.add(import('@backstage/plugin-permission-backend'));
    // 모두 허용 권한 정책 모듈 설치
@@ -63,22 +62,19 @@ description: 플러그인 작성자로서 권한 프레임워크를 시작하는
    );
    // todolist 플러그인 설치
    backend.add(import('@internal/plugin-todo-list-backend'));
-   /* highlight-add-end */
    //...
    backend.start();
    ```
 
    `packages/app/src/App.tsx`에 다음 변경을 적용한다.
 
-   ```tsx title="packages/app/src/App.tsx"
-   /* highlight-add-next-line */
+   ```tsx title="packages/app/src/App.tsx" ins={1,7}
    import { TodoListPage } from '@internal/plugin-todo-list';
    //...
 
    const routes = (
      <FlatRoutes>
        {/* ... */}
-       {/* highlight-add-next-line */}
        <Route path="/todo-list" element={<TodoListPage />} />
        {/* ... */}
      </FlatRoutes>

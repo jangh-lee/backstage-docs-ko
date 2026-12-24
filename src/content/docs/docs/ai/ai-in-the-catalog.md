@@ -11,7 +11,7 @@ Backstage에는 다른 소프트웨어 컴포넌트와 함께 AI 관련 리소�
 
 `AiResource` 엔티티 `kind`와 `mcp-server` API 유형은 모두 `@backstage/plugin-catalog-backend-module-ai-model` 모듈이 제공한다. 백엔드에 추가한다.
 
-```bash title="From your root directory"
+```bash title="루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-catalog-backend-module-ai-model
 ```
 

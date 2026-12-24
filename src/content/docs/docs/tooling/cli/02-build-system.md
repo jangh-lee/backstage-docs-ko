@@ -237,7 +237,7 @@ CommonJS와 ESM 빌드에서 CLI는 `package.json`의 `exports` 맵에 있는 �
 
 새 프론트엔드 시스템을 쓰는 프론트엔드 플러그인 패키지에서는 `@backstage/frontend-dev-utils`의 `createDevApp` 헬퍼로 `dev/index` 진입점을 설정하기를 권장한다. 이 헬퍼는 플러그인을 로드한 최소한의 Backstage 앱을 만들어 렌더링한다.
 
-```tsx title="in dev/index.ts"
+```tsx title="dev/index.ts"
 import { createDevApp } from '@backstage/frontend-dev-utils';
 import myPlugin from '../src';
 
@@ -418,7 +418,7 @@ Backstage CLI는 자체 Jest 설정 파일을 번들하며, `backstage-cli test`
 
 `true`로 설정하면 프론트엔드 패키지 테스트에서 네트워크 요청을 시도할 때 오류가 발생한다. 이 옵션은 루트 `package.json`에서만 설정할 수 있으며 모노레포의 모든 프론트엔드 패키지에 적용된다.
 
-```json title="Example - in your root package.json"
+```json title="예시 - 루트 package.json"
   "jest": {
     "rejectFrontendNetworkRequests": true
   },

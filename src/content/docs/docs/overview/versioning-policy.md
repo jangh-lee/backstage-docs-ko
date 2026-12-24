@@ -160,7 +160,7 @@ Backstage 프로젝트는 개발 도구와 백엔드 런타임 모두에 [Node.j
   `package.json`에 있는 `engines` 필드에서 확인할 수 있고, `@backstage/create-app`은
   앱을 만들기 전에 이를 검사한다.
 
-Node.js 릴리스를 _지원한다_는 것은 다음을 뜻한다.
+Node.js 릴리스를 <em>지원한다</em>는 것은 다음을 뜻한다.
 
 - Backstage 메인 리포지터리의 CI 파이프라인이 지원하는 릴리스를 대상으로 테스트하며, Backstage와 관련된 다른 프로젝트도 똑같이 하기를 권장한다.
 - `@backstage/create-app`으로 만든 새 Backstage 프로젝트는 `engines.node` 버전이 그에 맞게 설정된다.

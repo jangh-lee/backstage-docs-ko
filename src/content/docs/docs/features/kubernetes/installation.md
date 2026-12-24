@@ -12,7 +12,7 @@ Kubernetes 기능은 Backstage 플러그인이며, 소프트웨어 카탈로그�
 
 먼저 Backstage 애플리케이션에 Kubernetes 프론트엔드 플러그인을 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/app add @backstage/plugin-kubernetes
 ```
 
@@ -38,20 +38,18 @@ app:
 
 먼저 백엔드 패키지를 추가한다.
 
-```bash title="From your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd packages/backend add @backstage/plugin-kubernetes-backend
 ```
 
 그런 다음 백엔드 `index.ts` 파일에 추가한다.
 
-```ts title="packages/backend/src/index.ts"
+```ts title="packages/backend/src/index.ts" ins={5}
 const backend = createBackend();
 
 // 다른 플러그인...
 
-/* highlight-add-start */
 backend.add(import('@backstage/plugin-kubernetes-backend'));
-/* highlight-add-end */
 
 backend.start();
 ```

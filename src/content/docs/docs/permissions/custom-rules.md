@@ -14,7 +14,7 @@ JSON Schema 변환을 지원하는 라이브러리를 쓸 수 있다. 비동기 
 변환(transform)은 지원하지 않는다. 아래 예제에서는 Zod v4와
 `@backstage/catalog-model`을 쓴다. 설치하려면 다음을 실행한다.
 
-```bash title="from your Backstage root directory"
+```bash title="Backstage 루트 디렉터리에서"
 yarn --cwd plugins/permission-backend-module-custom add zod@4 @backstage/catalog-model
 ```
 
@@ -60,9 +60,8 @@ const isInSystem = createConditionFactory(isInSystemRule);
 
 규칙을 권한 정책 모듈의 `src/` 디렉터리에 정의했으므로, 정책 클래스에서 조건을 바로 가져올 수 있다.
 
-```ts
+```ts ins={2,20-27} del={17-19}
 ...
-/* highlight-add-next-line */
 import { isInSystem } from '../permissionRules';
 
 export class CustomPolicy implements PermissionPolicy {
@@ -78,12 +77,9 @@ export class CustomPolicy implements PermissionPolicy {
         : [];
       return createCatalogConditionalDecision(
         request.permission,
-        /* highlight-remove-start */
         catalogConditions.isEntityOwner({
           claims: ownershipRefs,
         }),
-        /* highlight-remove-end */
-        /* highlight-add-start */
         {
           anyOf: [
             catalogConditions.isEntityOwner({
@@ -92,7 +88,6 @@ export class CustomPolicy implements PermissionPolicy {
             isInSystem({ systemRef: 'interviewing' }),
           ],
         },
-        /* highlight-add-end */
       );
     }
 
@@ -115,8 +110,7 @@ export class CustomPolicy implements PermissionPolicy {
 
 1. 권한 정책 모듈의 `src/index.ts`에 추가해 `isInSystemRule`을 모듈에서 내보낸다.
 
-   ```ts
-   // highlight-add-next-line
+   ```ts ins={1}
    export { isInSystemRule } from './permissionRules';
    export { permissionModuleCustom as default } from './module';
    ```
@@ -146,13 +140,12 @@ export class CustomPolicy implements PermissionPolicy {
 
 3. 다음으로 아래 줄을 추가해 이를 백엔드에 추가한다.
 
-   ```ts title="packages/backend/src/index.ts"
+   ```ts title="packages/backend/src/index.ts" ins={6}
    // catalog plugin
    backend.add(import('@backstage/plugin-catalog-backend'));
    backend.add(
      import('@backstage/plugin-catalog-backend-module-scaffolder-entity-model'),
    );
-   /* highlight-add-next-line */
    backend.add(import('./extensions/catalogPermissionRules'));
    ```
 

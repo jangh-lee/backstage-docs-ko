@@ -44,14 +44,12 @@ import { default as React } from 'react';
 
 `tsconfig.json`의 `compilerOptions.jsx` 설정을 `react-jsx`로 바꾼다. 이 파일은 보통 루트 디렉터리에 있다.
 
-```json title="tsconfig.json"
+```json title="tsconfig.json" ins={6} del={5}
 {
   "extends": "@backstage/cli/config/tsconfig.json",
   ...
   "compilerOptions": {
-    // highlight-remove-next-line
     "jsx": "react",
-    // highlight-add-next-line
     "jsx": "react-jsx"
   }
 }

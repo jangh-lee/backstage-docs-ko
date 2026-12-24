@@ -158,7 +158,7 @@ export const myPluginTranslationRef = createTranslationRef({
 
 예를 들어 다음과 같이 메시지를 정의할 수 있다.
 
-```ts title="define the message"
+```ts title="메시지 정의"
 export const myPluginTranslationRef = createTranslationRef({
   id: 'plugin.my-plugin',
   messages: {
@@ -174,7 +174,7 @@ export const myPluginTranslationRef = createTranslationRef({
 
 이 메시지는 컴포넌트 안에서 다음과 같이 쓴다.
 
-```tsx title="use within a component"
+```tsx title="컴포넌트에서 사용"
 const { t } = useTranslationRef(myPluginTranslationRef);
 
 return (

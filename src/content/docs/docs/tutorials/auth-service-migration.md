@@ -3,9 +3,9 @@ title: 새 인증 서비스로 마이그레이션
 description: Backstage 백엔드 플러그인과 모듈이 새 인증 서비스를 쓰도록 마이그레이션하는 가이드
 ---
 
-Backstage 백엔드 시스템의 인증 서비스는 1.24 릴리스에서 개편되었다. 여러 개선 사항 중에서도 Backstage 백엔드를 기본으로 보호하며, contrib의 [authenticate-api-requests.md](https://github.com/backstage/backstage/blob/9aac2b0d36bdb8095ea747fe5e5490cfea1c9f16/contrib/docs/tutorials/authenticate-api-requests.md) 가이드를 대체한다. 이 가이드는 기존 백엔드 설정과 백엔드 _플러그인과 모듈_이 새 인증 서비스를 쓰도록 마이그레이션하는 방법을 안내한다.
+Backstage 백엔드 시스템의 인증 서비스는 1.24 릴리스에서 개편되었다. 여러 개선 사항 중에서도 Backstage 백엔드를 기본으로 보호하며, contrib의 [authenticate-api-requests.md](https://github.com/backstage/backstage/blob/9aac2b0d36bdb8095ea747fe5e5490cfea1c9f16/contrib/docs/tutorials/authenticate-api-requests.md) 가이드를 대체한다. 이 가이드는 기존 백엔드 설정과 백엔드 <em>플러그인과 모듈</em>이 새 인증 서비스를 쓰도록 마이그레이션하는 방법을 안내한다.
 
-새 인증 서비스와 함께 들어온 변경 중 영향이 가장 큰 것은, 새 백엔드 시스템에서 실행되는 모든 플러그인이 사용자나 서비스로 인증되지 않은 요청을 기본으로 차단한다는 점이다. 이를 _기본 인증 정책_이라고 한다. 이번 업데이트에서 프로덕션에 영향을 주는 변경은 이것뿐이며, 백엔드 설치와 플러그인 양쪽에서 조치가 필요할 수 있다. 자세한 내용은 아래 각 절에서 설명한다.
+새 인증 서비스와 함께 들어온 변경 중 영향이 가장 큰 것은, 새 백엔드 시스템에서 실행되는 모든 플러그인이 사용자나 서비스로 인증되지 않은 요청을 기본으로 차단한다는 점이다. 이를 <em>기본 인증 정책</em>이라고 한다. 이번 업데이트에서 프로덕션에 영향을 주는 변경은 이것뿐이며, 백엔드 설치와 플러그인 양쪽에서 조치가 필요할 수 있다. 자세한 내용은 아래 각 절에서 설명한다.
 
 ## 백엔드 마이그레이션
 
@@ -39,8 +39,7 @@ yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-guest-prov
 
 백엔드에 추가한다.
 
-```ts title="packages/backend/src/index.ts"
-// highlight-add-next-line
+```ts title="packages/backend/src/index.ts" ins={1}
 backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 ```
 
@@ -83,7 +82,7 @@ auth:
 
 플러그인이 [새 백엔드 시스템](../backend-system/index.md)을 지원한다면 기본 인증 정책에 예외를 추가해야 할 수 있다. 플러그인이 인증되지 않은 요청이나 사용자 쿠키로 인증한 요청을 받아야 한다면 이를 위한 정책을 추가해야 한다. 이는 `httpRouter` 서비스로 한다. 예를 들어 다음은 `/health` 엔드포인트에 인증되지 않은 요청을 허용한다.
 
-```ts
+```ts ins={15-18}
 export default createBackendPlugin({
   pluginId: 'example',
   register(env) {
@@ -98,12 +97,10 @@ export default createBackendPlugin({
       async init({ config, logger, httpRouter, auth, httpAuth }) {
         httpRouter.use(await createRouter({ config, logger, auth, httpAuth }));
 
-        // highlight-add-start
         httpRouter.addAuthPolicy({
           path: '/health',
           allow: 'unauthenticated',
         });
-        // highlight-add-end
       },
     });
   },
@@ -122,7 +119,7 @@ export default createBackendPlugin({
 
 플러그인이 새 백엔드 시스템을 지원한다면 마이그레이션의 첫 단계는 새 인증 서비스를 쓰도록 하는 것이다. 지금은 `AuthService`와 `HttpAuthService`를 모두 추가하지만, 결국 둘 중 하나만 필요할 수도 있다. 그런 경우 나머지 하나는 제거한다.
 
-```ts
+```ts ins={12-13,22-23,31-32} del={10-11,20-21,29-30}
 export default createBackendPlugin({
   pluginId: 'example',
   register(env) {
@@ -132,41 +129,29 @@ export default createBackendPlugin({
         logger: coreServices.logger,
         discovery: coreServices.discovery,
         httpRouter: coreServices.httpRouter,
-        // highlight-remove-start
         identity: coreServices.identity,
         tokenManager: coreServices.tokenManager,
-        // highlight-remove-end
-        // highlight-add-start
         auth: coreServices.auth,
         httpAuth: coreServices.httpAuth,
-        // highlight-add-end
       },
       async init({
         config,
         logger,
         discovery,
         httpRouter,
-        // highlight-remove-start
         identity,
         tokenManager,
-        // highlight-remove-end
-        // highlight-add-start
         auth,
         httpAuth,
-        // highlight-add-end
       }) {
         const router = await createRouter({
           config,
           logger,
           discovery,
-          // highlight-remove-start
           identity,
           tokenManager,
-          // highlight-remove-end
-          // highlight-add-start
           auth,
           httpAuth,
-          // highlight-add-end
         });
         httpRouter.use();
       },
@@ -183,20 +168,17 @@ export default createBackendPlugin({
 
 `createRouter` 함수에 이 변경을 적용하면 실제로는 다음과 같은 모습이 된다.
 
-```ts
+```ts ins={6-7,11}
 export interface RouterOptions {
   config: RootConfigService;
   logger: LoggerService;
   discovery: DiscoveryService;
   identity?: IdentityService;
-  // highlight-add-start
   auth?: AuthService;
   httpAuth?: HttpAuthService;
-  // highlight-add-end
 }
 
 export function createRouter(options: RouterOptions) {
-  // highlight-add-next-line
   const { auth, httpAuth } = createLegacyAuthAdapters(options);
 
   // ... 나머지 구현
